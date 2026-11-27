@@ -67,6 +67,7 @@ Conventions:
       - [1.3.5.2 External sensors](#1352-external-sensors)
       - [1.3.5.3 Temperature targets](#1353-temperature-targets)
       - [1.3.5.4 Fan and swing values](#1354-fan-and-swing-values)
+      - [1.3.5.5 Humidity](#1355-humidity)
     - [1.3.6 Stored data](#136-stored-data)
 - [2. Entities and attributes](#2-entities-and-attributes)
   - [2.1 Entities created](#21-entities-created)
@@ -82,6 +83,7 @@ Conventions:
     - [3.1.5 Monitoring](#315-monitoring)
     - [3.1.6 Temperature limits and gap](#316-temperature-limits-and-gap)
     - [3.1.7 Fan and swing](#317-fan-and-swing)
+    - [3.1.8 Humidity](#318-humidity)
   - [3.2 YAML](#32-yaml)
   - [3.3 Checks](#33-checks)
 - [4. Monitoring](#4-monitoring)
@@ -114,6 +116,7 @@ per notion. The rules are in the sections cited.
 | **Device** | The appliance behind a source entity (heater, AC unit, heat pump...), with its own remote or app. |
 | **Source** | The local object that follows one source entity, one per source entity, with four functions ([§1.2](#12-source-behavior)). It carries out the requests of the entity, which never talks to a source entity directly. |
 | **Temperature sensor** | The optional sensor `temperature_sensor` ([§3.1.3](#313-temperature-readings)), actor `T`. |
+| **Humidity sensor** | The optional sensor `humidity_sensor` ([§3.1.8](#318-humidity)), actor `H`. |
 | **External sensor entity** | A `number` / `input_number` entity of a device (`<mode>_external_sensor`, [CFG-SENS-2](#cfg-sens-2)), to which the entity writes the value of the temperature sensor ([§1.3.5.2](#1352-external-sensors)). |
 | **Monitoring** | One per entry ([§4](#4-monitoring)), actor `M`. The sources and the entity tell it their **problems**; it reports a problem once it lasted its delay. |
 
@@ -147,11 +150,13 @@ per notion. The rules are in the sections cited.
 
 | Term | Meaning |
 |---|---|
-| **Settings** | The temperature targets and the fan/swing values (`s` in `U=>AC_set_settings(s)`, `AC=>S_settings(s)`, `S=>AC_settings(s)`). |
+| **Settings** | The temperature targets, the target humidity and the fan/swing values (`s` in `U=>AC_set_settings(s)`, `AC=>S_settings(s)`, `S=>AC_settings(s)`). |
 | **Temperature target** | A target the entity keeps: **low** and **high** (a pair: low to heat, high to cool), **T** (single target). Each mode uses some of them ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)). "Target" alone is a temperature target. |
 | **Fan/swing** | The three settings `fan_mode`, `swing_mode` and `swing_horizontal_mode`, handled the same way ([§1.3.4.6](#1346-fan-and-swing), [§1.3.5.4](#1354-fan-and-swing-values)). Their **options** are the values a source offers for one of them in a mode (`fan_modes`, `swing_modes`, `swing_horizontal_modes`). |
-| **Capability** | A capability attribute of a source entity (Home Assistant `capability_attributes` of `climate`), or `supported_features`, stored by the source ([§1.2.2](#122-data-storage-management)). Managed: `hvac_modes` (per source); `supported_features`, `min_temp`, `max_temp`, `target_temp_step`, `fan_modes`, `swing_modes`, `swing_horizontal_modes` (per source and mode). Not managed for now: `min_humidity`, `max_humidity`, `target_humidity_step`, `preset_modes`. |
+| **Capability** | A capability attribute of a source entity (Home Assistant `capability_attributes` of `climate`), or `supported_features`, stored by the source ([§1.2.2](#122-data-storage-management)). Managed: `hvac_modes` (per source); `supported_features`, `min_temp`, `max_temp`, `target_temp_step`, `fan_modes`, `swing_modes`, `swing_horizontal_modes` (per source and mode); the **humidity capabilities**: the feature `TARGET_HUMIDITY`, `min_humidity`, `max_humidity`, `target_humidity_step` (per source, [SRC-DATA-14](#src-data-14)). Not managed for now: `preset_modes`. |
 | **Reference temperature** | The temperature the entity regulates on: the temperature sensor (`temperature_sensor`) when it has a valid value, else the readings of the sources ([§1.3.5.1](#1351-reference-temperature)). |
+| **Target humidity** | The one humidity target the entity keeps for all its modes ([§1.3.5.5](#1355-humidity)). |
+| **Reference humidity** | The humidity the entity shows as its current humidity: the humidity sensor (`humidity_sensor`) when it has a valid value, else the humidity read from the sources, as `humidity_reference` says ([ENT-HUM-1](#ent-hum-1), [ENT-HUM-2](#ent-hum-2)). |
 | **Reading** | The **reading of a source**: its current temperature (`temperature@S`) minus the offset of the mode it serves ([ENT-REF-5](#ent-ref-5)). A **new reading** is an event that can change the wanted phase ([ENT-PHASE-2](#ent-phase-2)). |
 | **Offset** | How much warmer than the reference temperature a source reads (`<mode>_offset`, [CFG-SENS-1](#cfg-sens-1)). What the entity reads from a source is taken minus the offset, what it sends plus the offset. |
 | **Step** (temperature) | The step of the temperature targets: of a source in a mode (`target_temp_step`), of the entity ([ENT-STEP-1](#ent-step-1)). Not the step of an actor (below). |
@@ -173,8 +178,8 @@ per notion. The rules are in the sections cited.
 
 | Term | Meaning |
 |---|---|
-| **Stored** | The **stored data** of an actor is what survives restarts, in the storage of Home Assistant: for a source, its state, `hvac_modes`, capabilities, `low_high_seen` and kept settings ([§1.2.2.1](#1221-stored-data)); for the entity, its mode, last used mode, phase, temperature targets and fan/swing memory ([§1.3.6](#136-stored-data)). The **stored** value of something is its value there (stored state, stored mode, stored phase). `save` writes the stored data; **saved across restarts** means part of it. |
-| **Kept** | Said of the settings an actor holds as the reference it imposes: the temperature targets of the entity ([ENT-TGT-1](#ent-tgt-1)), and the **kept settings** of a source ([SRC-SET-1](#src-set-1)). They are stored. |
+| **Stored** | The **stored data** of an actor is what survives restarts, in the storage of Home Assistant: for a source, its state, `hvac_modes`, capabilities, `low_high_seen` and kept settings ([§1.2.2.1](#1221-stored-data)); for the entity, its mode, last used mode, phase, temperature targets, target humidity and fan/swing memory ([§1.3.6](#136-stored-data)). The **stored** value of something is its value there (stored state, stored mode, stored phase). `save` writes the stored data; **saved across restarts** means part of it. |
+| **Kept** | Said of the settings an actor holds as the reference it imposes: the temperature targets and the target humidity of the entity ([ENT-TGT-1](#ent-tgt-1), [ENT-HUM-8](#ent-hum-8)), and the **kept settings** of a source ([SRC-SET-1](#src-set-1)). They are stored. |
 | **Memory**, **remembered** | The fan/swing values the entity holds for each mode ([ENT-FANV-1](#ent-fanv-1)): a mode has a memory of its own, or a **shared memory** with the other **synchronized modes** (`sync_modes`) or with the other phase (`bi_source_sync`), which holds only their **shared options** ([ENT-FAN-6](#ent-fan-6), [ENT-FAN-8](#ent-fan-8)). A value in a memory is **remembered**; a memory with no value for a setting is **empty** ([ENT-FANV-5](#ent-fanv-5)). The memory is stored. |
 | **Data** | `name@X`: a value an actor makes readable to another, read when needed ([§1.1.2](#112-events-and-data)). Not to be confused with the stored data. |
 
@@ -267,7 +272,7 @@ Two kinds of exchanges:
 
 - **Event** `X=>Y_name`: sent by `X` to `Y`, it triggers something in `Y`
   (a transition, a reaction). `X` and `Y`: `HA` Home Assistant, `U`
-  user, `T` temperature sensor, `AC` AC entity, `S` source, `SE` source
+  user, `T` temperature sensor, `H` humidity sensor, `AC` AC entity, `S` source, `SE` source
   entity, `XS` external sensor entity, `M` monitoring. Example:
   `AC=>S_request(r)`. An event sent to `S` or `AC` reaches all its
   functions ([EXEC-1](#exec-1)).
@@ -320,7 +325,7 @@ Between the user and the AC entity:
 | Event | From → To | Meaning |
 |---|---|---|
 | `U=>AC_set_mode(m)` | user → AC entity | A user request for the mode `m` (`off` included): card, `set_hvac_mode`, `turn_on` (last used mode), `turn_off` ([ENT-STATE-4](#ent-state-4), [ENT-STATE-8](#ent-state-8)). |
-| `U=>AC_set_settings(s)` | user → AC entity | A user request for the settings `s`: temperature targets (`set_temperature`), fan, swing, horizontal swing ([ENT-SET-1](#ent-set-1)). |
+| `U=>AC_set_settings(s)` | user → AC entity | A user request for the settings `s`: temperature targets (`set_temperature`), target humidity (`set_humidity`), fan, swing, horizontal swing ([ENT-SET-1](#ent-set-1)). |
 
 Between the temperature sensor and the AC entity:
 
@@ -334,6 +339,18 @@ Data the temperature sensor makes readable to the AC entity:
 |---|---|
 | `temperature@T` | The value of the temperature sensor now, converted to the unit of Home Assistant (a sensor without unit is read in that unit); `None` when it is not valid (`unavailable`, `unknown`, not a number, infinite, a unit that is not a temperature, [CFG-SENS-6](#cfg-sens-6)). A change is reported by `T=>AC_temperature(t)`. |
 
+Between the humidity sensor and the AC entity:
+
+| Event | From → To | Meaning |
+|---|---|---|
+| `H=>AC_humidity(h)` | humidity sensor → AC entity | The value of the humidity sensor changed: `h` is the new value (`humidity@H`), or `None` when it is no longer valid ([ENT-HUM-4](#ent-hum-4)). |
+
+Data the humidity sensor makes readable to the AC entity:
+
+| Data | Content |
+|---|---|
+| `humidity@H` | The value of the humidity sensor now, in %; `None` when it is not valid (`unavailable`, `unknown`, not a number, a unit that is not `%`, [CFG-HUM-1](#cfg-hum-1)). A change is reported by `H=>AC_humidity(h)`. |
+
 Between the AC entity and a source:
 
 | Event | From → To | Meaning |
@@ -342,6 +359,7 @@ Between the AC entity and a source:
 | `AC=>S_settings(s)` | AC entity → source | A setting request ([§0](#0-glossary)): the settings `s` (targets, fan/swing) for the source entity, kept and sent by the setting request management ([SRC-SET-1](#src-set-1), [SRC-SET-2](#src-set-2)). |
 | `S=>AC_settings(s)` | source → AC entity | Settings `s` taken from the source entity, adopted by the entity ([ENT-SET-2](#ent-set-2)): changed on it in `ACTIVE` (takeover), or shown after a mode change made on it ([SRC-SET-11](#src-set-11)); in `SETTLE`, the fan/swing values without kept value ([SRC-SET-12](#src-set-12)). |
 | `S=>AC_temperature(t)` | source → AC entity | The current temperature of the source entity changed: `t` is the new value (`temperature@S`), or `None` when it is no longer shown ([SRC-STATE-11](#src-state-11)). |
+| `S=>AC_humidity(h)` | source → AC entity | The current humidity of the source entity changed: `h` is the new value (`humidity@S`), or `None` when it is no longer shown ([SRC-STATE-11](#src-state-11)). |
 | `S=>AC_capabilities` | source → AC entity | The stored capabilities of the source changed, or were read for the first time when the source is discovered ([SRC-DATA-12](#src-data-12)): the entity reads them again (`capabilities@S`, [ENT-CAP-7](#ent-cap-7)). |
 | `S=>AC_action(a)` | source → AC entity | The `hvac_action` `a` of the source entity changed ([SRC-STATE-12](#src-state-12), [ENT-ON-2](#ent-on-2)). |
 | `S=>AC_undiscovered` | source → AC entity | The source enters `UNDISCOVERED`, as its first state ([SRC-STATE-1](#src-state-1)). |
@@ -355,7 +373,7 @@ Between a source and its source entity:
 | Event | From → To | Meaning |
 |---|---|---|
 | `S=>SE_set_hvac_mode(r)` | source → source entity | Service call `climate.set_hvac_mode` carrying out a request, made by the mode request confirmation ([§1.2.4](#124-mode-request-confirmation)). |
-| `S=>SE_set_temperature(t)`, `S=>SE_set_fan_mode(f)`, `S=>SE_set_swing_mode(w)`, `S=>SE_set_swing_horizontal_mode(h)` | source → source entity | Service calls sending the settings to the source entity, one per setting, made by the setting request management (`Ssrm.send`, [§1.2.5](#125-setting-request-management)). |
+| `S=>SE_set_temperature(t)`, `S=>SE_set_humidity(h)`, `S=>SE_set_fan_mode(f)`, `S=>SE_set_swing_mode(w)`, `S=>SE_set_swing_horizontal_mode(h)` | source → source entity | Service calls sending the settings to the source entity, one per setting, made by the setting request management (`Ssrm.send`, [§1.2.5](#125-setting-request-management)). |
 | `SE=>S_off` | source entity → source | The source entity changed to `off`, or appeared in Home Assistant as `off`. |
 | `SE=>S_on(m)` | source entity → source | The source entity changed to the HVAC mode `m`, or appeared in Home Assistant in `m`. |
 | `SE=>S_unavailable` | source entity → source | The source entity changed to `unavailable`, or was removed from Home Assistant. |
@@ -385,8 +403,9 @@ Data a source makes readable to the AC entity:
 | `state@S` | The state of the source now ([§1.2.3.1](#1231-state-machine)): `UNDISCOVERED`, `OFF`, `ON(m)` or `UNUSABLE`. In `UNUSABLE`, also its stored state (`OFF` or `ON(m)`): the state it goes back to ([SRC-STATE-7](#src-state-7)). A change of state is reported by `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`. The stored state in `UNUSABLE` changes only on a request of the entity ([SRC-STATE-4](#src-state-4)): nothing is reported. |
 | `capabilities@S` | The stored capabilities of the source ([§1.2.2](#122-data-storage-management)), whatever its state, and its provisional and held capabilities ([SRC-DATA-13](#src-data-13), not stored). A change is reported by `S=>AC_capabilities`. |
 | `temperature@S` | The current temperature the source entity shows now (`current_temperature`), as read (the entity removes the offset, [CFG-SENS-1](#cfg-sens-1)); `None` when it shows none, and when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason (served mode not offered included, [SRC-UNUS-2](#src-unus-2)). Not stored. A change is reported by `S=>AC_temperature(t)`. |
+| `humidity@S` | The current humidity the source entity shows now (`current_humidity`), in %; `None` when it shows none, and when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason. Not stored. A change is reported by `S=>AC_humidity(h)`. |
 | `action@S` | The `hvac_action` the source entity shows now; `None` when it has none, and when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason. Not stored ([SRC-STATE-12](#src-state-12)). A change is reported by `S=>AC_action(a)`. |
-| `settings@S` | The settings the source entity shows now, in `OFF` and `ON(m)`: `temperature`, `target_temp_low`, `target_temp_high`, `fan_mode`, `swing_mode`, `swing_horizontal_mode`, as read (the entity removes the offset, [CFG-SENS-1](#cfg-sens-1)); `None` for each one it does not show, all `None` when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason. Not stored. |
+| `settings@S` | The settings the source entity shows now, in `OFF` and `ON(m)`: `temperature`, `target_temp_low`, `target_temp_high`, `humidity`, `fan_mode`, `swing_mode`, `swing_horizontal_mode`, as read (the entity removes the offset, [CFG-SENS-1](#cfg-sens-1)); `None` for each one it does not show, all `None` when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason. Not stored. |
 
 Between a source or the AC entity and the monitoring:
 
@@ -398,7 +417,7 @@ Between a source or the AC entity and the monitoring:
 The monitoring reads no data, and makes none readable: what it shows is
 for Home Assistant ([MON-ROLE-1](#mon-role-1)).
 
-Settings (targets, fan/swing): [§1.2.5](#125-setting-request-management).
+Settings (targets, target humidity, fan/swing): [§1.2.5](#125-setting-request-management).
 
 #### 1.1.3 Execution model
 
@@ -500,9 +519,9 @@ begins from zero with the stored data.
 - **END-3**<a id="end-3"></a> Deletion of the entry (after its unload, [END-1](#end-1)): nothing is
   kept.
   - All the stored data of the entry is erased: of its sources (state,
-    `hvac_modes`, capabilities, `low_high_seen`, kept settings) and of
-    the entity ([§1.3.6](#136-stored-data): mode, last used mode, phase, temperature targets,
-    fan/swing memory).
+    `hvac_modes`, capabilities, humidity capabilities, `low_high_seen`,
+    kept settings) and of the entity ([§1.3.6](#136-stored-data): mode, last used mode, phase,
+    temperature targets, target humidity, fan/swing memory).
   - Its monitoring problems and its Repairs issues are removed; Home
     Assistant removes its entities.
   - The source entities are left as they are.
@@ -538,7 +557,7 @@ queue is given to every function of the source ([EXEC-1](#exec-1)).
 | `HA=>S_start`, `HA=>S_unload` | Home Assistant → source | See [§1.1.2](#112-events-and-data). |
 | `SE=>S_off`, `SE=>S_on(m)`, `SE=>S_unavailable`, `SE=>S_unknown`, `SE=>S_attributes`, `SE=>S_call_failed(c)` | source entity → source | See [§1.1.2](#112-events-and-data). |
 | `AC=>S_request(r)`, `AC=>S_settings(s)` | AC entity → source | See [§1.1.2](#112-events-and-data). |
-| `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`, `S=>AC_settings(s)`, `S=>AC_temperature(t)`, `S=>AC_capabilities`, `S=>AC_action(a)` | source → AC entity | See [§1.1.2](#112-events-and-data). |
+| `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`, `S=>AC_settings(s)`, `S=>AC_temperature(t)`, `S=>AC_humidity(h)`, `S=>AC_capabilities`, `S=>AC_action(a)` | source → AC entity | See [§1.1.2](#112-events-and-data). |
 | `S=>SE_set_hvac_mode(r)`, `S=>SE_set_*` | source → source entity | See [§1.1.2](#112-events-and-data). |
 | `S=>M_up(p)`, `S=>M_down(p)` | source → monitoring | See [§1.1.2](#112-events-and-data). Sent at the end of a step ([MON-SEND-1](#mon-send-1)). |
 
@@ -579,7 +598,8 @@ Stored data of a source, saved across restarts:
 |---|---|---|
 | State | source | `OFF` or `ON(m)`: the state the source is in, or the one asked while `UNUSABLE` ([SRC-STATE-4](#src-state-4)). Never `UNDISCOVERED` / `UNUSABLE`. Written by the state management ([SRC-STATE-9](#src-state-9)). |
 | `hvac_modes` | source | The HVAC modes of the source entity. The same whatever its mode. |
-| Mode capabilities | (source, mode) | `supported_features`, `min_temp`, `max_temp`, `target_temp_step`, `fan_modes`, `swing_modes`, `swing_horizontal_modes`, as last read **while the source entity was in that mode**. |
+| Mode capabilities | (source, mode) | `supported_features` (except `TARGET_HUMIDITY`), `min_temp`, `max_temp`, `target_temp_step`, `fan_modes`, `swing_modes`, `swing_horizontal_modes`, as last read **while the source entity was in that mode**. |
+| Humidity capabilities | source | The feature `TARGET_HUMIDITY`, `min_humidity`, `max_humidity`, `target_humidity_step`, as last read, whatever the mode of the source entity ([SRC-DATA-14](#src-data-14)). |
 | `low_high_seen` | (source, mode) | The source entity has shown numeric `target_temp_low` / `target_temp_high` once while in that mode. Never cleared. |
 | Kept settings | source | The settings the setting request management keeps for the mode of the stored state ([SRC-SET-1](#src-set-1)). Withdrawn with them when the mode changes. Written by the setting request management. |
 
@@ -645,6 +665,8 @@ flowchart TD
     the first usable change ([SRC-DATA-6](#src-data-6));
   - no stored mode capabilities or `low_high_seen` for a mode → the
     mode is not discovered ([SRC-DATA-1](#src-data-1), [SRC-DATA-13](#src-data-13));
+  - no stored humidity capabilities → none, until the source entity is
+    read ([SRC-DATA-14](#src-data-14));
   - no stored kept settings → no kept setting, as when the entity has
     sent none ([SRC-SET-1](#src-set-1), [SRC-SET-12](#src-set-12)).
 
@@ -677,6 +699,8 @@ flowchart TD
   - `hvac_modes` is read again;
   - if the source entity runs in a mode `m`, the capabilities of `m`
     are read again;
+  - the humidity capabilities are read again, whatever its mode
+    ([SRC-DATA-14](#src-data-14));
   - each value read is compared with the stored one:
     - no change → nothing;
     - a first value, or a new number (`min_temp`, `target_temp_step`...)
@@ -730,7 +754,7 @@ stateDiagram-v2
   entity runs in `m`: the source entity leaving `m` cancels its timer.
   The source entity becoming not usable cancels every timer ([SRC-DATA-7](#src-data-7)).
 - **SRC-DATA-12**<a id="src-data-12"></a> Every change of the stored capabilities (`hvac_modes`,
-  mode capabilities, `low_high_seen`) is reported to the entity, once
+  mode capabilities, humidity capabilities, `low_high_seen`) is reported to the entity, once
   stored: `S=>AC_capabilities`, whatever the state of the source. This
   covers an item or a value added or changed ([SRC-DATA-6](#src-data-6)),
   `low_high_seen` set ([SRC-DATA-8](#src-data-8)), and a removal confirmed
@@ -770,6 +794,20 @@ stateDiagram-v2
     capability that a device shows a few seconds after it enters the
     mode; if the device shows it meanwhile, it is stored as any other.
     The source entity becoming not usable ends the holding.
+- **SRC-DATA-14**<a id="src-data-14"></a> **Humidity capabilities.** The source reads them at each
+  read of a usable source entity, whatever its mode, `off` included
+  ([SRC-DATA-6](#src-data-6)). They are stored per source, not per mode.
+  - A capability the source entity does not show counts as the Home
+    Assistant default: no `TARGET_HUMIDITY`, `min_humidity` 30 %,
+    `max_humidity` 99 %, no `target_humidity_step`.
+  - A value or the feature no longer shown goes through the removal
+    confirmation ([SRC-DATA-10](#src-data-10)). It is not tied to a mode: [SRC-DATA-11](#src-data-11)
+    does not apply.
+  - They have no provisional capabilities: a source entity never read
+    has no humidity capability.
+
+  > **Why:** the humidity does not depend on the mode, and Home Assistant
+  > shows these attributes for the whole source entity.
 
 #### 1.2.3 State management
 
@@ -929,6 +967,8 @@ comparison (`Sstm=>Smrc_send(r2)`, [SRC-STATE-2](#src-state-2)).
   read (the entity removes the offset, [CFG-SENS-1](#cfg-sens-1)), `None` when it is no
   longer shown (attribute missing or `None`). The source does not store
   it: the entity reads it when it needs it (`temperature@S`, [§1.1.2](#112-events-and-data)).
+  The current humidity (`current_humidity`) is reported the same way:
+  `S=>AC_humidity(h)`, read in `humidity@S`.
 - **SRC-STATE-12**<a id="src-state-12"></a> Action (`hvac_action`): the source does not store it;
   the entity reads it when it needs it (`action@S`, [§1.1.2](#112-events-and-data)).
   - In `OFF` or `ON(m)`, a change of the `hvac_action` of the source
@@ -1115,10 +1155,11 @@ its own state.
 
 Settings `s`: any of the temperature targets (`temperature`, or
 `target_temp_low` and `target_temp_high`, already computed by the entity:
-range, offset ([CFG-SENS-1](#cfg-sens-1)), step), `fan_mode`, `swing_mode`,
+range, offset ([CFG-SENS-1](#cfg-sens-1)), step), the target humidity (`humidity`, already
+computed by the entity: range, step, [ENT-HUM-10](#ent-hum-10)), `fan_mode`, `swing_mode`,
 `swing_horizontal_mode`. Each one is sent with its own service call
-(`S=>SE_set_temperature`, `S=>SE_set_fan_mode`, `S=>SE_set_swing_mode`,
-`S=>SE_set_swing_horizontal_mode`).
+(`S=>SE_set_temperature`, `S=>SE_set_humidity`, `S=>SE_set_fan_mode`,
+`S=>SE_set_swing_mode`, `S=>SE_set_swing_horizontal_mode`).
 
 ```mermaid
 stateDiagram-v2
@@ -1210,6 +1251,9 @@ stateDiagram-v2
     from a rounding or a unit conversion: a device in °F with Home
     Assistant in °C gets 70.7 °F for 21.5 °C, keeps 71 °F, and shows
     21.7 °C.
+  - Target humidity: two values are the same when their gap is strictly
+    less than one step of the source (`target_humidity_step`; 1 % when it
+    declares none).
   - A device that cannot take the value sent (a step declared finer than
     the one it accepts) shows a gap of one step or more: it is a setting
     not applied ([SRC-SET-10](#src-set-10)), reported by the monitoring. No gap can tell
@@ -1280,7 +1324,9 @@ stateDiagram-v2
     the source keeps it, and protects it as the others ([SRC-SET-5](#src-set-5)).
 
   Temperature targets are not concerned: the entity always has a value
-  for them, sent once the mode is discovered ([ENT-CAP-6](#ent-cap-6)).
+  for them, sent once the mode is discovered ([ENT-CAP-6](#ent-cap-6)). Nor is the target
+  humidity: the entity always has one while it declares `TARGET_HUMIDITY`
+  ([ENT-HUM-13](#ent-hum-13)).
 - **SRC-SET-13**<a id="src-set-13"></a> When the settle time applies. `SETTLE` protects the
   settings Home Assistant has just **pushed**: right after entering a
   mode, some devices report their own stored value for that mode a few
@@ -1309,8 +1355,9 @@ stateDiagram-v2
     (`Sstm=>Ssrm_takeover`, [SRC-STATE-5](#src-state-5));
   - a new request (`Sstm=>Ssrm_mode_changed`);
   - the source becomes `UNUSABLE` (`Sstm=>Ssrm_unusable`).
-- How the entity computes the temperature targets (offsets, steps, ranges) and
-  remembers fan/swing per mode: [§1.3.5.3](#1353-temperature-targets), [§1.3.5.4](#1354-fan-and-swing-values).
+- How the entity computes the temperature targets (offsets, steps, ranges),
+  the target humidity, and remembers fan/swing per mode: [§1.3.5.3](#1353-temperature-targets),
+  [§1.3.5.5](#1355-humidity), [§1.3.5.4](#1354-fan-and-swing-values).
 
 ### 1.3 Entity behavior
 
@@ -1343,7 +1390,8 @@ queue is given to every function of the entity ([EXEC-1](#exec-1)).
 | `HA=>AC_start`, `HA=>AC_unload` | Home Assistant → AC entity | See [§1.1.2](#112-events-and-data). |
 | `U=>AC_set_mode(m)`, `U=>AC_set_settings(s)` | user → AC entity | See [§1.1.2](#112-events-and-data). |
 | `T=>AC_temperature(t)` | temperature sensor → AC entity | See [§1.1.2](#112-events-and-data). |
-| `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`, `S=>AC_settings(s)`, `S=>AC_temperature(t)`, `S=>AC_capabilities`, `S=>AC_action(a)` | source → AC entity | See [§1.1.2](#112-events-and-data). Each one comes from one source. |
+| `H=>AC_humidity(h)` | humidity sensor → AC entity | See [§1.1.2](#112-events-and-data). |
+| `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`, `S=>AC_settings(s)`, `S=>AC_temperature(t)`, `S=>AC_humidity(h)`, `S=>AC_capabilities`, `S=>AC_action(a)` | source → AC entity | See [§1.1.2](#112-events-and-data). Each one comes from one source. |
 | `AC=>S_request(r)`, `AC=>S_settings(s)` | AC entity → source | See [§1.1.2](#112-events-and-data). Sent when the queues are empty ([ENT-SEND-3](#ent-send-3)). |
 | `AC=>M_up(p)`, `AC=>M_down(p)` | AC entity → monitoring | See [§1.1.2](#112-events-and-data). Sent when the queues are empty ([MON-SEND-1](#mon-send-1)). |
 | `AC=>XS_set_value(v)` | AC entity → external sensor entity | See [§1.1.2](#112-events-and-data). Sent at once ([ENT-EXT-1](#ent-ext-1)). |
@@ -1365,8 +1413,8 @@ Between the functions of the entity (abbreviations: [§1.1.2](#112-events-and-da
 | `ACstm=>ACmom_left` | state management → mode management | The mode of the entity is no longer `heat_cool` (another mode, or `off`): the phase is forgotten ([ENT-PHASE-1](#ent-phase-1)). `WAITING(heat_cool)` and `NO_SOURCE` keep it. |
 
 Data read ([§1.1.2](#112-events-and-data)): from a source, `state@S`, `capabilities@S`,
-`temperature@S`, `action@S`, `settings@S`; from the temperature sensor,
-`temperature@T`; from an external sensor entity, `attributes@XS`. The
+`temperature@S`, `humidity@S`, `action@S`, `settings@S`; from the
+temperature sensor, `temperature@T`; from the humidity sensor, `humidity@H`; from an external sensor entity, `attributes@XS`. The
 guards and activities that name the state of a
 source (`OFF`, `ON(x)`, `UNUSABLE`, `UNDISCOVERED`, available) read it in
 `state@S`.
@@ -2040,6 +2088,8 @@ a mode, or later):
     ([ENT-TGT-4](#ent-tgt-4));
   - the options of a mode changed: the fan/swing memory is checked
     ([ENT-FANV-3](#ent-fanv-3));
+  - the humidity capabilities of a source changed: the target humidity
+    is brought back in line ([ENT-HUM-12](#ent-hum-12));
   - the settings expected from the active source (`expected(S)`,
     [ENT-SEND-1](#ent-send-1)) are computed again with the new capabilities: the
     temperature targets its mode now sends ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)), as in [ENT-TGT-8](#ent-tgt-8)
@@ -2166,8 +2216,8 @@ number of sources ([ENT-FEAT-4](#ent-feat-4)).
     what the modes show (table above): a mode not discovered yet counts
     with its provisional capabilities ([ENT-FEAT-5](#ent-feat-5)), and a mode whose source changes case
     (`low_high_seen` set, [ENT-FEAT-2](#ent-feat-2)) is judged again ([ENT-CAP-7](#ent-cap-7));
-  - the other features of the sources (presets, humidity) are not
-    exposed.
+  - it declares `TARGET_HUMIDITY` as [ENT-HUM-5](#ent-hum-5) says;
+  - the presets of the sources are not exposed.
 - **ENT-FEAT-4**<a id="ent-feat-4"></a> A mono-source mode uses the temperature targets of its
   source, whatever the mode (`heat` and `cool` included): T with a
   single temperature target, low and high with low/high.
@@ -2362,7 +2412,7 @@ remembered for each mode are in [§1.3.5.4](#1354-fan-and-swing-values).
 #### 1.3.5 Settings management
 
 - **ENT-SET-1**<a id="ent-set-1"></a> `U=>AC_set_settings(s)`: the entity keeps the temperature
-  targets ([ENT-TGT-7](#ent-tgt-7)) and remembers the fan/swing values of the current
+  targets ([ENT-TGT-7](#ent-tgt-7)) and the target humidity ([ENT-HUM-9](#ent-hum-9)) and remembers the fan/swing values of the current
   mode ([ENT-FANV-4](#ent-fanv-4)); in `OFF`, the temperature targets ([ENT-TGT-7](#ent-tgt-7)), and
   fan/swing only when shown ([ENT-FAN-3](#ent-fan-3), [ENT-FANV-9](#ent-fanv-9)). The fan/swing values asked are checked first ([ENT-FAN-4](#ent-fan-4)).
   - In `ON(m)`, they are sent to the active source (`AC=>S_settings(s)`).
@@ -2375,6 +2425,7 @@ remembered for each mode are in [§1.3.5.4](#1354-fan-and-swing-values).
   source while the entity is `OFF`), they are ignored: neither adopted,
   nor written in `expected(S)` or `sent(S)` ([ENT-SEND-2](#ent-send-2)).
 - Temperature targets: [§1.3.5.3](#1353-temperature-targets). Fan and swing values: [§1.3.5.4](#1354-fan-and-swing-values).
+  Humidity: [§1.3.5.5](#1355-humidity).
 
 ##### 1.3.5.1 Reference temperature
 
@@ -2861,6 +2912,111 @@ the entity remembers, shows and sends for `fan_mode`, `swing_mode` and
   With a single configured mode, it is remembered for that mode, and sent
   when it starts.
 
+##### 1.3.5.5 Humidity
+
+The entity shows a current humidity, and keeps one target humidity for
+all its modes. Unlike the temperature, nothing depends on the mode, and
+there is no offset and no external sensor.
+
+**Reference humidity**
+
+- **ENT-HUM-1**<a id="ent-hum-1"></a> With `humidity_sensor` ([§3.1.8](#318-humidity)), the reference
+  humidity is its value (`humidity@H`). A value that is not a valid
+  number, or whose unit is not `%` ([CFG-HUM-1](#cfg-hum-1)), is no value.
+- **ENT-HUM-2**<a id="ent-hum-2"></a> Without `humidity_sensor`, or while it has no valid value,
+  the reference humidity follows `humidity_reference` ([§3.1.8](#318-humidity)):
+  - `mean`: the mean of the readings of the source entities. Each source
+    entity counts once, even when it serves several modes. A source
+    counts when it shows a current humidity (`humidity@S`), whatever its
+    state, `OFF` included, and whatever the current mode;
+  - a mode: the current humidity of the source entity of that mode.
+
+  > **Why:** the current humidity does not depend on the mode. What
+  > matters is that the reading is valid.
+
+- **ENT-HUM-3**<a id="ent-hum-3"></a> No reading (no source counted, or the chosen source shows
+  no current humidity): there is no reference humidity (`None`). A
+  chosen source without reading does not fall back to the mean.
+- **ENT-HUM-4**<a id="ent-hum-4"></a> The entity shows the reference humidity as its
+  `current_humidity`, in every sub-state of `OPER`. It is computed again
+  on every event that can change it, as in [ENT-REF-7](#ent-ref-7): `H=>AC_humidity`,
+  `S=>AC_humidity`, entry of `OPER`, a source that becomes available or
+  `UNUSABLE`.
+
+**Feature, range and step**
+
+- **ENT-HUM-5**<a id="ent-hum-5"></a> The entity declares `TARGET_HUMIDITY` when at least one
+  source declares it ([SRC-DATA-14](#src-data-14)). It does not change with the current mode.
+- **ENT-HUM-6**<a id="ent-hum-6"></a> The range of the target humidity goes from the lowest
+  `min_humidity` to the highest `max_humidity` of the sources that
+  declare `TARGET_HUMIDITY`. The options `min_humidity` and
+  `max_humidity` ([§3.1.8](#318-humidity)) can only narrow it. It does not change with
+  the current mode, nor in `OFF`.
+
+  > **Why:** the target is the same for all modes: the user can set it
+  > over the whole range, whatever the current mode.
+
+- **ENT-HUM-7**<a id="ent-hum-7"></a> The step of the target humidity is the largest value that
+  divides exactly the step of every source that declares
+  `TARGET_HUMIDITY`. A source without step counts as 1 %. It does not
+  change with the current mode.
+
+**Target humidity**
+
+- **ENT-HUM-8**<a id="ent-hum-8"></a> The target humidity belongs to the entity, not to the
+  sources. It is kept when the mode changes, in `OFF`, in `WAITING(m)`,
+  in a mode whose source does not declare `TARGET_HUMIDITY`, and across
+  restarts ([§1.3.6](#136-stored-data)). It is always on the step of the entity. Set by
+  the user or taken as a first value, it is within the range. Taken from
+  a source, it is kept as it is, even outside the range ([ENT-HUM-11](#ent-hum-11)).
+- **ENT-HUM-9**<a id="ent-hum-9"></a> Set by the user (`set_humidity`): accepted in every state
+  of `OPER` while the entity declares `TARGET_HUMIDITY`, refused with an
+  error otherwise. A value outside the range shown is refused with an
+  error. Another value is rounded to the step of the entity, and kept.
+- **ENT-HUM-10**<a id="ent-hum-10"></a> Sent: the active source gets the target humidity when it
+  declares `TARGET_HUMIDITY`, as the temperature targets
+  ([ENT-SET-1](#ent-set-1), [ENT-TGT-8](#ent-tgt-8)). In a bi-source `heat_cool`, it is the source
+  of the current phase. At each change of mode or phase, the new active
+  source gets it. In `OFF`, nothing is sent.
+  - The value sent is brought into the range of that source, then
+    rounded to its step, toward the inside of its range.
+  - The value kept by the entity does not change: a value is not lost
+    because one source cannot reach it.
+- **ENT-HUM-11**<a id="ent-hum-11"></a> Takeover: a target humidity changed on the active source
+  ([SRC-SET-11](#src-set-11)) becomes the target humidity of the entity. The source
+  wins. It is rounded to the step of the entity, and kept as it is, even
+  outside the range and the limits, until the capabilities change
+  ([ENT-HUM-12](#ent-hum-12)). It is not sent back. From another source, or while the
+  entity is `OFF`, it is ignored ([ENT-SET-2](#ent-set-2)).
+- **ENT-HUM-12**<a id="ent-hum-12"></a> On a change of the humidity capabilities ([ENT-CAP-7](#ent-cap-7)),
+  and when the entity leaves `INIT`, the target humidity is rounded to
+  the step of the entity, then brought into the range: a takeover does
+  not survive a change of the capabilities. The value expected by the
+  active source is computed again, and sent if it differs
+  ([ENT-SEND-3](#ent-send-3)). A source that starts to declare `TARGET_HUMIDITY`
+  gets it.
+- **ENT-HUM-13**<a id="ent-hum-13"></a> First value: when no target humidity is stored, it is
+  taken when the entity enters `OPER`, or later, when the entity starts
+  to declare `TARGET_HUMIDITY`.
+  - It is the target humidity (`humidity`) shown by the first source
+    that shows one, the sources taken in mode order of the first mode
+    each one serves ([§0](#0-glossary)).
+  - Else, it is the middle of the range.
+  - It is rounded to the step of the entity, to the nearest value (down
+    when it is exactly between two), and kept within the range.
+  - A target humidity restored is kept as it is ([ENT-HUM-12](#ent-hum-12)).
+
+  > **Why:** the entity starts from what the device already does, and
+  > sends it nothing new at the first start.
+
+- **ENT-HUM-14**<a id="ent-hum-14"></a> Shown: while the entity declares `TARGET_HUMIDITY`, it
+  shows the target humidity (`humidity`) as kept, whatever its state and
+  its mode, `OFF` included; and its range and step (`min_humidity`,
+  `max_humidity`, `target_humidity_step`).
+
+  > **Why:** there is one value for all modes. The humidity control stays
+  > usable, and does not change from one mode to another.
+
 #### 1.3.6 Stored data
 
 Stored data of the entity, saved across restarts (`save`, at each
@@ -2872,6 +3028,7 @@ change, [END-1](#end-1)):
 | Last used mode | The mode of the last `ON(m)`. | [ENT-STATE-2](#ent-state-2) |
 | Phase | The current phase of a bi-source `heat_cool`, only while the stored mode is `heat_cool`. | [ENT-PHASE-1](#ent-phase-1) |
 | Temperature targets | low, high and T, as kept. | [ENT-TGT-1](#ent-tgt-1), [ENT-TGT-2](#ent-tgt-2) |
+| Target humidity | As kept. | [ENT-HUM-8](#ent-hum-8) |
 | Fan/swing memory | The remembered values of each memory (of a mode, of `sync_modes`, of `bi_source_sync`), for the configured modes only. | [ENT-FANV-1](#ent-fanv-1), [ENT-FANV-2](#ent-fanv-2) |
 
 - **ENT-DATA-1**<a id="ent-data-1"></a> At `HA=>AC_start`, the stored data is read and restored.
@@ -2885,10 +3042,11 @@ change, [END-1](#end-1)):
     phase source runs its phase;
   - a temperature target missing → taken from the sources when the
     entity enters `OPER` ([ENT-TGT-10](#ent-tgt-10)); the targets restored are kept;
+  - no target humidity → taken as a first value ([ENT-HUM-13](#ent-hum-13));
   - no remembered value in a memory → empty memory ([ENT-FANV-5](#ent-fanv-5)); the
     memory of a mode no longer configured is dropped ([ENT-FANV-1](#ent-fanv-1)).
 - **ENT-DATA-2**<a id="ent-data-2"></a> A stored value that is not valid (corrupted, or not of
-  its type: a temperature target that is not a number, a fan/swing value
+  its type: a temperature target or a target humidity that is not a number, a fan/swing value
   that is not text) is dropped, and handled as missing ([ENT-DATA-1](#ent-data-1)); the
   other stored data is restored. The stored data of the entity and that
   of its sources are independent: a loss on one side changes nothing on
@@ -2932,6 +3090,9 @@ Standard attributes of a Home Assistant `climate` entity:
 | `temperature`, `target_temp_low`, `target_temp_high` | The temperature targets shown by the current mode. | [§1.3.4.3](#1343-temperature-targets-used-by-each-mode), [ENT-TGT-11](#ent-tgt-11) |
 | `min_temp`, `max_temp` | The range shown. | [ENT-RANGE-2](#ent-range-2) |
 | `target_temp_step` | The step of the entity. | [ENT-STEP-1](#ent-step-1) |
+| `current_humidity` | The reference humidity; absent when there is none. | [ENT-HUM-4](#ent-hum-4) |
+| `humidity` | The target humidity, while the entity declares `TARGET_HUMIDITY`. | [ENT-HUM-14](#ent-hum-14) |
+| `min_humidity`, `max_humidity`, `target_humidity_step` | The range and the step of the target humidity, while the entity declares `TARGET_HUMIDITY`. | [ENT-HUM-6](#ent-hum-6), [ENT-HUM-7](#ent-hum-7) |
 | `fan_mode(s)`, `swing_mode(s)`, `swing_horizontal_mode(s)` | The fan and swing options and values. | [§1.3.4.6](#1346-fan-and-swing), [§1.3.5.4](#1354-fan-and-swing-values) |
 
 Extra attributes:
@@ -3207,6 +3368,32 @@ Every configurable duration is in seconds, and named `<what>_timer`
   ([ENT-FAN-8](#ent-fan-8)): without one, it has no effect. A phase source that does
   not have a setting is reported as in [CFG-FAN-1](#cfg-fan-1) ([ENT-FAN-8](#ent-fan-8)).
 
+#### 3.1.8 Humidity
+
+| Option | Required | Type | Default | Effect |
+|---|---|---|---|---|
+| `humidity_sensor` | no | `sensor.*`, a humidity ([CFG-HUM-1](#cfg-hum-1)) | none | Reference humidity while it has a valid value (`humidity@H`, [ENT-HUM-1](#ent-hum-1)). |
+| `humidity_reference` | no | `mean`, or a mode ([CFG-HUM-2](#cfg-hum-2)) | `mean` | Without valid sensor value: the mean of the sources, or the source of that mode ([ENT-HUM-2](#ent-hum-2)). |
+| `min_humidity` | no | %, 0 to 100 | none | Lowest target humidity: narrows the range of the sources ([ENT-HUM-6](#ent-hum-6)). |
+| `max_humidity` | no | %, 0 to 100 | none | Highest target humidity: narrows the range of the sources ([ENT-HUM-6](#ent-hum-6)). |
+
+- **CFG-HUM-1**<a id="cfg-hum-1"></a> `humidity_sensor` gives a humidity: its unit is `%`. A
+  sensor that shows another unit when the configuration is checked (a
+  temperature sensor chosen by mistake) is refused. A sensor without
+  unit is accepted. While running, a value with another unit is not
+  valid ([ENT-HUM-1](#ent-hum-1)).
+- **CFG-HUM-2**<a id="cfg-hum-2"></a> `humidity_reference` names a mode with its own source
+  entity (`<mode>_entity`). A mode without one is refused: a mode not
+  configured, or a bi-source `heat_cool`, which has two. A source entity
+  that has no humidity is accepted: the reference humidity is then
+  `None` ([ENT-HUM-3](#ent-hum-3)).
+
+  > **Why:** choosing a mode is easier than choosing an entity among
+  > many. The mean of several sources is `mean`.
+
+- **CFG-HUM-3**<a id="cfg-hum-3"></a> When both are set, `max_humidity` must be above
+  `min_humidity`: a configuration that breaks it is refused.
+
 ### 3.2 YAML
 
 The entries can also be declared in `configuration.yaml`:
@@ -3268,7 +3455,11 @@ adaptative_climate:
     ([CFG-SENS-4](#cfg-sens-4)) or with another entry ([CFG-SENS-5](#cfg-sens-5));
   - `request_retry_timer` is lower than `request_confirmation_timer`
     ([CFG-TIMER-1](#cfg-timer-1));
-  - `max_temp` is less than `min_gap` above `min_temp` ([CFG-LIM-1](#cfg-lim-1)).
+  - `max_temp` is less than `min_gap` above `min_temp` ([CFG-LIM-1](#cfg-lim-1));
+  - `humidity_sensor` shows a unit that is not `%` ([CFG-HUM-1](#cfg-hum-1));
+  - `humidity_reference` names a mode without its own source entity
+    ([CFG-HUM-2](#cfg-hum-2));
+  - `max_humidity` is not above `min_humidity` ([CFG-HUM-3](#cfg-hum-3)).
 
   A refused configuration is not applied: the UI shows the error; an
   invalid YAML entry is an error, not imported, and an imported entry of
@@ -3347,7 +3538,7 @@ has to do when one turns on:
 | Source unusable (per source, [MON-SRC-1](#mon-src-1)) | entity: state, phase | the entity waits for that source, `UNUSABLE` (`WAITING(m)`; in `ON(heat_cool)` bi-source: `WAITING_PHASE(p)`, the source of the current phase), for `monitoring_delay_timer` ([§3.1.5](#315-monitoring)) | the source is available again, or the entity no longer waits for it (another mode or phase, `OFF`, `NO_SOURCE`) |
 | Source not discovered (per source, [MON-SRC-5](#mon-src-5)) | source: its state | the source is `UNDISCOVERED` for `monitoring_delay_timer` ([§3.1.5](#315-monitoring)), whatever the stored mode | the source is discovered ([SRC-STATE-8](#src-state-8)) |
 | Source out of sync (per source, [MON-SRC-3](#mon-src-3)) | source: mode request confirmation ([SRC-REQ-9](#src-req-9)) | timeout of a mode request confirmation: the source entity does not show the state asked after `request_confirmation_timer` ([SRC-REQ-5](#src-req-5)) | the source entity shows the state asked; or the retries stop: new request, `SE=>S_unavailable` / `SE=>S_unknown` / `Sdsm=>Sx_served_mode_lost`, change of the source entity during the retry wait ([SRC-REQ-7](#src-req-7)) |
-| Setting not applied (per source and setting, [MON-SRC-4](#mon-src-4)) | source: setting request management ([SRC-SET-9](#src-set-9)) | the source entity in `ON(m)` shows another setting (temperature target, fan, swing) than the one sent, outside the settle time and the mode request confirmation, for `monitoring_delay_timer` ([§3.1.5](#315-monitoring), 900 s by default, 30 s at least) | the source entity shows the setting sent, or the source leaves `ACTIVE` ([SRC-SET-9](#src-set-9)) |
+| Setting not applied (per source and setting, [MON-SRC-4](#mon-src-4)) | source: setting request management ([SRC-SET-9](#src-set-9)) | the source entity in `ON(m)` shows another setting (temperature target, target humidity, fan, swing) than the one sent, outside the settle time and the mode request confirmation, for `monitoring_delay_timer` ([§3.1.5](#315-monitoring), 900 s by default, 30 s at least) | the source entity shows the setting sent, or the source leaves `ACTIVE` ([SRC-SET-9](#src-set-9)) |
 
 - **MON-SRC-1**<a id="mon-src-1"></a> Source unusable: reported after `monitoring_delay_timer`
   while the entity waits for an `UNUSABLE` source (`WAITING(m)`, [§1.3.2.5](#1325-waitingm-state)).
@@ -3392,7 +3583,7 @@ has to do when one turns on:
     `Sdsm=>Sx_served_mode_lost`, or a change
     of the source entity during the retry wait (followed as a takeover).
 - **MON-SRC-4**<a id="mon-src-4"></a> Setting not applied: the source entity shows another
-  setting (temperature target, fan, swing) than the one sent to it
+  setting (temperature target, target humidity, fan, swing) than the one sent to it
   ([§1.2.5](#125-setting-request-management), compared as in [SRC-SET-4](#src-set-4)), and it is not a takeover. Reported after `monitoring_delay_timer`
   (30 s at least: a device may take that long to show it). It ends when
   the source entity shows the setting sent, or when the source leaves
@@ -3566,6 +3757,9 @@ sequenceDiagram
   request management takes over, with `SETTLE`.
 - **Messages 12 and 13.** `SETTLE` lasts the whole settle timer
   ([SRC-SET-14](#src-set-14)), even when the source entity shows the settings sent.
+- **Target humidity.** When the source declares `TARGET_HUMIDITY`, the
+  target humidity takes the same path as T: in `AC=>S_settings`, then
+  `S=>SE_set_humidity` ([ENT-HUM-10](#ent-hum-10)).
 
 ### 5.2 Takeover on the device
 
