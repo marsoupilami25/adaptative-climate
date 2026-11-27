@@ -2978,7 +2978,10 @@ The card that shows an AC entity has its own spec:
 
 The configuration of an entry is set in the UI (config flow, options
 flow) or in the YAML (§3.2). Each option is named in the tables of §3.1,
-each constraint is a rule, and the checks are gathered in §3.3.
+each constraint is a rule, and the checks are gathered in §3.3. The
+*Required* column tells whether an option must be set: only `name` is,
+and at least one `<mode>_entity` (CFG-MODE-4); an option not set takes
+its default.
 
 What the configuration changes elsewhere:
 
@@ -2999,9 +3002,9 @@ What the configuration changes elsewhere:
 
 #### 3.1.1 General
 
-| Option | Type | Default | Effect |
-|---|---|---|---|
-| `name` | string, unique | — | Title of the entry, and name of the AC entity (the monitoring sensors are named after it, §2.1). In YAML, it identifies the entry (CFG-YAML-2). |
+| Option | Required | Type | Default | Effect |
+|---|---|---|---|---|
+| `name` | yes | string, unique | — | Title of the entry, and name of the AC entity (the monitoring sensors are named after it, §2.1). In YAML, it identifies the entry (CFG-YAML-2). |
 
 - **CFG-NAME-1** `name` is unique among all the entries of the
   integration, created from the UI or from the YAML alike, ignoring case
@@ -3018,14 +3021,14 @@ What the configuration changes elsewhere:
 
 #### 3.1.2 Modes
 
-| Option | Type | Default | Effect |
-|---|---|---|---|
-| `heat_entity` | `climate.*` | none | Source entity of the `heat` mode. |
-| `cool_entity` | `climate.*` | none | Source entity of the `cool` mode. |
-| `heat_cool_entity` | `climate.*` | none | Source entity of the `heat_cool` mode (mono-source). |
-| `auto_entity` | `climate.*` | none | Source entity of the `auto` mode. |
-| `dry_entity` | `climate.*` | none | Source entity of the `dry` mode. |
-| `fan_only_entity` | `climate.*` | none | Source entity of the `fan_only` mode. |
+| Option | Required | Type | Default | Effect |
+|---|---|---|---|---|
+| `heat_entity` | one at least (CFG-MODE-4) | `climate.*` | none | Source entity of the `heat` mode. |
+| `cool_entity` | one at least (CFG-MODE-4) | `climate.*` | none | Source entity of the `cool` mode. |
+| `heat_cool_entity` | one at least (CFG-MODE-4) | `climate.*` | none | Source entity of the `heat_cool` mode (mono-source). |
+| `auto_entity` | one at least (CFG-MODE-4) | `climate.*` | none | Source entity of the `auto` mode. |
+| `dry_entity` | one at least (CFG-MODE-4) | `climate.*` | none | Source entity of the `dry` mode. |
+| `fan_only_entity` | one at least (CFG-MODE-4) | `climate.*` | none | Source entity of the `fan_only` mode. |
 
 - **CFG-MODE-1** Each mode has at most one source entity of its own
   (`<mode>_entity`). A source entity can serve several modes, in one
@@ -3060,22 +3063,22 @@ What the configuration changes elsewhere:
 The temperature sensor, the offsets and the external sensors of the
 sources, and the hysteresis of the phase switch.
 
-| Option | Type | Default | Effect |
-|---|---|---|---|
-| `temperature_sensor` | `sensor.*`, a temperature (CFG-SENS-6) | none | Reference temperature: read by the entity (`temperature@T`, §1.1.2), its changes sent as `T=>AC_temperature`, converted to the unit of Home Assistant. Without it, the readings of the sources are used (§1.3.5.1). |
-| `heat_offset` | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `heat` mode (CFG-SENS-1). |
-| `cool_offset` | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `cool` mode (CFG-SENS-1). |
-| `heat_cool_offset` | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `heat_cool` mode (CFG-SENS-1; no effect when bi-source, CFG-SENS-3). |
-| `auto_offset` | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `auto` mode (CFG-SENS-1). |
-| `dry_offset` | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `dry` mode (CFG-SENS-1). |
-| `fan_only_offset` | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `fan_only` mode (CFG-SENS-1). |
-| `heat_external_sensor` | `number.*` / `input_number.*` | none | External temperature input of the source of the `heat` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
-| `cool_external_sensor` | `number.*` / `input_number.*` | none | External temperature input of the source of the `cool` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
-| `heat_cool_external_sensor` | `number.*` / `input_number.*` | none | External temperature input of the source of the `heat_cool` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). No effect when bi-source (CFG-SENS-3). |
-| `auto_external_sensor` | `number.*` / `input_number.*` | none | External temperature input of the source of the `auto` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
-| `dry_external_sensor` | `number.*` / `input_number.*` | none | External temperature input of the source of the `dry` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
-| `fan_only_external_sensor` | `number.*` / `input_number.*` | none | External temperature input of the source of the `fan_only` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
-| `phase_hysteresis` | temperature gap, ≥ 0 | 1 °C (2 °F) | Bi-source mode: margin beyond a temperature target before the phase switches (ENT-WANT-3), to avoid short cycles. 0: switch as soon as the temperature target is passed. |
+| Option | Required | Type | Default | Effect |
+|---|---|---|---|---|
+| `temperature_sensor` | no | `sensor.*`, a temperature (CFG-SENS-6) | none | Reference temperature: read by the entity (`temperature@T`, §1.1.2), its changes sent as `T=>AC_temperature`, converted to the unit of Home Assistant. Without it, the readings of the sources are used (§1.3.5.1). |
+| `heat_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `heat` mode (CFG-SENS-1). |
+| `cool_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `cool` mode (CFG-SENS-1). |
+| `heat_cool_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `heat_cool` mode (CFG-SENS-1; no effect when bi-source, CFG-SENS-3). |
+| `auto_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `auto` mode (CFG-SENS-1). |
+| `dry_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `dry` mode (CFG-SENS-1). |
+| `fan_only_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `fan_only` mode (CFG-SENS-1). |
+| `heat_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `heat` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
+| `cool_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `cool` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
+| `heat_cool_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `heat_cool` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). No effect when bi-source (CFG-SENS-3). |
+| `auto_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `auto` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
+| `dry_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `dry` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
+| `fan_only_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `fan_only` mode (§1.3.5.2). Needs `temperature_sensor` (CFG-SENS-2). |
+| `phase_hysteresis` | no | temperature gap, ≥ 0 | 1 °C (2 °F) | Bi-source mode: margin beyond a temperature target before the phase switches (ENT-WANT-3), to avoid short cycles. 0: switch as soon as the temperature target is passed. |
 
 - **CFG-SENS-1** Offset (`<mode>_offset`): how much warmer than the
   reference temperature the source of that mode reads (negative:
@@ -3144,13 +3147,13 @@ sources, and the hysteresis of the phase switch.
 Every configurable duration is in seconds, and named `<what>_timer`
 (the one of the monitoring, `monitoring_delay_timer`, is in §3.1.5).
 
-| Option | Type / range | Default | Effect |
-|---|---|---|---|
-| `removal_confirmation_timer` | seconds, ≥ 0 | 60 | How long a capability no longer shown by a source entity stays stored before it is removed (SRC-DATA-10). 0: removed at once. |
-| `request_confirmation_timer` | seconds, > 0 | 30 | How long a source waits for its source entity to show the state asked before the monitoring reports it out of sync (§1.2.4). |
-| `settle_timer` | seconds, > 0 | 12 | After the source entity enters a mode asked, how long the settings it shows are ignored (§1.2.5). 12 s by default: integrations that poll their device usually refresh right after a command, then at most every 10 s (Home Assistant debounce of refresh requests); a value reported late by the device arrives within that time, plus a margin. |
-| `external_sensor_resend_timer` | seconds, > 0 | 900 | How often the value of the temperature sensor is written again to the external sensors, even unchanged (ENT-EXT-4). 15 min by default: a margin for devices that need an update at least every 30 min, without loading battery devices. |
-| `request_retry_timer` | seconds, ≥ `request_confirmation_timer` | 300 | How long a source waits, after a mode request confirmation timed out, before sending the state asked again (§1.2.4). |
+| Option | Required | Type / range | Default | Effect |
+|---|---|---|---|---|
+| `removal_confirmation_timer` | no | seconds, ≥ 0 | 60 | How long a capability no longer shown by a source entity stays stored before it is removed (SRC-DATA-10). 0: removed at once. |
+| `request_confirmation_timer` | no | seconds, > 0 | 30 | How long a source waits for its source entity to show the state asked before the monitoring reports it out of sync (§1.2.4). |
+| `settle_timer` | no | seconds, > 0 | 12 | After the source entity enters a mode asked, how long the settings it shows are ignored (§1.2.5). 12 s by default: integrations that poll their device usually refresh right after a command, then at most every 10 s (Home Assistant debounce of refresh requests); a value reported late by the device arrives within that time, plus a margin. |
+| `external_sensor_resend_timer` | no | seconds, > 0 | 900 | How often the value of the temperature sensor is written again to the external sensors, even unchanged (ENT-EXT-4). 15 min by default: a margin for devices that need an update at least every 30 min, without loading battery devices. |
+| `request_retry_timer` | no | seconds, ≥ `request_confirmation_timer` | 300 | How long a source waits, after a mode request confirmation timed out, before sending the state asked again (§1.2.4). |
 
 - **CFG-TIMER-1** `request_retry_timer` must be greater than or equal to
   `request_confirmation_timer`: a configuration that breaks it is refused.
@@ -3169,18 +3172,18 @@ Every configurable duration is in seconds, and named `<what>_timer`
 
 #### 3.1.5 Monitoring
 
-| Option | Type / range | Default | Effect |
-|---|---|---|---|
-| `monitoring_gap` | temperature gap, > 0 | 2 °C (4 °F) | Largest gap between two temperature readings before it is a problem (MON-TEMP-1). |
-| `monitoring_delay_timer` | seconds, ≥ 0 | 900 | How long a problem lasts before the monitoring reports it (MON-SRC-1, MON-SRC-4, MON-SRC-5, MON-TEMP-1, MON-TEMP-4; 30 s at least for a setting not applied). 0: at once. |
+| Option | Required | Type / range | Default | Effect |
+|---|---|---|---|---|
+| `monitoring_gap` | no | temperature gap, > 0 | 2 °C (4 °F) | Largest gap between two temperature readings before it is a problem (MON-TEMP-1). |
+| `monitoring_delay_timer` | no | seconds, ≥ 0 | 900 | How long a problem lasts before the monitoring reports it (MON-SRC-1, MON-SRC-4, MON-SRC-5, MON-TEMP-1, MON-TEMP-4; 30 s at least for a setting not applied). 0: at once. |
 
 #### 3.1.6 Temperature limits and gap
 
-| Option | Type | Default | Effect |
-|---|---|---|---|
-| `min_temp` | temperature | none | Lowest temperature of the entity: narrows the range of the sources (ENT-RANGE-3). |
-| `max_temp` | temperature | none | Highest temperature of the entity: narrows the range of the sources (ENT-RANGE-3). |
-| `min_gap` | temperature gap, ≥ 1 °C (2 °F) | 1 °C (2 °F) | Smallest gap between the low and high targets (ENT-TGT-5). |
+| Option | Required | Type | Default | Effect |
+|---|---|---|---|---|
+| `min_temp` | no | temperature | none | Lowest temperature of the entity: narrows the range of the sources (ENT-RANGE-3). |
+| `max_temp` | no | temperature | none | Highest temperature of the entity: narrows the range of the sources (ENT-RANGE-3). |
+| `min_gap` | no | temperature gap, ≥ 1 °C (2 °F) | 1 °C (2 °F) | Smallest gap between the low and high targets (ENT-TGT-5). |
 
 - **CFG-LIM-1** When both are set, `max_temp` must be at least `min_gap`
   above `min_temp`, so that the low and high targets can keep their gap
@@ -3190,10 +3193,10 @@ Every configurable duration is in seconds, and named `<what>_timer`
 
 #### 3.1.7 Fan and swing
 
-| Option | Type | Default | Effect |
-|---|---|---|---|
-| `sync_modes` | list of modes | empty | The modes listed share their fan and swing values: a fan speed chosen in one of them is used in the others (ENT-FAN-6, CFG-FAN-1). |
-| `bi_source_sync` | boolean | off | Bi-source `heat_cool` only: its two phases share their fan and swing values, for the options offered by both (ENT-FAN-8, CFG-FAN-2). |
+| Option | Required | Type | Default | Effect |
+|---|---|---|---|---|
+| `sync_modes` | no | list of modes | empty | The modes listed share their fan and swing values: a fan speed chosen in one of them is used in the others (ENT-FAN-6, CFG-FAN-1). |
+| `bi_source_sync` | no | boolean | off | Bi-source `heat_cool` only: its two phases share their fan and swing values, for the options offered by both (ENT-FAN-8, CFG-FAN-2). |
 
 - **CFG-FAN-1** `sync_modes`: a mode listed without a source entity is
   ignored. A synchronized mode whose source does not have a setting, and

@@ -203,32 +203,34 @@ removed from it is deleted, and they have no **Configure** in the UI.
 
 ### Options
 
-The same options in the UI and in YAML. Only the devices are required.
+The same options in the UI and in YAML. Required: `name`, and the device of
+one mode at least.
 
-| Option | Default | Description |
-|---|---|---|
-| `heat_entity`, `cool_entity`, `heat_cool_entity`, `auto_entity`, `dry_entity`, `fan_only_entity` | | Device of each mode, at least one. With heat and cool but no `heat_cool_entity`, heat/cool uses both devices. |
-| `temperature_sensor` | | Room temperature. Without it, the readings of the devices are used. |
-| `<mode>_offset` | 0 | How much warmer than the room the device of that mode reads (−10 to 10). |
-| `<mode>_external_sensor` | | `number` or `input_number` that receives the room temperature. Needs `temperature_sensor`. |
-| `phase_hysteresis` | 1 °C | Heat/cool on two devices: margin beyond a target before switching between heating and cooling. |
-| `min_temp`, `max_temp` | | Narrow the range of the devices. |
-| `min_gap` | 1 °C | Smallest gap between the low and high targets. |
-| `sync_modes` | | Modes that share their fan and swing settings. |
-| `bi_source_sync` | off | Heat/cool on two devices: both share their fan and swing settings. |
-| `monitoring_gap` | 2 °C | Largest temperature gap before it is a problem. |
-| `monitoring_delay_timer` | 900 s | How long a problem lasts before it is reported. |
+| Option | Required | Default | Description |
+|---|---|---|---|
+| `name` | yes | | Name of the thermostat, unique among them. In YAML, it identifies the thermostat. |
+| `heat_entity`, `cool_entity`, `heat_cool_entity`, `auto_entity`, `dry_entity`, `fan_only_entity` | one at least | | Device of each mode, at least one. With heat and cool but no `heat_cool_entity`, heat/cool uses both devices. |
+| `temperature_sensor` | no | | Room temperature. Without it, the readings of the devices are used. |
+| `<mode>_offset` | no | 0 | How much warmer than the room the device of that mode reads (−10 to 10). |
+| `<mode>_external_sensor` | no | | `number` or `input_number` that receives the room temperature. Needs `temperature_sensor`. |
+| `phase_hysteresis` | no | 1 °C | Heat/cool on two devices: margin beyond a target before switching between heating and cooling. |
+| `min_temp`, `max_temp` | no | | Narrow the range of the devices, never widen it. Not set: the range of the device of each mode is used. |
+| `min_gap` | no | 1 °C | Smallest gap between the low and high targets. |
+| `sync_modes` | no | | Modes that share their fan and swing settings. |
+| `bi_source_sync` | no | off | Heat/cool on two devices: both share their fan and swing settings. |
+| `monitoring_gap` | no | 2 °C | Largest temperature gap before it is a problem. |
+| `monitoring_delay_timer` | no | 900 s | How long a problem lasts before it is reported. |
 
 <details>
 <summary>⏱️ Advanced timers</summary>
 
-| Option | Default | Description |
-|---|---|---|
-| `settle_timer` | 12 s | After a device enters a mode, how long the values it shows are ignored. |
-| `request_confirmation_timer` | 30 s | How long a device has to show the state asked. |
-| `request_retry_timer` | 300 s | When the state asked is sent again. |
-| `removal_confirmation_timer` | 60 s | How long a capability no longer shown by a device is kept. |
-| `external_sensor_resend_timer` | 900 s | How often the room temperature is written again to the external sensors. |
+| Option | Required | Default | Description |
+|---|---|---|---|
+| `settle_timer` | no | 12 s | After a device enters a mode, how long the values it shows are ignored. |
+| `request_confirmation_timer` | no | 30 s | How long a device has to show the state asked. |
+| `request_retry_timer` | no | 300 s | When the state asked is sent again. |
+| `removal_confirmation_timer` | no | 60 s | How long a capability no longer shown by a device is kept. |
+| `external_sensor_resend_timer` | no | 900 s | How often the room temperature is written again to the external sensors. |
 
 </details>
 
@@ -287,20 +289,20 @@ features:
 
 ### Options
 
-| Option | Default | Description |
-|---|---|---|
-| `entity` | required | The Adaptative Climate thermostat, `climate.<name>`. |
-| `name` | the name of the thermostat | The title. |
-| `show_current_as_primary` | `false` | The current temperature in large, the target under it. |
-| `monitoring` | `always` | What the header shows of the two problem sensors: `always` (one indicator per sensor, green or red), `compact` (one dot for both), `errors` (only the sensors with a problem), `hidden`. |
-| `features` | none | The rows under the dial, in their order. |
+| Option | Required | Default | Description |
+|---|---|---|---|
+| `entity` | yes | | The Adaptative Climate thermostat, `climate.<name>`. |
+| `name` | no | the name of the thermostat | The title. |
+| `show_current_as_primary` | no | `false` | The current temperature in large, the target under it. |
+| `monitoring` | no | `always` | What the header shows of the two problem sensors: `always` (one indicator per sensor, green or red), `compact` (one dot for both), `errors` (only the sensors with a problem), `hidden`. |
+| `features` | no | none | The rows under the dial, in their order. |
 
 The options of the rows:
 
-| Row | Option | Default | Description |
-|---|---|---|---|
-| `ac-hvac-modes` | `hvac_modes` | every mode of the thermostat, in its order | The modes shown, in this order. |
-| `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`, `ac-swing-horizontal-modes` | `style` | `dropdown` | `dropdown`: a list that opens. `icons`: a bar with one button per value. |
+| Row | Option | Required | Default | Description |
+|---|---|---|---|---|
+| `ac-hvac-modes` | `hvac_modes` | no | every mode of the thermostat, in its order | The modes shown, in this order. |
+| `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`, `ac-swing-horizontal-modes` | `style` | no | `dropdown` | `dropdown`: a list that opens. `icons`: a bar with one button per value. |
 
 All the details: [card specification](documents/CARD_SPEC.md).
 

@@ -409,14 +409,14 @@ The AC entity `unavailable`, with a sources problem:
   | `monitoring` | no | `always` | What the header shows of the monitoring: `always`, `compact`, `errors` or `hidden` ([§6](#6-monitoring)). |
   | `features` | no | none | The features, in their order. |
 
-- **CARD-CONF-2**<a id="card-conf-2"></a> A feature is given by its `type`,
-  with these options:
+- **CARD-CONF-2**<a id="card-conf-2"></a> A feature is given by its `type`
+  (required), with these options:
 
-  | `type` | Option | Default | Meaning |
-  |---|---|---|---|
-  | `ac-device` | | | The device line ([§4](#4-device-line)). |
-  | `ac-hvac-modes` | `hvac_modes` | all, in the order of the AC entity | The modes shown, in their order ([§5.1](#51-mode-bar)). |
-  | `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`, `ac-swing-horizontal-modes` | `style` | `dropdown` | `dropdown` or `icons` ([§5.2](#52-lists)). |
+  | `type` | Option | Required | Default | Meaning |
+  |---|---|---|---|---|
+  | `ac-device` | | | | The device line ([§4](#4-device-line)). |
+  | `ac-hvac-modes` | `hvac_modes` | no | all, in the order of the AC entity | The modes shown, in their order ([§5.1](#51-mode-bar)). |
+  | `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`, `ac-swing-horizontal-modes` | `style` | no | `dropdown` | `dropdown` or `icons` ([§5.2](#52-lists)). |
 
 - **CARD-CONF-3**<a id="card-conf-3"></a> The card is listed in "Add card".
   It starts with the first AC entity found, and no feature, as the thermostat
