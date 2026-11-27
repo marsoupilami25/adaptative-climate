@@ -401,8 +401,8 @@ drawn. Neither kind is a dependency between modules ([§3](#3-components)).
   gets the event before `Smrc`, so it reads the state of `Smrc` as it was
   when the event arrived ([EXEC-1](SPEC.md#exec-1)).
 - The source keeps the last snapshot of its source entity given by the
-  adapter (state and attributes). `settings@S`, `temperature@S` and
-  `action@S` are read from it; `Sdsm` reads it on each change
+  adapter (state and attributes). `settings@S`, `temperature@S`,
+  `humidity@S` and `action@S` are read from it; `Sdsm` reads it on each change
   ([SRC-DATA-6](SPEC.md#src-data-6)).
 - `Sdsm` also keeps the provisional capabilities ([SRC-DATA-13](SPEC.md#src-data-13)) read from
   that snapshot, and the held ones of a mode just discovered (with a
@@ -412,6 +412,13 @@ drawn. Neither kind is a dependency between modules ([§3](#3-components)).
   what to send ([ENT-CAP-5](SPEC.md#ent-cap-5)).
 - The removal confirmations ([SRC-DATA-10](SPEC.md#src-data-10)) are timers of `Sdsm`, one per
   value or item no longer shown.
+- `Sdsm` stores the humidity capabilities once per source, beside the
+  mode capabilities, and reads them on every change, whatever the mode
+  ([SRC-DATA-14](SPEC.md#src-data-14)). Their removal confirmations are not
+  cancelled when the source entity leaves its mode.
+- The target humidity is one more setting of `Ssrm`, handled as the
+  others: kept, sent, compared ([SRC-SET-4](SPEC.md#src-set-4)) and followed. Only
+  `core/model/values.py` knows how it is compared.
 - The problem hook judges source not discovered (from `Sstm`), out of
   sync (from `Smrc`, [SRC-REQ-9](SPEC.md#src-req-9)) and setting not applied (from `Ssrm`,
   [SRC-SET-9](SPEC.md#src-set-9)).
@@ -420,7 +427,7 @@ drawn. Neither kind is a dependency between modules ([§3](#3-components)).
 
 ```mermaid
 flowchart LR
-    EXT["external queue<br/>HA=>AC_*, U=>AC_*, T=>AC_*,<br/>S=>AC_*, XS=>AC_*, timer"]
+    EXT["external queue<br/>HA=>AC_*, U=>AC_*, T=>AC_*, H=>AC_*,<br/>S=>AC_*, XS=>AC_*, timer"]
     subgraph ACE["AC entity"]
         STM["ACstm<br/>state"]
         MOM["ACmom<br/>mode, phase"]
@@ -451,9 +458,21 @@ flowchart LR
   `AC=>S_settings` ([ENT-SEND-3](SPEC.md#ent-send-3)), and nothing to an `UNDISCOVERED` source.
 - The writes to the external sensor entities are the one exception: sent
   at once, not by the hook ([ENT-EXT-1](SPEC.md#ent-ext-1)).
-- `ACsem` gathers four parts, each in its own module of `core/entity`: reference
+- `ACsem` gathers five parts, each in its own module of `core/entity`: reference
   temperature, external sensors, temperature targets, fan/swing values and
-  memories ([§1.3.5.1](SPEC.md#1351-reference-temperature) to [§1.3.5.4](SPEC.md#1354-fan-and-swing-values) of the spec).
+  memories, humidity ([§1.3.5.1](SPEC.md#1351-reference-temperature) to [§1.3.5.5](SPEC.md#1355-humidity) of the spec).
+- **ARCH-16**<a id="arch-16"></a> The humidity is split as the temperature is.
+  `ACcam` computes the feature `TARGET_HUMIDITY`, the range and the step of
+  the target humidity ([ENT-HUM-5](SPEC.md#ent-hum-5) to [ENT-HUM-7](SPEC.md#ent-hum-7)), with the other capabilities
+  of the entity. The humidity part of `ACsem` (`humidity.py`) holds the
+  reference humidity and the target humidity ([ENT-HUM-1](SPEC.md#ent-hum-1) to [ENT-HUM-4](SPEC.md#ent-hum-4),
+  [ENT-HUM-8](SPEC.md#ent-hum-8) to [ENT-HUM-14](SPEC.md#ent-hum-14)). It puts the target humidity in the settings
+  of the active source (`expected(S)`), so the sending is the one of the
+  other settings ([ENT-SEND-3](SPEC.md#ent-send-3)).
+
+  > **Why:** one place builds what the entity offers, one place what it
+  > keeps. A change of the humidity capabilities reaches `ACsem` through
+  > `ACcam=>ACsem_capabilities_changed`, as for the temperature.
 - The problem hook judges source unusable ([MON-SRC-1](SPEC.md#mon-src-1), from the stored
   mode, the state and the phase) and the temperature problems ([MON-TEMP-5](SPEC.md#mon-temp-5),
   from `temperature@T` and `temperature@S`).
@@ -565,6 +584,7 @@ The core declares the ports (`core/model/ports.py`); the component
 |---|---|---|---|
 | Source entity | source | `S=>SE_set_hvac_mode`, `S=>SE_set_*` (launched, not awaited, [ARCH-4](#arch-4)); reads the snapshot at start ([SRC-DATA-4](SPEC.md#src-data-4)). | `source_entity.py`: also turns state changes into `SE=>S_off`, `SE=>S_on(m)`, `SE=>S_unavailable`, `SE=>S_unknown`, `SE=>S_attributes` with the snapshot, and call errors into `SE=>S_call_failed(c)`. |
 | Temperature sensor | entity | `temperature@T`: value converted to the unit of Home Assistant, `None` when not valid ([CFG-SENS-6](SPEC.md#cfg-sens-6)). | `sensors.py`: also turns changes into `T=>AC_temperature(t)`. |
+| Humidity sensor | entity | `humidity@H`: value in %, `None` when not valid ([CFG-HUM-1](SPEC.md#cfg-hum-1)). | `sensors.py`: also turns changes into `H=>AC_humidity(h)`. |
 | External sensor | entity | `attributes@XS`; `AC=>XS_set_value(v)`. | `sensors.py`: also gives `XS=>AC_usable`, `XS=>AC_call_failed`. |
 | Timers | every actor | start, restart, cancel a named timer. | `timers.py`: Home Assistant scheduled callbacks, each end a stimulus; all cancelled at unload ([ARCH-7](#arch-7)). |
 | Store | every actor | restore at start; mark changed. | `store.py` ([§7](#7-persistence)). |
@@ -584,8 +604,8 @@ for the entity and one per source entity configured.
 
 | Part | Content | Spec |
 |---|---|---|
-| Entity | mode, last used mode, phase, temperature targets, fan/swing memory; plus the configuration fingerprint, an internal value ([§8](#8-entry-lifecycle)) | [§1.3.6](SPEC.md#136-stored-data) |
-| Source (one per source entity) | state, `hvac_modes`, mode capabilities and `low_high_seen` per mode, kept settings | [§1.2.2.1](SPEC.md#1221-stored-data) |
+| Entity | mode, last used mode, phase, temperature targets, target humidity, fan/swing memory; plus the configuration fingerprint, an internal value ([§8](#8-entry-lifecycle)) | [§1.3.6](SPEC.md#136-stored-data) |
+| Source (one per source entity) | state, `hvac_modes`, mode capabilities and `low_high_seen` per mode, humidity capabilities, kept settings | [§1.2.2.1](SPEC.md#1221-stored-data) |
 
 - **Restore** (`HA=>AC_start`, `HA=>S_start`): each part, and each value in
   it, is validated alone; a missing or invalid value is handled as the
@@ -614,7 +634,7 @@ stateDiagram-v2
 - **Setup**: the configuration is read and turned into the model
   ([ARCH-10](#arch-10)); the store is loaded; the runtime, the actors and the adapters
   are built; the host subscribes to the source entities, the temperature
-  sensor and the external sensor entities; then the start stimulus runs
+  sensor, the humidity sensor and the external sensor entities; then the start stimulus runs
   (`HA=>AC_start`, `HA=>S_start`, `HA=>M_start`, [EXEC-4](SPEC.md#exec-4)). The views are
   added to Home Assistant before the start stimulus, so that the first
   state is written at its end. An imported entry whose YAML entry is
@@ -659,7 +679,7 @@ The package `config` ([§3](#3-components)), plus the configuration model of `co
   for the UI and the YAML alike ([CFG-YAML-5](SPEC.md#cfg-yaml-5)), and gives the errors of
   [CFG-CHECK-1](SPEC.md#cfg-check-1). It reads Home Assistant for what depends on it: the
   `hvac_modes` shown by the source entities ([CFG-MODE-5](SPEC.md#cfg-mode-5)), the unit of the
-  temperature sensor ([CFG-SENS-6](SPEC.md#cfg-sens-6)), the AC entities ([CFG-MODE-2](SPEC.md#cfg-mode-2)), the other
+  temperature sensor ([CFG-SENS-6](SPEC.md#cfg-sens-6)) and of the humidity sensor ([CFG-HUM-1](SPEC.md#cfg-hum-1)), the AC entities ([CFG-MODE-2](SPEC.md#cfg-mode-2)), the other
   entries ([CFG-NAME-1](SPEC.md#cfg-name-1), [CFG-SENS-5](SPEC.md#cfg-sens-5)). At a start with an unchanged
   configuration, nothing is refused ([CFG-MODE-5](SPEC.md#cfg-mode-5), [CFG-CHECK-1](SPEC.md#cfg-check-1)).
 - **Config flow and options flow** (`config/flows/`): the UI; the options
@@ -679,7 +699,9 @@ The package `config` ([§3](#3-components)), plus the configuration model of `co
   `heat_cool` is bi-source ([CFG-MODE-3](SPEC.md#cfg-mode-3)), one source per source entity
   with its served modes, offset and external sensor ([CFG-SENS-3](SPEC.md#cfg-sens-3),
   [CFG-SENS-4](SPEC.md#cfg-sens-4)), the external sensor entities kept once ([ENT-EXT-1](SPEC.md#ent-ext-1)), the
-  timers and limits.
+  timers and limits. For the humidity: the humidity sensor, the limits,
+  and the reference, `mean` or the source of the mode chosen, resolved
+  once ([CFG-HUM-2](SPEC.md#cfg-hum-2)).
 
 ## 10. Home Assistant integration points
 
@@ -693,9 +715,9 @@ register themselves.
 | Setup, unload, removal of a config entry | `__init__.py` | `ha/entry` | [§1.1.4](SPEC.md#114-end-of-an-entry) |
 | YAML (`adaptative_climate:` in `configuration.yaml`) | `__init__.py` | `config/yaml_import` | [§3.2](SPEC.md#32-yaml) |
 | Config flow, options flow | `config_flow.py` | `config/flows` | [§3](SPEC.md#3-configuration) |
-| `climate.<name>`: state, attributes, features, `available` false in `INIT` and `NO_SOURCE`; `set_hvac_mode`, `turn_on`, `turn_off`, `set_temperature`, `set_fan_mode`, `set_swing_mode`, `set_swing_horizontal_mode` | `climate.py` | `ha/views` | [§1.3.2](SPEC.md#132-state-management), [§1.3.4](SPEC.md#134-capabilities-management), [§2.1](SPEC.md#21-entities-created), [§2.2](SPEC.md#22-attributes-of-the-ac-entity), [ENT-HA-1](SPEC.md#ent-ha-1) |
+| `climate.<name>`: state, attributes, features, `available` false in `INIT` and `NO_SOURCE`; `set_hvac_mode`, `turn_on`, `turn_off`, `set_temperature`, `set_humidity`, `set_fan_mode`, `set_swing_mode`, `set_swing_horizontal_mode` | `climate.py` | `ha/views` | [§1.3.2](SPEC.md#132-state-management), [§1.3.4](SPEC.md#134-capabilities-management), [§2.1](SPEC.md#21-entities-created), [§2.2](SPEC.md#22-attributes-of-the-ac-entity), [ENT-HA-1](SPEC.md#ent-ha-1) |
 | `binary_sensor.<name>_monitoring_sources`, `..._monitoring_temperatures`: device class problem, never `unavailable` while loaded, attributes `problems`, `max_gap` | `binary_sensor.py` | `ha/views` | [§4.1](SPEC.md#41-monitoring-sensors), [MON-SENS-4](SPEC.md#mon-sens-4) |
-| State changes of the source entities, the temperature sensor, the external sensor entities | callbacks registered at setup | `ha/entry`, `ha/adapters` | [§1.1.2](SPEC.md#112-events-and-data), [§1.1.3](SPEC.md#113-execution-model) |
+| State changes of the source entities, the temperature sensor, the humidity sensor, the external sensor entities | callbacks registered at setup | `ha/entry`, `ha/adapters` | [§1.1.2](SPEC.md#112-events-and-data), [§1.1.3](SPEC.md#113-execution-model) |
 | Scheduled callbacks (timers), tasks of the outgoing calls | callbacks and tasks | `ha/adapters`, `ha/entry` | [ARCH-4](#arch-4), [ARCH-7](#arch-7) |
 | Storage | `Store` | `ha/adapters` | [§1.2.2.1](SPEC.md#1221-stored-data), [§1.3.6](SPEC.md#136-stored-data) |
 | Repairs issues | Repairs API | `ha/adapters` | [ENT-HVAC-5](SPEC.md#ent-hvac-5), [ENT-FAN-7](SPEC.md#ent-fan-7), [ENT-FAN-8](SPEC.md#ent-fan-8) |
@@ -745,11 +767,12 @@ custom_components/adaptative_climate/
       state.py               ACstm: AC.apply, AC.follow (spec §1.3.2)
       mode.py                ACmom: mono/bi-source, phase, AC.wanted (spec §1.3.3)
       capabilities.py        ACcam (spec §1.3.4)
-      settings.py            ACsem: entry point of the four parts below (spec §1.3.5)
+      settings.py            ACsem: entry point of the five parts below (spec §1.3.5)
       reference.py           reference temperature (spec §1.3.5.1)
       external_sensors.py    external sensors (spec §1.3.5.2)
       targets.py             temperature targets (spec §1.3.5.3)
       fan_swing.py           fan/swing values and memories (spec §1.3.5.4)
+      humidity.py            reference humidity, target humidity (spec §1.3.5.5, ARCH-16)
       sending.py             expected / sent (ENT-SEND)
       stored.py              stored data of the entity (spec §1.3.6),
                              fingerprint check at start (§8)
@@ -767,7 +790,7 @@ custom_components/adaptative_climate/
       monitoring_sensors.py  the two monitoring binary sensors (spec §4.1)
     adapters/
       source_entity.py       source entity port
-      sensors.py             temperature sensor and external sensor ports
+      sensors.py             temperature sensor, humidity sensor and external sensor ports
       timers.py              timer and clock ports (ARCH-7)
       store.py               store port (§7)
       repairs.py             Repairs port
@@ -814,6 +837,7 @@ custom_components/adaptative_climate/
 | [§1.3.5.2](SPEC.md#1352-external-sensors) External sensors (ENT-EXT) | `core/entity`, `ha/adapters` | `external_sensors.py`; `sensors.py` |
 | [§1.3.5.3](SPEC.md#1353-temperature-targets) Temperature targets (ENT-TGT) | `core/entity` | `targets.py` |
 | [§1.3.5.4](SPEC.md#1354-fan-and-swing-values) Fan and swing values (ENT-FANV) | `core/entity` | `fan_swing.py` |
+| [§1.3.5.5](SPEC.md#1355-humidity) Humidity (ENT-HUM) | `core/entity`, `ha/adapters` | `humidity.py`, `capabilities.py` ([ARCH-16](#arch-16)); `sensors.py` |
 | [§1.3.6](SPEC.md#136-stored-data) Stored data (ENT-DATA) | `core/entity`, `ha/adapters` | `stored.py`; `store.py` |
 | [§2](SPEC.md#2-entities-and-attributes) Entities and attributes (ENT-HA) | `ha/views` | `climate_view.py`, `monitoring_sensors.py` |
 | [§2.4](SPEC.md#24-dashboard-card) Dashboard card (ENT-CARD) | `ha/frontend` | `card.py` |

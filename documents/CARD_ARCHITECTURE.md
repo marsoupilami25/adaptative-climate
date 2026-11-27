@@ -141,6 +141,8 @@ leading `src/`. It has 30 files, about 3,900 lines, listed in
 | `ha-big-number` | The large number in the center. |
 | `state-control-circular-slider-style` | The styles of the dial. |
 | `ha-control-select` | The bar of buttons, for the mode bar and the lists in `icons` style. |
+| `ha-control-slider` | The horizontal slider of the target humidity, `slider` style. |
+| `ha-control-number-buttons` | The value with − and +, of the target humidity, `buttons` style. |
 | `common/…`, `data/climate`, `data/feature/climate_entity_feature`, `data/translation`, `resources/…`, `util/…` | What these elements import. |
 
 **Mechanical changes**, made by the update script on every copy:
@@ -148,7 +150,8 @@ leading `src/`. It has 30 files, about 3,900 lines, listed in
 - the prefix on each copied element, in its opening and closing tags (the
   script stops if a tag is left without it): `ac-ha-state-control-climate-temperature`,
   `ac-ha-control-circular-slider`, `ac-ha-big-number`,
-  `ac-ha-control-select`;
+  `ac-ha-control-select`, `ac-ha-control-slider`,
+  `ac-ha-control-number-buttons`;
 - the imports of the elements used as is are removed.
 
 Patches, in the order they apply:
@@ -161,6 +164,7 @@ Patches, in the order they apply:
 | `emphasis-slider` | `ha-control-circular-slider` | A property `emphasis` (`low`, `high`). The handle it names is inverted: its center in its color, its ring white. | [CARD-PHASE-1](CARD_SPEC.md#card-phase-1) |
 | `control-select-dimmed` | `ha-control-select` | An option can be `dimmed`: greyed out, still pressable. | [CARD-MODE-4](CARD_SPEC.md#card-mode-4) |
 | `primary-state-text` | `state-control-circular-slider-style` | The state shown without a target is smaller, centered, inside the circle. | [CARD-DIAL-2](CARD_SPEC.md#card-dial-2) |
+| `current-humidity` | `ha-state-control-climate-temperature`, `state-control-circular-slider-style` | A line under the secondary line: a drop icon and `current_humidity`, when the entity has one. | [CARD-DIAL-3](CARD_SPEC.md#card-dial-3) |
 
 **Shims** (written by us, never overwritten by the update script):
 
@@ -187,6 +191,7 @@ All in `src/ac/`.
 | Device line | `ac-device-feature` | Mode icon, device name, status icon, its text on hover and press. | [§4](CARD_SPEC.md#4-device-line) |
 | Mode bar | `ac-hvac-modes-feature` | On `ac-ha-control-select`. Tooltips, greyed modes. | [§5.1](CARD_SPEC.md#51-mode-bar) |
 | Lists | `ac-list-feature` | Preset, fan, swing, horizontal swing. `dropdown` or `icons` style. | [§5.2](CARD_SPEC.md#52-lists) |
+| Target humidity | `ac-humidity-feature` | On `ac-ha-control-slider` or `ac-ha-control-number-buttons`, set as the feature `target-humidity` of Home Assistant sets them ([CARD-ARCH-17](#card-arch-17)). Calls `climate.set_humidity`. | [§5.3](CARD_SPEC.md#53-target-humidity) |
 | Dropdown | `ac-dropdown` | Our own list: button, menu, keyboard, `listbox` / `option` roles. | [CARD-LIST-2, 3](CARD_SPEC.md#52-lists) |
 | Editor | `adaptative-climate-card-editor` | `ha-form` for the options. Its own list of features: add, remove, up, down, options. | [CARD-CONF-4, 5](CARD_SPEC.md#8-configuration) |
 | Texts | `localize.ts`, `translations/en.json`, `fr.json` | The texts of the card. The other texts come from the frontend. | [§9](CARD_SPEC.md#9-languages) |
@@ -240,6 +245,18 @@ Decisions on the components:
   > `ResizeController` stops observing when the card leaves the page, and
   > observes again when it comes back.
 
+- **CARD-ARCH-17**<a id="card-arch-17"></a> The target humidity is our own
+  feature, not a copy of `hui-target-humidity-card-feature`. It copies the
+  way that feature uses the two controls: their properties, the step and
+  range of the entity, the value sent after a short pause
+  ([CARD-HUM-2](CARD_SPEC.md#card-hum-2)). It shows no text label.
+
+  > **Why:** the feature of Home Assistant 2026.6 does not accept a
+  > `climate` entity. It is also a `hui-card-feature`, which does not fit
+  > in `ac-features`. The two controls are copied, not used as is: they
+  > changed between the minimum frontend and the source tag
+  > ([CARD-ARCH-4](#card-arch-4)).
+
 ## 6. Layout of the features
 
 The card measures itself, as the thermostat card does for its dial.
@@ -249,7 +266,8 @@ The card measures itself, as the thermostat card does for its dial.
   (`layout` not `grid`), or `grid_options.rows` is `auto`.
 - **CARD-ARCH-11**<a id="card-arch-11"></a> Otherwise, the card has **room in
   height** when its measured height holds the dial and every list on its own
-  row.
+  row. Here and below, a "list" is any feature of a group, the target
+  humidity included ([CARD-LOOK-4](CARD_SPEC.md#card-look-4)).
 - **CARD-ARCH-12**<a id="card-arch-12"></a> The grid size the card asks for
   (`getGridOptions`) counts the lists packed two per row.
 
@@ -318,11 +336,12 @@ It fails on anything missing.
 | Spec | Components |
 |---|---|
 | [§1 General](CARD_SPEC.md#1-general) | Card |
-| [§2 Layout and look](CARD_SPEC.md#2-layout-and-look) | Card, Features, the copy, Editor (UIX: [CARD-ARCH-15](#card-arch-15); Expander Card: [CARD-ARCH-16](#card-arch-16)) |
+| [§2 Layout and look](CARD_SPEC.md#2-layout-and-look) | Card, Features, the copy (current humidity: patch `current-humidity`), Editor (UIX: [CARD-ARCH-15](#card-arch-15); Expander Card: [CARD-ARCH-16](#card-arch-16)) |
 | [§3 Phase](CARD_SPEC.md#3-phase) | Card (phase), patches `emphasis-*` |
 | [§4 Device line](CARD_SPEC.md#4-device-line) | Device line |
 | [§5.1 Mode bar](CARD_SPEC.md#51-mode-bar) | Mode bar, `ac-ha-control-select` |
 | [§5.2 Lists](CARD_SPEC.md#52-lists) | Lists, Dropdown, `ac-ha-control-select` |
+| [§5.3 Target humidity](CARD_SPEC.md#53-target-humidity) | Target humidity, `ac-ha-control-slider`, `ac-ha-control-number-buttons` |
 | [§6 Monitoring](CARD_SPEC.md#6-monitoring) | Monitoring |
 | [§7 Missing data](CARD_SPEC.md#7-missing-data) | Card, Features |
 | [§8 Configuration](CARD_SPEC.md#8-configuration) | Card, Editor |
