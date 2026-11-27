@@ -221,7 +221,7 @@ Decisions on the components:
   - an editor that keeps those keys ([CARD-CONF-5](CARD_SPEC.md#card-conf-5)).
 
   The elements inside the card do not have the names of the thermostat card:
-  the copy is prefixed `ac-` (§4), and the features are our own. The README
+  the copy is prefixed `ac-` ([§4](#4-copied-code)), and the features are our own. The README
   gives their path for UIX.
 
   > **Why:** in a dashboard, UIX reads the configuration of `hui-card`, which
@@ -318,7 +318,7 @@ It fails on anything missing.
 | Spec | Components |
 |---|---|
 | [§1 General](CARD_SPEC.md#1-general) | Card |
-| [§2 Layout and look](CARD_SPEC.md#2-layout-and-look) | Card, Features, the copy, Editor (UIX: CARD-ARCH-15; Expander Card: CARD-ARCH-16) |
+| [§2 Layout and look](CARD_SPEC.md#2-layout-and-look) | Card, Features, the copy, Editor (UIX: [CARD-ARCH-15](#card-arch-15); Expander Card: [CARD-ARCH-16](#card-arch-16)) |
 | [§3 Phase](CARD_SPEC.md#3-phase) | Card (phase), patches `emphasis-*` |
 | [§4 Device line](CARD_SPEC.md#4-device-line) | Device line |
 | [§5.1 Mode bar](CARD_SPEC.md#51-mode-bar) | Mode bar, `ac-ha-control-select` |

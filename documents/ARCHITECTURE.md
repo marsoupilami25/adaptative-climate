@@ -12,8 +12,8 @@ fixed.
 
 Conventions:
 
-- The terms of this document are defined in §0, before their first use;
-  the other words have the meaning of the glossary of the spec (§0 of
+- The terms of this document are defined in [§0](#0-terms), before their first use;
+  the other words have the meaning of the glossary of the spec ([§0](SPEC.md#0-glossary) of
   `SPEC.md`). Events and data are named as in the spec (`S=>AC_on(m)`,
   `state@S`).
 - `§` alone points to this document. "§... of the spec" (or "spec §..."
@@ -45,37 +45,37 @@ Conventions:
 ## 0. Terms
 
 Each term is used with this meaning only. The first group comes from the
-spec (its glossary, §0 of the spec); the second is proper to this
+spec (its glossary, [§0](SPEC.md#0-glossary) of the spec); the second is proper to this
 document.
 
 **Execution (from the spec)**
 
 | Term | Meaning | More |
 |---|---|---|
-| **Event** | A message `X=>Y_name` sent by `X` to `Y`, which triggers something in `Y`. Always asynchronous: the sender never waits (EVT-1). The end of a timer is an event too. | §1.1.2 of the spec, §5 |
-| **Data** | A value `name@X` that `X` makes readable (`state@S`). Read when needed: reading sends no event (EVT-3). | ARCH-6 |
-| **Actor** | What handles its own events, one step at a time, with its own queues: the AC entity, each source, the monitoring (EXEC-1). | §4 |
-| **Function** | A part of an actor, with its own state machine: `Sdsm`, `Sstm`, `Smrc`, `Ssrm` in a source; `ACstm`, `ACmom`, `ACcam`, `ACsem` in the entity. The monitoring has none. | §4 |
-| **State machine** | States and transitions, as drawn in the spec (`event [guard] / activity`): one per function; in the monitoring, one per problem. | §4 |
-| **Queue** | First in, first out. Each actor has an **external queue** (events from outside it); the entity and each source also have an **internal queue** (events between their functions). | §4, §5 |
-| **Stimulus** | What comes from outside the entry: its start, its unload, a state change of an entity it watches, a service call on the AC entity, the end of a timer. Handled to the end before the next one (EXEC-3). | ARCH-3, §5 |
-| **Step** | One actor handles one event of its external queue, then empties its internal queue (EXEC-1). | §4.1, §5 |
+| **Event** | A message `X=>Y_name` sent by `X` to `Y`, which triggers something in `Y`. Always asynchronous: the sender never waits ([EVT-1](SPEC.md#evt-1)). The end of a timer is an event too. | [§1.1.2](SPEC.md#112-events-and-data) of the spec, [§5](#5-runtime-one-stimulus) |
+| **Data** | A value `name@X` that `X` makes readable (`state@S`). Read when needed: reading sends no event ([EVT-3](SPEC.md#evt-3)). | [ARCH-6](#arch-6) |
+| **Actor** | What handles its own events, one step at a time, with its own queues: the AC entity, each source, the monitoring ([EXEC-1](SPEC.md#exec-1)). | [§4](#4-inside-the-actors) |
+| **Function** | A part of an actor, with its own state machine: `Sdsm`, `Sstm`, `Smrc`, `Ssrm` in a source; `ACstm`, `ACmom`, `ACcam`, `ACsem` in the entity. The monitoring has none. | [§4](#4-inside-the-actors) |
+| **State machine** | States and transitions, as drawn in the spec (`event [guard] / activity`): one per function; in the monitoring, one per problem. | [§4](#4-inside-the-actors) |
+| **Queue** | First in, first out. Each actor has an **external queue** (events from outside it); the entity and each source also have an **internal queue** (events between their functions). | [§4](#4-inside-the-actors), [§5](#5-runtime-one-stimulus) |
+| **Stimulus** | What comes from outside the entry: its start, its unload, a state change of an entity it watches, a service call on the AC entity, the end of a timer. Handled to the end before the next one ([EXEC-3](SPEC.md#exec-3)). | [ARCH-3](#arch-3), [§5](#5-runtime-one-stimulus) |
+| **Step** | One actor handles one event of its external queue, then empties its internal queue ([EXEC-1](SPEC.md#exec-1)). | [§4.1](#41-source), [§5](#5-runtime-one-stimulus) |
 
 **Code (this document)**
 
 | Term | Meaning | More |
 |---|---|---|
-| **Core** | The code that carries out the actors of the spec, pure Python (package `core`). | ARCH-1, §3 |
-| **Runtime** | The part of the core that runs one entry: the stimulus queue, the queues of the actors, the steps. One per entry. | ARCH-3, §5 |
-| **Stimulus queue** | The queue of the stimuli of an entry, separate from the queues of the actors. | ARCH-3 |
-| **Hook** | What the runtime calls when both queues of an actor are empty, at the end of a step: the send of the entity, the problems told to the monitoring. | ARCH-5 |
-| **Port** | What the core needs from outside, said in its own words: "send `set_hvac_mode` to my source entity", "start a timer", "save my data". | ARCH-2, §6 |
-| **Adapter** | The implementation of a port with Home Assistant. | ARCH-2, §6 |
-| **Runtime host** | The Home Assistant side of a runtime: turns the callbacks of Home Assistant into stimuli, launches the outgoing calls, writes the views and the store. | §3 |
-| **View** | A Home Assistant entity of the integration (`climate`, monitoring binary sensors) that only shows the state of the core. | ARCH-8 |
-| **Package**, **component**, **module** | The three levels of the code: a directory under the integration, a directory of a package, a Python file of a component. | §3, §11 |
-| **Interface module** | A module at the root that Home Assistant requires there, with no logic: it calls a component. | §3, §11 |
-| **Dependency** | `A` imports `B` and uses what it defines. Not a call. | §3 |
+| **Core** | The code that carries out the actors of the spec, pure Python (package `core`). | [ARCH-1](#arch-1), [§3](#3-components) |
+| **Runtime** | The part of the core that runs one entry: the stimulus queue, the queues of the actors, the steps. One per entry. | [ARCH-3](#arch-3), [§5](#5-runtime-one-stimulus) |
+| **Stimulus queue** | The queue of the stimuli of an entry, separate from the queues of the actors. | [ARCH-3](#arch-3) |
+| **Hook** | What the runtime calls when both queues of an actor are empty, at the end of a step: the send of the entity, the problems told to the monitoring. | [ARCH-5](#arch-5) |
+| **Port** | What the core needs from outside, said in its own words: "send `set_hvac_mode` to my source entity", "start a timer", "save my data". | [ARCH-2](#arch-2), [§6](#6-ports-and-adapters) |
+| **Adapter** | The implementation of a port with Home Assistant. | [ARCH-2](#arch-2), [§6](#6-ports-and-adapters) |
+| **Runtime host** | The Home Assistant side of a runtime: turns the callbacks of Home Assistant into stimuli, launches the outgoing calls, writes the views and the store. | [§3](#3-components) |
+| **View** | A Home Assistant entity of the integration (`climate`, monitoring binary sensors) that only shows the state of the core. | [ARCH-8](#arch-8) |
+| **Package**, **component**, **module** | The three levels of the code: a directory under the integration, a directory of a package, a Python file of a component. | [§3](#3-components), [§11](#11-python-package-layout) |
+| **Interface module** | A module at the root that Home Assistant requires there, with no logic: it calls a component. | [§3](#3-components), [§11](#11-python-package-layout) |
+| **Dependency** | `A` imports `B` and uses what it defines. Not a call. | [§3](#3-components) |
 
 ## 1. System context
 
@@ -108,76 +108,76 @@ flowchart LR
 
 Each config entry is independent: its own runtime, actors, stored data and
 entities. Two entries that share a source entity each have their own
-source for it (§0 of the spec: a source is local to its entry); they only meet on the
-source entity itself, as the spec accepts (CFG-SENS-5).
+source for it ([§0](SPEC.md#0-glossary) of the spec: a source is local to its entry); they only meet on the
+source entity itself, as the spec accepts ([CFG-SENS-5](SPEC.md#cfg-sens-5)).
 
 ## 2. Principles
 
-- **ARCH-1 Pure synchronous core.** The actors of the spec (the AC
+- **ARCH-1**<a id="arch-1"></a> **Pure synchronous core.** The actors of the spec (the AC
   entity, the sources, the monitoring) and their functions are plain
   Python: no `homeassistant` import, no `await`, no I/O.
-  *Why:* a step runs with no wait (EXEC-1), and the state machines of the
+  *Why:* a step runs with no wait ([EXEC-1](SPEC.md#exec-1)), and the state machines of the
   spec can then be tested event by event, without Home Assistant.
-- **ARCH-2 Ports and adapters.** Everything outside the entry is reached
+- **ARCH-2**<a id="arch-2"></a> **Ports and adapters.** Everything outside the entry is reached
   through ports, implemented by adapters on the Home Assistant side:
   service calls, reads of other entities, state writes, storage, timers,
   Repairs, events, logs. The adapters turn what happens in Home Assistant
   into the events of the spec (`SE=>S_*`, `T=>AC_temperature`,
   `XS=>AC_*`, `U=>AC_*`, `HA=>X_start`, `HA=>X_unload`).
   *Why:* the core speaks only the language of the spec; Home Assistant
-  details (versions, units, service names) stay at the edge (ENT-HA-1).
-- **ARCH-3 One runtime per entry, one stimulus at a time.** The runtime of
+  details (versions, units, service names) stay at the edge ([ENT-HA-1](SPEC.md#ent-ha-1)).
+- **ARCH-3**<a id="arch-3"></a> **One runtime per entry, one stimulus at a time.** The runtime of
   an entry has two levels of queues:
   - the **stimulus queue**, first in, first out: every stimulus enters
     it. The host turns each Home Assistant callback (setup, unload, a
     state change of a watched entity, a service call on the AC entity,
     the end of a timer) into one stimulus and puts it there;
-  - the **queues of the actors**, external and internal (EXEC-1): they
+  - the **queues of the actors**, external and internal ([EXEC-1](SPEC.md#exec-1)): they
     hold only the events of the stimulus being handled, never those of
     the next one.
 
   The handling of a stimulus **begins** when the runtime takes it from
   the stimulus queue and puts its initial events in the external queues
-  of the actors (§5). It runs steps, and **ends** when every queue of
-  every actor is empty, end-of-step hooks included (ARCH-5). Only then
+  of the actors ([§5](#5-runtime-one-stimulus)). It runs steps, and **ends** when every queue of
+  every actor is empty, end-of-step hooks included ([ARCH-5](#arch-5)). Only then
   does the runtime take the next stimulus.
 
   The stimulus queue is most of the time empty: a handling is
-  synchronous (ARCH-1), so Home Assistant runs no other callback
+  synchronous ([ARCH-1](#arch-1)), so Home Assistant runs no other callback
   meanwhile, and the next stimulus arrives after the end. It fills only
   when Home Assistant calls back the entry synchronously during a
   handling (a state written by the entry).
 
   The start of the entry is one stimulus: `HA=>AC_start` is put before the
-  `HA=>S_start` of the sources and `HA=>M_start` (EXEC-4).
-  *Why:* EXEC-3 requires each stimulus to be handled to the end before
+  `HA=>S_start` of the sources and `HA=>M_start` ([EXEC-4](SPEC.md#exec-4)).
+  *Why:* [EXEC-3](SPEC.md#exec-3) requires each stimulus to be handled to the end before
   the next one; a queue of stimuli separate from the queues of the actors
   makes it hold even when Home Assistant calls back synchronously.
-- **ARCH-4 Outgoing calls are fire-and-forget.** The core does not wait
+- **ARCH-4**<a id="arch-4"></a> **Outgoing calls are fire-and-forget.** The core does not wait
   for a service call to a source entity (`S=>SE_*`) or to an external
   sensor entity (`AC=>XS_set_value`). It hands the call to the runtime
   host and goes on at once; the host launches it as an asynchronous Home
   Assistant task, in the order it was sent. The call itself runs
   asynchronously, after the end of the stimulus, since the stimulus never
-  yields (ARCH-1). Nothing comes back to the sender as a return value:
+  yields ([ARCH-1](#arch-1)). Nothing comes back to the sender as a return value:
   the error of the call comes back later as a new stimulus
   (`SE=>S_call_failed(c)`, `XS=>AC_call_failed`), and its effect as a
   state change of the entity called.
-  *Why:* a step never waits (EXEC-1), every event is asynchronous with
-  any answer as another event (EVT-1), and the result of a call is a new
-  stimulus (EXEC-3).
-- **ARCH-5 End-of-step hooks.** When the two queues of an actor are empty,
+  *Why:* a step never waits ([EXEC-1](SPEC.md#exec-1)), every event is asynchronous with
+  any answer as another event ([EVT-1](SPEC.md#evt-1)), and the result of a call is a new
+  stimulus ([EXEC-3](SPEC.md#exec-3)).
+- **ARCH-5**<a id="arch-5"></a> **End-of-step hooks.** When the two queues of an actor are empty,
   the runtime calls its hook: for the entity, the send of the difference
-  between `expected(S)` and `sent(S)` (ENT-SEND-3); for the entity and each
-  source, the diff of the problems told to the monitoring (MON-SEND-1).
+  between `expected(S)` and `sent(S)` ([ENT-SEND-3](SPEC.md#ent-send-3)); for the entity and each
+  source, the diff of the problems told to the monitoring ([MON-SEND-1](SPEC.md#mon-send-1)).
   *Why:* the spec decides there, and only the final value counts
-  (ENT-SEND-3).
-- **ARCH-6 Data are read-only queries.** `state@S`, `capabilities@S`,
+  ([ENT-SEND-3](SPEC.md#ent-send-3)).
+- **ARCH-6**<a id="arch-6"></a> **Data are read-only queries.** `state@S`, `capabilities@S`,
   `temperature@S`, `action@S`, `settings@S` are read-only accessors of the
   source; `temperature@T` and `attributes@XS` are read through a port.
   Reading changes nothing and sends nothing.
-  *Why:* EVT-3.
-- **ARCH-7 Timers: decided in the core, waited by Home Assistant.** A
+  *Why:* [EVT-3](SPEC.md#evt-3).
+- **ARCH-7**<a id="arch-7"></a> **Timers: decided in the core, waited by Home Assistant.** A
   timer of the spec has two sides:
   - **the decision**, in the core: the function that names the timer
     (`Smrc` for `Smrc_confirm_timeout`, `Sdsm` for
@@ -190,9 +190,9 @@ source entity itself, as the spec accepts (CFG-SENS-5).
 
   At the end, Home Assistant calls the adapter back, which puts the end
   of the timer (`Smrc_confirm_timeout` for the source `S`) in the
-  stimulus queue (ARCH-3): a stimulus like the others. Each start carries
+  stimulus queue ([ARCH-3](#arch-3)): a stimulus like the others. Each start carries
   a number; an end whose timer was cancelled or restarted since is
-  ignored. At unload, every timer is cancelled (END-1).
+  ignored. At unload, every timer is cancelled ([END-1](SPEC.md#end-1)).
 
   ```mermaid
   sequenceDiagram
@@ -209,33 +209,33 @@ source entity itself, as the spec accepts (CFG-SENS-5).
       R->>C: step of S, Smrc gets the event
   ```
 
-  *Why:* the core stays pure (ARCH-1) and testable with a fake clock,
-  with no real wait; the end of a timer is an event of its function (§1.2.1, §1.3.1,
-  §4.4 of the spec).
-- **ARCH-8 Home Assistant entities are views.** The `climate` entity and
+  *Why:* the core stays pure ([ARCH-1](#arch-1)) and testable with a fake clock,
+  with no real wait; the end of a timer is an event of its function ([§1.2.1](SPEC.md#121-events), [§1.3.1](SPEC.md#131-events),
+  [§4.4](SPEC.md#44-problem-lifecycle-logs-and-events) of the spec).
+- **ARCH-8**<a id="arch-8"></a> **Home Assistant entities are views.** The `climate` entity and
   the two monitoring binary sensors only show the state of the core and
   forward the user requests to the runtime. Their state is written once
   per stimulus, after it, when it changed, and after a user request whose
-  temperature targets were not kept as asked, even unchanged (ENT-TGT-7).
+  temperature targets were not kept as asked, even unchanged ([ENT-TGT-7](SPEC.md#ent-tgt-7)).
   *Why:* the behavior lives in one place; the card sees a consistent state
-  (ENT-CAP-7: "the entity writes its state in Home Assistant").
-- **ARCH-9 Stored data saved per stimulus.** Each actor marks its stored
+  ([ENT-CAP-7](SPEC.md#ent-cap-7): "the entity writes its state in Home Assistant").
+- **ARCH-9**<a id="arch-9"></a> **Stored data saved per stimulus.** Each actor marks its stored
   data changed (`save` in the spec); the runtime writes them after the
   stimulus. The data of the entity and of each source are validated and
   restored independently.
-  *Why:* the stored data are saved at each change (END-1); a loss on one
-  side changes nothing on the other (SRC-DATA-5, ENT-DATA-2).
-- **ARCH-10 The configuration is frozen per load.** The configuration is
+  *Why:* the stored data are saved at each change ([END-1](SPEC.md#end-1)); a loss on one
+  side changes nothing on the other ([SRC-DATA-5](SPEC.md#src-data-5), [ENT-DATA-2](SPEC.md#ent-data-2)).
+- **ARCH-10**<a id="arch-10"></a> **The configuration is frozen per load.** The configuration is
   read once when the entry is set up, checked, and turned into an
   immutable model given to the core (modes configured, mono-/bi-source,
   served modes and options per source entity). A change of configuration
   is a reload.
-  *Why:* ENT-TYPE-1, ENT-INIT-4.
-- **ARCH-11 Loop guard.** By the spec, the handling of a stimulus is
+  *Why:* [ENT-TYPE-1](SPEC.md#ent-type-1), [ENT-INIT-4](SPEC.md#ent-init-4).
+- **ARCH-11**<a id="arch-11"></a> **Loop guard.** By the spec, the handling of a stimulus is
   short and always ends: a source never answers a request of the entity
-  (SRC-STATE-3, SRC-SET-2), the entity does not send back what a source
-  reported (ENT-SEND-2), and the monitoring sends nothing (MON-ROLE-1).
-  The queues have no maximum size (bounds: §5). As a guard against a bug
+  ([SRC-STATE-3](SPEC.md#src-state-3), [SRC-SET-2](SPEC.md#src-set-2)), the entity does not send back what a source
+  reported ([ENT-SEND-2](SPEC.md#ent-send-2)), and the monitoring sends nothing ([MON-ROLE-1](SPEC.md#mon-role-1)).
+  The queues have no maximum size (bounds: [§5](#5-runtime-one-stimulus)). As a guard against a bug
   (two functions that keep triggering each other), the runtime counts the
   steps of each stimulus. Beyond a wide limit (1000 steps), it logs an
   error with the last events handled, drops the events left in the
@@ -249,7 +249,7 @@ source entity itself, as the spec accepts (CFG-SENS-5).
 ## 3. Components
 
 The code has three levels, the same in this document and in the tree of
-the code (§11):
+the code ([§11](#11-python-package-layout)):
 
 - a **package** is a directory under the integration: `core`, `ha`,
   `config`;
@@ -260,8 +260,8 @@ the code (§11):
 At the root of the integration, the **interface modules** are only the
 entry points Home Assistant requires at that place (`__init__.py`,
 `config_flow.py`, `climate.py`, `binary_sensor.py`). They hold no logic:
-each one imports a component and calls it (§11). How Home Assistant sees
-the integration through them: §10.
+each one imports a component and calls it ([§11](#11-python-package-layout)). How Home Assistant sees
+the integration through them: [§10](#10-home-assistant-integration-points).
 
 ```mermaid
 flowchart TB
@@ -311,23 +311,23 @@ arrow to a package stands for arrows to its components.
 
 | Package | Component | Role | Spec |
 |---|---|---|---|
-| `core` | `runtime` | Stimulus queue, frame of an actor (external and internal queues, steps, end-of-step hooks), start order, loop guard. | §1.1.3, ARCH-3, ARCH-5, ARCH-11 |
-| | `source` | The source actor: its four functions, its data `@S`, its problems. | §1.2 |
-| | `entity` | The AC entity actor: its four functions, `expected` / `sent`, its problems. | §1.3 |
-| | `monitoring` | The monitoring actor: one state machine per problem, the delays. | §4 |
-| | `model` | Events, values (modes and their order, settings, capabilities, comparison of values), configuration model, ports, problem types. | §0, §1.1.2, ARCH-2, ARCH-10 |
-| `ha` | `entry` | Lifecycle of an entry (setup, unload, reload, delete), and the runtime host: subscribes to the entities watched, turns callbacks into stimuli, launches the outgoing calls, writes the views and the store after each stimulus. | §1.1.4, ARCH-3, ARCH-4, ARCH-8, ARCH-9 |
-| | `views` | The `climate` entity and the two monitoring binary sensors, as views of the core. | §2, ARCH-8 |
-| | `adapters` | The ports of the core implemented with Home Assistant (§6). | ARCH-2 |
-| `config` | `options` | The options and their schema, the checks shared by the UI and the YAML, the builder of the configuration model. | §3.1, §3.3, ARCH-10 |
-| | `flows` | Config flow and options flow (UI). | §3, CFG-YAML-4 |
-| | `yaml_import` | Import and sync of the YAML entries. | §3.2 |
+| `core` | `runtime` | Stimulus queue, frame of an actor (external and internal queues, steps, end-of-step hooks), start order, loop guard. | [§1.1.3](SPEC.md#113-execution-model), [ARCH-3](#arch-3), [ARCH-5](#arch-5), [ARCH-11](#arch-11) |
+| | `source` | The source actor: its four functions, its data `@S`, its problems. | [§1.2](SPEC.md#12-source-behavior) |
+| | `entity` | The AC entity actor: its four functions, `expected` / `sent`, its problems. | [§1.3](SPEC.md#13-entity-behavior) |
+| | `monitoring` | The monitoring actor: one state machine per problem, the delays. | [§4](SPEC.md#4-monitoring) |
+| | `model` | Events, values (modes and their order, settings, capabilities, comparison of values), configuration model, ports, problem types. | [§0](SPEC.md#0-glossary), [§1.1.2](SPEC.md#112-events-and-data), [ARCH-2](#arch-2), [ARCH-10](#arch-10) |
+| `ha` | `entry` | Lifecycle of an entry (setup, unload, reload, delete), and the runtime host: subscribes to the entities watched, turns callbacks into stimuli, launches the outgoing calls, writes the views and the store after each stimulus. | [§1.1.4](SPEC.md#114-end-of-an-entry), [ARCH-3](#arch-3), [ARCH-4](#arch-4), [ARCH-8](#arch-8), [ARCH-9](#arch-9) |
+| | `views` | The `climate` entity and the two monitoring binary sensors, as views of the core. | [§2](SPEC.md#2-entities-and-attributes), [ARCH-8](#arch-8) |
+| | `adapters` | The ports of the core implemented with Home Assistant ([§6](#6-ports-and-adapters)). | [ARCH-2](#arch-2) |
+| `config` | `options` | The options and their schema, the checks shared by the UI and the YAML, the builder of the configuration model. | [§3.1](SPEC.md#31-configuration-parameters), [§3.3](SPEC.md#33-checks), [ARCH-10](#arch-10) |
+| | `flows` | Config flow and options flow (UI). | [§3](SPEC.md#3-configuration), [CFG-YAML-4](SPEC.md#cfg-yaml-4) |
+| | `yaml_import` | Import and sync of the YAML entries. | [§3.2](SPEC.md#32-yaml) |
 
 Dependency rules:
 
 - between packages: `ha` → `config` → `core`, and `ha` → `core`. The core
   imports nothing from the other packages, nor from `homeassistant`
-  (ARCH-1). The interface modules import only the components they call;
+  ([ARCH-1](#arch-1)). The interface modules import only the components they call;
 - inside `core`: every component uses `model`; `source`, `entity` and
   `monitoring` use the actor frame of `runtime`. The runtime knows actors
   only through that frame: the actors are built by `ha/entry` and given to
@@ -338,15 +338,15 @@ Dependency rules:
 
 ## 4. Inside the actors
 
-Terms used here (actor, function, state machine, queue, step): §0.
+Terms used here (actor, function, state machine, queue, step): [§0](#0-terms).
 
 The AC entity and each source have the same frame, given by the runtime:
 an external queue, an internal queue, their four functions, and an
-end-of-step hook (EXEC-1). A function handles the events its state
+end-of-step hook ([EXEC-1](SPEC.md#exec-1)). A function handles the events its state
 machine knows, ignores the others, and sends events to the other
 functions of its actor (internal queue) or to other actors (their
 external queue, through the runtime). The monitoring is the exception:
-an external queue only, no functions (§4.3).
+an external queue only, no functions ([§4.3](#43-monitoring)).
 
 ### 4.1 Source
 
@@ -373,12 +373,12 @@ flowchart LR
     D -.->|"read by the entity"| AC
 ```
 
-Arrows of §4.1 and §4.2: a **solid** arrow is a flow of events (who
+Arrows of [§4.1](#41-source) and [§4.2](#42-ac-entity): a **solid** arrow is a flow of events (who
 sends events to whom); a **dotted** arrow is a flow of data, read or
-written with no event (EVT-3). Only the data flows the text discusses are
-drawn. Neither kind is a dependency between modules (§3).
+written with no event ([EVT-3](SPEC.md#evt-3)). Only the data flows the text discusses are
+drawn. Neither kind is a dependency between modules ([§3](#3-components)).
 
-- A step of the source has two phases (EXEC-1):
+- A step of the source has two phases ([EXEC-1](SPEC.md#exec-1)):
   1. the external event is given to the four functions, `Sdsm` first,
      then `Sstm`, `Smrc` and `Ssrm`. The internal events they send
      (`Sdsm=>Sstm_*`, `Sstm=>Smrc_send`, `Sstm=>Ssrm_*`,
@@ -391,30 +391,30 @@ drawn. Neither kind is a dependency between modules (§3).
   when the event arrived, never after a reaction to that same event.
   Example: on `SE=>S_on(cool)` in `CONFIRMING(cool)`, `Ssrm` gets the
   event in `HOLD` and ignores it; only then does it get
-  `Smrc=>Ssrm_confirmed(cool)` and enter `SETTLE` (§5.1 of the spec). The
-  same holds for the entity (§4.2).
+  `Smrc=>Ssrm_confirmed(cool)` and enter `SETTLE` ([§5.1](SPEC.md#51-mode-change-by-the-user) of the spec). The
+  same holds for the entity ([§4.2](#42-ac-entity)).
 - In `CONFIRMING(r)`, a change of the source entity that does not show `r`
-  is not followed by `Sstm` (SRC-STATE-5, SRC-REQ-1). `Sstm` gets every
+  is not followed by `Sstm` ([SRC-STATE-5](SPEC.md#src-state-5), [SRC-REQ-1](SPEC.md#src-req-1)). `Sstm` gets every
   external event like the other functions; its transitions on a change of
-  the source entity carry the guard `[followed]` (§1.2.3.1 of the spec),
+  the source entity carry the guard `[followed]` ([§1.2.3.1](SPEC.md#1231-state-machine) of the spec),
   which reads the state of `Smrc`: a read of data, not an event. `Sstm`
   gets the event before `Smrc`, so it reads the state of `Smrc` as it was
-  when the event arrived (EXEC-1).
+  when the event arrived ([EXEC-1](SPEC.md#exec-1)).
 - The source keeps the last snapshot of its source entity given by the
   adapter (state and attributes). `settings@S`, `temperature@S` and
   `action@S` are read from it; `Sdsm` reads it on each change
-  (SRC-DATA-6).
-- `Sdsm` also keeps the provisional capabilities (SRC-DATA-13) read from
+  ([SRC-DATA-6](SPEC.md#src-data-6)).
+- `Sdsm` also keeps the provisional capabilities ([SRC-DATA-13](SPEC.md#src-data-13)) read from
   that snapshot, and the held ones of a mode just discovered (with a
   timer each, as the removal confirmations), in memory only (not in the
   stored data). `capabilities@S` gives them with the stored ones; the
   entity uses them only to show and to accept settings, never to decide
-  what to send (ENT-CAP-5).
-- The removal confirmations (SRC-DATA-10) are timers of `Sdsm`, one per
+  what to send ([ENT-CAP-5](SPEC.md#ent-cap-5)).
+- The removal confirmations ([SRC-DATA-10](SPEC.md#src-data-10)) are timers of `Sdsm`, one per
   value or item no longer shown.
 - The problem hook judges source not discovered (from `Sstm`), out of
-  sync (from `Smrc`, SRC-REQ-9) and setting not applied (from `Ssrm`,
-  SRC-SET-9).
+  sync (from `Smrc`, [SRC-REQ-9](SPEC.md#src-req-9)) and setting not applied (from `Ssrm`,
+  [SRC-SET-9](SPEC.md#src-set-9)).
 
 ### 4.2 AC entity
 
@@ -440,46 +440,46 @@ flowchart LR
 ```
 
 - A step of the entity has the same two phases as a step of a source
-  (§4.1): the external event is given to the four functions, then the
+  ([§4.1](#41-source)): the external event is given to the four functions, then the
   internal queue is emptied. The spec fixes no order between the
-  functions of the entity; the code gives the event in the order of §1.3
+  functions of the entity; the code gives the event in the order of [§1.3](SPEC.md#13-entity-behavior)
   of the spec (`ACstm`, `ACmom`, `ACcam`, `ACsem`), so that a step is
   deterministic.
-- `AC.apply(m)`, `AC.apply(off)`, `AC.follow(S)` (§1.3.2.1 of the spec) and
-  `AC.apply(p)` (§1.3.3.2.1 of the spec) only change `expected(S)` (ENT-SEND-1). The
+- `AC.apply(m)`, `AC.apply(off)`, `AC.follow(S)` ([§1.3.2.1](SPEC.md#1321-state-machine) of the spec) and
+  `AC.apply(p)` ([§1.3.3.2.1](SPEC.md#13321-phase-management) of the spec) only change `expected(S)` ([ENT-SEND-1](SPEC.md#ent-send-1)). The
   hook sends the difference with `sent(S)`, request first, then one
-  `AC=>S_settings` (ENT-SEND-3), and nothing to an `UNDISCOVERED` source.
+  `AC=>S_settings` ([ENT-SEND-3](SPEC.md#ent-send-3)), and nothing to an `UNDISCOVERED` source.
 - The writes to the external sensor entities are the one exception: sent
-  at once, not by the hook (ENT-EXT-1).
+  at once, not by the hook ([ENT-EXT-1](SPEC.md#ent-ext-1)).
 - `ACsem` gathers four parts, each in its own module of `core/entity`: reference
   temperature, external sensors, temperature targets, fan/swing values and
-  memories (§1.3.5.1 to §1.3.5.4 of the spec).
-- The problem hook judges source unusable (MON-SRC-1, from the stored
-  mode, the state and the phase) and the temperature problems (MON-TEMP-5,
+  memories ([§1.3.5.1](SPEC.md#1351-reference-temperature) to [§1.3.5.4](SPEC.md#1354-fan-and-swing-values) of the spec).
+- The problem hook judges source unusable ([MON-SRC-1](SPEC.md#mon-src-1), from the stored
+  mode, the state and the phase) and the temperature problems ([MON-TEMP-5](SPEC.md#mon-temp-5),
   from `temperature@T` and `temperature@S`).
-- Repairs issues (ENT-HVAC-5, ENT-FAN-7, ENT-FAN-8) are raised and cleared
+- Repairs issues ([ENT-HVAC-5](SPEC.md#ent-hvac-5), [ENT-FAN-7](SPEC.md#ent-fan-7), [ENT-FAN-8](SPEC.md#ent-fan-8)) are raised and cleared
   through the Repairs port, at once: they are not monitoring problems.
 
 ### 4.3 Monitoring
 
 An actor with an external queue only: no functions, so no internal queue
-(EXEC-1). Instead of functions, it keeps one state machine per problem
-(`Seen` / `Reported`, §4.4 of the spec), created on `X=>M_up(p)` and
+([EXEC-1](SPEC.md#exec-1)). Instead of functions, it keeps one state machine per problem
+(`Seen` / `Reported`, [§4.4](SPEC.md#44-problem-lifecycle-logs-and-events) of the spec), created on `X=>M_up(p)` and
 removed when the problem ends, each with its delay timer. It writes the state of
 the two binary sensors, logs, and fires `adaptative_climate_problem`
 through the notify port. It reads no data of the other actors and sends
-them nothing (MON-ROLE-1).
+them nothing ([MON-ROLE-1](SPEC.md#mon-role-1)).
 
 ## 5. Runtime: one stimulus
 
-Three levels, one inside the other (terms: §0), with when each begins and
+Three levels, one inside the other (terms: [§0](#0-terms)), with when each begins and
 ends:
 
 | Level | What it is | Begins | Ends |
 |---|---|---|---|
-| **Stimulus** | What comes from outside the entry (EXEC-3), as one Home Assistant callback. | Taken from the stimulus queue: its initial events are put in the external queues of the actors (ARCH-3). | Every queue of every actor is empty, hooks included. |
-| **Step** | One actor handles one event of its external queue, then empties its internal queue (EXEC-1). | The actor takes the event. | Its internal queue is empty. |
-| **Event** | A message `X=>Y_name` (§0). | Sent. | Handled. |
+| **Stimulus** | What comes from outside the entry ([EXEC-3](SPEC.md#exec-3)), as one Home Assistant callback. | Taken from the stimulus queue: its initial events are put in the external queues of the actors ([ARCH-3](#arch-3)). | Every queue of every actor is empty, hooks included. |
+| **Step** | One actor handles one event of its external queue, then empties its internal queue ([EXEC-1](SPEC.md#exec-1)). | The actor takes the event. | Its internal queue is empty. |
+| **Event** | A message `X=>Y_name` ([§0](#0-terms)). | Sent. | Handled. |
 
 An event in an external queue is either an **initial event** of the
 stimulus, or an event **caused** by it. Its sender tells which, always the
@@ -496,7 +496,7 @@ same way; nothing needs to mark it:
 
 Most stimuli have one initial event (`SE=>S_on(m)` to a source, a timer
 end to the actor that owns the timer); the start and the unload have one
-per actor (EXEC-4). Only the runtime takes a stimulus from the stimulus
+per actor ([EXEC-4](SPEC.md#exec-4)). Only the runtime takes a stimulus from the stimulus
 queue; an actor can only send an event inside the current stimulus.
 
 Example: a source entity changes, the source follows it (takeover), and
@@ -531,17 +531,17 @@ sequenceDiagram
 
 - The grey box is the stimulus, from the moment the runtime takes it to
   "stimulus handled". It is one synchronous call: nothing is awaited
-  inside it (ARCH-1). What follows the box (views written, store saved,
-  calls launched) is after the stimulus (ARCH-4, ARCH-8, ARCH-9).
-- The runtime keeps the order of each sender (EXEC-2): an actor's
+  inside it ([ARCH-1](#arch-1)). What follows the box (views written, store saved,
+  calls launched) is after the stimulus ([ARCH-4](#arch-4), [ARCH-8](#arch-8), [ARCH-9](#arch-9)).
+- The runtime keeps the order of each sender ([EXEC-2](SPEC.md#exec-2)): an actor's
   events to another one are delivered in the order they were sent. The
   order between senders is the order of sending in the entry.
 - User requests (`U=>AC_set_mode`, `U=>AC_set_settings`) are stimuli
   too. The runtime returns the outcome of the stimulus to the climate
-  view, which turns a refusal (ENT-STATE-4, ENT-FAN-4) into a service
+  view, which turns a refusal ([ENT-STATE-4](SPEC.md#ent-state-4), [ENT-FAN-4](SPEC.md#ent-fan-4)) into a service
   error.
 
-**Bounds of the queues.** Since no exchange loops (ARCH-11), the longest
+**Bounds of the queues.** Since no exchange loops ([ARCH-11](#arch-11)), the longest
 chain in a stimulus is: source entity change → source → entity → hook →
 other sources → monitoring. Orders of magnitude per stimulus:
 
@@ -552,8 +552,8 @@ other sources → monitoring. Orders of magnitude per stimulus:
 | External queue of the monitoring | the problems that change in the stimulus |
 | Internal queues | a few events in a chain (`Sdsm` → `Sstm` → `Smrc` → `Ssrm`, `ACcam` → `ACsem` → `ACmom`) |
 
-Between two stimuli, every queue of the actors is empty (EXEC-3): a
-steady stream of stimuli waits in the stimulus queue (ARCH-3), never piles
+Between two stimuli, every queue of the actors is empty ([EXEC-3](SPEC.md#exec-3)): a
+steady stream of stimuli waits in the stimulus queue ([ARCH-3](#arch-3)), never piles
 up events in the queues of the actors, and never delays a hook.
 
 ## 6. Ports and adapters
@@ -563,19 +563,19 @@ The core declares the ports (`core/model/ports.py`); the component
 
 | Port | Used by | Does | Adapter (`ha/adapters/`) |
 |---|---|---|---|
-| Source entity | source | `S=>SE_set_hvac_mode`, `S=>SE_set_*` (launched, not awaited, ARCH-4); reads the snapshot at start (SRC-DATA-4). | `source_entity.py`: also turns state changes into `SE=>S_off`, `SE=>S_on(m)`, `SE=>S_unavailable`, `SE=>S_unknown`, `SE=>S_attributes` with the snapshot, and call errors into `SE=>S_call_failed(c)`. |
-| Temperature sensor | entity | `temperature@T`: value converted to the unit of Home Assistant, `None` when not valid (CFG-SENS-6). | `sensors.py`: also turns changes into `T=>AC_temperature(t)`. |
+| Source entity | source | `S=>SE_set_hvac_mode`, `S=>SE_set_*` (launched, not awaited, [ARCH-4](#arch-4)); reads the snapshot at start ([SRC-DATA-4](SPEC.md#src-data-4)). | `source_entity.py`: also turns state changes into `SE=>S_off`, `SE=>S_on(m)`, `SE=>S_unavailable`, `SE=>S_unknown`, `SE=>S_attributes` with the snapshot, and call errors into `SE=>S_call_failed(c)`. |
+| Temperature sensor | entity | `temperature@T`: value converted to the unit of Home Assistant, `None` when not valid ([CFG-SENS-6](SPEC.md#cfg-sens-6)). | `sensors.py`: also turns changes into `T=>AC_temperature(t)`. |
 | External sensor | entity | `attributes@XS`; `AC=>XS_set_value(v)`. | `sensors.py`: also gives `XS=>AC_usable`, `XS=>AC_call_failed`. |
-| Timers | every actor | start, restart, cancel a named timer. | `timers.py`: Home Assistant scheduled callbacks, each end a stimulus; all cancelled at unload (ARCH-7). |
-| Store | every actor | restore at start; mark changed. | `store.py` (§7). |
+| Timers | every actor | start, restart, cancel a named timer. | `timers.py`: Home Assistant scheduled callbacks, each end a stimulus; all cancelled at unload ([ARCH-7](#arch-7)). |
+| Store | every actor | restore at start; mark changed. | `store.py` ([§7](#7-persistence)). |
 | Repairs | entity | raise, clear an issue. | `repairs.py`. |
 | Notify | monitoring, every actor | log at a level; fire `adaptative_climate_problem`. | `notify.py`. |
-| Clock | monitoring | now (`since`, spec §4.4). | `timers.py`: Home Assistant time. |
+| Clock | monitoring | now (`since`, spec [§4.4](SPEC.md#44-problem-lifecycle-logs-and-events)). | `timers.py`: Home Assistant time. |
 
 Units and versions stay in the adapters: the core works in the unit of
-Home Assistant (CFG-UNIT-1); the climate view provides both the `native_*`
-and the former property names (ENT-HA-1). Offsets are applied by the
-entity, not by the adapters (CFG-SENS-1).
+Home Assistant ([CFG-UNIT-1](SPEC.md#cfg-unit-1)); the climate view provides both the `native_*`
+and the former property names ([ENT-HA-1](SPEC.md#ent-ha-1)). Offsets are applied by the
+entity, not by the adapters ([CFG-SENS-1](SPEC.md#cfg-sens-1)).
 
 ## 7. Persistence
 
@@ -584,19 +584,19 @@ for the entity and one per source entity configured.
 
 | Part | Content | Spec |
 |---|---|---|
-| Entity | mode, last used mode, phase, temperature targets, fan/swing memory; plus the configuration fingerprint, an internal value (§8) | §1.3.6 |
-| Source (one per source entity) | state, `hvac_modes`, mode capabilities and `low_high_seen` per mode, kept settings | §1.2.2.1 |
+| Entity | mode, last used mode, phase, temperature targets, fan/swing memory; plus the configuration fingerprint, an internal value ([§8](#8-entry-lifecycle)) | [§1.3.6](SPEC.md#136-stored-data) |
+| Source (one per source entity) | state, `hvac_modes`, mode capabilities and `low_high_seen` per mode, kept settings | [§1.2.2.1](SPEC.md#1221-stored-data) |
 
 - **Restore** (`HA=>AC_start`, `HA=>S_start`): each part, and each value in
   it, is validated alone; a missing or invalid value is handled as the
-  spec says (SRC-DATA-4, SRC-DATA-5, ENT-DATA-1, ENT-DATA-2). A part of a
-  source entity no longer configured is dropped (SRC-DATA-9); the memory
-  of a mode no longer configured is dropped (ENT-DATA-1).
-- **Save**: after each stimulus that changed a stored value (ARCH-9). The
+  spec says ([SRC-DATA-4](SPEC.md#src-data-4), [SRC-DATA-5](SPEC.md#src-data-5), [ENT-DATA-1](SPEC.md#ent-data-1), [ENT-DATA-2](SPEC.md#ent-data-2)). A part of a
+  source entity no longer configured is dropped ([SRC-DATA-9](SPEC.md#src-data-9)); the memory
+  of a mode no longer configured is dropped ([ENT-DATA-1](SPEC.md#ent-data-1)).
+- **Save**: after each stimulus that changed a stored value ([ARCH-9](#arch-9)). The
   `Store` object is kept by the integration across reloads, so that a
   write still pending is not lost when the entry reloads; Home Assistant
   writes the pending data when it stops.
-- **Delete**: the store of the entry is removed (END-3).
+- **Delete**: the store of the entry is removed ([END-3](SPEC.md#end-3)).
 
 ## 8. Entry lifecycle
 
@@ -612,23 +612,23 @@ stateDiagram-v2
 ```
 
 - **Setup**: the configuration is read and turned into the model
-  (ARCH-10); the store is loaded; the runtime, the actors and the adapters
+  ([ARCH-10](#arch-10)); the store is loaded; the runtime, the actors and the adapters
   are built; the host subscribes to the source entities, the temperature
   sensor and the external sensor entities; then the start stimulus runs
-  (`HA=>AC_start`, `HA=>S_start`, `HA=>M_start`, EXEC-4). The views are
+  (`HA=>AC_start`, `HA=>S_start`, `HA=>M_start`, [EXEC-4](SPEC.md#exec-4)). The views are
   added to Home Assistant before the start stimulus, so that the first
   state is written at its end. An imported entry whose YAML entry is
   invalid is not set up: its setup fails with the error, which Home
   Assistant shows on the entry; nothing is built, and its store is kept
-  (CFG-YAML-5).
-- **Unload** (END-1): the host unsubscribes, every timer is cancelled, the
+  ([CFG-YAML-5](SPEC.md#cfg-yaml-5)).
+- **Unload** ([END-1](SPEC.md#end-1)): the host unsubscribes, every timer is cancelled, the
   stimuli waiting in the stimulus queue are dropped, the Repairs issues of the entry are
   removed. Nothing is sent to the source entities and no event is fired.
   Calls already launched are left to end; their results find no runtime
   and are ignored.
 - **Reload on a change of configuration**: an options flow saved, or a
   YAML entry changed, reloads the entry: unload then setup. The spec then
-  wants the entity in `OFF` (ENT-INIT-4), while a reload or a restart
+  wants the entity in `OFF` ([ENT-INIT-4](SPEC.md#ent-init-4)), while a reload or a restart
   without change resumes the stored mode. The setup cannot tell the two
   apart by itself: a YAML entry can change while Home Assistant is
   stopped, and is then updated before the entry is set up. So the entity
@@ -637,74 +637,74 @@ stateDiagram-v2
     configuration of the entry (`core/model/entry_config.py`, computed by
     `config/options/builder.py`);
   - the entity stores the fingerprint it ran with, beside its stored data
-    (§7). It is an internal value, not data of the spec;
+    ([§7](#7-persistence)). It is an internal value, not data of the spec;
   - at `HA=>AC_start`, the entity compares the stored fingerprint with the
     one of the model (`core/entity/stored.py`). Different: the
     configuration changed, the stored mode becomes `off` and the phase is
-    forgotten (ENT-INIT-4). The same: a restart, the stored mode is
+    forgotten ([ENT-INIT-4](SPEC.md#ent-init-4)). The same: a restart, the stored mode is
     resumed. Then it stores the new fingerprint.
 
   The same rule covers the options flow, the YAML changed while running,
   and the YAML changed while Home Assistant was stopped.
-- **Delete** (END-3): after the unload, the store is removed. Home
+- **Delete** ([END-3](SPEC.md#end-3)): after the unload, the store is removed. Home
   Assistant removes the entities.
 
 ## 9. Configuration
 
-The package `config` (§3), plus the configuration model of `core/model`.
+The package `config` ([§3](#3-components)), plus the configuration model of `core/model`.
 
-- **Schema** (`config/options/schema.py`): the options of §3.1 of the spec with their types,
-  ranges and defaults, in the unit of Home Assistant (CFG-UNIT-1).
+- **Schema** (`config/options/schema.py`): the options of [§3.1](SPEC.md#31-configuration-parameters) of the spec with their types,
+  ranges and defaults, in the unit of Home Assistant ([CFG-UNIT-1](SPEC.md#cfg-unit-1)).
 - **Checks** (`config/options/checks.py`): one function judges a configuration
-  for the UI and the YAML alike (CFG-YAML-5), and gives the errors of
-  CFG-CHECK-1. It reads Home Assistant for what depends on it: the
-  `hvac_modes` shown by the source entities (CFG-MODE-5), the unit of the
-  temperature sensor (CFG-SENS-6), the AC entities (CFG-MODE-2), the other
-  entries (CFG-NAME-1, CFG-SENS-5). At a start with an unchanged
-  configuration, nothing is refused (CFG-MODE-5, CFG-CHECK-1).
+  for the UI and the YAML alike ([CFG-YAML-5](SPEC.md#cfg-yaml-5)), and gives the errors of
+  [CFG-CHECK-1](SPEC.md#cfg-check-1). It reads Home Assistant for what depends on it: the
+  `hvac_modes` shown by the source entities ([CFG-MODE-5](SPEC.md#cfg-mode-5)), the unit of the
+  temperature sensor ([CFG-SENS-6](SPEC.md#cfg-sens-6)), the AC entities ([CFG-MODE-2](SPEC.md#cfg-mode-2)), the other
+  entries ([CFG-NAME-1](SPEC.md#cfg-name-1), [CFG-SENS-5](SPEC.md#cfg-sens-5)). At a start with an unchanged
+  configuration, nothing is refused ([CFG-MODE-5](SPEC.md#cfg-mode-5), [CFG-CHECK-1](SPEC.md#cfg-check-1)).
 - **Config flow and options flow** (`config/flows/`): the UI; the options
-  flow saves the whole configuration at once (CFG-YAML-4). An imported
-  entry has no options flow (CFG-YAML-3).
+  flow saves the whole configuration at once ([CFG-YAML-4](SPEC.md#cfg-yaml-4)). An imported
+  entry has no options flow ([CFG-YAML-3](SPEC.md#cfg-yaml-3)).
 - **YAML import** (`config/yaml_import/`): at Home Assistant start, the
   YAML entries are matched to the imported entries by `name`; an entry is
-  created, updated or deleted to match the YAML (CFG-YAML-1 to
-  CFG-YAML-3). An invalid entry is an error: it is not imported, the
+  created, updated or deleted to match the YAML ([CFG-YAML-1](SPEC.md#cfg-yaml-1) to
+  [CFG-YAML-3](SPEC.md#cfg-yaml-3)). An invalid entry is an error: it is not imported, the
   error is logged, and an imported entry of that name is kept but not
-  loaded (CFG-YAML-5): the import notes its error, and the setup of the
-  entry fails with it (§8).
+  loaded ([CFG-YAML-5](SPEC.md#cfg-yaml-5)): the import notes its error, and the setup of the
+  entry fails with it ([§8](#8-entry-lifecycle)).
 - **Configuration model** (`core/model/entry_config.py`, built by
   `config/options/builder.py`): built from a checked
-  configuration, immutable (ARCH-10). It gives the core what it derives
+  configuration, immutable ([ARCH-10](#arch-10)). It gives the core what it derives
   from the configuration: the modes configured in mode order, whether
-  `heat_cool` is bi-source (CFG-MODE-3), one source per source entity
-  with its served modes, offset and external sensor (CFG-SENS-3,
-  CFG-SENS-4), the external sensor entities kept once (ENT-EXT-1), the
+  `heat_cool` is bi-source ([CFG-MODE-3](SPEC.md#cfg-mode-3)), one source per source entity
+  with its served modes, offset and external sensor ([CFG-SENS-3](SPEC.md#cfg-sens-3),
+  [CFG-SENS-4](SPEC.md#cfg-sens-4)), the external sensor entities kept once ([ENT-EXT-1](SPEC.md#ent-ext-1)), the
   timers and limits.
 
 ## 10. Home Assistant integration points
 
-The other perspective on §3: what Home Assistant sees of the integration,
+The other perspective on [§3](#3-components): what Home Assistant sees of the integration,
 and which component answers. Home Assistant enters through the interface
 modules at the root, or through the callbacks and calls the components
 register themselves.
 
 | Integration point | Entered through | Component | Spec |
 |---|---|---|---|
-| Setup, unload, removal of a config entry | `__init__.py` | `ha/entry` | §1.1.4 |
-| YAML (`adaptative_climate:` in `configuration.yaml`) | `__init__.py` | `config/yaml_import` | §3.2 |
-| Config flow, options flow | `config_flow.py` | `config/flows` | §3 |
-| `climate.<name>`: state, attributes, features, `available` false in `INIT` and `NO_SOURCE`; `set_hvac_mode`, `turn_on`, `turn_off`, `set_temperature`, `set_fan_mode`, `set_swing_mode`, `set_swing_horizontal_mode` | `climate.py` | `ha/views` | §1.3.2, §1.3.4, §2.1, §2.2, ENT-HA-1 |
-| `binary_sensor.<name>_monitoring_sources`, `..._monitoring_temperatures`: device class problem, never `unavailable` while loaded, attributes `problems`, `max_gap` | `binary_sensor.py` | `ha/views` | §4.1, MON-SENS-4 |
-| State changes of the source entities, the temperature sensor, the external sensor entities | callbacks registered at setup | `ha/entry`, `ha/adapters` | §1.1.2, §1.1.3 |
-| Scheduled callbacks (timers), tasks of the outgoing calls | callbacks and tasks | `ha/adapters`, `ha/entry` | ARCH-4, ARCH-7 |
-| Storage | `Store` | `ha/adapters` | §1.2.2.1, §1.3.6 |
-| Repairs issues | Repairs API | `ha/adapters` | ENT-HVAC-5, ENT-FAN-7, ENT-FAN-8 |
-| Event `adaptative_climate_problem`, logs | event bus, logger | `ha/adapters` | MON-LIFE-2, MON-LIFE-3 |
-| The card file, served and declared to the frontend ([§13](#13-card-and-release)) | `__init__.py` (`async_setup`) | `ha/frontend` | ENT-CARD-1 |
+| Setup, unload, removal of a config entry | `__init__.py` | `ha/entry` | [§1.1.4](SPEC.md#114-end-of-an-entry) |
+| YAML (`adaptative_climate:` in `configuration.yaml`) | `__init__.py` | `config/yaml_import` | [§3.2](SPEC.md#32-yaml) |
+| Config flow, options flow | `config_flow.py` | `config/flows` | [§3](SPEC.md#3-configuration) |
+| `climate.<name>`: state, attributes, features, `available` false in `INIT` and `NO_SOURCE`; `set_hvac_mode`, `turn_on`, `turn_off`, `set_temperature`, `set_fan_mode`, `set_swing_mode`, `set_swing_horizontal_mode` | `climate.py` | `ha/views` | [§1.3.2](SPEC.md#132-state-management), [§1.3.4](SPEC.md#134-capabilities-management), [§2.1](SPEC.md#21-entities-created), [§2.2](SPEC.md#22-attributes-of-the-ac-entity), [ENT-HA-1](SPEC.md#ent-ha-1) |
+| `binary_sensor.<name>_monitoring_sources`, `..._monitoring_temperatures`: device class problem, never `unavailable` while loaded, attributes `problems`, `max_gap` | `binary_sensor.py` | `ha/views` | [§4.1](SPEC.md#41-monitoring-sensors), [MON-SENS-4](SPEC.md#mon-sens-4) |
+| State changes of the source entities, the temperature sensor, the external sensor entities | callbacks registered at setup | `ha/entry`, `ha/adapters` | [§1.1.2](SPEC.md#112-events-and-data), [§1.1.3](SPEC.md#113-execution-model) |
+| Scheduled callbacks (timers), tasks of the outgoing calls | callbacks and tasks | `ha/adapters`, `ha/entry` | [ARCH-4](#arch-4), [ARCH-7](#arch-7) |
+| Storage | `Store` | `ha/adapters` | [§1.2.2.1](SPEC.md#1221-stored-data), [§1.3.6](SPEC.md#136-stored-data) |
+| Repairs issues | Repairs API | `ha/adapters` | [ENT-HVAC-5](SPEC.md#ent-hvac-5), [ENT-FAN-7](SPEC.md#ent-fan-7), [ENT-FAN-8](SPEC.md#ent-fan-8) |
+| Event `adaptative_climate_problem`, logs | event bus, logger | `ha/adapters` | [MON-LIFE-2](SPEC.md#mon-life-2), [MON-LIFE-3](SPEC.md#mon-life-3) |
+| The card file, served and declared to the frontend ([§13](#13-card-and-release)) | `__init__.py` (`async_setup`) | `ha/frontend` | [ENT-CARD-1](SPEC.md#ent-card-1) |
 
 ## 11. Python package layout
 
-The tree follows the levels of §3: package / component / module. Each
+The tree follows the levels of [§3](#3-components): package / component / module. Each
 component directory is a Python package (`__init__.py`, not shown).
 
 ```text
@@ -799,34 +799,34 @@ custom_components/adaptative_climate/
 
 | Spec | Component | Modules |
 |---|---|---|
-| §1.1.2 Events and data | `core/model` | `events.py`, `ports.py` |
-| §1.1.3 Execution model (EXEC) | `core/runtime`, `ha/entry` | `stimulus_queue.py`, `actor.py`, `runtime.py`; `host.py` |
-| §1.1.4 End of an entry (END) | `ha/entry`, `ha/adapters` | `lifecycle.py`, `host.py`; `store.py`, `timers.py` |
-| §1.2.2 Data storage management (SRC-DATA) | `core/source` | `storage.py` (`Sdsm`) |
-| §1.2.3 State management (SRC-STATE, SRC-UNDISC, SRC-ON, SRC-UNUS) | `core/source` | `state.py` (`Sstm`) |
-| §1.2.4 Mode request confirmation (SRC-REQ) | `core/source` | `confirmation.py` (`Smrc`) |
-| §1.2.5 Setting request management (SRC-SET) | `core/source` | `settings.py` (`Ssrm`) |
-| §1.3.2 State management (ENT-STATE, ENT-SEND, ENT-INIT, ENT-OFF, ENT-ON, ENT-WAIT, ENT-NOSRC) | `core/entity` | `state.py` (`ACstm`), `sending.py` |
-| §1.3.3 Mode management (ENT-TYPE, ENT-PHASE, ENT-WANT) | `core/entity` | `mode.py` (`ACmom`) |
-| §1.3.4 Capabilities management (ENT-CAP, ENT-HVAC, ENT-FEAT, ENT-STEP, ENT-RANGE, ENT-FAN) | `core/entity` | `capabilities.py` (`ACcam`) |
-| §1.3.5 Settings management (ENT-SET) | `core/entity` | `settings.py` (`ACsem`) |
-| §1.3.5.1 Reference temperature (ENT-REF) | `core/entity` | `reference.py` |
-| §1.3.5.2 External sensors (ENT-EXT) | `core/entity`, `ha/adapters` | `external_sensors.py`; `sensors.py` |
-| §1.3.5.3 Temperature targets (ENT-TGT) | `core/entity` | `targets.py` |
-| §1.3.5.4 Fan and swing values (ENT-FANV) | `core/entity` | `fan_swing.py` |
-| §1.3.6 Stored data (ENT-DATA) | `core/entity`, `ha/adapters` | `stored.py`; `store.py` |
-| §2 Entities and attributes (ENT-HA) | `ha/views` | `climate_view.py`, `monitoring_sensors.py` |
-| §2.4 Dashboard card (ENT-CARD) | `ha/frontend` | `card.py` |
-| §3 Configuration (CFG) | `config/options`, `config/flows`, `config/yaml_import`, `core/model` | `schema.py`, `checks.py`, `builder.py`; `config_flow.py`, `options_flow.py`; `yaml_import.py`; `entry_config.py` |
-| §4.1 Monitoring sensors (MON-SENS) | `ha/views` | `monitoring_sensors.py` |
-| §4.2, §4.3 Problems (MON-SRC, MON-TEMP) | `core/source`, `core/entity`, `core/model` | `source.py`; `entity.py`; `problems.py` |
-| §4.4 Lifecycle (MON-SEND, MON-LIFE, MON-ROLE) | `core/monitoring`, `ha/adapters` | `monitoring.py`, `problem_lifecycle.py`; `notify.py` |
+| [§1.1.2](SPEC.md#112-events-and-data) Events and data | `core/model` | `events.py`, `ports.py` |
+| [§1.1.3](SPEC.md#113-execution-model) Execution model (EXEC) | `core/runtime`, `ha/entry` | `stimulus_queue.py`, `actor.py`, `runtime.py`; `host.py` |
+| [§1.1.4](SPEC.md#114-end-of-an-entry) End of an entry (END) | `ha/entry`, `ha/adapters` | `lifecycle.py`, `host.py`; `store.py`, `timers.py` |
+| [§1.2.2](SPEC.md#122-data-storage-management) Data storage management (SRC-DATA) | `core/source` | `storage.py` (`Sdsm`) |
+| [§1.2.3](SPEC.md#123-state-management) State management (SRC-STATE, SRC-UNDISC, SRC-ON, SRC-UNUS) | `core/source` | `state.py` (`Sstm`) |
+| [§1.2.4](SPEC.md#124-mode-request-confirmation) Mode request confirmation (SRC-REQ) | `core/source` | `confirmation.py` (`Smrc`) |
+| [§1.2.5](SPEC.md#125-setting-request-management) Setting request management (SRC-SET) | `core/source` | `settings.py` (`Ssrm`) |
+| [§1.3.2](SPEC.md#132-state-management) State management (ENT-STATE, ENT-SEND, ENT-INIT, ENT-OFF, ENT-ON, ENT-WAIT, ENT-NOSRC) | `core/entity` | `state.py` (`ACstm`), `sending.py` |
+| [§1.3.3](SPEC.md#133-mode-management) Mode management (ENT-TYPE, ENT-PHASE, ENT-WANT) | `core/entity` | `mode.py` (`ACmom`) |
+| [§1.3.4](SPEC.md#134-capabilities-management) Capabilities management (ENT-CAP, ENT-HVAC, ENT-FEAT, ENT-STEP, ENT-RANGE, ENT-FAN) | `core/entity` | `capabilities.py` (`ACcam`) |
+| [§1.3.5](SPEC.md#135-settings-management) Settings management (ENT-SET) | `core/entity` | `settings.py` (`ACsem`) |
+| [§1.3.5.1](SPEC.md#1351-reference-temperature) Reference temperature (ENT-REF) | `core/entity` | `reference.py` |
+| [§1.3.5.2](SPEC.md#1352-external-sensors) External sensors (ENT-EXT) | `core/entity`, `ha/adapters` | `external_sensors.py`; `sensors.py` |
+| [§1.3.5.3](SPEC.md#1353-temperature-targets) Temperature targets (ENT-TGT) | `core/entity` | `targets.py` |
+| [§1.3.5.4](SPEC.md#1354-fan-and-swing-values) Fan and swing values (ENT-FANV) | `core/entity` | `fan_swing.py` |
+| [§1.3.6](SPEC.md#136-stored-data) Stored data (ENT-DATA) | `core/entity`, `ha/adapters` | `stored.py`; `store.py` |
+| [§2](SPEC.md#2-entities-and-attributes) Entities and attributes (ENT-HA) | `ha/views` | `climate_view.py`, `monitoring_sensors.py` |
+| [§2.4](SPEC.md#24-dashboard-card) Dashboard card (ENT-CARD) | `ha/frontend` | `card.py` |
+| [§3](SPEC.md#3-configuration) Configuration (CFG) | `config/options`, `config/flows`, `config/yaml_import`, `core/model` | `schema.py`, `checks.py`, `builder.py`; `config_flow.py`, `options_flow.py`; `yaml_import.py`; `entry_config.py` |
+| [§4.1](SPEC.md#41-monitoring-sensors) Monitoring sensors (MON-SENS) | `ha/views` | `monitoring_sensors.py` |
+| [§4.2](SPEC.md#42-sources-monitoring_sources), [§4.3](SPEC.md#43-temperatures-monitoring_temperatures) Problems (MON-SRC, MON-TEMP) | `core/source`, `core/entity`, `core/model` | `source.py`; `entity.py`; `problems.py` |
+| [§4.4](SPEC.md#44-problem-lifecycle-logs-and-events) Lifecycle (MON-SEND, MON-LIFE, MON-ROLE) | `core/monitoring`, `ha/adapters` | `monitoring.py`, `problem_lifecycle.py`; `notify.py` |
 
 ## 13. Card and release
 
 The card has its own documents: [CARD_SPEC.md](CARD_SPEC.md) and
 [CARD_ARCHITECTURE.md](CARD_ARCHITECTURE.md). This section says how the
-integration provides it (ENT-CARD-1), and how a release is built.
+integration provides it ([ENT-CARD-1](SPEC.md#ent-card-1)), and how a release is built.
 
 - **ARCH-12**<a id="arch-12"></a> **The integration serves the card.** In
   `async_setup`, once per Home Assistant instance, `ha/frontend/card.py`:
@@ -860,7 +860,7 @@ integration provides it (ENT-CARD-1), and how a release is built.
   > **Why:** the card file is not in git. Every install gets a card built by
   > the CI.
 
-**Testability of ENT-CARD-1.** The spec tests load `http` but not
+**Testability of [ENT-CARD-1](SPEC.md#ent-card-1).** The spec tests load `http` but not
 `frontend`. They check that the card file is served at its URL. The
 declaration to the frontend is checked by a unit test of `card.py`, and by
 the manual tests (the card is listed in "Add card").

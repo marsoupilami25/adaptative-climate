@@ -6,7 +6,7 @@ Conventions:
 - A rule states a requirement in one or two sentences. Its rationale, when
   useful, follows it in a **Why** block. The rule is complete without it.
 - Words of the integration keep the meaning of its
-  [glossary](SPEC.md#0-glossary). The card adds its own terms (§0).
+  [glossary](SPEC.md#0-glossary). The card adds its own terms ([§0](#0-terms)).
 - What is defined elsewhere is not repeated here: a link points to it.
 - Mock-ups are wireframes. They fix where each part is and what it shows,
   not the exact drawing. The drawing follows Home Assistant
