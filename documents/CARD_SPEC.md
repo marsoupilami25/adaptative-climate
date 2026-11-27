@@ -22,6 +22,7 @@ Conventions:
 - [5. Features](#5-features)
   - [5.1 Mode bar](#51-mode-bar)
   - [5.2 Lists](#52-lists)
+  - [5.3 Target humidity](#53-target-humidity)
 - [6. Monitoring](#6-monitoring)
 - [7. Missing data](#7-missing-data)
 - [8. Configuration](#8-configuration)
@@ -34,7 +35,7 @@ Conventions:
 | **Card** | This dashboard card. It shows one [AC entity](SPEC.md#0-glossary). |
 | **Thermostat card** | The thermostat card of Home Assistant. The card is built on it. |
 | **Header** | The top of the card: title, monitoring indicators, ⋮ button. |
-| **Feature** | A row under the dial, chosen and ordered in the configuration ([§8](#8-configuration)): the device line, the mode bar or a list. |
+| **Feature** | A row under the dial, chosen and ordered in the configuration ([§8](#8-configuration)): the device line, the mode bar, a list or the target humidity. |
 | **Dial** | The round control of the card: the arc, its handles, and the numbers in its center. |
 | **Handle** | A point of the dial the user drags to set a target. With two targets, the **low handle** sets low and the **high handle** sets high. |
 | **Monitoring sensors** | The two [monitoring sensors](SPEC.md#41-monitoring-sensors) of the entry of the AC entity. |
@@ -58,7 +59,7 @@ The integration provides the card ([ENT-CARD-1](SPEC.md#ent-card-1)).
 
 - **CARD-GEN-5**<a id="card-gen-5"></a> Each user action calls a standard
   service of the AC entity: `climate.set_hvac_mode`,
-  `climate.set_temperature`, `climate.set_preset_mode`,
+  `climate.set_temperature`, `climate.set_humidity`, `climate.set_preset_mode`,
   `climate.set_fan_mode`, `climate.set_swing_mode` or
   `climate.set_swing_horizontal_mode`.
 
@@ -67,7 +68,8 @@ The integration provides the card ([ENT-CARD-1](SPEC.md#ent-card-1)).
 A mono-source `heat`, with a radiator, and all the features, in the order
 the editor proposes them ([CARD-CONF-4](#card-conf-4)). Lowercase is a mode not
 selected, capitals the selected one. `*` is the icon of the current mode,
-`◇` the icon of a list.
+`◇` the icon of a list. The radiator has a humidity sensor and a humidity
+target.
 
 ```text
 ┌────────────────────────────────────────────┐
@@ -77,13 +79,15 @@ selected, capitals the selected one. `*` is the icon of the current mode,
 │            ╭────╯ Heating ╰────╮           │
 │            │      21.5 °C      │           │  ② dial
 │            │     ⌂ 20.3 °C     │           │
+│            │      💧 45 %      │           │
 │            ╰──╮  (−)    (+)  ╭─╯           │
 │               ╰──────────○───╯             │
 ├────────────────────────────────────────────┤
 │          * Radiator living room            │  ③ features: ac-device
 │  off │ HEAT │ cool │ h/c │ auto │ dry      │     ac-hvac-modes
-│  ◇ Eco            ▾ │  ◇ Auto           ▾  │     ac-preset-modes, ac-fan-modes
-│  ◇ Off            ▾ │  ◇ Off            ▾  │     ac-swing-modes, ac-swing-horizontal-modes
+│  ◇ Eco                                  ▾  │     ac-preset-modes
+│  ◇ Auto           ▾ │  ◇ Off            ▾  │     ac-fan-modes, ac-swing-modes
+│  ◇ Off            ▾ │  💧 ━━━━━○── 50 %    │     ac-swing-horizontal-modes, ac-target-humidity
 └────────────────────────────────────────────┘
 ```
 
@@ -97,8 +101,10 @@ selected, capitals the selected one. `*` is the icon of the current mode,
 - **CARD-LOOK-3**<a id="card-look-3"></a> The card uses the colors, fonts
   and icons of the Home Assistant theme, light and dark. A mode has the
   color and the icon Home Assistant gives it.
-- **CARD-LOOK-4**<a id="card-look-4"></a> List features in `dropdown` style
-  that follow each other form a **group**.
+- **CARD-LOOK-4**<a id="card-look-4"></a> List features in `dropdown` style,
+  and the target humidity in any style ([§5.3](#53-target-humidity)), that follow each
+  other form a **group**. "List" in [CARD-LOOK-5](#card-look-5) to
+  [CARD-LOOK-7](#card-look-7) means any feature of a group.
 - **CARD-LOOK-5**<a id="card-look-5"></a> When the card has room in height,
   each list of a group takes a full row.
 - **CARD-LOOK-6**<a id="card-look-6"></a> When it has not, or when its height
@@ -110,6 +116,7 @@ selected, capitals the selected one. `*` is the icon of the current mode,
   | 2 | one row with 2 lists |
   | 3 | a row with 1 list, then a row with 2 lists |
   | 4 | two rows with 2 lists each |
+  | 5 | a row with 1 list, then two rows with 2 lists each |
 
   > **Why:** the dial keeps its size in a small card.
 
@@ -142,6 +149,15 @@ selected, capitals the selected one. `*` is the icon of the current mode,
 
   > **Why:** on the thermostat card, a long state ("Fan only" in French:
   > "Ventilation uniquement") fills the dial.
+
+- **CARD-DIAL-3**<a id="card-dial-3"></a> When the AC entity has a current
+  humidity ([ENT-HUM-4](SPEC.md#ent-hum-4)), the dial shows it on a line of
+  its own, under the secondary line: a drop icon and the value in %. It is
+  the same with or without `show_current_as_primary`.
+
+  > **Why:** the current humidity is a reading, as the current temperature.
+  > On its own line, it never takes the place of the two targets of
+  > `heat_cool`.
 
 ## 3. Phase
 
@@ -326,6 +342,35 @@ In `icons` style:
   > **Why:** devices name their values their own way. A bar of identical
   > icons cannot be read.
 
+### 5.3 Target humidity
+
+The feature `ac-target-humidity`, in `slider` style, then in `buttons`
+style:
+
+```text
+┌────────────────────────────────────────────┐
+│  💧 ━━━━━━━━━━━━━━━━━━○──────── 50 %       │
+└────────────────────────────────────────────┘
+┌────────────────────────────────────────────┐
+│  💧              (−)   50 %   (+)          │
+└────────────────────────────────────────────┘
+```
+
+- **CARD-HUM-1**<a id="card-hum-1"></a> The feature shows when the AC entity
+  declares `TARGET_HUMIDITY` ([ENT-HUM-5](SPEC.md#ent-hum-5)). It sets the
+  target humidity within the range and on the step of the entity
+  ([ENT-HUM-6](SPEC.md#ent-hum-6), [ENT-HUM-7](SPEC.md#ent-hum-7)).
+- **CARD-HUM-2**<a id="card-hum-2"></a> It looks and works as the feature
+  `target-humidity` of Home Assistant, in the same two styles, without a
+  text label: the drop icon names it.
+
+  > **Why:** it fits in half a row ([CARD-LOOK-6](#card-look-6)).
+- **CARD-HUM-3**<a id="card-hum-3"></a> It is never greyed out by the mode,
+  `off` included.
+
+  > **Why:** the entity keeps one target humidity for all its modes
+  > ([ENT-HUM-14](SPEC.md#ent-hum-14)).
+
 ## 6. Monitoring
 
 The header shows the [monitoring sensors](#0-terms) on its left. `✓` is an
@@ -389,7 +434,8 @@ The AC entity `unavailable`, with a sources problem:
 
 - **CARD-MISS-1**<a id="card-miss-1"></a> When the AC entity is
   `unavailable`, the dial looks as on the thermostat card, and the mode bar
-  is greyed out. The monitoring indicators still show.
+  is greyed out. So is the target humidity, when the entity still declares
+  `TARGET_HUMIDITY`. The monitoring indicators still show.
 
   > **Why:** the monitoring sensors stay available
   > ([MON-SENS-4](SPEC.md#41-monitoring-sensors)) and say why.
@@ -417,6 +463,7 @@ The AC entity `unavailable`, with a sources problem:
   | `ac-device` | | | | The device line ([§4](#4-device-line)). |
   | `ac-hvac-modes` | `hvac_modes` | no | all, in the order of the AC entity | The modes shown, in their order ([§5.1](#51-mode-bar)). |
   | `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`, `ac-swing-horizontal-modes` | `style` | no | `dropdown` | `dropdown` or `icons` ([§5.2](#52-lists)). |
+  | `ac-target-humidity` | `style` | no | `slider` | `slider` or `buttons` ([§5.3](#53-target-humidity)). |
 
 - **CARD-CONF-3**<a id="card-conf-3"></a> The card is listed in "Add card".
   It starts with the first AC entity found, and no feature, as the thermostat
@@ -425,7 +472,8 @@ The AC entity `unavailable`, with a sources problem:
   It adds, removes and orders the features, and sets their options, as for
   the thermostat card. It proposes the features in this order: `ac-device`,
   `ac-hvac-modes`, `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`,
-  `ac-swing-horizontal-modes`. Each feature can be added once.
+  `ac-swing-horizontal-modes`, `ac-target-humidity`. Each feature can be
+  added once.
 - **CARD-CONF-5**<a id="card-conf-5"></a> The editor and the YAML give the
   same configuration.
 - **CARD-CONF-6**<a id="card-conf-6"></a> An option with a wrong value gives
