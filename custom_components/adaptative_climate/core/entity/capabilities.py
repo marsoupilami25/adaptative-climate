@@ -18,12 +18,17 @@ from ..model.values import (
     COOL,
     FAN_ONLY,
     FAN_SWING_SETTINGS,
+    DEFAULT_HUMIDITY_STEP,
+    DEFAULT_MAX_HUMIDITY,
+    DEFAULT_MIN_HUMIDITY,
     FEATURE_OF,
+    FEATURE_TARGET_HUMIDITY,
     FEATURE_TARGET_TEMPERATURE,
     FEATURE_TARGET_TEMPERATURE_RANGE,
     FEATURE_TURN_OFF,
     FEATURE_TURN_ON,
     HEAT,
+    HUMIDITY,
     HIGH,
     LOW,
     PHASES,
@@ -32,6 +37,7 @@ from ..model.values import (
     TARGET_TEMP_LOW,
     TARGETS,
     TEMPERATURE,
+    HumidityCaps,
     ModeCaps,
     steps_gcd,
 )
@@ -58,6 +64,7 @@ class CapabilitiesManagement:
     def __init__(self, entity: ACEntity) -> None:
         self._entity = entity
         self._geometry: Any = None
+        self._humidity_geometry: Any = None
         #: Per mono-source mode: (discovered, targets shown), at the last rebuild.
         self._shown: dict[str, tuple[bool, tuple[str, ...]]] = {}
         #: Targets a mode showed before its discovery, until it shows others (ENT-CAP-6).
@@ -67,15 +74,19 @@ class CapabilitiesManagement:
         """ENT-CAP-7: whatever the state of the entity, without changing it."""
         if event.kind == HA_START:
             self._geometry = self.geometry()
+            self._humidity_geometry = self.humidity_geometry()
             self._shown = self._targets_shown()
             self._entity.check_sync_issues()  # ENT-FAN-7, at start with the stored capabilities
         elif event.kind == S_CAPABILITIES:
             geometry = self.geometry()
             changed = geometry != self._geometry
             self._geometry = geometry
+            humidity = self.humidity_geometry()
+            humidity_changed = humidity != self._humidity_geometry
+            self._humidity_geometry = humidity
             self._log_discoveries()
             self._entity.check_sync_issues()
-            self._entity.post(Event(ACCAM_CAPABILITIES_CHANGED, value=changed))
+            self._entity.post(Event(ACCAM_CAPABILITIES_CHANGED, value=(changed, humidity_changed)))
 
     def _targets_shown(self) -> dict[str, tuple[bool, tuple[str, ...]]]:
         entry = self._entity.entry
@@ -318,6 +329,8 @@ class CapabilitiesManagement:
                 features |= FEATURE_OF[setting]
             elif self.provisional_options(setting) is not None:
                 features |= FEATURE_OF[setting]
+        if self.has_humidity():
+            features |= FEATURE_TARGET_HUMIDITY
         return features
 
     def geometry(self) -> Any:
@@ -337,6 +350,58 @@ class CapabilitiesManagement:
             tuple(self.mode_range(m) for m in self._entity.entry.modes),
             tuple(self.target_range(t) for t in TARGETS),
         )
+
+    # --- Humidity (ENT-HUM-5 to ENT-HUM-7, ARCHITECTURE ARCH-16) -------------------
+
+    def humidity_caps(self, source_id: str) -> HumidityCaps | None:
+        """Humidity capabilities of a source that declares TARGET_HUMIDITY; None otherwise."""
+        source = self._entity.sources.get(source_id)
+        caps = source.capabilities.humidity if source else None
+        return caps if caps is not None and caps.supported else None
+
+    def _humidity_sources(self) -> list[HumidityCaps]:
+        return [c for s in self._entity.sources if (c := self.humidity_caps(s)) is not None]
+
+    def has_humidity(self) -> bool:
+        """ENT-HUM-5: at least one source declares TARGET_HUMIDITY."""
+        return bool(self._humidity_sources())
+
+    def humidity_range(self) -> Range:
+        """ENT-HUM-6: the widest range of the sources, narrowed by the limits."""
+        caps = self._humidity_sources()
+        if not caps:
+            low, high = DEFAULT_MIN_HUMIDITY, DEFAULT_MAX_HUMIDITY
+        else:
+            low, high = min(c.low for c in caps), max(c.high for c in caps)
+        entry = self._entity.entry
+        if entry.min_humidity is not None and low <= entry.min_humidity <= high:
+            low = entry.min_humidity
+        if entry.max_humidity is not None and low <= entry.max_humidity <= high:
+            high = entry.max_humidity
+        return low, high
+
+    def humidity_step(self) -> float:
+        """ENT-HUM-7: divides the step of every source; 1 % for a source without."""
+        return steps_gcd(c.step for c in self._humidity_sources()) or DEFAULT_HUMIDITY_STEP
+
+    def humidity_geometry(self) -> Any:
+        """What brings the target humidity back in line when it changes (ENT-HUM-12)."""
+        return (
+            self.humidity_step(),
+            self.humidity_range(),
+            tuple(
+                (s, c.low, c.high, c.step)
+                for s in self._entity.sources
+                if (c := self.humidity_caps(s)) is not None
+            ),
+        )
+
+    def setting_step(self, source_id: str, mode: str, setting: str) -> float:
+        """Step of a source for a setting, to compare values (SRC-SET-4)."""
+        if setting == HUMIDITY:
+            caps = self.humidity_caps(source_id)
+            return caps.step if caps is not None else DEFAULT_HUMIDITY_STEP
+        return self.source_step(source_id, mode)
 
 
 

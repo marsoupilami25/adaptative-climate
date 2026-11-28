@@ -20,7 +20,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from ...const import DOMAIN
 from ...core.entity.entity import ClimateView
 from ...core.model.events import U_SET_MODE, U_SET_SETTINGS, Event
-from ...core.model.values import FAN_MODE, OFF, SWING_HORIZONTAL_MODE, SWING_MODE
+from ...core.model.values import FAN_MODE, HUMIDITY, OFF, SWING_HORIZONTAL_MODE, SWING_MODE
 from ..entry.host import EntryHost
 
 
@@ -168,6 +168,34 @@ class AdaptativeClimateEntity(ClimateEntity):
         """The step of the entity (ENT-STEP-1)."""
         return self._view.step
 
+    # Humidity (spec §1.3.5.5)
+
+    @property
+    def current_humidity(self) -> float | None:
+        """The reference humidity (ENT-HUM-4)."""
+        return self._view.current_humidity
+
+    @property
+    def target_humidity(self) -> float | None:
+        """The target humidity (ENT-HUM-14)."""
+        return self._view.humidity
+
+    @property
+    def min_humidity(self) -> float:
+        """The range of the target humidity (ENT-HUM-6)."""
+        return self._view.min_humidity
+
+    @property
+    def max_humidity(self) -> float:
+        """The range of the target humidity (ENT-HUM-6)."""
+        return self._view.max_humidity
+
+    @property
+    def target_humidity_step(self) -> int | None:
+        """The step of the target humidity (ENT-HUM-7)."""
+        step = self._view.humidity_step
+        return int(step) if step == int(step) else step  # type: ignore[return-value]
+
     # Fan and swing
 
     @property
@@ -256,6 +284,18 @@ class AdaptativeClimateEntity(ClimateEntity):
             self.async_write_ha_state()
         finally:
             self._attr_force_update = False
+
+    async def async_set_humidity(self, humidity: int) -> None:
+        """U=>AC_set_settings(humidity) (ENT-HUM-9)."""
+        request = {HUMIDITY: float(humidity)}
+        written = self._written
+        self._request(Event(U_SET_SETTINGS, "U", request))
+        if (
+            self._written == written
+            and self._view.humidity is not None
+            and abs(self._view.humidity - request[HUMIDITY]) > 1e-6
+        ):
+            self._write_again()  # rounded to the step: the card drops the value it asked
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """U=>AC_set_settings(fan_mode)."""

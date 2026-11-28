@@ -25,11 +25,14 @@ from ..model.events import (
 from ..model.values import (
     CAP_LISTS,
     CAP_NUMBERS,
+    FEATURE_TARGET_HUMIDITY,
+    HUMIDITY_CAP_NUMBERS,
     MODES,
     OFF,
     SETTINGS,
     TARGET_TEMP_HIGH,
     TARGET_TEMP_LOW,
+    HumidityCaps,
     ModeCaps,
     Snapshot,
     as_number,
@@ -44,6 +47,9 @@ REMOVAL = "removal:"
 HELD = "held:"
 HVAC_MODES = "hvac_modes"
 FEATURES = "supported_features"
+#: Scope of the humidity capabilities: per source, not per mode (SRC-DATA-14).
+HUMIDITY_SCOPE = "humidity"
+HUMIDITY_SUPPORTED = "supported"
 
 
 @dataclass
@@ -58,6 +64,8 @@ class SourceData:
     modes: dict[str, ModeCaps] = field(default_factory=dict)
     #: Kept settings of the setting request management (SRC-SET-1).
     kept: dict[str, Any] = field(default_factory=dict)
+    #: Humidity capabilities (SRC-DATA-14); None until the source entity is read.
+    humidity: HumidityCaps | None = None
 
     @property
     def discovered(self) -> bool:
@@ -75,6 +83,7 @@ class SourceData:
             "hvac_modes": None if self.hvac_modes is None else list(self.hvac_modes),
             "modes": {mode: caps.to_dict() for mode, caps in self.modes.items()},
             "kept": dict(self.kept),
+            "humidity": None if self.humidity is None else self.humidity.to_dict(),
         }
 
 
@@ -98,6 +107,7 @@ def restore_data(stored: Any) -> tuple[SourceData, bool]:
                 restored = ModeCaps.from_dict(value)
                 if restored is not None:
                     data.modes[mode] = restored
+    data.humidity = HumidityCaps.from_dict(stored.get("humidity"))
     kept = stored.get("kept")
     if isinstance(kept, Mapping):
         for name, value in kept.items():
@@ -172,6 +182,7 @@ class StorageManagement:
         running = snapshot.state if snapshot.state != OFF else None
         if running is not None:
             self.data.modes[running] = self._read_caps(snapshot)
+        self.data.humidity = _read_humidity(snapshot)  # SRC-DATA-14
         self._source.provisional = self._read_caps(snapshot)  # SRC-DATA-13
         self._source.save()
         if not at_start:
@@ -205,7 +216,7 @@ class StorageManagement:
         # capabilities of the mode it runs in
         running = snapshot.state if snapshot.state != OFF else None
         for pending in list(self._pending.values()):
-            if pending.scope != HVAC_MODES and pending.scope != running:
+            if pending.scope not in (HVAC_MODES, HUMIDITY_SCOPE, running):
                 self._cancel(pending)  # SRC-DATA-11: the source entity left its mode
         if running is not None:
             caps = self.data.modes.get(running)
@@ -217,6 +228,9 @@ class StorageManagement:
                     self._hold(running, previous, caps)
             else:
                 changed |= self._compare_caps(running, caps, snapshot, removals)
+
+        # Humidity capabilities, whatever the mode (SRC-DATA-14)
+        changed |= self._compare_humidity(snapshot, removals)
 
         # Provisional capabilities (SRC-DATA-13): reported while a served mode is not discovered
         source.provisional = self._read_caps(snapshot)
@@ -244,9 +258,7 @@ class StorageManagement:
 
     def _read_caps(self, snapshot: Snapshot) -> ModeCaps:
         caps = ModeCaps()
-        features = snapshot.get(FEATURES)
-        if isinstance(features, int) and not isinstance(features, bool):
-            caps.supported_features = max(features, 0)
+        caps.supported_features = _features(snapshot)
         for name in CAP_NUMBERS:
             setattr(caps, name, as_number(snapshot.get(name)))
         for name in CAP_LISTS:
@@ -259,8 +271,7 @@ class StorageManagement:
     ) -> bool:
         changed = False
         # supported_features: a set of features, compared feature by feature
-        features = snapshot.get(FEATURES)
-        shown_bits = features if isinstance(features, int) and not isinstance(features, bool) else 0
+        shown_bits = _features(snapshot)
         for bit in _bits(shown_bits):
             self._cancel(Pending(mode, FEATURES, bit))
             if not caps.supported_features & bit:
@@ -297,6 +308,34 @@ class StorageManagement:
         if not caps.low_high_seen and _low_high_shown(snapshot):
             caps.low_high_seen = True
             changed = True
+        return changed
+
+    def _compare_humidity(self, snapshot: Snapshot, removals: list[Pending]) -> bool:
+        """SRC-DATA-14: the humidity capabilities, compared as the mode capabilities."""
+        caps = self.data.humidity
+        if caps is None:
+            self.data.humidity = _read_humidity(snapshot)
+            return True
+        changed = False
+        pending = Pending(HUMIDITY_SCOPE, HUMIDITY_SUPPORTED)
+        if _raw_features(snapshot) & FEATURE_TARGET_HUMIDITY:
+            self._cancel(pending)
+            if not caps.supported:
+                caps.supported = True
+                changed = True
+        elif caps.supported:
+            removals.append(pending)
+        for name in HUMIDITY_CAP_NUMBERS:
+            value = as_number(snapshot.get(name))
+            pending = Pending(HUMIDITY_SCOPE, name)
+            if value is None:
+                if getattr(caps, name) is not None:
+                    removals.append(pending)
+                continue
+            self._cancel(pending)
+            if getattr(caps, name) != value:
+                setattr(caps, name, value)
+                changed = True
         return changed
 
     # --- Held capabilities (SRC-DATA-13) ------------------------------------------
@@ -370,6 +409,14 @@ class StorageManagement:
             if self.data.hvac_modes and pending.item in self.data.hvac_modes:
                 self.data.hvac_modes.remove(pending.item)
             return pending.item in self._source.cfg.served_source_modes
+        if pending.scope == HUMIDITY_SCOPE:
+            humidity = self.data.humidity
+            if humidity is not None:
+                if pending.name == HUMIDITY_SUPPORTED:
+                    humidity.supported = False
+                else:
+                    setattr(humidity, pending.name, None)
+            return False
         caps = self.data.modes.get(pending.scope)
         if caps is None:
             # Safety net (not reached): a removal is only pending for a stored capability
@@ -383,6 +430,25 @@ class StorageManagement:
             if pending.item in items:
                 items.remove(pending.item)
         return False
+
+
+def _raw_features(snapshot: Snapshot) -> int:
+    features = snapshot.get(FEATURES)
+    if isinstance(features, int) and not isinstance(features, bool):
+        return max(features, 0)
+    return 0
+
+
+def _features(snapshot: Snapshot) -> int:
+    """supported_features of a mode: TARGET_HUMIDITY is per source (SRC-DATA-14)."""
+    return _raw_features(snapshot) & ~FEATURE_TARGET_HUMIDITY
+
+
+def _read_humidity(snapshot: Snapshot) -> HumidityCaps:
+    caps = HumidityCaps(supported=bool(_raw_features(snapshot) & FEATURE_TARGET_HUMIDITY))
+    for name in HUMIDITY_CAP_NUMBERS:
+        setattr(caps, name, as_number(snapshot.get(name)))
+    return caps
 
 
 def _bits(value: int) -> list[int]:

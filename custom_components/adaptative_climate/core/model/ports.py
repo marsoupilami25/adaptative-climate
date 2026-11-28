@@ -30,6 +30,13 @@ class TemperatureSensorPort(Protocol):
         """temperature@T: in the unit of Home Assistant, None when not valid (CFG-SENS-6)."""
 
 
+class HumiditySensorPort(Protocol):
+    """The humidity sensor."""
+
+    def humidity(self) -> float | None:
+        """humidity@H: in %, None when not valid (CFG-HUM-1)."""
+
+
 @dataclass(frozen=True)
 class ExternalSensorAttributes:
     """attributes@XS (spec §1.1.2)."""

@@ -301,6 +301,15 @@ template:
           {{ state_attr('input_select.swing_horizontal_all_manual', 'options') if is_state('input_boolean.swing_horizontal_on_all_manual', 'on') else [] }}
         swing_horizontal_mode: >-
           {{ states('input_select.swing_horizontal_all_manual') if is_state('input_boolean.swing_horizontal_on_all_manual', 'on') else none }}
+        # Humidity: off = neither current nor target humidity shown (the feature
+        # TARGET_HUMIDITY stays: the template climate sets it from set_humidity)
+        min_humidity: 30
+        max_humidity: 70
+        target_humidity_step: 5
+        current_humidity: >-
+          {% set r = states('input_number.room_humidity_manual') | float(none) %}{{ none if r is none or is_state('input_boolean.humidity_on_all_manual', 'off') else [0, [100, (r + states('input_number.humidity_offset_all_manual') | float(0)) | round(0) | int] | min] | max }}
+        target_humidity: >-
+          {{ states('input_number.target_humidity_all_manual') | float(none) if is_state('input_boolean.humidity_on_all_manual', 'on') else none }}
         set_hvac_mode:
           - condition: state
             entity_id: input_boolean.obeys_all_manual
@@ -364,6 +373,15 @@ template:
               entity_id: input_select.swing_horizontal_all_manual
             data:
               option: "{{ swing_horizontal_mode }}"
+        set_humidity:
+          - condition: state
+            entity_id: input_boolean.applies_all_manual
+            state: "on"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.target_humidity_all_manual
+            data:
+              value: "{{ humidity }}"
   - sensor:
       - name: Room sensor (manual)
         unique_id: room_sensor_manual
@@ -372,6 +390,13 @@ template:
         unit_of_measurement: "°C"
         state: "{{ states('input_number.room_temperature_manual') }}"
         availability: "{{ is_state('input_boolean.room_sensor_available_manual', 'on') }}"
+      - name: Room humidity sensor (manual)
+        unique_id: room_humidity_sensor_manual
+        default_entity_id: sensor.room_humidity_sensor_manual
+        device_class: humidity
+        unit_of_measurement: "%"
+        state: "{{ states('input_number.room_humidity_manual') }}"
+        availability: "{{ is_state('input_boolean.room_humidity_sensor_available_manual', 'on') }}"
 
 input_select:
   mode_heat_manual:
@@ -590,6 +615,30 @@ input_number:
     mode: box
     icon: mdi:timer-sand
     initial: 0
+  target_humidity_all_manual:
+    name: Target humidity ALL
+    min: 30
+    max: 70
+    step: 5
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:water-check
+  humidity_offset_all_manual:
+    name: Humidity offset ALL
+    min: -20
+    max: 20
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:water-plus
+  room_humidity_manual:
+    name: Room humidity
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:water-percent
   room_temperature_manual:
     name: Room temperature
     min: 0
@@ -760,8 +809,16 @@ input_boolean:
     name: Horizontal swing ALL on
     initial: true
     icon: mdi:arrow-left-right
+  humidity_on_all_manual:
+    name: Humidity ALL on
+    initial: true
+    icon: mdi:water
   room_sensor_available_manual:
     name: Room sensor available
+    initial: true
+    icon: mdi:power-plug
+  room_humidity_sensor_available_manual:
+    name: Room humidity sensor available
     initial: true
     icon: mdi:power-plug
 
@@ -805,7 +862,9 @@ script:
             - input_boolean.fan_on_all_manual
             - input_boolean.swing_on_all_manual
             - input_boolean.swing_horizontal_on_all_manual
+            - input_boolean.humidity_on_all_manual
             - input_boolean.room_sensor_available_manual
+            - input_boolean.room_humidity_sensor_available_manual
       - action: input_boolean.turn_off
         target:
           entity_id:
@@ -872,6 +931,21 @@ script:
             - input_number.room_temperature_manual
         data:
           value: 20
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.room_humidity_manual
+        data:
+          value: 50
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.target_humidity_all_manual
+        data:
+          value: 50
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.humidity_offset_all_manual
+        data:
+          value: 0
       - action: input_number.set_value
         target:
           entity_id:

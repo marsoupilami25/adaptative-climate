@@ -68,6 +68,16 @@
               "min_gap": "Écart minimal entre basse et haute"
             }
           },
+          "humidity": {
+            "name": "Humidité",
+            "description": "Humidité de référence et limites de la consigne d'humidité.",
+            "data": {
+              "humidity_sensor": "Capteur d'humidité",
+              "humidity_reference": "Référence d'humidité sans capteur",
+              "min_humidity": "Humidité minimale",
+              "max_humidity": "Humidité maximale"
+            }
+          },
           "fan_swing": {
             "name": "Ventilation et oscillation",
             "description": "Modes qui partagent leurs valeurs de ventilation et d'oscillation.",
@@ -92,7 +102,10 @@
       "source_inconsistent": "Les modes d'une entité source doivent avoir le même décalage et le même capteur externe : {detail}.",
       "source_inconsistent_entries": "Une entité source a d'autres options dans une autre entrée : {detail}.",
       "retry_below_confirmation": "Le nouvel essai de demande doit être au moins égal à la confirmation de demande.",
-      "limits_too_close": "La température maximale doit dépasser la minimale d'au moins l'écart minimal."
+      "limits_too_close": "La température maximale doit dépasser la minimale d'au moins l'écart minimal.",
+      "sensor_not_humidity": "Le capteur d'humidité ne donne pas une humidité en % : {detail}.",
+      "humidity_reference_without_source": "La référence d'humidité {detail} n'a pas d'entité source propre.",
+      "humidity_limits_inverted": "L'humidité maximale doit être au-dessus de l'humidité minimale."
     },
     "abort": {
       "invalid_yaml": "L'entrée YAML n'est pas valide : voir les journaux."
@@ -164,6 +177,16 @@
               "min_gap": "Écart minimal entre basse et haute"
             }
           },
+          "humidity": {
+            "name": "Humidité",
+            "description": "Humidité de référence et limites de la consigne d'humidité.",
+            "data": {
+              "humidity_sensor": "Capteur d'humidité",
+              "humidity_reference": "Référence d'humidité sans capteur",
+              "min_humidity": "Humidité minimale",
+              "max_humidity": "Humidité maximale"
+            }
+          },
           "fan_swing": {
             "name": "Ventilation et oscillation",
             "description": "Modes qui partagent leurs valeurs de ventilation et d'oscillation.",
@@ -188,7 +211,10 @@
       "source_inconsistent": "Les modes d'une entité source doivent avoir le même décalage et le même capteur externe : {detail}.",
       "source_inconsistent_entries": "Une entité source a d'autres options dans une autre entrée : {detail}.",
       "retry_below_confirmation": "Le nouvel essai de demande doit être au moins égal à la confirmation de demande.",
-      "limits_too_close": "La température maximale doit dépasser la minimale d'au moins l'écart minimal."
+      "limits_too_close": "La température maximale doit dépasser la minimale d'au moins l'écart minimal.",
+      "sensor_not_humidity": "Le capteur d'humidité ne donne pas une humidité en % : {detail}.",
+      "humidity_reference_without_source": "La référence d'humidité {detail} n'a pas d'entité source propre.",
+      "humidity_limits_inverted": "L'humidité maximale doit être au-dessus de l'humidité minimale."
     }
   },
   "selector": {
@@ -200,6 +226,17 @@
         "auto": "Auto",
         "dry": "Déshumidification",
         "fan_only": "Ventilation"
+      }
+    },
+    "humidity_reference": {
+      "options": {
+        "mean": "Moyenne des sources",
+        "heat": "Source du chauffage",
+        "cool": "Source de la climatisation",
+        "heat_cool": "Source du chaud/froid",
+        "auto": "Source de l'auto",
+        "dry": "Source de la déshumidification",
+        "fan_only": "Source de la ventilation"
       }
     }
   },
@@ -237,6 +274,12 @@
     },
     "invalid_yaml_entry": {
       "message": "L'entrée YAML n'est pas valide, l'entrée n'est pas chargée : {error}"
+    },
+    "humidity_not_supported": {
+      "message": "Aucune source ne règle de consigne d'humidité."
+    },
+    "humidity_out_of_range": {
+      "message": "L'humidité est hors de la plage affichée."
     }
   },
   "issues": {

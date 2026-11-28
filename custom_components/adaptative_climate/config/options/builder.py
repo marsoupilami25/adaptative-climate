@@ -15,8 +15,12 @@ from ...core.model.values import COOL, HEAT, HEAT_COOL, MODE_ORDER, MODES
 from .schema import (
     CONF_BI_SOURCE_SYNC,
     CONF_EXTERNAL_SENSOR_RESEND_TIMER,
+    CONF_HUMIDITY_REFERENCE,
+    CONF_HUMIDITY_SENSOR,
+    CONF_MAX_HUMIDITY,
     CONF_MAX_TEMP,
     CONF_MIN_GAP,
+    CONF_MIN_HUMIDITY,
     CONF_MIN_TEMP,
     CONF_MONITORING_DELAY_TIMER,
     CONF_MONITORING_GAP,
@@ -28,6 +32,7 @@ from .schema import (
     CONF_SETTLE_TIMER,
     CONF_SYNC_MODES,
     CONF_TEMPERATURE_SENSOR,
+    MEAN,
     defaults,
     entity_key,
     external_key,
@@ -118,6 +123,7 @@ def build(entry_id: str, data: Mapping[str, Any], unit: str) -> EntryConfig:
     else:
         default_min, default_max, default_step = 7.0, 35.0, 0.5
     sensor = values.get(CONF_TEMPERATURE_SENSOR)
+    reference = values.get(CONF_HUMIDITY_REFERENCE) or MEAN
     return EntryConfig(
         entry_id=entry_id,
         name=values[CONF_NAME],
@@ -141,6 +147,11 @@ def build(entry_id: str, data: Mapping[str, Any], unit: str) -> EntryConfig:
         min_gap=float(values[CONF_MIN_GAP]),
         sync_modes=tuple(values.get(CONF_SYNC_MODES) or ()),
         bi_source_sync=bool(values.get(CONF_BI_SOURCE_SYNC)),
+        humidity_sensor=values.get(CONF_HUMIDITY_SENSOR) or None,
+        # CFG-HUM-2: the source entity of the mode chosen, resolved once
+        humidity_reference=None if reference == MEAN else sources_of.get(reference),
+        min_humidity=_optional_float(values.get(CONF_MIN_HUMIDITY)),
+        max_humidity=_optional_float(values.get(CONF_MAX_HUMIDITY)),
         default_min_temp=default_min,
         default_max_temp=default_max,
         default_step=default_step,

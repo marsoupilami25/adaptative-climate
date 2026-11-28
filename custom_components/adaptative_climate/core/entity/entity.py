@@ -10,6 +10,7 @@ from ..model.entry_config import EntryConfig
 from ..model.events import HA_START, HA_UNLOAD, M_DOWN, M_UP, U_SET_MODE, U_SET_SETTINGS, Event
 from ..model.ports import (
     ExternalSensorPort,
+    HumiditySensorPort,
     NotifyPort,
     RepairsPort,
     StorePort,
@@ -30,6 +31,7 @@ from ..model.values import (
     FAN_SWING_SETTINGS,
     HEAT_COOL,
     HIGH,
+    HUMIDITY,
     LOW,
     OFF,
     PHASES,
@@ -41,7 +43,7 @@ from ..model.values import (
     as_number,
 )
 from ..runtime.actor import Actor
-from . import reference, targets
+from . import humidity, reference, targets
 from .capabilities import CapabilitiesManagement
 from .mode import WAITING_PHASE, ModeManagement
 from .sending import Sending
@@ -58,6 +60,8 @@ MONITORING = "monitoring"
 # Refusals of a user request (ENT-TGT-7, ENT-FAN-4)
 FEATURE_NOT_SUPPORTED = "feature_not_supported"
 TEMPERATURE_OUT_OF_RANGE = "temperature_out_of_range"
+HUMIDITY_NOT_SUPPORTED = "humidity_not_supported"
+HUMIDITY_OUT_OF_RANGE = "humidity_out_of_range"
 LOW_ABOVE_HIGH = "low_above_high"
 SETTING_NOT_AVAILABLE = "setting_not_available"
 INVALID_OPTION = "invalid_option"
@@ -80,6 +84,11 @@ class ClimateView:
     min_temp: float = 7.0
     max_temp: float = 35.0
     step: float = 0.5
+    current_humidity: float | None = None
+    humidity: float | None = None
+    min_humidity: float = 30.0
+    max_humidity: float = 99.0
+    humidity_step: float = 1.0
     features: int = 0
     values: dict[str, str | None] = field(default_factory=dict)
     options: dict[str, list[str]] = field(default_factory=dict)
@@ -99,11 +108,13 @@ class ACEntity(Actor):
         store: StorePort,
         repairs: RepairsPort,
         notify: NotifyPort,
+        humidity_port: HumiditySensorPort | None = None,
     ) -> None:
         super().__init__(ENTITY, timer_port)
         self.entry = entry
         self.sources = sources
         self.sensor_port = sensor_port
+        self.humidity_port = humidity_port
         self.xs_ports = xs_ports
         self.repairs = repairs
         self.notify = notify
@@ -207,6 +218,10 @@ class ACEntity(Actor):
         """temperature@T."""
         return self.sensor_port.temperature() if self.sensor_port else None
 
+    def sensor_humidity(self) -> float | None:
+        """humidity@H."""
+        return self.humidity_port.humidity() if self.humidity_port else None
+
     # --- User requests (ENT-STATE-4, ENT-TGT-7, ENT-FAN-4) -----------------------------
 
     def _check_user(self, event: Event) -> str | None:
@@ -227,6 +242,11 @@ class ACEntity(Actor):
                 value = as_number(request[name])
                 if value is None or value < low - EPSILON or value > high + EPSILON:
                     return TEMPERATURE_OUT_OF_RANGE
+        if HUMIDITY in request:
+            if not self.cam.has_humidity():
+                return HUMIDITY_NOT_SUPPORTED
+            if not humidity.check(self, request[HUMIDITY]):
+                return HUMIDITY_OUT_OF_RANGE
         if (
             TARGET_TEMP_LOW in request
             and TARGET_TEMP_HIGH in request
@@ -405,6 +425,8 @@ class ACEntity(Actor):
         view.step = self.cam.step()
         view.features = self.cam.features()
         view.min_temp, view.max_temp = self.shown_range()
+        view.min_humidity, view.max_humidity = self.cam.humidity_range()
+        view.humidity_step = self.cam.humidity_step()
         view.attributes = {
             "active_entity_id": None,
             "phase": None,
@@ -431,6 +453,8 @@ class ACEntity(Actor):
             return view
         view.available = True
         view.current_temperature = reference.reference(self)
+        view.current_humidity = humidity.reference(self)  # ENT-HUM-4
+        view.humidity = humidity.shown(self)  # ENT-HUM-14
         mode = self.stm.operating_mode()
         if state == STATE_OFF:
             view.hvac_mode = OFF

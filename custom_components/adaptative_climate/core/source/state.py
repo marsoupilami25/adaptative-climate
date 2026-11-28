@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from ..model.events import (
     AC_REQUEST,
     S_ACTION,
+    S_HUMIDITY,
     S_OFF,
     S_ON,
     S_TEMPERATURE,
@@ -226,6 +227,9 @@ class StateManagement:
         temperature = _temperature(now)
         if temperature != _temperature(before):
             source.send_ac(S_TEMPERATURE, temperature)
+        humidity = _humidity(now)
+        if humidity != _humidity(before):
+            source.send_ac(S_HUMIDITY, humidity)  # SRC-STATE-11
         action = _action(now)
         if action != _action(before):
             source.send_ac(S_ACTION, action)
@@ -241,6 +245,12 @@ def _temperature(snapshot: Snapshot | None) -> float | None:
         # Safety net (not reached): only read from a usable source entity
         return None
     return as_number(snapshot.get("current_temperature"))
+
+
+def _humidity(snapshot: Snapshot | None) -> float | None:
+    if not is_usable(snapshot):
+        return None
+    return as_number(snapshot.get("current_humidity"))
 
 
 def _action(snapshot: Snapshot | None) -> str | None:

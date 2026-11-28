@@ -1,7 +1,7 @@
 """ACsem: settings management of the AC entity (spec §1.3.5).
 
-Entry point of the four parts: reference temperature, external sensors,
-temperature targets, fan/swing values and memories.
+Entry point of the five parts: reference temperature, external sensors,
+temperature targets, fan/swing values and memories, humidity.
 """
 
 from __future__ import annotations
@@ -20,13 +20,14 @@ from ..model.values import (
     CASE_SINGLE,
     FAN_SWING_SETTINGS,
     HIGH,
+    HUMIDITY,
     LOW,
     TARGET_TEMP_HIGH,
     TARGET_TEMP_LOW,
     TEMPERATURE,
     TEMPERATURE_SETTINGS,
 )
-from . import targets
+from . import humidity, targets
 from .external_sensors import ExternalSensors
 from .fan_swing import FanSwing
 
@@ -53,7 +54,8 @@ class SettingsManagement:
         elif kind == S_SETTINGS:
             self._reported(event.sender, event.value)
         elif kind == ACCAM_CAPABILITIES_CHANGED:
-            self._capabilities_changed(geometry_changed=event.value)
+            geometry_changed, humidity_changed = event.value
+            self._capabilities_changed(geometry_changed, humidity_changed)
 
     # --- Expected settings of the active source (ENT-SEND-1) -----------------------
 
@@ -62,6 +64,7 @@ class SettingsManagement:
         if self._entity.cam.caps(source_id, mode) is None:
             return {}
         values: dict[str, Any] = targets.send_values(self._entity, source_id, mode, label, phase)
+        values.update(humidity.send_values(self._entity, source_id))  # ENT-HUM-10
         values.update(self.fan.send_values(source_id, mode, label, phase))
         return values
 
@@ -85,6 +88,9 @@ class SettingsManagement:
         if targets.user_set(entity, request):
             entity.post(Event(ACSEM_TARGETS_CHANGED))
             self.refresh_expected(set(TEMPERATURE_SETTINGS))
+        if HUMIDITY in request:
+            humidity.user_set(entity, request[HUMIDITY])  # ENT-HUM-9
+            self.refresh_expected({HUMIDITY})
         changed = set()
         for setting in FAN_SWING_SETTINGS:
             if setting in request and self.fan.user_set(setting, request[setting]):
@@ -116,6 +122,9 @@ class SettingsManagement:
                     # Safety net (not reached): a source only reports the targets of its case
                     continue
                 sending.reported_setting(source_id, name, value)
+            elif name == HUMIDITY:
+                humidity.takeover(entity, value)  # ENT-HUM-11
+                sending.reported_setting(source_id, name, value)
             elif name in FAN_SWING_SETTINGS:
                 key = self.fan.key_of(label, phase)
                 if (
@@ -138,11 +147,15 @@ class SettingsManagement:
 
     # --- Capabilities changed (ENT-CAP-7) -------------------------------------------
 
-    def _capabilities_changed(self, geometry_changed: bool) -> None:
+    def _capabilities_changed(self, geometry_changed: bool, humidity_changed: bool) -> None:
         entity = self._entity
         if geometry_changed:
             targets.bring_in_line(entity)  # ENT-TGT-4
             entity.post(Event(ACSEM_TARGETS_CHANGED))
+        if humidity_changed:
+            humidity.bring_in_line(entity)  # ENT-HUM-12
+            if entity.stm.in_oper():
+                humidity.first_value(entity)  # ENT-HUM-13: the feature appears
         taken = self.fan.check_memory()  # ENT-FANV-3
         self.refresh_expected()
         context = entity.context()
@@ -154,7 +167,9 @@ class SettingsManagement:
     def leave_init(self) -> None:
         """ENT-INIT-1, ENT-TGT-4: the kept targets brought back in line."""
         targets.bring_in_line(self._entity)
+        humidity.bring_in_line(self._entity)  # ENT-HUM-12
 
     def enter_oper(self) -> None:
-        """ENT-TGT-10: the missing targets taken from the sources."""
+        """ENT-TGT-10, ENT-HUM-13: the missing targets taken from the sources."""
         targets.first_targets(self._entity)
+        humidity.first_value(self._entity)

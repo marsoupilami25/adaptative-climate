@@ -28,6 +28,16 @@ CONF_MAX_TEMP = "max_temp"
 CONF_MIN_GAP = "min_gap"
 CONF_SYNC_MODES = "sync_modes"
 CONF_BI_SOURCE_SYNC = "bi_source_sync"
+CONF_HUMIDITY_SENSOR = "humidity_sensor"
+CONF_HUMIDITY_REFERENCE = "humidity_reference"
+CONF_MIN_HUMIDITY = "min_humidity"
+CONF_MAX_HUMIDITY = "max_humidity"
+
+#: humidity_reference: the mean of the sources, or a mode (§3.1.8).
+MEAN = "mean"
+HUMIDITY_REFERENCES = (MEAN, *MODES)
+#: Range of min_humidity / max_humidity, in % (§3.1.8).
+HUMIDITY_LIMITS = (0.0, 100.0)
 
 
 def entity_key(mode: str) -> str:
@@ -81,6 +91,7 @@ SECTIONS: dict[str, tuple[str, ...]] = {
     "timers": TIMER_KEYS,
     "monitoring": (CONF_MONITORING_GAP, CONF_MONITORING_DELAY_TIMER),
     "limits": (CONF_MIN_TEMP, CONF_MAX_TEMP, CONF_MIN_GAP),
+    "humidity": (CONF_HUMIDITY_SENSOR, CONF_HUMIDITY_REFERENCE, CONF_MIN_HUMIDITY, CONF_MAX_HUMIDITY),
     "fan_swing": (CONF_SYNC_MODES, CONF_BI_SOURCE_SYNC),
 }
 
@@ -98,6 +109,7 @@ def defaults(unit: str) -> dict[str, Any]:
     result.update({key: float(value[0][index]) for key, value in GAPS.items()})
     result[CONF_SYNC_MODES] = []
     result[CONF_BI_SOURCE_SYNC] = False
+    result[CONF_HUMIDITY_REFERENCE] = MEAN
     return result
 
 
@@ -118,6 +130,10 @@ YAML_ENTRY_SCHEMA = vol.Schema(
         vol.Optional(CONF_MAX_TEMP): vol.Coerce(float),
         vol.Optional(CONF_SYNC_MODES): vol.All(cv.ensure_list, [vol.In(MODES)]),
         vol.Optional(CONF_BI_SOURCE_SYNC): cv.boolean,
+        vol.Optional(CONF_HUMIDITY_SENSOR): cv.entity_domain("sensor"),
+        vol.Optional(CONF_HUMIDITY_REFERENCE): vol.In(HUMIDITY_REFERENCES),
+        vol.Optional(CONF_MIN_HUMIDITY): vol.Coerce(float),
+        vol.Optional(CONF_MAX_HUMIDITY): vol.Coerce(float),
     }
 )
 
@@ -182,6 +198,18 @@ def form_schema(unit: str, values: Mapping[str, Any], with_name: bool) -> vol.Sc
         _field(CONF_MAX_TEMP, values): _number(unit, -100, 200, temp_step),
         _field(CONF_MIN_GAP, values, base[CONF_MIN_GAP]): _number(unit, 0, 2 * limit, temp_step),
     }
+    humidity = {
+        _field(CONF_HUMIDITY_SENSOR, values): sensor,
+        _field(CONF_HUMIDITY_REFERENCE, values, MEAN): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=list(HUMIDITY_REFERENCES),
+                mode=selector.SelectSelectorMode.DROPDOWN,
+                translation_key=CONF_HUMIDITY_REFERENCE,
+            )
+        ),
+        _field(CONF_MIN_HUMIDITY, values): _number("%", *HUMIDITY_LIMITS, 1),
+        _field(CONF_MAX_HUMIDITY, values): _number("%", *HUMIDITY_LIMITS, 1),
+    }
     fan_swing = {
         _field(CONF_SYNC_MODES, values, []): selector.SelectSelector(
             selector.SelectSelectorConfig(
@@ -203,6 +231,7 @@ def form_schema(unit: str, values: Mapping[str, Any], with_name: bool) -> vol.Sc
         ("timers", timers),
         ("monitoring", monitoring),
         ("limits", limits),
+        ("humidity", humidity),
         ("fan_swing", fan_swing),
     ):
         schema[vol.Required(name)] = section(vol.Schema(fields), {"collapsed": name != "modes"})

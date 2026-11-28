@@ -47,6 +47,10 @@ class EntityStateManagement:
         """The current mode in ON(m) and WAITING(m); None otherwise."""
         return self.mode if self.state in (STATE_ON, WAITING) else None
 
+    def in_oper(self) -> bool:
+        """In OFF, ON(m) or WAITING(m)."""
+        return self.state in (STATE_OFF, STATE_ON, WAITING)
+
     def check_mode(self, mode: str | None) -> tuple[str | None, str | None]:
         """A user mode request: (mode to set or None for nothing, refusal) (ENT-STATE-4, 8)."""
         entity = self._entity

@@ -14,12 +14,13 @@ PART = "entity"
 
 @dataclass
 class EntityStored:
-    """Mode, last used mode, phase, temperature targets, fan/swing memory."""
+    """Mode, last used mode, phase, temperature targets, target humidity, fan/swing memory."""
 
     mode: str = OFF
     last_used: str | None = None
     phase: str | None = None
     targets: dict[str, float | None] = field(default_factory=lambda: dict.fromkeys(TARGETS))
+    humidity: float | None = None
     memory: dict[str, dict[str, str]] = field(default_factory=dict)
     fingerprint: str = ""
 
@@ -30,6 +31,7 @@ class EntityStored:
             "last_used": self.last_used,
             "phase": self.phase,
             "targets": dict(self.targets),
+            "humidity": self.humidity,
             "memory": {key: dict(values) for key, values in self.memory.items()},
             "fingerprint": self.fingerprint,
         }
@@ -53,6 +55,7 @@ def restore(data: Any, entry: EntryConfig, memory_keys: set[str]) -> tuple[Entit
     if isinstance(targets, Mapping):
         for name in TARGETS:
             stored.targets[name] = as_number(targets.get(name))
+    stored.humidity = as_number(data.get("humidity"))  # ENT-DATA-1, ENT-DATA-2
     memory = data.get("memory")
     if isinstance(memory, Mapping):
         for key, values in memory.items():

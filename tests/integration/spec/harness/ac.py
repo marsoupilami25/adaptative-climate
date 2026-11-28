@@ -105,6 +105,9 @@ class AC(Shown):
         """`temperature=...`, or `target_temp_low=..., target_temp_high=...`."""
         await self._call("set_temperature", **targets)
 
+    async def set_humidity(self, humidity: float) -> None:
+        await self._call("set_humidity", humidity=humidity)
+
     async def set_fan_mode(self, fan_mode: str) -> None:
         await self._call("set_fan_mode", fan_mode=fan_mode)
 

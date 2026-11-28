@@ -20,6 +20,8 @@ template:
         max_temperature: 30
         current_temperature: "{% set r = states('input_number.room_temperature_multi') | float(none) %}{{ none if r is none else (r + states('input_number.offset_heat_multi') | float(0)) | round(1) }}"
         target_temperature: "{{ states('input_number.target_heat_multi') | float(none) }}"
+        # Humidity measured, no target humidity
+        current_humidity: "{{ states('input_number.humidity_heat_multi') | float(none) }}"
         hvac_action: >-
           {% set m = states('input_select.mode_heat_multi') %}
           {% set t = states('input_number.room_temperature_multi') | float(20) + states('input_number.offset_heat_multi') | float(0) %}
@@ -101,6 +103,12 @@ template:
         target_temperature_step: 1
         current_temperature: "{% set r = states('input_number.room_temperature_multi') | float(none) %}{{ none if r is none else (r + states('input_number.offset_cool_multi') | float(0)) | round(1) }}"
         target_temperature: "{{ states('input_number.target_cool_multi') | float(none) }}"
+        # Target humidity 30–60 %, step 2
+        current_humidity: "{{ states('input_number.humidity_cool_multi') | float(none) }}"
+        target_humidity: "{{ states('input_number.target_humidity_cool_multi') | float(none) }}"
+        min_humidity: 30
+        max_humidity: 60
+        target_humidity_step: 2
         hvac_action: >-
           {% set m = states('input_select.mode_cool_multi') %}
           {% set t = states('input_number.room_temperature_multi') | float(20) + states('input_number.offset_cool_multi') | float(0) %}
@@ -118,6 +126,15 @@ template:
           {{ state_attr('input_select.swing_horizontal_cool_multi', 'options') if is_state('input_boolean.swing_horizontal_on_cool_multi', 'on') else [] }}
         swing_horizontal_mode: >-
           {{ states('input_select.swing_horizontal_cool_multi') if is_state('input_boolean.swing_horizontal_on_cool_multi', 'on') else none }}
+        set_humidity:
+          - condition: state
+            entity_id: input_boolean.applies_cool_multi
+            state: "on"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.target_humidity_cool_multi
+            data:
+              value: "{{ humidity }}"
         set_hvac_mode:
           - condition: state
             entity_id: input_boolean.obeys_cool_multi
@@ -181,6 +198,12 @@ template:
         max_temperature: 30
         current_temperature: "{% set r = states('input_number.room_temperature_multi') | float(none) %}{{ none if r is none else (r + states('input_number.offset_dry_multi') | float(0)) | round(1) }}"
         target_temperature: "{{ states('input_number.target_dry_multi') | float(none) }}"
+        # Target humidity 40–80 %, step 5
+        current_humidity: "{{ states('input_number.humidity_dry_multi') | float(none) }}"
+        target_humidity: "{{ states('input_number.target_humidity_dry_multi') | float(none) }}"
+        min_humidity: 40
+        max_humidity: 80
+        target_humidity_step: 5
         hvac_action: >-
           {% set m = states('input_select.mode_dry_multi') %}
           {% set t = states('input_number.room_temperature_multi') | float(20) + states('input_number.offset_dry_multi') | float(0) %}
@@ -194,6 +217,15 @@ template:
           {{ state_attr('input_select.swing_dry_multi', 'options') if is_state('input_boolean.swing_on_dry_multi', 'on') else [] }}
         swing_mode: >-
           {{ states('input_select.swing_dry_multi') if is_state('input_boolean.swing_on_dry_multi', 'on') else none }}
+        set_humidity:
+          - condition: state
+            entity_id: input_boolean.applies_dry_multi
+            state: "on"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.target_humidity_dry_multi
+            data:
+              value: "{{ humidity }}"
         set_hvac_mode:
           - condition: state
             entity_id: input_boolean.obeys_dry_multi
@@ -519,6 +551,46 @@ input_number:
     mode: box
     icon: mdi:timer-sand
     initial: 0
+  humidity_heat_multi:
+    name: Humidity HEAT
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:water-percent
+  humidity_cool_multi:
+    name: Humidity COOL
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:water-percent
+  target_humidity_cool_multi:
+    name: Target humidity COOL
+    min: 30
+    max: 60
+    step: 2
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:water-check
+  humidity_dry_multi:
+    name: Humidity DRY
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:water-percent
+  target_humidity_dry_multi:
+    name: Target humidity DRY
+    min: 40
+    max: 80
+    step: 5
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:water-check
   room_temperature_multi:
     name: Room temperature
     min: 0
@@ -811,6 +883,28 @@ script:
             - input_number.target_auto_multi
         data:
           value: 20
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.humidity_heat_multi
+        data:
+          value: 40
+      - action: input_number.set_value
+        target:
+          entity_id:
+            - input_number.humidity_cool_multi
+            - input_number.target_humidity_cool_multi
+        data:
+          value: 50
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.humidity_dry_multi
+        data:
+          value: 60
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.target_humidity_dry_multi
+        data:
+          value: 55
       - action: input_number.set_value
         target:
           entity_id:

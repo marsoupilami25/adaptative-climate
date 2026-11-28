@@ -74,6 +74,7 @@ integration reads it: its modes, mode and action, temperature, targets, range
 | *Offers ...* | off: the source offers nothing but `off` (a served mode lost) |
 | *Fan on*, *Swing on* | off: the source no longer has that setting (empty list) |
 | *Fan without ...* | on: one fan option leaves the list |
+| *Humidity*, *Target humidity* | in the case multi: the humidity HEAT, COOL and DRY measure, and the target humidity of COOL (30–60 %, step 2) and DRY (40–80 %, step 5); shown on the views MULTI 7 and MULTI 8 |
 
 The switches go back to their initial value at each restart. The range
 (`min`/`max`) and the step of a source are fixed: a change of range is tested
@@ -115,7 +116,7 @@ its target, else `idle`; in *cool*, `cooling` above it; with low/high (in
 |---|---|---|
 | *Tests mono-mode* | one per kind of mode: HEAT (with `max_temp`), COOL (step 1, fan, swing), DEHUM (no target), FAN_ONLY, AUTO, HEAT_COOL (low/high), OFFSET (offset 2 in heat and dry), TRV (external sensor) | one source per entity |
 | *Tests bi-source* | BI: `heat_cool` on a radiator and an AC unit, room sensor | RADIATOR (also offers `fan_only`: a foreign mode), AIRCON |
-| *Tests multi-sources* | MULTI: one mode per source, `sync_modes` heat/cool/dry, options written differently per source | HEAT, COOL, DRY, FAN_ONLY, AUTO, room sensor |
+| *Tests multi-sources* | MULTI: one mode per source, `sync_modes` heat/cool/dry, options written differently per source, humidity (mean of the sources) | HEAT, COOL, DRY, FAN_ONLY, AUTO, room sensor |
 | *Tests single source* | ALL: every mode on one source | ALL |
 | *Tests monitoring* | MONITOR (short delays) and GHOST (a source that does not exist) | RADIATOR, AIRCON, room sensor |
 | *Tests manual* | *Adaptative Manual*, created from the UI | HEAT, COOL, DRY, FAN_ONLY, AUTO, ALL, room sensor, external temperature |

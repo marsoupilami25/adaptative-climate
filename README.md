@@ -45,6 +45,9 @@ card, installed with it, shows what the thermostat does.
   than the room.
 - **Fan and swing remembered per mode**, or shared between the modes you
   choose.
+- **Humidity**: one target humidity for every mode, sent to the device
+  that runs when it accepts one. The current humidity is the mean of the
+  devices, the one of a device you choose, or a room humidity sensor.
 - **The remote control wins**: a change made on a device (remote, app)
   is adopted, not overridden.
 - **Robust**: what a device offers is remembered while it is unavailable
@@ -218,6 +221,9 @@ one mode at least.
 | `min_gap` | no | 1 °C | Smallest gap between the low and high targets. |
 | `sync_modes` | no | | Modes that share their fan and swing settings. |
 | `bi_source_sync` | no | off | Heat/cool on two devices: both share their fan and swing settings. |
+| `humidity_sensor` | no | | Room humidity, in %. Without it, `humidity_reference` is used. |
+| `humidity_reference` | no | `mean` | Without humidity sensor: `mean`, the mean of the devices, or a mode, the device of that mode. |
+| `min_humidity`, `max_humidity` | no | | Narrow the humidity range of the devices (0 to 100 %), never widen it. |
 | `monitoring_gap` | no | 2 °C | Largest temperature gap before it is a problem. |
 | `monitoring_delay_timer` | no | 900 s | How long a problem lasts before it is reported. |
 

@@ -11,6 +11,7 @@ from ..model.events import (
     SE_ATTRIBUTES,
     SE_CALL_FAILED,
     SET_FAN_MODE,
+    SET_HUMIDITY,
     SET_HVAC_MODE,
     SET_SWING_HORIZONTAL_MODE,
     SET_SWING_MODE,
@@ -27,6 +28,7 @@ from ..model.events import (
 from ..model.values import (
     FAN_MODE,
     FAN_SWING_SETTINGS,
+    HUMIDITY,
     OFF,
     SETTINGS,
     SWING_HORIZONTAL_MODE,
@@ -180,6 +182,10 @@ class SettingRequestManagement:
         step = source.temp_step()
         kept = self.kept
         caps = source.current_caps()
+        if HUMIDITY in kept and not same_setting(
+            HUMIDITY, shown.get(HUMIDITY), kept[HUMIDITY], source.step_of(HUMIDITY)
+        ):
+            source.port.call(Call(SET_HUMIDITY, retry), {HUMIDITY: kept[HUMIDITY]})
         if TEMPERATURE in kept and not same_setting(
             TEMPERATURE, shown.get(TEMPERATURE), kept[TEMPERATURE], step
         ):
@@ -226,9 +232,8 @@ class SettingRequestManagement:
         """SETTLE: values shown for the kept settings ignored; other_shown noted."""
         source = self._source
         shown = shown_settings(source.snapshot)
-        step = source.temp_step()
         for name, value in self.kept.items():
-            if name in shown and not same_setting(name, shown[name], value, step):
+            if name in shown and not same_setting(name, shown[name], value, source.step_of(name)):
                 self.other_shown = True
         self._report(changed_only=True)
 
@@ -237,9 +242,9 @@ class SettingRequestManagement:
         source = self._source
         shown = shown_settings(source.snapshot)
         before = shown_settings(source.prev_snapshot)
-        step = source.temp_step()
         changes = {}
         for name, value in shown.items():
+            step = source.step_of(name)
             if name in before and same_setting(name, before[name], value, step):
                 continue
             if name in self.kept and same_setting(name, self.kept[name], value, step):
@@ -258,7 +263,6 @@ class SettingRequestManagement:
             return []
         source = self._source
         shown = shown_settings(source.snapshot)
-        step = source.temp_step()
         caps = source.current_caps()
         result = []
         for name, value in self.kept.items():
@@ -266,6 +270,6 @@ class SettingRequestManagement:
                 value = match_option(value, caps.options(name) if caps else None)
                 if value is None:
                     continue  # not offered: not sent
-            if not same_setting(name, shown.get(name), value, step):
+            if not same_setting(name, shown.get(name), value, source.step_of(name)):
                 result.append(name)
         return result

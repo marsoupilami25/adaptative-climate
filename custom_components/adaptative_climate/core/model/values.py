@@ -45,6 +45,7 @@ def other_phase(phase: str) -> str:
 
 FEATURE_TARGET_TEMPERATURE = 1
 FEATURE_TARGET_TEMPERATURE_RANGE = 2
+FEATURE_TARGET_HUMIDITY = 4
 FEATURE_FAN_MODE = 8
 FEATURE_SWING_MODE = 32
 FEATURE_TURN_OFF = 128
@@ -59,10 +60,13 @@ TARGET_TEMP_HIGH = "target_temp_high"
 FAN_MODE = "fan_mode"
 SWING_MODE = "swing_mode"
 SWING_HORIZONTAL_MODE = "swing_horizontal_mode"
+HUMIDITY = "humidity"
 
 TEMPERATURE_SETTINGS: tuple[str, ...] = (TEMPERATURE, TARGET_TEMP_LOW, TARGET_TEMP_HIGH)
 FAN_SWING_SETTINGS: tuple[str, ...] = (FAN_MODE, SWING_MODE, SWING_HORIZONTAL_MODE)
-SETTINGS: tuple[str, ...] = TEMPERATURE_SETTINGS + FAN_SWING_SETTINGS
+SETTINGS: tuple[str, ...] = TEMPERATURE_SETTINGS + (HUMIDITY,) + FAN_SWING_SETTINGS
+#: The settings compared as numbers, within one step (SRC-SET-4).
+NUMBER_SETTINGS: tuple[str, ...] = TEMPERATURE_SETTINGS + (HUMIDITY,)
 
 #: The capability attribute holding the options of each fan/swing setting.
 OPTIONS_OF: Mapping[str, str] = {
@@ -93,6 +97,12 @@ CASE_NONE = "none"
 
 CAP_NUMBERS: tuple[str, ...] = ("min_temp", "max_temp", "target_temp_step")
 CAP_LISTS: tuple[str, ...] = ("fan_modes", "swing_modes", "swing_horizontal_modes")
+HUMIDITY_CAP_NUMBERS: tuple[str, ...] = ("min_humidity", "max_humidity", "target_humidity_step")
+
+#: Home Assistant defaults of the humidity capabilities (SRC-DATA-14).
+DEFAULT_MIN_HUMIDITY = 30.0
+DEFAULT_MAX_HUMIDITY = 99.0
+DEFAULT_HUMIDITY_STEP = 1.0
 
 
 @dataclass
@@ -149,7 +159,7 @@ class ModeCaps:
         caps = cls()
         features = data.get("supported_features")
         if isinstance(features, int) and not isinstance(features, bool) and features >= 0:
-            caps.supported_features = features
+            caps.supported_features = features & ~FEATURE_TARGET_HUMIDITY  # per source (SRC-DATA-14)
         for name in CAP_NUMBERS:
             setattr(caps, name, as_number(data.get(name)))
         for name in CAP_LISTS:
@@ -157,6 +167,53 @@ class ModeCaps:
             if isinstance(value, list) and all(isinstance(v, str) for v in value):
                 setattr(caps, name, list(value))
         caps.low_high_seen = data.get("low_high_seen") is True
+        return caps
+
+
+@dataclass
+class HumidityCaps:
+    """Humidity capabilities of a source, whatever its mode (SRC-DATA-14).
+
+    A number not shown is None: the Home Assistant default applies.
+    """
+
+    supported: bool = False
+    min_humidity: float | None = None
+    max_humidity: float | None = None
+    target_humidity_step: float | None = None
+
+    @property
+    def low(self) -> float:
+        """min_humidity, default without."""
+        return self.min_humidity if self.min_humidity is not None else DEFAULT_MIN_HUMIDITY
+
+    @property
+    def high(self) -> float:
+        """max_humidity, default without."""
+        return self.max_humidity if self.max_humidity is not None else DEFAULT_MAX_HUMIDITY
+
+    @property
+    def step(self) -> float:
+        """target_humidity_step, 1 % without (ENT-HUM-7)."""
+        return self.target_humidity_step or DEFAULT_HUMIDITY_STEP
+
+    def to_dict(self) -> dict[str, Any]:
+        """Stored form."""
+        return {
+            "supported": self.supported,
+            "min_humidity": self.min_humidity,
+            "max_humidity": self.max_humidity,
+            "target_humidity_step": self.target_humidity_step,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Any) -> HumidityCaps | None:
+        """Restore; each invalid value is dropped (SRC-DATA-5)."""
+        if not isinstance(data, Mapping):
+            return None
+        caps = cls(supported=data.get("supported") is True)
+        for name in HUMIDITY_CAP_NUMBERS:
+            setattr(caps, name, as_number(data.get(name)))
         return caps
 
 
@@ -262,8 +319,11 @@ def same_temperature(a: Any, b: Any, step: float) -> bool:
 
 
 def same_setting(name: str, a: Any, b: Any, step: float) -> bool:
-    """Compare a setting shown with the value sent (SRC-SET-4)."""
-    if name in TEMPERATURE_SETTINGS:
+    """Compare a setting shown with the value sent (SRC-SET-4).
+
+    `step`: of the source, for that setting (temperature or humidity).
+    """
+    if name in NUMBER_SETTINGS:
         return same_temperature(a, b, step)
     return same_option(a, b)
 

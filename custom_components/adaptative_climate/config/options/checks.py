@@ -7,6 +7,7 @@ from typing import Any
 
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
+    PERCENTAGE,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
     UnitOfTemperature,
@@ -18,14 +19,20 @@ from ...const import DOMAIN
 from ...core.model.values import MODES
 from .builder import mode_sources, normalize, served_modes, source_options
 from .schema import (
+    CONF_HUMIDITY_REFERENCE,
+    CONF_HUMIDITY_SENSOR,
+    CONF_MAX_HUMIDITY,
     CONF_MAX_TEMP,
     CONF_MIN_GAP,
+    CONF_MIN_HUMIDITY,
     CONF_MIN_TEMP,
     CONF_NAME,
     CONF_REQUEST_CONFIRMATION_TIMER,
     CONF_REQUEST_RETRY_TIMER,
     CONF_TEMPERATURE_SENSOR,
     GAPS,
+    HUMIDITY_LIMITS,
+    MEAN,
     OFFSET_KEYS,
     OFFSET_LIMIT,
     TIMERS,
@@ -51,6 +58,7 @@ def check_config(
     errors += _check_modes(hass, values)
     errors += _check_sensors(hass, values, unit)
     errors += _check_other_entries(hass, values, entry_id, unit)
+    errors += _check_humidity(hass, values)
     if values[CONF_REQUEST_RETRY_TIMER] < values[CONF_REQUEST_CONFIRMATION_TIMER]:
         errors.append(("retry_below_confirmation", ""))  # CFG-TIMER-1
     low, high = values.get(CONF_MIN_TEMP), values.get(CONF_MAX_TEMP)
@@ -69,6 +77,10 @@ def _check_ranges(values: Mapping[str, Any], unit: str) -> list[Error]:
     for key, (_, minimum, excluded) in TIMERS.items():
         value = float(values[key])
         if value < minimum or (excluded and value <= minimum):
+            errors.append(("out_of_range", key))
+    for key in (CONF_MIN_HUMIDITY, CONF_MAX_HUMIDITY):
+        value = values.get(key)
+        if value is not None and not HUMIDITY_LIMITS[0] <= float(value) <= HUMIDITY_LIMITS[1]:
             errors.append(("out_of_range", key))
     for key, (_, minimum, excluded) in GAPS.items():
         value = float(values[key])
@@ -144,6 +156,24 @@ def _check_sensors(hass: HomeAssistant, values: Mapping[str, Any], unit: str) ->
             offsets = {float(values.get(offset_key(m), 0)) for m in modes}
             if len(offsets) > 1:
                 errors.append(("source_inconsistent", f"{entity_id}: {', '.join(modes)}"))
+    return errors
+
+
+def _check_humidity(hass: HomeAssistant, values: Mapping[str, Any]) -> list[Error]:
+    """CFG-HUM-1 to CFG-HUM-3."""
+    errors: list[Error] = []
+    sensor = values.get(CONF_HUMIDITY_SENSOR)
+    if sensor:
+        state = hass.states.get(sensor)
+        sensor_unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if state else None
+        if sensor_unit is not None and sensor_unit != PERCENTAGE:
+            errors.append(("sensor_not_humidity", f"{sensor}: {sensor_unit}"))
+    reference = values.get(CONF_HUMIDITY_REFERENCE) or MEAN
+    if reference != MEAN and reference not in mode_sources(values):
+        errors.append(("humidity_reference_without_source", reference))
+    low, high = values.get(CONF_MIN_HUMIDITY), values.get(CONF_MAX_HUMIDITY)
+    if low is not None and high is not None and float(high) <= float(low):
+        errors.append(("humidity_limits_inverted", ""))
     return errors
 
 

@@ -17,7 +17,14 @@ from ..model.problems import (
     Problem,
     ProblemTracker,
 )
-from ..model.values import ModeCaps, Snapshot, as_number, is_usable
+from ..model.values import (
+    DEFAULT_HUMIDITY_STEP,
+    HUMIDITY,
+    ModeCaps,
+    Snapshot,
+    as_number,
+    is_usable,
+)
 from ..runtime.actor import Actor
 from .confirmation import ModeRequestConfirmation
 from .settings import SettingRequestManagement, shown_settings
@@ -141,6 +148,13 @@ class Source(Actor):
             return caps.target_temp_step
         return self.entry.default_step
 
+    def step_of(self, setting: str) -> float:
+        """Step of the source for a setting, for comparisons (SRC-SET-4)."""
+        if setting == HUMIDITY:
+            humidity = self.data.humidity
+            return humidity.step if humidity is not None else DEFAULT_HUMIDITY_STEP
+        return self.temp_step()
+
     # --- Data @S (spec §1.1.2) ----------------------------------------------------
 
     @property
@@ -159,6 +173,13 @@ class Source(Actor):
         if not self.stm.operating or not is_usable(self.snapshot):
             return None
         return as_number(self.snapshot.get("current_temperature"))
+
+    @property
+    def humidity(self) -> float | None:
+        """humidity@S, as read; None when UNDISCOVERED or UNUSABLE."""
+        if not self.stm.operating or not is_usable(self.snapshot):
+            return None
+        return as_number(self.snapshot.get("current_humidity"))
 
     @property
     def action(self) -> str | None:

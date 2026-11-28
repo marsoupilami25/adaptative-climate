@@ -21,6 +21,9 @@ U_SET_SETTINGS = "U=>AC_set_settings"  # value: dict of settings (+ hvac_mode)
 # Temperature sensor -> AC entity
 T_TEMPERATURE = "T=>AC_temperature"  # value: temperature@T or None
 
+# Humidity sensor -> AC entity
+H_HUMIDITY = "H=>AC_humidity"  # value: humidity@H or None
+
 # Source -> AC entity (sender: the source id)
 S_UNDISCOVERED = "S=>AC_undiscovered"
 S_OFF = "S=>AC_off"
@@ -29,6 +32,7 @@ S_UNUSABLE = "S=>AC_unusable"
 S_USABLE = "S=>AC_usable"
 S_SETTINGS = "S=>AC_settings"  # value: dict of settings, as read
 S_TEMPERATURE = "S=>AC_temperature"  # value: temperature or None
+S_HUMIDITY = "S=>AC_humidity"  # value: current humidity or None
 S_CAPABILITIES = "S=>AC_capabilities"
 S_ACTION = "S=>AC_action"  # value: hvac_action or None
 
@@ -105,6 +109,7 @@ class Call:
 
 SET_HVAC_MODE = "set_hvac_mode"
 SET_TEMPERATURE = "set_temperature"
+SET_HUMIDITY = "set_humidity"
 SET_FAN_MODE = "set_fan_mode"
 SET_SWING_MODE = "set_swing_mode"
 SET_SWING_HORIZONTAL_MODE = "set_swing_horizontal_mode"

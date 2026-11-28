@@ -62,6 +62,12 @@ SHOWN = (
     "single_target",
     "range_target",
     "unit",
+    "current_humidity",
+    "humidity",
+    "min_humidity",
+    "max_humidity",
+    "target_humidity_step",
+    "humidity_target",
 )
 
 SERVICES = (
@@ -70,6 +76,7 @@ SERVICES = (
     "set_fan_mode",
     "set_swing_mode",
     "set_swing_horizontal_mode",
+    "set_humidity",
 )
 
 
@@ -118,6 +125,13 @@ class Device:
     single_target: bool = True
     range_target: bool = False
     unit: str = UnitOfTemperature.CELSIUS
+    #: Humidity: current, target (shown with TARGET_HUMIDITY), range and step.
+    current_humidity: float | None = None
+    humidity: float | None = None
+    min_humidity: float | None = None
+    max_humidity: float | None = None
+    target_humidity_step: int | None = None
+    humidity_target: bool = False
     profiles: dict[str, dict[str, Any]] = field(default_factory=dict)
     # Behavior towards the calls of Home Assistant
     obey: bool = True
@@ -263,6 +277,8 @@ class Device:
             features |= ClimateEntityFeature.SWING_MODE
         if self.swing_horizontal_modes:
             features |= ClimateEntityFeature.SWING_HORIZONTAL_MODE
+        if self.humidity_target:
+            features |= ClimateEntityFeature.TARGET_HUMIDITY
         return features
 
 
@@ -381,6 +397,33 @@ class DeviceEntity(ClimateEntity):
     @property
     def swing_horizontal_modes(self) -> list[str] | None:
         return self.device.swing_horizontal_modes
+
+    @property
+    def current_humidity(self) -> float | None:
+        return self.device.current_humidity
+
+    @property
+    def target_humidity(self) -> float | None:
+        return self.device.humidity if self.device.humidity_target else None
+
+    @property
+    def min_humidity(self) -> float:
+        if self.device.min_humidity is None:
+            return super().min_humidity
+        return self.device.min_humidity
+
+    @property
+    def max_humidity(self) -> float:
+        if self.device.max_humidity is None:
+            return super().max_humidity
+        return self.device.max_humidity
+
+    @property
+    def target_humidity_step(self) -> int | None:
+        return self.device.target_humidity_step
+
+    async def async_set_humidity(self, humidity: int) -> None:
+        await self.device._receive("set_humidity", {"humidity": humidity})
 
     async def async_will_remove_from_hass(self) -> None:
         if self.device.entity is self:

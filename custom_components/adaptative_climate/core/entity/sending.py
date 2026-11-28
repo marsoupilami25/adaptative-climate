@@ -101,12 +101,17 @@ class Sending:
                 sent.settings = {}
             if expected.state == OFF:
                 continue
-            step = entity.cam.source_step(source_id, expected.state)
+            cam = entity.cam
             diff = {
                 name: value
                 for name, value in expected.settings.items()
                 if name not in sent.settings
-                or not same_setting(name, sent.settings[name], value, step)
+                or not same_setting(
+                    name,
+                    sent.settings[name],
+                    value,
+                    cam.setting_step(source_id, expected.state, name),
+                )
             }
             if TARGET_TEMP_LOW in diff or TARGET_TEMP_HIGH in diff:
                 for name in (TARGET_TEMP_LOW, TARGET_TEMP_HIGH):

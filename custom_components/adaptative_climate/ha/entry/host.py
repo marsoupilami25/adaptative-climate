@@ -15,7 +15,7 @@ from homeassistant.helpers.storage import Store
 
 from ...core.entity.entity import ACEntity
 from ...core.model.entry_config import EntryConfig
-from ...core.model.events import T_TEMPERATURE, XS_USABLE, Event
+from ...core.model.events import H_HUMIDITY, T_TEMPERATURE, XS_USABLE, Event
 from ...core.model.problems import SENSOR_SOURCES, SENSOR_TEMPERATURES
 from ...core.monitoring.monitoring import Monitoring
 from ...core.runtime.runtime import Runtime
@@ -25,7 +25,9 @@ from ..adapters.notify import NotifyAdapter
 from ..adapters.repairs import RepairsAdapter
 from ..adapters.sensors import (
     ExternalSensorAdapter,
+    HumiditySensorAdapter,
     TemperatureSensorAdapter,
+    read_humidity,
     read_temperature,
     usable,
 )
@@ -63,6 +65,7 @@ class EntryHost:
         self._calls: list[Coroutine[Any, Any, None]] = []
         self._unsubscribe: list[Callable[[], None]] = []
         self._last_temperature: float | None = None
+        self._last_humidity: float | None = None
         self.views: list[View] = []
         self.sensor_entity_ids: dict[str, str | None] = {
             SENSOR_SOURCES: None,
@@ -85,6 +88,9 @@ class EntryHost:
             if model.temperature_sensor
             else None
         )
+        self.humidity_sensor = (
+            HumiditySensorAdapter(hass, model.humidity_sensor) if model.humidity_sensor else None
+        )
         self.entity = ACEntity(
             model,
             self.sources,
@@ -94,6 +100,7 @@ class EntryHost:
             self.store,
             self.repairs,
             self.notify,
+            self.humidity_sensor,
         )
         self.monitoring = Monitoring(
             model, self.timers, self.notify, ClockAdapter(), self.sensor_entity_ids.get
@@ -117,6 +124,13 @@ class EntryHost:
             self._unsubscribe.append(
                 async_track_state_change_event(
                     hass, [self.sensor.entity_id], self._sensor_changed
+                )
+            )
+        if self.humidity_sensor is not None:
+            self._last_humidity = self.humidity_sensor.humidity()
+            self._unsubscribe.append(
+                async_track_state_change_event(
+                    hass, [self.humidity_sensor.entity_id], self._humidity_changed
                 )
             )
         if self.model.external_sensors:
@@ -168,6 +182,14 @@ class EntryHost:
             return
         self._last_temperature = value
         self.submit(self.entity.actor_id, Event(T_TEMPERATURE, "T", value))
+
+    @callback
+    def _humidity_changed(self, event: HassEvent[EventStateChangedData]) -> None:
+        value = read_humidity(event.data["new_state"])
+        if value == self._last_humidity:
+            return
+        self._last_humidity = value
+        self.submit(self.entity.actor_id, Event(H_HUMIDITY, "H", value))
 
     @callback
     def _external_changed(self, event: HassEvent[EventStateChangedData]) -> None:

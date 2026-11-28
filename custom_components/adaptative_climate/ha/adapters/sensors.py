@@ -1,4 +1,4 @@
-"""Temperature sensor and external sensor ports (ARCHITECTURE §6)."""
+"""Temperature sensor, humidity sensor and external sensor ports (ARCHITECTURE §6)."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_UNIT_OF_MEASUREMENT,
+    PERCENTAGE,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
     UnitOfTemperature,
@@ -62,6 +63,34 @@ class TemperatureSensorAdapter:
     def temperature(self) -> float | None:
         """temperature@T."""
         return read_temperature(self._hass, self._hass.states.get(self.entity_id))
+
+
+def read_humidity(state: State | None) -> float | None:
+    """humidity@H: in %, None when not valid (CFG-HUM-1)."""
+    if not usable(state):
+        return None
+    try:
+        value = float(state.state)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(value):
+        return None
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    if unit is not None and unit != PERCENTAGE:
+        return None
+    return value
+
+
+class HumiditySensorAdapter:
+    """The humidity sensor."""
+
+    def __init__(self, hass: HomeAssistant, entity_id: str) -> None:
+        self._hass = hass
+        self.entity_id = entity_id
+
+    def humidity(self) -> float | None:
+        """humidity@H."""
+        return read_humidity(self._hass.states.get(self.entity_id))
 
 
 class ExternalSensorAdapter:

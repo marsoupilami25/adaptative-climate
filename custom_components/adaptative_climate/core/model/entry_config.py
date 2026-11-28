@@ -59,6 +59,11 @@ class EntryConfig:
     min_temp: float | None = None
     max_temp: float | None = None
     min_gap: float = 1.0
+    #: Humidity (§3.1.8): the sensor, the source entity of the reference (None: the mean).
+    humidity_sensor: str | None = None
+    humidity_reference: str | None = None
+    min_humidity: float | None = None
+    max_humidity: float | None = None
     sync_modes: tuple[str, ...] = ()
     bi_source_sync: bool = False
     #: Home Assistant defaults, in the unit of Home Assistant (SRC-DATA-1, ENT-STEP-1).

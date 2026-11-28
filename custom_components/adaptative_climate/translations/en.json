@@ -68,6 +68,16 @@
               "min_gap": "Minimum gap between low and high"
             }
           },
+          "humidity": {
+            "name": "Humidity",
+            "description": "Reference humidity and limits of the target humidity.",
+            "data": {
+              "humidity_sensor": "Humidity sensor",
+              "humidity_reference": "Humidity reference without sensor",
+              "min_humidity": "Minimum humidity",
+              "max_humidity": "Maximum humidity"
+            }
+          },
           "fan_swing": {
             "name": "Fan and swing",
             "description": "Modes that share their fan and swing values.",
@@ -92,7 +102,10 @@
       "source_inconsistent": "The modes of a source entity must have the same offset and external sensor: {detail}.",
       "source_inconsistent_entries": "A source entity has other options in another entry: {detail}.",
       "retry_below_confirmation": "The request retry must be at least the request confirmation.",
-      "limits_too_close": "The maximum temperature must be at least the minimum gap above the minimum temperature."
+      "limits_too_close": "The maximum temperature must be at least the minimum gap above the minimum temperature.",
+      "sensor_not_humidity": "The humidity sensor does not give a humidity in %: {detail}.",
+      "humidity_reference_without_source": "The humidity reference {detail} has no source entity of its own.",
+      "humidity_limits_inverted": "The maximum humidity must be above the minimum humidity."
     },
     "abort": {
       "invalid_yaml": "The YAML entry is not valid: see the logs."
@@ -164,6 +177,16 @@
               "min_gap": "Minimum gap between low and high"
             }
           },
+          "humidity": {
+            "name": "Humidity",
+            "description": "Reference humidity and limits of the target humidity.",
+            "data": {
+              "humidity_sensor": "Humidity sensor",
+              "humidity_reference": "Humidity reference without sensor",
+              "min_humidity": "Minimum humidity",
+              "max_humidity": "Maximum humidity"
+            }
+          },
           "fan_swing": {
             "name": "Fan and swing",
             "description": "Modes that share their fan and swing values.",
@@ -188,7 +211,10 @@
       "source_inconsistent": "The modes of a source entity must have the same offset and external sensor: {detail}.",
       "source_inconsistent_entries": "A source entity has other options in another entry: {detail}.",
       "retry_below_confirmation": "The request retry must be at least the request confirmation.",
-      "limits_too_close": "The maximum temperature must be at least the minimum gap above the minimum temperature."
+      "limits_too_close": "The maximum temperature must be at least the minimum gap above the minimum temperature.",
+      "sensor_not_humidity": "The humidity sensor does not give a humidity in %: {detail}.",
+      "humidity_reference_without_source": "The humidity reference {detail} has no source entity of its own.",
+      "humidity_limits_inverted": "The maximum humidity must be above the minimum humidity."
     }
   },
   "selector": {
@@ -200,6 +226,17 @@
         "auto": "Auto",
         "dry": "Dry",
         "fan_only": "Fan only"
+      }
+    },
+    "humidity_reference": {
+      "options": {
+        "mean": "Mean of the sources",
+        "heat": "Heat source",
+        "cool": "Cool source",
+        "heat_cool": "Heat/Cool source",
+        "auto": "Auto source",
+        "dry": "Dry source",
+        "fan_only": "Fan only source"
       }
     }
   },
@@ -237,6 +274,12 @@
     },
     "invalid_yaml_entry": {
       "message": "The YAML entry is invalid, the entry is not loaded: {error}"
+    },
+    "humidity_not_supported": {
+      "message": "No source sets a target humidity."
+    },
+    "humidity_out_of_range": {
+      "message": "The humidity is out of the range shown."
     }
   },
   "issues": {

@@ -63,6 +63,12 @@ views:
         name: Room sensor available
       - entity: sensor.room_sensor_manual
         name: Read by Adaptative Manual
+      - entity: input_number.room_humidity_manual
+        name: Room humidity
+      - entity: input_boolean.room_humidity_sensor_available_manual
+        name: Room humidity sensor available
+      - entity: sensor.room_humidity_sensor_manual
+        name: Room humidity sensor (not configured yet)
   - type: grid
     cards:
     - type: markdown
@@ -556,6 +562,10 @@ views:
         name: Swing
       - entity: input_select.swing_horizontal_all_manual
         name: Horizontal swing
+      - entity: input_number.target_humidity_all_manual
+        name: Target humidity
+      - entity: input_number.humidity_offset_all_manual
+        name: Humidity offset (measured = room + offset)
       - entity: input_number.delay_all_manual
         name: Delay before obeying
     - type: markdown
@@ -573,6 +583,8 @@ views:
         | Fan | {{ state_attr(e, 'fan_mode') }} ({{ (state_attr(e, 'fan_modes') or []) | join(', ') }}) |
         | Swing | {{ state_attr(e, 'swing_mode') }} ({{ (state_attr(e, 'swing_modes') or []) | join(', ') }}) |
         | Horizontal swing | {{ state_attr(e, 'swing_horizontal_mode') }} ({{ (state_attr(e, 'swing_horizontal_modes') or []) | join(', ') }}) |
+        | Humidity / target | {{ state_attr(e, 'current_humidity') }} / {{ state_attr(e, 'humidity') }} |
+        | Humidity min / max / step | {{ state_attr(e, 'min_humidity') }} / {{ state_attr(e, 'max_humidity') }} / {{ state_attr(e, 'target_humidity_step') or '—' }} |
     - type: glance
       columns: 4
       state_color: true
@@ -608,5 +620,9 @@ views:
           action: toggle
       - entity: input_boolean.swing_horizontal_on_all_manual
         name: Horiz. swing on
+        tap_action:
+          action: toggle
+      - entity: input_boolean.humidity_on_all_manual
+        name: Humidity on
         tap_action:
           action: toggle

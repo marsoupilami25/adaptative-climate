@@ -352,6 +352,156 @@ views:
            - *Expect*: *Phase* `cool` (above 24 + 1): COOL Virtual *cool* at 24, HEAT Virtual *off*. *Action* `cooling`: COOL Virtual measures 26.
 
         </small>
+- title: MULTI 7
+  path: humidity
+  type: sections
+  max_columns: 3
+  sections:
+  - &humidity_1
+    type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: Adaptative MULTI
+      features:
+      - type: ac-device
+      - type: ac-hvac-modes
+    - type: entities
+      entities:
+      - type: button
+        name: Target humidity 50 %
+        icon: mdi:water-check
+        action_name: Set
+        tap_action:
+          action: perform-action
+          perform_action: climate.set_humidity
+          target:
+            entity_id: climate.adaptative_multi
+          data:
+            humidity: 50
+    - type: glance
+      title: Adaptative MULTI monitoring
+      show_state: true
+      state_color: true
+      entities:
+      - entity: binary_sensor.adaptative_multi_monitoring_sources
+        name: Monitoring sources
+      - entity: binary_sensor.adaptative_multi_monitoring_temperatures
+        name: Monitoring temperatures
+  - &humidity_2
+    type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        {% set e = 'climate.adaptative_multi' %}{% set problems = state_attr('binary_sensor.adaptative_multi_monitoring_sources', 'problems') or [] %}
+        | Adaptative MULTI humidity | |
+        |:--|:--|
+        | Reference humidity | {{ state_attr(e, 'current_humidity') }} |
+        | Target humidity | {{ state_attr(e, 'humidity') }} |
+        | Min / max / step | {{ state_attr(e, 'min_humidity') }} / {{ state_attr(e, 'max_humidity') }} / {{ state_attr(e, 'target_humidity_step') }} |
+        | Declares a target humidity | {{ 'yes' if (state_attr(e, 'supported_features') or 0) // 4 % 2 == 1 else 'no' }} |
+        | Active source | {{ state_attr(e, 'active_entity_id') }} |
+        | Problems | {{ problems | map(attribute='type') | join(', ') or 'none' }} {{ problems | map(attribute='setting') | select | join(', ') }} |
+    - type: entities
+      title: Humidity of the sources
+      state_color: true
+      entities:
+      - entity: input_number.humidity_heat_multi
+        name: "HEAT Virtual: humidity measured"
+      - entity: input_number.humidity_cool_multi
+        name: "COOL Virtual: humidity measured"
+      - entity: input_number.target_humidity_cool_multi
+        name: "COOL Virtual: target humidity"
+      - entity: input_number.humidity_dry_multi
+        name: "DRY Virtual: humidity measured"
+      - entity: input_number.target_humidity_dry_multi
+        name: "DRY Virtual: target humidity"
+      - entity: input_boolean.applies_dry_multi
+        name: "DRY Virtual: applies the settings"
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Adaptative MULTI — humidity read
+
+        **Who is who**
+        - **Adaptative MULTI**: the entity under test, one source per mode; its humidity reference is the mean of the sources (`humidity_reference` not set), without humidity sensor.
+        - **Humidity of the sources** (card on the left): HEAT Virtual measures a humidity but has no target humidity; COOL Virtual has a target humidity 30–60 %, step 2; DRY Virtual 40–80 %, step 5. *Applies the settings* off: DRY Virtual ignores the target humidity sent.
+        - **Adaptative MULTI humidity** (table): what the entity shows: *Reference humidity* (`current_humidity`), *Target humidity* (`humidity`), its range and step. The ⋮ button of *Adaptative MULTI* opens the details of Home Assistant, with a water-drop button for the target humidity.
+
+        **Start**
+        - On the view *Sources*, press **Reset the sources**: every source *off*; humidity measured HEAT 40, COOL 50, DRY 60 %; target humidity COOL 50, DRY 55 %.
+        - On *Adaptative MULTI*, press *off*; press **Target humidity 50 %**.
+
+        Delays of the tests: mode confirmation 10 s, monitoring 15 s (30 s at least for a setting not applied), removal confirmation 20 s.
+
+        1. **Mean of the sources** (ENT-HUM-2, ENT-HUM-4)
+           - *From*: **Start** (Adaptative MULTI *off*; target humidity 50; humidity measured 40 / 50 / 60).
+           - *Do*: nothing.
+           - *Expect*: *Reference humidity* 50, the mean of the three sources, all *off*.
+        2. **A source changes** (ENT-HUM-2, SRC-STATE-11)
+           - *From*: after 1 (*off*; *Reference humidity* 50).
+           - *Do*: *HEAT Virtual: humidity measured* 46.
+           - *Expect*: *Reference humidity* 52.
+        3. **Range and step of the sources** (SRC-DATA-14, ENT-HUM-5 to ENT-HUM-7)
+           - *From*: **Start** (Adaptative MULTI *off*; target humidity 50).
+           - *Do*: press *heat*; then press ⋮ on *Adaptative MULTI*.
+           - *Expect*: *Declares a target humidity* yes, *Min / max / step* 30 / 80 / 1, in *off* and in *heat*. In the details, the water-drop button shows the target humidity 50 %.
+
+        </small>
+- title: MULTI 8
+  path: humidity-target
+  type: sections
+  max_columns: 3
+  sections:
+  - *humidity_1
+  - *humidity_2
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Adaptative MULTI — target humidity
+
+        **Who is who**
+        - **Adaptative MULTI**: the entity under test, one source per mode; its humidity reference is the mean of the sources (`humidity_reference` not set), without humidity sensor.
+        - **Humidity of the sources** (card on the left): HEAT Virtual measures a humidity but has no target humidity; COOL Virtual has a target humidity 30–60 %, step 2; DRY Virtual 40–80 %, step 5. *Applies the settings* off: DRY Virtual ignores the target humidity sent.
+        - **Adaptative MULTI humidity** (table): what the entity shows: *Reference humidity* (`current_humidity`), *Target humidity* (`humidity`), its range and step. The ⋮ button of *Adaptative MULTI* opens the details of Home Assistant, with a water-drop button for the target humidity.
+
+        **Start**
+        - On the view *Sources*, press **Reset the sources**: every source *off*; humidity measured HEAT 40, COOL 50, DRY 60 %; target humidity COOL 50, DRY 55 %.
+        - On *Adaptative MULTI*, press *off*; press **Target humidity 50 %**.
+
+        Delays of the tests: mode confirmation 10 s, monitoring 15 s (30 s at least for a setting not applied), removal confirmation 20 s.
+
+        1. **Set in off** (ENT-HUM-9, ENT-HUM-14)
+           - *From*: **Start** (Adaptative MULTI *off*; target humidity 50; COOL 50, DRY 55).
+           - *Do*: press ⋮ on *Adaptative MULTI*, then the water-drop button; set 72 %.
+           - *Expect*: *Target humidity* 72. *COOL Virtual: target humidity* still 50, *DRY Virtual: target humidity* still 55: nothing is sent in *off*.
+        2. **In the range of the source** (ENT-HUM-10)
+           - *From*: after 1 (*off*; target humidity 72).
+           - *Do*: on *Adaptative MULTI*, press *cool*.
+           - *Expect*: *COOL Virtual: target humidity* 60, its maximum. *Target humidity* still 72.
+        3. **On the step of the source** (ENT-HUM-10)
+           - *From*: after 2 (*cool*; target humidity 72).
+           - *Do*: press *dry*.
+           - *Expect*: *DRY Virtual: target humidity* 70 (step 5). *Target humidity* still 72.
+        4. **Changed on the device** (ENT-HUM-11)
+           - *From*: after 3 (*dry*; target humidity 72; DRY 70).
+           - *Do*: *DRY Virtual: target humidity* 65.
+           - *Expect*: *Target humidity* 65: the source wins. *DRY Virtual: target humidity* stays 65.
+        5. **Not applied** (MON-SRC-4)
+           - *From*: after 4 (*dry*; target humidity 65).
+           - *Do*: *DRY Virtual: applies the settings* off; press **Target humidity 50 %**.
+           - *Expect*: *Target humidity* 50; *DRY Virtual: target humidity* stays 65. After 30 s, *Monitoring sources* goes to *Problem*: *Problems* `setting_not_applied humidity`.
+
+        </small>
 - title: Sources
   path: sources
   type: sections
