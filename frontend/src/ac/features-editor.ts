@@ -1,13 +1,22 @@
 // The features in the editor: add, remove, order, options (CARD-CONF-4), as
 // the features of the thermostat card in its editor.
 
-import { mdiArrowDown, mdiArrowUp, mdiChevronDown, mdiChevronUp, mdiDelete, mdiFormatListBulleted, mdiTuneVertical } from "@mdi/js";
+import {
+  mdiArrowDown,
+  mdiArrowUp,
+  mdiChevronDown,
+  mdiChevronUp,
+  mdiDelete,
+  mdiFormatListBulleted,
+  mdiTuneVertical,
+  mdiWaterPercent,
+} from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { fireEvent } from "../ha/common/dom/fire_event";
 import { climateHvacModeIcon } from "../ha/data/climate";
 import type { HomeAssistant } from "../ha/types";
-import { FEATURE_ORDER, type FeatureConfig, LIST_TYPES, type ListType } from "./config";
+import { FEATURE_ORDER, type FeatureConfig, HUMIDITY_TYPE, LIST_TYPES, type ListType } from "./config";
 import type { AcClimateEntity } from "./entity";
 import { LISTS } from "./lists";
 import { localize } from "./localize";
@@ -16,6 +25,13 @@ const ICONS: Record<string, string> = {
   "ac-device": mdiFormatListBulleted,
   "ac-hvac-modes": climateHvacModeIcon("heat_cool"),
   ...Object.fromEntries(LIST_TYPES.map((type) => [type, LISTS[type].icon])),
+  [HUMIDITY_TYPE]: mdiWaterPercent,
+};
+
+// The styles of each feature that has one (CARD-CONF-2), the default first
+const STYLES: Record<string, string[]> = {
+  ...Object.fromEntries(LIST_TYPES.map((type) => [type, ["dropdown", "icons"]])),
+  [HUMIDITY_TYPE]: ["slider", "buttons"],
 };
 
 // Proposed in this order, each one once (CARD-CONF-4)
@@ -81,14 +97,15 @@ export class AcFeaturesEditor extends LitElement {
         },
       ];
     }
-    if ((LIST_TYPES as readonly string[]).includes(feature.type)) {
+    const styles = STYLES[feature.type];
+    if (styles) {
       return [
         {
           name: "style",
           selector: {
             select: {
               mode: "dropdown",
-              options: ["dropdown", "icons"].map((value) => ({ value, label: this._t(`style_${value}`) })),
+              options: styles.map((value) => ({ value, label: this._t(`style_${value}`) })),
             },
           },
         },
@@ -101,7 +118,7 @@ export class AcFeaturesEditor extends LitElement {
     if (feature.type === "ac-hvac-modes") {
       return { hvac_modes: feature.hvac_modes ?? this.stateObj?.attributes.hvac_modes ?? [] };
     }
-    return { style: "dropdown", ...feature };
+    return { style: STYLES[feature.type]?.[0], ...feature };
   }
 
   protected render() {

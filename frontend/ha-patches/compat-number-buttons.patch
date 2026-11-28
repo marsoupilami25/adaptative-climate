@@ -1,0 +1,24 @@
+--- a/components/ha-control-number-buttons.ts
++++ b/components/ha-control-number-buttons.ts
+@@ -175,7 +175,9 @@
+           type="button"
+           tabindex="-1"
+           aria-label=${ifDefined(
+-            this._i18n?.localize("ui.components.number-buttons.decrement")
++            // AC-PATCH: compat-number-buttons: the key comes after Home Assistant
++            // 2026.6, whose localize gives "" for it: the sign then
++            this._i18n?.localize("ui.components.number-buttons.decrement") || "−"
+           )}
+           @click=${this._handleMinusButton}
+           .disabled=${minusDisabled}
+@@ -188,7 +190,9 @@
+           type="button"
+           tabindex="-1"
+           aria-label=${ifDefined(
+-            this._i18n?.localize("ui.components.number-buttons.increment")
++            // AC-PATCH: compat-number-buttons: the key comes after Home Assistant
++            // 2026.6, whose localize gives "" for it: the sign then
++            this._i18n?.localize("ui.components.number-buttons.increment") || "+"
+           )}
+           @click=${this._handlePlusButton}
+           .disabled=${plusDisabled}

@@ -13,6 +13,7 @@ export const TEMPERATURES = "binary_sensor.living_room_monitoring_temperatures";
 // supported_features of a climate entity
 export const TARGET = 1;
 export const RANGE = 2;
+export const HUMIDITY = 4;
 export const FAN = 8;
 export const PRESET = 16;
 export const SWING = 32;

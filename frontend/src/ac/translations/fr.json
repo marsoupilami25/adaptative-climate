@@ -42,9 +42,12 @@
     "ac-fan-modes": "Ventilation",
     "ac-swing-modes": "Oscillation",
     "ac-swing-horizontal-modes": "Oscillation horizontale",
+    "ac-target-humidity": "Consigne d'humidité",
     "hvac_modes": "Modes affichés",
     "style": "Style",
     "style_dropdown": "Liste",
-    "style_icons": "Icônes"
+    "style_icons": "Icônes",
+    "style_slider": "Curseur",
+    "style_buttons": "Boutons"
   }
 }

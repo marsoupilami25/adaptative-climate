@@ -366,6 +366,7 @@ views:
       features:
       - type: ac-device
       - type: ac-hvac-modes
+      - type: ac-target-humidity
     - type: entities
       entities:
       - type: button
@@ -431,7 +432,7 @@ views:
         **Who is who**
         - **Adaptative MULTI**: the entity under test, one source per mode; its humidity reference is the mean of the sources (`humidity_reference` not set), without humidity sensor.
         - **Humidity of the sources** (card on the left): HEAT Virtual measures a humidity but has no target humidity; COOL Virtual has a target humidity 30–60 %, step 2; DRY Virtual 40–80 %, step 5. *Applies the settings* off: DRY Virtual ignores the target humidity sent.
-        - **Adaptative MULTI humidity** (table): what the entity shows: *Reference humidity* (`current_humidity`), *Target humidity* (`humidity`), its range and step. The ⋮ button of *Adaptative MULTI* opens the details of Home Assistant, with a water-drop button for the target humidity.
+        - **Adaptative MULTI humidity** (table): what the entity shows: *Reference humidity* (`current_humidity`), *Target humidity* (`humidity`), its range and step. *Adaptative MULTI* shows the current humidity in its dial and the target humidity on its slider; its ⋮ button opens the details of Home Assistant, with a water-drop button for the target humidity.
 
         **Start**
         - On the view *Sources*, press **Reset the sources**: every source *off*; humidity measured HEAT 40, COOL 50, DRY 60 %; target humidity COOL 50, DRY 55 %.
@@ -472,7 +473,7 @@ views:
         **Who is who**
         - **Adaptative MULTI**: the entity under test, one source per mode; its humidity reference is the mean of the sources (`humidity_reference` not set), without humidity sensor.
         - **Humidity of the sources** (card on the left): HEAT Virtual measures a humidity but has no target humidity; COOL Virtual has a target humidity 30–60 %, step 2; DRY Virtual 40–80 %, step 5. *Applies the settings* off: DRY Virtual ignores the target humidity sent.
-        - **Adaptative MULTI humidity** (table): what the entity shows: *Reference humidity* (`current_humidity`), *Target humidity* (`humidity`), its range and step. The ⋮ button of *Adaptative MULTI* opens the details of Home Assistant, with a water-drop button for the target humidity.
+        - **Adaptative MULTI humidity** (table): what the entity shows: *Reference humidity* (`current_humidity`), *Target humidity* (`humidity`), its range and step. *Adaptative MULTI* shows the current humidity in its dial and the target humidity on its slider; its ⋮ button opens the details of Home Assistant, with a water-drop button for the target humidity.
 
         **Start**
         - On the view *Sources*, press **Reset the sources**: every source *off*; humidity measured HEAT 40, COOL 50, DRY 60 %; target humidity COOL 50, DRY 55 %.
@@ -482,7 +483,7 @@ views:
 
         1. **Set in off** (ENT-HUM-9, ENT-HUM-14)
            - *From*: **Start** (Adaptative MULTI *off*; target humidity 50; COOL 50, DRY 55).
-           - *Do*: press ⋮ on *Adaptative MULTI*, then the water-drop button; set 72 %.
+           - *Do*: on *Adaptative MULTI*, drag the humidity slider to 72 %.
            - *Expect*: *Target humidity* 72. *COOL Virtual: target humidity* still 50, *DRY Virtual: target humidity* still 55: nothing is sent in *off*.
         2. **In the range of the source** (ENT-HUM-10)
            - *From*: after 1 (*off*; target humidity 72).

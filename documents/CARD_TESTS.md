@@ -91,6 +91,7 @@ rules it shows. Its views:
 | Modes | the tooltips, the modes not available, the entity `unavailable` |
 | Device line | the device unavailable, a foreign mode |
 | Dropdown, Icons | the lists in each style, greyed or not |
+| Humidity | the current humidity in the dial; the target humidity in both styles, next to the thermostat card; in a group; never greyed by the mode |
 | Layout | a sections view, at three sizes |
 | Masonry | a masonry view: the height is automatic |
 | Monitoring, Monitoring details | the four values of `monitoring`; what a press opens |

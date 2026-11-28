@@ -10,6 +10,7 @@
     "src/common/const.ts",
     "src/common/decorators/consume.ts",
     "src/common/dom/fire_event.ts",
+    "src/common/dom/get_main_window.ts",
     "src/common/entity/color/battery_color.ts",
     "src/common/entity/compute_domain.ts",
     "src/common/entity/state_active.ts",
@@ -24,12 +25,17 @@
     "src/common/util/pending-value-sync.ts",
     "src/components/ha-big-number.ts",
     "src/components/ha-control-circular-slider.ts",
+    "src/components/ha-control-number-buttons.ts",
     "src/components/ha-control-select.ts",
+    "src/components/ha-control-slider.ts",
+    "src/components/ha-ripple.ts",
     "src/data/climate.ts",
     "src/data/entity/entity.ts",
     "src/data/feature/climate_entity_feature.ts",
     "src/data/frontend.ts",
     "src/data/group.ts",
+    "src/data/haptics.ts",
+    "src/data/main_window.ts",
     "src/data/translation.ts",
     "src/resources/css-variables.ts",
     "src/resources/svg-arc.ts",
@@ -41,7 +47,10 @@
   "prefixed_elements": [
     "ha-big-number",
     "ha-control-circular-slider",
+    "ha-control-number-buttons",
     "ha-control-select",
+    "ha-control-slider",
+    "ha-ripple",
     "ha-state-control-climate-temperature"
   ],
   "used_as_is": {
@@ -63,12 +72,16 @@
     "compat-labels",
     "emphasis-slider",
     "control-select-dimmed",
-    "primary-state-text"
+    "primary-state-text",
+    "compat-number-buttons",
+    "current-humidity"
   ],
   "compat_fallbacks": {
     "ui.components.climate-control.lower_temperature_down": "compat-labels",
     "ui.components.climate-control.lower_temperature_up": "compat-labels",
     "ui.components.climate-control.upper_temperature_down": "compat-labels",
-    "ui.components.climate-control.upper_temperature_up": "compat-labels"
+    "ui.components.climate-control.upper_temperature_up": "compat-labels",
+    "ui.components.number-buttons.decrement": "compat-number-buttons",
+    "ui.components.number-buttons.increment": "compat-number-buttons"
   }
 }

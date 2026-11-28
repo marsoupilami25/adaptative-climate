@@ -4,9 +4,13 @@ import type { FeatureConfig } from "../../../frontend/src/ac/config";
 import { DEVICE_HEIGHT, FEATURE_GAP, FEATURE_HEIGHT, featuresHeight, layOut } from "../../../frontend/src/ac/features";
 import { barModes } from "../../../frontend/src/ac/hvac-modes-feature";
 import { listShown } from "../../../frontend/src/ac/list-feature";
-import { acEntity, FAN, PRESET, SWING, SWING_H, TARGET } from "../fakes";
+import { acEntity, FAN, HUMIDITY, PRESET, SWING, SWING_H, TARGET } from "../fakes";
 
-const all = acEntity("cool", { supported_features: TARGET | FAN | PRESET | SWING | SWING_H, fan_modes: ["auto"], swing_modes: ["on"] });
+const all = acEntity("cool", {
+  supported_features: TARGET | FAN | PRESET | SWING | SWING_H | HUMIDITY,
+  fan_modes: ["auto"],
+  swing_modes: ["on"],
+});
 const lists = (n: number): FeatureConfig[] =>
   (["ac-preset-modes", "ac-fan-modes", "ac-swing-modes", "ac-swing-horizontal-modes"] as const).slice(0, n).map((type) => ({ type }));
 const halves = (features: FeatureConfig[], pack = true) => layOut(all, features, pack).map((item) => item.half);
@@ -37,6 +41,12 @@ describe("CARD-LOOK-4: a group of lists", () => {
     const features: FeatureConfig[] = [{ type: "ac-fan-modes" }, { type: "ac-device" }, { type: "ac-swing-modes" }];
     expect(halves(features)).toEqual([false, false, false]);
   });
+  it("takes in the target humidity, in either style", () => {
+    for (const style of ["slider", "buttons"] as const) {
+      const features: FeatureConfig[] = [{ type: "ac-fan-modes" }, { type: "ac-target-humidity", style }];
+      expect(halves(features)).toEqual([true, true]);
+    }
+  });
   it("is cut by a list in icons style", () => {
     const features: FeatureConfig[] = [{ type: "ac-fan-modes" }, { type: "ac-swing-modes", style: "icons" }, { type: "ac-preset-modes" }];
     expect(halves(features)).toEqual([false, false, false]);
@@ -58,6 +68,9 @@ describe("CARD-LOOK-6: a group packed two per row", () => {
   ])("of %i lists", (n, expected) => {
     expect(halves(lists(n as number))).toEqual(expected);
   });
+  it("of 5: the four lists and the target humidity", () => {
+    expect(halves([...lists(4), { type: "ac-target-humidity" }])).toEqual([false, true, true, true, true]);
+  });
 });
 
 describe("CARD-LIST-1: a list shows when the entity declares its setting", () => {
@@ -69,6 +82,14 @@ describe("CARD-LIST-1: a list shows when the entity declares its setting", () =>
     const heat = acEntity("heat", { supported_features: TARGET | FAN });
     expect(listShown(heat, "ac-preset-modes")).toBe(false);
     expect(layOut(heat, lists(2), true).map((item) => item.config.type)).toEqual(["ac-fan-modes"]);
+  });
+});
+
+describe("CARD-HUM-1: the target humidity shows when the entity declares it", () => {
+  it("takes no space without TARGET_HUMIDITY", () => {
+    const heat = acEntity("heat", { supported_features: TARGET | FAN });
+    const features: FeatureConfig[] = [{ type: "ac-fan-modes" }, { type: "ac-target-humidity" }];
+    expect(layOut(heat, features, true).map((item) => item.config.type)).toEqual(["ac-fan-modes"]);
   });
 });
 

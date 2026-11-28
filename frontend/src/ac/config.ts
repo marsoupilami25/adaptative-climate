@@ -38,7 +38,14 @@ export interface ListFeatureConfig {
   style?: "dropdown" | "icons";
 }
 
-export type FeatureConfig = DeviceFeatureConfig | HvacModesFeatureConfig | ListFeatureConfig;
+export const HUMIDITY_TYPE = "ac-target-humidity";
+
+export interface HumidityFeatureConfig {
+  type: typeof HUMIDITY_TYPE;
+  style?: "slider" | "buttons";
+}
+
+export type FeatureConfig = DeviceFeatureConfig | HvacModesFeatureConfig | ListFeatureConfig | HumidityFeatureConfig;
 
 export const MONITORING_DISPLAYS = ["always", "compact", "errors", "hidden"] as const;
 export type MonitoringDisplay = (typeof MONITORING_DISPLAYS)[number];
@@ -59,6 +66,7 @@ export const FEATURE_ORDER: FeatureConfig[] = [
   { type: "ac-device" },
   { type: "ac-hvac-modes" },
   ...LIST_TYPES.map((type) => ({ type })),
+  { type: HUMIDITY_TYPE },
 ];
 
 // Loose objects (`type`): the dashboard and the cards around the card add
@@ -68,6 +76,7 @@ const featureStruct = union([
   looseObject({ type: literal("ac-device") }),
   looseObject({ type: literal("ac-hvac-modes"), hvac_modes: optional(array(string())) }),
   looseObject({ type: enums(LIST_TYPES), style: optional(enums(["dropdown", "icons"])) }),
+  looseObject({ type: literal(HUMIDITY_TYPE), style: optional(enums(["slider", "buttons"])) }),
 ]);
 
 const configStruct = looseObject({

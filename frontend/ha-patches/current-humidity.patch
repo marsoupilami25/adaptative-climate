@@ -1,0 +1,40 @@
+--- a/state-control/climate/ha-state-control-climate-temperature.ts
++++ b/state-control/climate/ha-state-control-climate-temperature.ts
+@@ -1,5 +1,5 @@
+ import type { ContextType } from "@lit/context";
+-import { mdiMinus, mdiPlus, mdiThermometer, mdiThermostat } from "@mdi/js";
++import { mdiMinus, mdiPlus, mdiThermometer, mdiThermostat, mdiWaterPercent } from "@mdi/js";
+ import type { CSSResultGroup, PropertyValues } from "lit";
+ import { LitElement, css, html, nothing } from "lit";
+ import { customElement, property, state } from "lit/decorators";
+@@ -488,10 +488,29 @@
+     return html`<p class="label secondary"></p>`;
+   }
+ 
++  // AC-PATCH: current-humidity: the current humidity of the entity, on a line
++  // of its own under the secondary line (CARD-DIAL-3)
++  private _renderCurrentHumidity() {
++    const humidity = this.stateObj.attributes.current_humidity;
++    if (humidity == null || !this.showSecondary) {
++      return nothing;
++    }
++    return html`
++      <p class="label secondary current-humidity">
++        <ha-svg-icon .path=${mdiWaterPercent}></ha-svg-icon>
++        ${this._formatters.formatEntityAttributeValue(
++          this.stateObj,
++          "current_humidity",
++          humidity
++        )}
++      </p>
++    `;
++  }
++
+   private _renderInfo() {
+     return html`
+       <div class="info">
+-        ${this._renderLabel()}${this._renderPrimary()}${this._renderSecondary()}
++        ${this._renderLabel()}${this._renderPrimary()}${this._renderSecondary()}${this._renderCurrentHumidity()}
+       </div>
+     `;
+   }

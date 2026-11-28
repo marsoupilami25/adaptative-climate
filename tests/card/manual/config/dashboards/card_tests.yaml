@@ -988,6 +988,80 @@ views:
 
         </small>
 
+# --- Humidity ---------------------------------------------------------------------
+- title: Humidity
+  path: humidity
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: MULTI slider
+      grid_options:
+        columns: full
+        rows: auto
+      features:
+      - type: ac-hvac-modes
+      - type: ac-fan-modes
+      - type: ac-target-humidity
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: MULTI buttons
+      show_current_as_primary: true
+      features:
+      - type: ac-target-humidity
+        style: buttons
+    - type: thermostat
+      entity: climate.adaptative_multi
+      name: Reference
+      features:
+      - type: target-humidity
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Humidity
+
+        **Who is who**
+        - **MULTI slider**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *Tests multi-sources*): the mode bar, the fan and the target humidity in `slider` style, at its automatic height.
+        - **MULTI buttons**: the same entity, the current temperature in large, the target humidity in `buttons` style.
+        - **Reference**: the thermostat card of Home Assistant, same entity, with its feature *Target humidity*.
+        - Adaptative MULTI: humidity measured 40, 50 and 60 % by its sources (the mean, 50 %, is its current humidity); target humidity 30–80 %, step 1.
+
+        **Start**: press **Reset the sources (multi)**; on *MULTI slider*, press *off*; on *Reference*, set the target humidity to 50 %.
+
+        1. **The current humidity** (CARD-DIAL-3)
+           - *From*: **Start** (Adaptative MULTI *off*; current humidity 50, target humidity 50).
+           - *Do*: nothing.
+           - *Expect*: on *MULTI slider*, a line "💧 50 %" under the current temperature; on *MULTI buttons*, the same line under the target. *Reference* has none.
+        2. **The slider** (CARD-HUM-1, CARD-HUM-2, CARD-LOOK-4, CARD-LOOK-6)
+           - *From*: **Start** (Adaptative MULTI *off*; target humidity 50).
+           - *Do*: on *MULTI slider*, drag the humidity slider to 60 %.
+           - *Expect*: the fan and the humidity side by side, the humidity with a drop icon, no text, and "60 %" at its end. *Reference* shows 60 % too.
+        3. **The buttons** (CARD-HUM-1, CARD-HUM-2)
+           - *From*: after 2 (target humidity 60).
+           - *Do*: on *MULTI buttons*, press + twice.
+           - *Expect*: 62 %, on the three cards.
+        4. **Never greyed by the mode** (CARD-HUM-3)
+           - *From*: after 3 (Adaptative MULTI *off*; target humidity 62).
+           - *Do*: on *MULTI slider*, press *heat*, then *dry*, then *off*.
+           - *Expect*: in each mode, the target humidity at 62 %, not greyed, on both cards under test.
+
+        </small>
+
 # --- Layout (sections) --------------------------------------------------------------
 - title: Layout
   path: layout

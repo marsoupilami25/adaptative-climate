@@ -17,6 +17,7 @@ describe("CARD-CONF-1, CARD-CONF-2: options and features", () => {
         { type: "ac-hvac-modes", hvac_modes: ["heat", "off"] },
         { type: "ac-fan-modes", style: "icons" },
         { type: "ac-swing-modes", style: "dropdown" },
+        { type: "ac-target-humidity", style: "buttons" },
       ],
     };
     expect(checkConfig(config)).toEqual(config);
@@ -51,6 +52,7 @@ describe("CARD-CONF-6: a wrong value", () => {
     ["a monitoring not listed", { ...base, monitoring: "sometimes" }],
     ["a feature not known", { ...base, features: [{ type: "ac-humidity" }] }],
     ["a style not known", { ...base, features: [{ type: "ac-fan-modes", style: "slider" }] }],
+    ["a style of the target humidity not known", { ...base, features: [{ type: "ac-target-humidity", style: "icons" }] }],
     ["a boolean option given as text", { ...base, show_current_as_primary: "yes" }],
     ["an entity that is not a climate", { ...base, entity: "sensor.room" }],
   ])("is refused: %s", (_why, config) => {
@@ -73,6 +75,7 @@ describe("CARD-CONF-4: the order the editor proposes the features", () => {
       "ac-fan-modes",
       "ac-swing-modes",
       "ac-swing-horizontal-modes",
+      "ac-target-humidity",
     ]);
   });
 });

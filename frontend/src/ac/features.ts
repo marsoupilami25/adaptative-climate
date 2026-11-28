@@ -5,9 +5,11 @@ import { css, html, LitElement, nothing } from "lit";
 import { customElement, property } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import type { HomeAssistant } from "../ha/types";
-import { type FeatureConfig, LIST_TYPES, type ListFeatureConfig, type ListType } from "./config";
+import { type FeatureConfig, HUMIDITY_TYPE, LIST_TYPES, type ListFeatureConfig, type ListType } from "./config";
 import "./device-feature";
 import type { AcClimateEntity } from "./entity";
+import "./humidity-feature";
+import { humidityShown } from "./humidity-feature";
 import "./hvac-modes-feature";
 import "./list-feature";
 import { listShown } from "./list-feature";
@@ -26,8 +28,20 @@ function isList(config: FeatureConfig): config is ListFeatureConfig {
   return (LIST_TYPES as readonly string[]).includes(config.type);
 }
 
+// Lists in dropdown style, and the target humidity in any style (CARD-LOOK-4)
 function inGroup(config: FeatureConfig): boolean {
-  return isList(config) && (config.style ?? "dropdown") === "dropdown";
+  return config.type === HUMIDITY_TYPE || (isList(config) && (config.style ?? "dropdown") === "dropdown");
+}
+
+/** A feature with nothing to show takes no space (CARD-LOOK-2). */
+function shownFeature(stateObj: AcClimateEntity | undefined, config: FeatureConfig): boolean {
+  if (!stateObj) {
+    return true;
+  }
+  if (config.type === HUMIDITY_TYPE) {
+    return humidityShown(stateObj);
+  }
+  return !isList(config) || listShown(stateObj, config.type as ListType);
 }
 
 // The rows of a group of n lists packed two per row (CARD-LOOK-6): 1 → [1],
@@ -44,9 +58,7 @@ function packed(group: FeatureConfig[]): Placed[] {
  * per row.
  */
 export function layOut(stateObj: AcClimateEntity | undefined, features: FeatureConfig[], pack: boolean): Placed[] {
-  const shown = features.filter(
-    (config) => !isList(config) || !stateObj || listShown(stateObj, config.type as ListType),
-  );
+  const shown = features.filter((config) => shownFeature(stateObj, config));
   const placed: Placed[] = [];
   let group: FeatureConfig[] = [];
   const flush = () => {
@@ -94,6 +106,8 @@ export class AcFeatures extends LitElement {
         return html`<ac-device-feature .hass=${this.hass} .stateObj=${this.stateObj}></ac-device-feature>`;
       case "ac-hvac-modes":
         return html`<ac-hvac-modes-feature .hass=${this.hass} .stateObj=${this.stateObj} .config=${config}></ac-hvac-modes-feature>`;
+      case HUMIDITY_TYPE:
+        return html`<ac-humidity-feature .hass=${this.hass} .stateObj=${this.stateObj} .config=${config}></ac-humidity-feature>`;
       default:
         return isList(config)
           ? html`<ac-list-feature .hass=${this.hass} .stateObj=${this.stateObj} .config=${config}></ac-list-feature>`

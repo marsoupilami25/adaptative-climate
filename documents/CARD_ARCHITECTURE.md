@@ -131,7 +131,7 @@ custom_components/adaptative_climate/frontend/
 ## 4. Copied code
 
 The copy keeps the paths of the frontend under `src/ha/`, without their
-leading `src/`. It has 30 files, about 3,900 lines, listed in
+leading `src/`. It has 36 files, about 5,500 lines, listed in
 `ha-source.json`:
 
 | Element or module | Role |
@@ -143,6 +143,7 @@ leading `src/`. It has 30 files, about 3,900 lines, listed in
 | `ha-control-select` | The bar of buttons, for the mode bar and the lists in `icons` style. |
 | `ha-control-slider` | The horizontal slider of the target humidity, `slider` style. |
 | `ha-control-number-buttons` | The value with − and +, of the target humidity, `buttons` style. |
+| `ha-ripple` | The ripple of the buttons of `ha-control-number-buttons`. Copied: in Home Assistant 2026.6 it is another element. |
 | `common/…`, `data/climate`, `data/feature/climate_entity_feature`, `data/translation`, `resources/…`, `util/…` | What these elements import. |
 
 **Mechanical changes**, made by the update script on every copy:
@@ -151,7 +152,7 @@ leading `src/`. It has 30 files, about 3,900 lines, listed in
   script stops if a tag is left without it): `ac-ha-state-control-climate-temperature`,
   `ac-ha-control-circular-slider`, `ac-ha-big-number`,
   `ac-ha-control-select`, `ac-ha-control-slider`,
-  `ac-ha-control-number-buttons`;
+  `ac-ha-control-number-buttons`, `ac-ha-ripple`;
 - the imports of the elements used as is are removed.
 
 Patches, in the order they apply:
@@ -164,7 +165,8 @@ Patches, in the order they apply:
 | `emphasis-slider` | `ha-control-circular-slider` | A property `emphasis` (`low`, `high`). The handle it names is inverted: its center in its color, its ring white. | [CARD-PHASE-1](CARD_SPEC.md#card-phase-1) |
 | `control-select-dimmed` | `ha-control-select` | An option can be `dimmed`: greyed out, still pressable. | [CARD-MODE-4](CARD_SPEC.md#card-mode-4) |
 | `primary-state-text` | `state-control-circular-slider-style` | The state shown without a target is smaller, centered, inside the circle. | [CARD-DIAL-2](CARD_SPEC.md#card-dial-2) |
-| `current-humidity` | `ha-state-control-climate-temperature`, `state-control-circular-slider-style` | A line under the secondary line: a drop icon and `current_humidity`, when the entity has one. | [CARD-DIAL-3](CARD_SPEC.md#card-dial-3) |
+| `compat-number-buttons` | `ha-control-number-buttons` | The labels of its − and + buttons come after Home Assistant 2026.6. There, `localize` gives "" for them: the signs are used. The keys are listed in `compat_fallbacks`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
+| `current-humidity` | `ha-state-control-climate-temperature` | A line under the secondary line, with its style: a drop icon and `current_humidity`, when the entity has one. | [CARD-DIAL-3](CARD_SPEC.md#card-dial-3) |
 
 **Shims** (written by us, never overwritten by the update script):
 
