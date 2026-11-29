@@ -27,6 +27,7 @@ Conventions:
 - [7. Missing data](#7-missing-data)
 - [8. Configuration](#8-configuration)
 - [9. Languages](#9-languages)
+- [10. Features in Home Assistant cards](#10-features-in-home-assistant-cards)
 
 ## 0. Terms
 
@@ -503,3 +504,75 @@ The AC entity `unavailable`, with a sources problem:
   English and French. Other languages get English.
 - **CARD-LANG-3**<a id="card-lang-3"></a> Modes, actions and options use the
   texts of Home Assistant and of the integration.
+
+## 10. Features in Home Assistant cards
+
+Some cards of Home Assistant take features of an entity, such as the tile
+card. Three features of the card can be added to them: they are the
+**HA features**. The card itself has no monitoring feature: its monitoring is
+in its header ([§6](#6-monitoring)).
+
+A tile card with the three HA features. `*` is the icon of the current mode,
+`§` the icon of a monitoring sensor:
+
+```text
+┌────────────────────────────────────────────┐
+│ (*) Living room                            │  the tile of Home Assistant
+│     Heat · 20.3 °C                         │
+│          * Radiator living room            │  custom:ac-device
+│  off │ HEAT │ cool │ h/c │ auto │ dry      │  custom:ac-hvac-modes
+│ │ § Devices          │ § Temperatures    │ │  custom:ac-monitoring
+└────────────────────────────────────────────┘
+```
+
+- **CARD-HAF-1**<a id="card-haf-1"></a> The HA features are
+  `custom:ac-device`, `custom:ac-hvac-modes` and `custom:ac-monitoring`.
+
+  > **Why:** the tile card controls the AC entity with its own features
+  > ([CARD-GEN-5](#card-gen-5)). It does not show what belongs to the
+  > integration: the device, the modes not available, the monitoring. The
+  > target humidity is not an HA feature: the feature `target-humidity` of
+  > Home Assistant takes a `climate` entity from Home Assistant 2026.9.
+
+- **CARD-HAF-2**<a id="card-haf-2"></a> Home Assistant offers the HA
+  features for an AC entity only, in every card that takes features of an
+  entity.
+
+  > **Why:** Home Assistant does not tell a feature which card it is in.
+
+- **CARD-HAF-3**<a id="card-haf-3"></a> `custom:ac-device` is the device
+  line ([§4](#4-device-line)), centered in its row.
+- **CARD-HAF-4**<a id="card-haf-4"></a> `custom:ac-hvac-modes` is the mode
+  bar ([§5.1](#51-mode-bar)), with its option `hvac_modes`
+  ([CARD-CONF-2](#card-conf-2)).
+- **CARD-HAF-5**<a id="card-haf-5"></a> `custom:ac-monitoring` shows one
+  button per monitoring sensor, side by side. A button shows the icon of its
+  sensor ([CARD-MON-3](#card-mon-3)), in green or red
+  ([CARD-MON-2](#card-mon-2)), then its short name: "Devices" or
+  "Temperatures". Its tooltip gives the state of the sensor.
+
+  > **Why:** two icons alone would leave the row empty. The color keeps the
+  > meaning.
+
+- **CARD-HAF-6**<a id="card-haf-6"></a> Pressing a button of
+  `custom:ac-monitoring` opens the details of its sensor.
+- **CARD-HAF-7**<a id="card-haf-7"></a> `custom:ac-monitoring` has no
+  option.
+
+  > **Why:** `compact` and `errors` save room in the header
+  > ([CARD-MON-1](#card-mon-1)). A row has room. With `errors`, it would be
+  > empty when all is well.
+
+- **CARD-HAF-8**<a id="card-haf-8"></a> The visual editor of the card of
+  Home Assistant sets `hvac_modes` as the editor of the card does
+  ([CARD-CONF-4](#card-conf-4)).
+- **CARD-HAF-9**<a id="card-haf-9"></a> An HA feature with a wrong value
+  gives an error message in its row. A key it does not know is not an error
+  ([CARD-CONF-7](#card-conf-7)).
+- **CARD-HAF-10**<a id="card-haf-10"></a> The editor of Home Assistant names
+  the HA features in English: "Adaptative Climate device", "Adaptative
+  Climate modes", "Adaptative Climate monitoring".
+
+  > **Why:** Home Assistant reads these names when the card file loads,
+  > before the language of the user is known. So does the name of the card
+  > in "Add card".
