@@ -483,22 +483,26 @@ views:
 
         1. **Set in off** (ENT-HUM-9, ENT-HUM-14)
            - *From*: **Start** (Adaptative MULTI *off*; target humidity 50; COOL 50, DRY 55).
-           - *Do*: on *Adaptative MULTI*, drag the humidity slider to 72 %.
-           - *Expect*: *Target humidity* 72. *COOL Virtual: target humidity* still 50, *DRY Virtual: target humidity* still 55: nothing is sent in *off*.
-        2. **In the range of the source** (ENT-HUM-10)
-           - *From*: after 1 (*off*; target humidity 72).
-           - *Do*: on *Adaptative MULTI*, press *cool*.
-           - *Expect*: *COOL Virtual: target humidity* 60, its maximum. *Target humidity* still 72.
-        3. **On the step of the source** (ENT-HUM-10)
-           - *From*: after 2 (*cool*; target humidity 72).
+           - *Do*: on *Adaptative MULTI*, drag the humidity slider to 44 %.
+           - *Expect*: *Target humidity* 44. *COOL Virtual: target humidity* still 50, *DRY Virtual: target humidity* still 55: nothing is sent in *off*.
+        2. **Sent as it is** (ENT-HUM-10)
+           - *From*: after 1 (*off*; target humidity 44).
+           - *Do*: press *cool*.
+           - *Expect*: *COOL Virtual: target humidity* 44, the target humidity of the entity: 44 is within the range of COOL Virtual (30–60 %) and on its step (2).
+        3. **Beyond the range of the source** (ENT-HUM-10)
+           - *From*: after 2 (*cool*; target humidity 44).
+           - *Do*: drag the humidity slider to 72 %.
+           - *Expect*: *Target humidity* 72. *COOL Virtual: target humidity* 60: COOL Virtual cannot go above 60 %, so it gets its maximum. The entity keeps 72.
+        4. **On the step of the source** (ENT-HUM-10)
+           - *From*: after 3 (*cool*; target humidity 72).
            - *Do*: press *dry*.
-           - *Expect*: *DRY Virtual: target humidity* 70 (step 5). *Target humidity* still 72.
-        4. **Changed on the device** (ENT-HUM-11)
-           - *From*: after 3 (*dry*; target humidity 72; DRY 70).
+           - *Expect*: *DRY Virtual: target humidity* 70: 72 is within its range (40–80 %), but its step is 5, so it gets 70. *Target humidity* still 72.
+        5. **Changed on the device** (ENT-HUM-11)
+           - *From*: after 4 (*dry*; target humidity 72; DRY 70).
            - *Do*: *DRY Virtual: target humidity* 65.
            - *Expect*: *Target humidity* 65: the source wins. *DRY Virtual: target humidity* stays 65.
-        5. **Not applied** (MON-SRC-4)
-           - *From*: after 4 (*dry*; target humidity 65).
+        6. **Not applied** (MON-SRC-4)
+           - *From*: after 5 (*dry*; target humidity 65).
            - *Do*: *DRY Virtual: applies the settings* off; press **Target humidity 50 %**.
            - *Expect*: *Target humidity* 50; *DRY Virtual: target humidity* stays 65. After 30 s, *Monitoring sources* goes to *Problem*: *Problems* `setting_not_applied humidity`.
 
