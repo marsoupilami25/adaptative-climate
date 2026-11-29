@@ -78,8 +78,7 @@ target.
 │                 ╭─────────╮                │
 │            ╭────╯ Heating ╰────╮           │
 │            │      21.5 °C      │           │  ② dial
-│            │     ⌂ 20.3 °C     │           │
-│            │      💧 45 %      │           │
+│            │⌂ 20.3 °C · 💧 45 %│           │
 │            ╰──╮  (−)    (+)  ╭─╯           │
 │               ╰──────────○───╯             │
 ├────────────────────────────────────────────┤
@@ -151,13 +150,15 @@ target.
   > "Ventilation uniquement") fills the dial.
 
 - **CARD-DIAL-3**<a id="card-dial-3"></a> When the AC entity has a current
-  humidity ([ENT-HUM-4](SPEC.md#ent-hum-4)), the dial shows it on a line of
-  its own, under the secondary line: a drop icon and the value in %. It is
-  the same with or without `show_current_as_primary`.
+  humidity ([ENT-HUM-4](SPEC.md#ent-hum-4)), the dial shows it on its
+  secondary line, after what that line shows: a drop icon and the value in
+  %. The center of the dial keeps its three lines, as on the thermostat
+  card.
+- **CARD-DIAL-4**<a id="card-dial-4"></a> With `show_current_as_primary`
+  and two targets, the dial does not show the current humidity.
 
-  > **Why:** the current humidity is a reading, as the current temperature.
-  > On its own line, it never takes the place of the two targets of
-  > `heat_cool`.
+  > **Why:** the secondary line then shows the two targets, and has no room
+  > left. The current humidity stays in the details of the entity (⋮).
 
 ## 3. Phase
 

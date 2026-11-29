@@ -430,7 +430,7 @@ export class HaStateControlClimateTemperature extends LitElement {
       return html`
         <p class="label secondary">
           <ha-svg-icon .path=${mdiThermometer}></ha-svg-icon>
-          ${this._renderCurrent(currentTemperature, "normal")}
+          ${this._renderCurrent(currentTemperature, "normal")}${this._renderCurrentHumidity()}
         </p>
       `;
     }
@@ -439,7 +439,7 @@ export class HaStateControlClimateTemperature extends LitElement {
       return html`
         <p class="label secondary">
           <ha-svg-icon .path=${mdiThermostat}></ha-svg-icon>
-          ${this._renderTarget(this._targetTemperature.value!, "normal")}
+          ${this._renderTarget(this._targetTemperature.value!, "normal")}${this._renderCurrentHumidity()}
         </p>
       `;
     }
@@ -485,32 +485,34 @@ export class HaStateControlClimateTemperature extends LitElement {
       `;
     }
 
-    return html`<p class="label secondary"></p>`;
+    // AC-PATCH: current-humidity: the humidity alone when the line shows nothing
+    // else; not with show_current_as_primary and two targets (CARD-DIAL-4)
+    return html`<p class="label secondary">${this._renderCurrentHumidity(true)}</p>`;
   }
 
-  // AC-PATCH: current-humidity: the current humidity of the entity, on a line
-  // of its own under the secondary line (CARD-DIAL-3)
-  private _renderCurrentHumidity() {
+  // AC-PATCH: current-humidity: the current humidity of the entity, at the end
+  // of the secondary line (CARD-DIAL-3); `first`: nothing before it
+  private _renderCurrentHumidity(first = false) {
     const humidity = this.stateObj.attributes.current_humidity;
-    if (humidity == null || !this.showSecondary) {
+    if (humidity == null) {
       return nothing;
     }
-    return html`
-      <p class="label secondary current-humidity">
-        <ha-svg-icon .path=${mdiWaterPercent}></ha-svg-icon>
-        ${this._formatters.formatEntityAttributeValue(
-          this.stateObj,
-          "current_humidity",
-          humidity
-        )}
-      </p>
-    `;
+    return html`<span class="current-humidity"
+      >${first ? nothing : html`<span>·</span>`}<ha-svg-icon
+        .path=${mdiWaterPercent}
+      ></ha-svg-icon
+      >${this._formatters.formatEntityAttributeValue(
+        this.stateObj,
+        "current_humidity",
+        humidity
+      )}</span
+    >`;
   }
 
   private _renderInfo() {
     return html`
       <div class="info">
-        ${this._renderLabel()}${this._renderPrimary()}${this._renderSecondary()}${this._renderCurrentHumidity()}
+        ${this._renderLabel()}${this._renderPrimary()}${this._renderSecondary()}
       </div>
     `;
   }
@@ -672,6 +674,15 @@ export class HaStateControlClimateTemperature extends LitElement {
     return [
       stateControlCircularSliderStyle,
       css`
+        /* AC-PATCH: current-humidity: after the temperature or the target,
+           on the same line (CARD-DIAL-3) */
+        .current-humidity {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--ha-space-1, 4px);
+          margin-inline-start: var(--ha-space-1, 4px);
+          white-space: nowrap;
+        }
         /* Dual target */
         .dual {
           display: flex;

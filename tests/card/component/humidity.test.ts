@@ -1,7 +1,7 @@
 // The humidity: the target humidity feature (CARD_SPEC.md §5.3) and the
-// current humidity in the dial (CARD-DIAL-3).
+// current humidity in the dial (CARD-DIAL-3, CARD-DIAL-4).
 
-import { acEntity, fakeHass, HUMIDITY, TARGET } from "../fakes";
+import { acEntity, fakeHass, HUMIDITY, RANGE, TARGET } from "../fakes";
 import { all, mountCard, one, settle, text } from "./harness";
 
 const humid = (state = "heat", attributes: Record<string, unknown> = {}) =>
@@ -75,19 +75,33 @@ describe("CARD-HUM-3, CARD-MISS-1: greyed or not", () => {
   });
 });
 
-describe("CARD-DIAL-3: the current humidity in the dial", () => {
-  it("on a line of its own, under the secondary line", async () => {
+describe("CARD-DIAL-3, CARD-DIAL-4: the current humidity in the dial", () => {
+  const range = (attributes: Record<string, unknown> = {}) =>
+    humid("heat_cool", { supported_features: RANGE | HUMIDITY, target_temp_low: 19, target_temp_high: 24, ...attributes });
+  it("CARD-DIAL-3: at the end of the secondary line, after the current temperature", async () => {
     const { card } = await mountCard(fakeHass(humid()), {});
     const lines = all(card, ".info .secondary");
-    expect(lines).toHaveLength(2);
-    expect(lines[1].classList.contains("current-humidity")).toBe(true);
-    expect(text(lines[1])).toContain("current_humidity:45");
+    expect(lines).toHaveLength(1);
+    expect(text(lines[0])).toContain("current_temperature:20");
+    expect(text(one(lines[0], ".current-humidity"))).toContain("current_humidity:45");
   });
-  it("the same with the current temperature in large", async () => {
+  it("CARD-DIAL-3: the center keeps its three lines, as on the thermostat card", async () => {
+    const { card } = await mountCard(fakeHass(humid()), {});
+    expect(one(card, ".info").children).toHaveLength(3);
+  });
+  it("CARD-DIAL-3: after the target, with the current temperature in large", async () => {
     const { card } = await mountCard(fakeHass(humid()), { show_current_as_primary: true });
-    expect(text(one(card, ".current-humidity"))).toContain("current_humidity:45");
+    expect(text(one(card, ".info .secondary .current-humidity"))).toContain("current_humidity:45");
   });
-  it("no line without a current humidity", async () => {
+  it("CARD-DIAL-3: after the current temperature with two targets", async () => {
+    const { card } = await mountCard(fakeHass(range()), {});
+    expect(text(one(card, ".info .secondary .current-humidity"))).toContain("current_humidity:45");
+  });
+  it("CARD-DIAL-4: not shown with the current temperature in large and two targets", async () => {
+    const { card } = await mountCard(fakeHass(range()), { show_current_as_primary: true });
+    expect(all(card, ".current-humidity")).toHaveLength(0);
+  });
+  it("CARD-DIAL-3: nothing without a current humidity", async () => {
     const { card } = await mountCard(fakeHass(acEntity("heat")), {});
     expect(all(card, ".current-humidity")).toHaveLength(0);
   });

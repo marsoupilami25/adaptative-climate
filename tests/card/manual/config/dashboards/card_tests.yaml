@@ -1046,7 +1046,7 @@ views:
         1. **The current humidity** (CARD-DIAL-3)
            - *From*: **Start** (Adaptative MULTI *off*; current humidity 50, target humidity 50).
            - *Do*: nothing.
-           - *Expect*: on *MULTI slider*, a line "💧 50 %" under the current temperature; on *MULTI buttons*, the same line under the target. *Reference* has none.
+           - *Expect*: on *MULTI slider*, "💧 50 %" after the current temperature, on the same line: the center keeps three lines, the target in the middle as on *Reference*. On *MULTI buttons*, "💧 50 %" after the target. *Reference* has no humidity.
         2. **The slider** (CARD-HUM-1, CARD-HUM-2, CARD-LOOK-4, CARD-LOOK-6)
            - *From*: **Start** (Adaptative MULTI *off*; target humidity 50).
            - *Do*: on *MULTI slider*, drag the humidity slider to 60 %.
@@ -1059,6 +1059,10 @@ views:
            - *From*: after 3 (Adaptative MULTI *off*; target humidity 62).
            - *Do*: on *MULTI slider*, press *heat*, then *dry*, then *off*.
            - *Expect*: in each mode, the target humidity at 62 %, not greyed, on both cards under test.
+        5. **Two targets and the current temperature in large** (CARD-DIAL-4)
+           - *From*: after 4 (Adaptative MULTI *off*).
+           - *Do*: on *MULTI slider*, press *heat_cool*.
+           - *Expect*: on *MULTI buttons*, the line under the current temperature shows the two targets, without the humidity. On *MULTI slider*, "💧 50 %" stays after the current temperature.
 
         </small>
 

@@ -166,7 +166,7 @@ Patches, in the order they apply:
 | `control-select-dimmed` | `ha-control-select` | An option can be `dimmed`: greyed out, still pressable. | [CARD-MODE-4](CARD_SPEC.md#card-mode-4) |
 | `primary-state-text` | `state-control-circular-slider-style` | The state shown without a target is smaller, centered, inside the circle. | [CARD-DIAL-2](CARD_SPEC.md#card-dial-2) |
 | `compat-number-buttons` | `ha-control-number-buttons` | The labels of its − and + buttons come after Home Assistant 2026.6. There, `localize` gives "" for them: the signs are used. The keys are listed in `compat_fallbacks`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
-| `current-humidity` | `ha-state-control-climate-temperature` | A line under the secondary line, with its style: a drop icon and `current_humidity`, when the entity has one. | [CARD-DIAL-3](CARD_SPEC.md#card-dial-3) |
+| `current-humidity` | `ha-state-control-climate-temperature` | At the end of the secondary line: a drop icon and `current_humidity`, when the entity has one; not with `show_current_as_primary` and two targets. | [CARD-DIAL-3, 4](CARD_SPEC.md#card-dial-3) |
 
 **Shims** (written by us, never overwritten by the update script):
 
