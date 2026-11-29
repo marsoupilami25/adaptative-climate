@@ -66,8 +66,8 @@ The thermostat card of Home Assistant, with what Adaptative Climate knows:
   AC, the dial shows which target is in use. The marker of the low target
   fills with orange while the heater runs, the marker of the high target
   with blue while the AC runs.
-- **The device that runs**, named under the dial, with a status icon when
-  it needs attention:
+- **The device that runs**, named under the dial (*No active device* when
+  none), with a status icon when it needs attention:
   - red: the device is unavailable;
   - amber: another device runs a mode the thermostat does not manage.
 
@@ -87,6 +87,9 @@ The thermostat card of Home Assistant, with what Adaptative Climate knows:
 - **Any size**: in a small card, the lists share rows so the dial keeps
   its size; with room, each list takes a full row.
 - **A visual editor** for every option, and a YAML that gives the same.
+- **In a tile card too**: the device line, the mode bar and the problem
+  sensors are also features of the cards of Home Assistant
+  ([below](#in-a-tile-card)).
 - **Styled with UIX**, as the cards of Home Assistant
   ([below](#style-it-with-uix)).
 - **Inside [Expander Card](https://github.com/MelleD/lovelace-expander-card)**,
@@ -271,7 +274,7 @@ Under the dial, the **rows you choose**, each one once:
 
 | Row | `type` | What it shows |
 |---|---|---|
-| Device line | `ac-device` | The device that runs, with an icon when it needs attention: red when the device is unavailable, amber when another device runs a mode the thermostat does not manage. Its tooltip, or a press, says why. |
+| Device line | `ac-device` | The device that runs (*No active device* when none), with an icon when it needs attention: red when the device is unavailable, amber when another device runs a mode the thermostat does not manage. Its tooltip, or a press, says why. |
 | Modes | `ac-hvac-modes` | One button per mode, the current one in its color. The tooltip of a button gives the device of its mode. A mode whose device is unavailable is greyed out. |
 | Presets | `ac-preset-modes` | The presets of the thermostat, when it has some. |
 | Fan | `ac-fan-modes` | The fan speeds. |
@@ -317,6 +320,34 @@ The options of the rows:
 | `ac-target-humidity` | `style` | no | `slider` | `slider`: a slider, its value in the middle, in a soft color of the mode. `buttons`: the value with − and +. |
 
 All the details: [card specification](documents/CARD_SPEC.md).
+
+### In a tile card
+
+Three rows of the card are also features of the cards of Home Assistant:
+the tile card, the thermostat card, and the other cards with features of an
+entity. Home Assistant offers them in **Add feature**, for an Adaptative
+Climate thermostat only. They are named in English.
+
+| Feature | `type` | What it shows |
+|---|---|---|
+| Adaptative Climate device | `custom:ac-device` | The device line, as on the card. |
+| Adaptative Climate modes | `custom:ac-hvac-modes` | The mode bar, as on the card. Its option `hvac_modes` too. |
+| Adaptative Climate monitoring | `custom:ac-monitoring` | One button per problem sensor, green or red, with its name when it fits. A press opens the sensor. |
+
+The other settings come from the features of Home Assistant: target
+temperature, presets, fan, swing. The target humidity too, from Home
+Assistant 2026.9: before, its feature does not take a thermostat.
+
+```yaml
+type: tile
+entity: climate.living_room
+features:
+  - type: custom:ac-device
+  - type: custom:ac-hvac-modes
+    hvac_modes: [heat, cool, "off"]
+  - type: custom:ac-monitoring
+  - type: target-temperature
+```
 
 ### Style it with UIX
 
@@ -368,7 +399,7 @@ for the `$` of UIX ([DOM navigation](https://uix.lf.technology/concepts/dom/)):
 
 | Part | Thermostat card | Adaptative Climate card |
 |---|---|---|
-| Monitoring indicators | | `ac-monitoring $` |
+| Monitoring indicators | | `ac-monitoring-indicators $` |
 | Dial | `ha-state-control-climate-temperature $` | `ac-ha-state-control-climate-temperature $` |
 | Arc and handles | dial, then `ha-control-circular-slider $` | dial, then `ac-ha-control-circular-slider $` |
 | Numbers in the center | dial, then `ha-big-number $` | dial, then `ac-ha-big-number $` |
