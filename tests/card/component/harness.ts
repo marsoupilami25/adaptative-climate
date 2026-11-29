@@ -3,7 +3,9 @@
 // - The contexts the copied dial consumes: answered as the frontend does, by
 //   the "context-request" protocol, with the same keys (CARD-ARCH-6).
 // - The elements of Home Assistant used as is (ha-card, ha-icon-button,
-//   ha-svg-icon): small stand-ins, defined only when the page has none.
+//   ha-svg-icon, and ha-control-button, ha-control-button-group of the HA
+//   features): small stand-ins, defined only when the page has none.
+// - The HA features: in a row, as a card of Home Assistant makes them.
 // - ha-form, for the editor: a stand-in, loaded as the frontend loads it.
 
 import "../../../frontend/src/index";
@@ -47,10 +49,34 @@ class StandInIconButton extends HTMLElement {
   }
 }
 
+// The buttons of the features of Home Assistant, used as is by the HA feature
+// ac-monitoring (CARD-ARCH-20): `label` is the tooltip, the content a slot
+class StandInControlButton extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" }).innerHTML = "<slot></slot>";
+  }
+  set label(value: string) {
+    this.setAttribute("title", value);
+  }
+  get label(): string {
+    return this.getAttribute("title") ?? "";
+  }
+}
+
+class StandInControlButtonGroup extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" }).innerHTML = `<div style="display: flex"><slot></slot></div>`;
+  }
+}
+
 for (const [name, element] of [
   ["ha-card", StandInCard],
   ["ha-svg-icon", StandInSvgIcon],
   ["ha-icon-button", StandInIconButton],
+  ["ha-control-button", StandInControlButton],
+  ["ha-control-button-group", StandInControlButtonGroup],
 ] as const) {
   if (!customElements.get(name)) {
     customElements.define(name, element);
@@ -180,6 +206,69 @@ export async function mountCard(
   root.appendChild(card);
   await settle(card);
   return { root, card, events };
+}
+
+export interface MountedFeature {
+  root: HTMLElement;
+  feature: HTMLElement & { hass?: HomeAssistant; updateComplete: Promise<boolean> };
+  events: { type: string; detail: unknown }[];
+}
+
+/**
+ * An HA feature in a row of a card of Home Assistant, as `hui-card-feature`
+ * makes it (CARD-ARCH-19): the element of the tag of its type, `setConfig`
+ * (which may throw: Home Assistant then shows its error card), then `hass`,
+ * `context` and `stateObj`. The row has the CSS variables of
+ * `hui-card-features`, `width` px wide.
+ */
+export async function mountHaFeature(
+  hass: HomeAssistant,
+  config: { type: string } & Record<string, unknown>,
+  options: { context?: Record<string, string>; width?: number } = {},
+): Promise<MountedFeature> {
+  document.body.innerHTML = "";
+  const root = document.createElement("div");
+  root.style.cssText = `width: ${options.width ?? 400}px; --feature-height: 42px; --feature-border-radius: 12px; --feature-button-spacing: 12px; --feature-color: blue;`;
+  const events: MountedFeature["events"] = [];
+  root.addEventListener("hass-more-info", (event) => events.push({ type: "hass-more-info", detail: (event as CustomEvent).detail }));
+  document.body.appendChild(root);
+  const feature = document.createElement(config.type.replace(/^custom:/, "")) as MountedFeature["feature"];
+  (feature as unknown as { setConfig(config: unknown): void }).setConfig(config);
+  const context = options.context ?? { entity_id: "climate.living_room" };
+  Object.assign(feature, { hass, context, stateObj: context.entity_id ? hass.states[context.entity_id] : undefined });
+  root.appendChild(feature);
+  await settle(feature);
+  return { root, feature, events };
+}
+
+export interface MountedFeatureEditor {
+  editor: HTMLElement & { setConfig(config: unknown): void };
+  changes: Record<string, unknown>[];
+}
+
+/**
+ * The editor of an HA feature, as the editor of a card of Home Assistant opens
+ * it (getConfigElement, then `hass`, `context`, `setConfig`). `ha-form` is
+ * loaded there (CARD-ARCH-21): its stand-in is defined. `changes` records the
+ * configurations it sends.
+ */
+export async function mountHaFeatureEditor(
+  hass: HomeAssistant,
+  config: { type: string } & Record<string, unknown>,
+  context: Record<string, string> = { entity_id: "climate.living_room" },
+): Promise<MountedFeatureEditor> {
+  if (!customElements.get("ha-form")) {
+    customElements.define("ha-form", StandInForm);
+  }
+  const feature = customElements.get(config.type.replace(/^custom:/, "")) as unknown as { getConfigElement(): HTMLElement | Promise<HTMLElement> };
+  const editor = (await feature.getConfigElement()) as MountedFeatureEditor["editor"];
+  Object.assign(editor, { hass, context });
+  editor.setConfig(config);
+  const changes: MountedFeatureEditor["changes"] = [];
+  editor.addEventListener("config-changed", (event) => changes.push((event as CustomEvent).detail.config));
+  document.body.replaceChildren(editor);
+  await settle(editor);
+  return { editor, changes };
 }
 
 /** Wait until the card and the elements inside it have rendered. */

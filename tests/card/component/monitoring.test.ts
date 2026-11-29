@@ -4,7 +4,7 @@ import { mdiSync, mdiSyncAlert, mdiThermometerAlert, mdiThermometerCheck } from 
 import { fakeHass, SOURCES, TEMPERATURES } from "../fakes";
 import { all, mountCard, one } from "./harness";
 
-const indicators = (card: Element) => all(card, "ac-monitoring ha-icon-button");
+const indicators = (card: Element) => all(card, "ac-monitoring-indicators ha-icon-button");
 
 describe("CARD-MON-1 to 5: the monitoring", () => {
   it("CARD-MON-1: always: the two indicators", async () => {
@@ -17,7 +17,7 @@ describe("CARD-MON-1 to 5: the monitoring", () => {
   });
   it("CARD-MON-1: hidden: nothing", async () => {
     const { card } = await mountCard(fakeHass(undefined, { sources: "on" }), { monitoring: "hidden" });
-    expect(all(card, "ac-monitoring *")).toHaveLength(0);
+    expect(all(card, "ac-monitoring-indicators *")).toHaveLength(0);
   });
   it("CARD-MON-2, CARD-MON-3: green and off icons without problem, red and on icons with", async () => {
     const { card } = await mountCard(fakeHass(undefined, { sources: "on" }), {});
@@ -28,7 +28,7 @@ describe("CARD-MON-1 to 5: the monitoring", () => {
   });
   it("CARD-MON-4: compact: one dot, red when a sensor is on", async () => {
     const { card } = await mountCard(fakeHass(undefined, { temperatures: "on" }), { monitoring: "compact" });
-    expect(all(card, "ac-monitoring .dot.on")).toHaveLength(1);
+    expect(all(card, "ac-monitoring-indicators .dot.on")).toHaveLength(1);
     expect(indicators(card)).toHaveLength(0);
   });
   it("CARD-MON-5: pressing an indicator opens its sensor; the dot opens the sensor on", async () => {
@@ -36,7 +36,7 @@ describe("CARD-MON-1 to 5: the monitoring", () => {
     (indicators(mounted.card)[1] as HTMLElement).click();
     expect(mounted.events).toContainEqual({ type: "hass-more-info", detail: { entityId: TEMPERATURES } });
     mounted = await mountCard(fakeHass(undefined, { temperatures: "on" }), { monitoring: "compact" });
-    one(mounted.card, "ac-monitoring .dot").click();
+    one(mounted.card, "ac-monitoring-indicators .dot").click();
     expect(mounted.events).toContainEqual({ type: "hass-more-info", detail: { entityId: TEMPERATURES } });
     expect(SOURCES).toBeDefined();
   });

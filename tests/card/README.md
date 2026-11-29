@@ -9,7 +9,8 @@ tests/card/
   fakes.ts                the AC entity and the hass object of the tests
   unit/                   1. unit tests: the logic, in happy-dom
   component/              2. component tests: the card in Chromium
-    harness.ts            the card in a page, with the contexts of the frontend
+    harness.ts            the card in a page, with the contexts of the frontend;
+                          an HA feature in a row of a card of Home Assistant
   manual/                 3. manual tests: the dashboard "Tests card"
     config/packages/card_tests.yaml     declares the dashboard
     config/dashboards/card_tests.yaml   the dashboard and its scenarios

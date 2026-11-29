@@ -1375,3 +1375,143 @@ views:
            - *Expect*: the details window of Adaptative MONITOR opens, on its sensor *Monitoring temperatures*.
 
         </small>
+
+# --- Tile: the HA features ------------------------------------------------------
+- title: Tile
+  path: tile
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: tile
+      entity: climate.adaptative_monitor
+      name: Tile
+      grid_options:
+        columns: 12
+      features:
+      - type: custom:ac-device
+      - type: custom:ac-hvac-modes
+      - type: custom:ac-monitoring
+    - type: thermostat
+      entity: climate.adaptative_monitor
+      name: Thermostat
+      features:
+      - type: custom:ac-monitoring
+      - type: custom:ac-device
+      - type: custom:ac-hvac-modes
+  - type: grid
+    cards: *monitor_controls
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Tile
+
+        **Who is who**
+        - **Tile**: the tile card of Home Assistant on Adaptative MONITOR (`climate.adaptative_monitor`, the entity of *Tests monitoring*), with the three HA features: the device line, the mode bar, the monitoring. *heat* runs on RADIATOR Virtual (monitor), *cool* on AIRCON Virtual (monitor).
+        - **Thermostat**: the thermostat card of Home Assistant, same entity, with the same features: the monitoring first, the mode bar last.
+        - **Adaptative MONITOR**: the card, same entity, to compare.
+        - **RADIATOR available**: off, RADIATOR Virtual (monitor) is `unavailable`.
+
+        **Start**: press **Reset the sources (monitor)**; on *Adaptative MONITOR*, press *off*; wait until both buttons of *Tile* are green.
+
+        1. **The three rows** (CARD-HAF-1, CARD-HAF-3, CARD-HAF-4, CARD-HAF-5)
+           - *From*: **Start** (Adaptative MONITOR *off*; no monitoring problem).
+           - *Do*: on *Tile*, press *heat*; wait 12 s. Hover *Devices*, then *Temperatures*.
+           - *Expect*: under the tile, three rows, each as high as a feature of Home Assistant:
+             - the device line, centered: the heat icon and *RADIATOR Virtual (monitor)*, as on *Adaptative MONITOR*;
+             - the mode bar: the modes of *Adaptative MONITOR*, *heat* filled;
+             - two buttons side by side, with the look of the buttons of Home Assistant: *Devices* with the sync arrows, *Temperatures* with the thermometer with a check, both icons green. Tooltips: "The devices respond and obey", "The temperatures agree".
+
+             *Thermostat* shows the same rows under its dial, in its order.
+        2. **A device unavailable** (CARD-HAF-3, CARD-HAF-5, CARD-DEV-3, CARD-DEV-6)
+           - *From*: after 1 (Adaptative MONITOR *heat*).
+           - *Do*: *RADIATOR available* off; wait until *Devices* turns red (15 s). On *Tile*, press the sync alert of the device line, then the text that shows.
+           - *Expect*: the device line: the name and the sync alert in red. *Devices*: the sync alert, red; tooltip "The devices do not respond or do not obey". The first press shows "RADIATOR Virtual (monitor) unavailable" under the line, in full; the second hides it.
+        3. **A mode not available, in the last row** (CARD-HAF-4, CARD-MODE-4)
+           - *From*: after 2 (Adaptative MONITOR waiting in *heat*; RADIATOR Virtual unavailable).
+           - *Do*: on *Thermostat*, in the mode bar, its last row: press *off*, then *heat*.
+           - *Expect*: *heat* is greyed out on the three cards. A bubble under the mode bar of *Thermostat*, readable in full, says "Heat: RADIATOR Virtual (monitor) unavailable", then goes away. Adaptative MONITOR stays *off*.
+        4. **What a press opens** (CARD-HAF-6)
+           - *From*: after 3 (Adaptative MONITOR *off*; RADIATOR Virtual unavailable).
+           - *Do*: on *Tile*, press *Devices*; close the details; press *Temperatures*.
+           - *Expect*: the details window of Adaptative MONITOR opens on its sensor *Monitoring sources*, then on *Monitoring temperatures*.
+
+        </small>
+
+# --- Tile 2: the HA features in the editor ----------------------------------------
+- title: Tile 2
+  path: tile-2
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: tile
+      entity: climate.adaptative_monitor
+      name: Wrong value
+      grid_options:
+        columns: 12
+      features:
+      - type: custom:ac-hvac-modes
+        hvac_modes: heat
+    - type: tile
+      entity: climate.adaptative_bi
+      name: Tile BI
+      grid_options:
+        columns: 12
+      features:
+      - type: custom:ac-device
+      - type: custom:ac-hvac-modes
+    - type: entities
+      state_color: true
+      entities:
+      - entity: input_select.mode_radiator_bi
+        name: Mode RADIATOR
+    - type: button
+      entity: script.reset_sources_bi
+      name: Reset the sources (bi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Tile 2
+
+        **Who is who**
+        - **Wrong value**: a tile card on Adaptative MONITOR (`climate.adaptative_monitor`), whose mode bar has `hvac_modes: heat`, a text instead of a list.
+        - **Tile BI**: a tile card on Adaptative BI (`climate.adaptative_bi`, the entity of *Tests bi-source*), with the device line and the mode bar. *heat* runs on RADIATOR Virtual (bi), *cool* on AIRCON Virtual (bi). RADIATOR Virtual (bi) can also run *fan_only*, a mode Adaptative BI does not manage.
+        - **Mode RADIATOR**: the remote of RADIATOR Virtual (bi).
+        - **Card editor**: the dashboard of the view *Editor*.
+        - **Adaptative MULTI** (`climate.adaptative_multi`, the entity of *Tests multi-sources*): an AC entity with a target humidity.
+        - **RADIATOR Virtual (monitor)**: a source of Adaptative MONITOR, not an AC entity.
+
+        **Start**: press **Reset the sources (bi)**; on *Tile BI*, press *off*; on *Card editor*, delete the cards left by a previous run.
+
+        1. **A wrong value** (CARD-HAF-9)
+           - *From*: this view open.
+           - *Do*: look at *Wrong value*; open the console of the browser.
+           - *Expect*: the tile shows. In place of its mode bar, the error card of Home Assistant: on a dashboard, it only says *Configuration error*. The console shows the error of `custom:ac-hvac-modes`, which names `hvac_modes`.
+        2. **A foreign mode** (CARD-HAF-3, CARD-DEV-3, CARD-DEV-5, CARD-DEV-6)
+           - *From*: **Start** (Adaptative BI *off*; both sources *off* and available).
+           - *Do*: on *Tile BI*, press *cool*; wait 12 s. *Mode RADIATOR*: *fan_only*. Hover the remote icon of the device line; then press it, and press the text that shows.
+           - *Expect*: Adaptative BI stays in *cool*. The device line shows *AIRCON Virtual (bi)* in its usual color, then the remote icon in amber. Its tooltip: "RADIATOR Virtual (bi) runs Fan only · not managed". The first press shows the same text under the line, in full; the second hides it.
+        3. **The HA features proposed** (CARD-HAF-1, CARD-HAF-2, CARD-HAF-10)
+           - *From*: **Start** (*Card editor* empty).
+           - *Do*: on *Card editor*, edit the dashboard, *Add card*, *Tile*. *Entity*: Adaptative MULTI; open *Features*, *Add feature*. Then *Entity*: RADIATOR Virtual (monitor); open *Add feature* again. Then the same with a *Thermostat* card.
+           - *Expect*: with Adaptative MULTI, the list holds *Adaptative Climate device*, *Adaptative Climate modes* and *Adaptative Climate monitoring*, next to the features of Home Assistant, for both cards. Among these, *Target humidity*: the target humidity in a card of Home Assistant is its own feature. With RADIATOR Virtual (monitor), none of the three.
+        4. **The editor of the modes** (CARD-HAF-7, CARD-HAF-8)
+           - *From*: after 3 (a *Thermostat* card in the editor).
+           - *Do*: *Entity*: Adaptative MONITOR; add the three HA features. Edit *Adaptative Climate modes*: in *Modes shown*, keep *heat* and *off*, *heat* first.
+           - *Expect*: only *Adaptative Climate modes* can be edited. Its editor lists the modes of Adaptative MONITOR, all chosen at first. The preview shows the mode bar *heat*, *off*. The code editor shows `hvac_modes` with *heat* and *off*.
+
+        </small>

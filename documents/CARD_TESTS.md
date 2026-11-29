@@ -37,19 +37,21 @@ configuration of the build.
 
 They check the modules of `frontend/src/ac/` that hold no element: the
 configuration, the registry, the texts, the layout of the features, the
-phase, the monitoring indicators, the icons of the values.
+phase, the monitoring indicators, the icons of the values, the entries of the
+HA features.
 
 ## 3. Component tests
 
 They mount the card in a page, as a dashboard does, and look at what it
-shows and what it asks. They act as the user does: press, choose, hover.
+shows and what it asks. They act as the user does: press, choose, hover. The
+HA features are mounted in a row, as a card of Home Assistant makes them.
 
 The bench:
 
 | Part | Role |
 |---|---|
 | `tests/card/fakes.ts` | the world of the card: an AC entity with the attributes of [SPEC.md §2.2](SPEC.md#22-attributes-of-the-ac-entity), its two sources, its two [monitoring sensors](SPEC.md#41-monitoring-sensors), and a `hass` object that records the service calls. |
-| `tests/card/component/harness.ts` | the card in a page, at a given size and layout. It answers the contexts of the frontend as Home Assistant does ([CARD-ARCH-6](CARD_ARCHITECTURE.md#card-arch-6)). It stands in for the elements used as is (`ha-card`, `ha-icon-button`, `ha-svg-icon`), and records the events the card sends. For the editor, it stands in for `ha-form`, loaded through the card helpers of the frontend as Home Assistant loads it ([CARD-ARCH-9](CARD_ARCHITECTURE.md#card-arch-9)): the tests act on it as the user does on the form. |
+| `tests/card/component/harness.ts` | the card in a page, at a given size and layout. It answers the contexts of the frontend as Home Assistant does ([CARD-ARCH-6](CARD_ARCHITECTURE.md#card-arch-6)). It stands in for the elements used as is (`ha-card`, `ha-icon-button`, `ha-svg-icon`, `ha-control-button`, `ha-control-button-group`), and records the events the card sends. For the editor, it stands in for `ha-form`, loaded through the card helpers of the frontend as Home Assistant loads it ([CARD-ARCH-9](CARD_ARCHITECTURE.md#card-arch-9)): the tests act on it as the user does on the form. An HA feature is mounted as `hui-card-feature` makes it: `setConfig`, then `hass` and `context`, in a row with the CSS variables of `hui-card-features` ([CARD-ARCH-19](CARD_ARCHITECTURE.md#card-arch-19)). Its editor gets `ha-form` already loaded ([CARD-ARCH-21](CARD_ARCHITECTURE.md#card-arch-21)). |
 
 The card only gets the state of the entities, as from Home Assistant.
 
@@ -64,8 +66,9 @@ the card a `hass` object and stand-ins. The compatibility with the minimum
 version ([CARD-GEN-3](CARD_SPEC.md#card-gen-3)) is checked by the scan of
 the copy ([CARD_ARCHITECTURE.md §7](CARD_ARCHITECTURE.md#7-update-of-the-copy)).
 It compares the card with the sources of the minimum frontend: contexts,
-CSS variables, members of `hass`, translation keys, and the interface of the
-elements used as is. It fails on anything missing.
+CSS variables, members of `hass`, translation keys, the interface of the
+elements used as is, and what the HA features need. It fails on anything
+missing.
 
 It runs at each update of the copy, and in the CI.
 
@@ -95,6 +98,8 @@ rules it shows. Its views:
 | Layout | a sections view, at three sizes |
 | Masonry | a masonry view: the height is automatic |
 | Monitoring, Monitoring details | the four values of `monitoring`; what a press opens |
+| Tile | the HA features in the tile card and the thermostat card: their rows, a device unavailable, a bubble under the last row, what a press opens |
+| Tile 2 | an HA feature with a wrong value; a foreign mode in a tile; the HA features in the editor of Home Assistant |
 
 Each view fits on one screen. Each scenario gives its starting state
 (**Start** of the view, or after another scenario), the operations, and

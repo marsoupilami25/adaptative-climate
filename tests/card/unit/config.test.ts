@@ -1,6 +1,6 @@
 // The configuration of the card (CARD_SPEC.md §8).
 
-import { checkConfig, FEATURE_ORDER, stubConfig } from "../../../frontend/src/ac/config";
+import { checkConfig, checkHaFeatureConfig, FEATURE_ORDER, stubConfig } from "../../../frontend/src/ac/config";
 import { AC, fakeHass } from "../fakes";
 
 const base = { type: "custom:adaptative-climate-card", entity: AC };
@@ -77,5 +77,23 @@ describe("CARD-CONF-4: the order the editor proposes the features", () => {
       "ac-swing-horizontal-modes",
       "ac-target-humidity",
     ]);
+  });
+});
+
+describe("CARD-HAF-9: the configuration of an HA feature", () => {
+  it.each([
+    ["ac-device", { type: "custom:ac-device" }],
+    ["ac-hvac-modes", { type: "custom:ac-hvac-modes", hvac_modes: ["heat", "off"] }],
+    ["ac-monitoring", { type: "custom:ac-monitoring" }],
+  ] as const)("accepts %s, with a key it does not know", (tag, config) => {
+    const withKey = { ...config, view_layout: { position: "main" } };
+    expect(checkHaFeatureConfig(tag, withKey)).toEqual(withKey);
+  });
+  it.each([
+    ["hvac_modes given as text", "ac-hvac-modes", { type: "custom:ac-hvac-modes", hvac_modes: "heat" }],
+    ["a mode that is not a text", "ac-hvac-modes", { type: "custom:ac-hvac-modes", hvac_modes: [1] }],
+    ["the type of another feature", "ac-device", { type: "custom:ac-monitoring" }],
+  ] as const)("refuses %s", (_why, tag, config) => {
+    expect(() => checkHaFeatureConfig(tag, config)).toThrow();
   });
 });

@@ -11,6 +11,10 @@ and checks it exists in the minimum frontend of ha-source.json:
 - the elements used as is: defined, and with the same public interface in the
   minimum frontend as in the source tag: properties, events, and documented CSS
   variables (@cssprop). Their inner styles are theirs: not compared;
+- what the HA features need (CARD-ARCH-18 to 21): customCardFeatures with
+  isSupported, setConfig then hass and context given to a feature,
+  getConfigElement asked by the editor, the --feature-* CSS variables used,
+  set by hui-card-features;
 - the calls to the backend (listed, to review).
 
 Exits with 1 when something is missing. The sources of both frontends are
@@ -128,6 +132,22 @@ def main() -> None:
         ):
             for name in sorted(set(re.findall(pattern, new)) - set(re.findall(pattern, old))):
                 check(False, f"<{element}> {kind} {name}: in the source tag, not in the minimum")
+
+    print("HA features")
+    lovelace = minimum / "panels" / "lovelace"
+    custom = (minimum / "data" / "lovelace_custom_cards.ts").read_text(encoding="utf-8")
+    check("customCardFeatures" in custom, "window.customCardFeatures")
+    check(re.search(r"isSupported\?:\s*\(\s*hass", custom) is not None, "  entry isSupported(hass, context)")
+    create = (lovelace / "create-element" / "create-element-base.ts").read_text(encoding="utf-8")
+    check("element.setConfig(config)" in create, "setConfig on the element of a custom type")
+    feature = (lovelace / "card-features" / "hui-card-feature.ts").read_text(encoding="utf-8")
+    for member in ("hass", "context"):
+        check(f"element.{member} = this.{member}" in feature, f"hui-card-feature gives {member} to a feature")
+    editor = (lovelace / "editor" / "feature-editor" / "hui-card-feature-element-editor.ts").read_text(encoding="utf-8")
+    check("elClass.getConfigElement()" in editor, "the editor of a feature asks getConfigElement")
+    features = (lovelace / "card-features" / "hui-card-features.ts").read_text(encoding="utf-8")
+    for var in sorted(set(re.findall(r"var\(\s*(--feature-[a-z0-9-]+)", text))):
+        check(re.search(re.escape(var) + r"\s*:", features) is not None, f"{var} set by hui-card-features")
 
     print("Calls to the backend (to review)")
     for file, content in sorted(ours.items()):

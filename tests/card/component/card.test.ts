@@ -55,7 +55,7 @@ describe("CARD-MISS-1: the entity unavailable", () => {
     const hass = fakeHass(acEntity("unavailable", { active_entity_id: null }), { sources: "on" });
     const { card } = await mountCard(hass, { features: [{ type: "ac-hvac-modes" }] });
     expect(one(card, "ac-ha-control-select").hasAttribute("disabled") || (one(card, "ac-ha-control-select") as unknown as { disabled: boolean }).disabled).toBe(true);
-    expect(all(card, "ac-monitoring ha-icon-button.on")).toHaveLength(1);
+    expect(all(card, "ac-monitoring-indicators ha-icon-button.on")).toHaveLength(1);
   });
 });
 
