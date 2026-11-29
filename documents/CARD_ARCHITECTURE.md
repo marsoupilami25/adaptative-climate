@@ -49,12 +49,17 @@ flowchart LR
     F -- "hass: states, entities, contexts" --> C
     C -- "service calls (climate.*)" --> F
     C -- uses as is --> E["ha-card, ha-icon-button, ha-svg-icon, ha-icon, ha-form"]
+    F -- "creates in its cards (tile...)" --> H[HA features]
+    H -- "service calls (climate.*)" --> F
 ```
 
 The card runs in the browser, inside the Home Assistant frontend. It reads
 the `hass` object and the contexts the frontend provides. It calls services
 through them. It holds no logic of the integration
 ([CARD-GEN-4](CARD_SPEC.md#card-gen-4)).
+
+The same file registers the [HA features](CARD_SPEC.md#10-features-in-home-assistant-cards).
+The cards of Home Assistant create them, as they create their own features.
 
 ## 2. Principles
 
@@ -121,7 +126,8 @@ frontend/
     compat-scan.py      what the card needs from the minimum frontend (§7)
   .cache/               the sources of both frontends, for the scan, not in git
   src/
-    index.ts            entry: registers the elements, the card in "Add card"
+    index.ts            entry: registers the elements, the card in "Add card",
+                        the HA features
     ha/                 the copy (§4), with NOTICE (Apache 2.0)
     ac/                 the AC code (§5)
 custom_components/adaptative_climate/frontend/
@@ -177,8 +183,9 @@ Patches, in the order they apply:
 | `data/context/index.ts` | The four contexts, with the same keys as the frontend. |
 
 **Elements used as is:** `ha-card`, `ha-icon-button`, `ha-svg-icon`,
-`ha-icon`, and `ha-form` in the editor. They meet
-[CARD-ARCH-4](#card-arch-4).
+`ha-icon`, `ha-form` in the editor, and `ha-control-button`,
+`ha-control-button-group` in the HA features
+([CARD-ARCH-20](#card-arch-20)). They meet [CARD-ARCH-4](#card-arch-4).
 
 ## 5. Components of the card
 
@@ -188,7 +195,7 @@ All in `src/ac/`.
 |---|---|---|---|
 | Card | `adaptative-climate-card` | The shell: `ha-card`, header, dial, features. Checks the configuration. Grid size, start configuration. | [§1](CARD_SPEC.md#1-general), [§2](CARD_SPEC.md#2-layout-and-look), [§7](CARD_SPEC.md#7-missing-data), [CARD-CONF-1 to 3, 6, 7](CARD_SPEC.md#8-configuration) |
 | Phase | (in the card) | Turns `phase` into the `emphasis` of the dial. | [§3](CARD_SPEC.md#3-phase) |
-| Monitoring | `ac-monitoring` | Finds the two monitoring sensors, shows their indicators. | [§6](CARD_SPEC.md#6-monitoring) |
+| Monitoring | `ac-monitoring-indicators` | Finds the two monitoring sensors, shows their indicators in the header. | [§6](CARD_SPEC.md#6-monitoring) |
 | Features | `ac-features` | Shows the features in order, groups and packs the lists ([§6](#6-layout-of-the-features)). | [CARD-LOOK-1, 2, 4 to 7](CARD_SPEC.md#2-layout-and-look) |
 | Device line | `ac-device-feature` | Mode icon, device name, status icon, its text on hover and press. | [§4](CARD_SPEC.md#4-device-line) |
 | Mode bar | `ac-hvac-modes-feature` | On `ac-ha-control-select`. Tooltips, greyed modes. | [§5.1](CARD_SPEC.md#51-mode-bar) |
@@ -197,6 +204,9 @@ All in `src/ac/`.
 | Dropdown | `ac-dropdown` | Our own list: button, menu, keyboard, `listbox` / `option` roles. | [CARD-LIST-2, 3](CARD_SPEC.md#52-lists) |
 | Editor | `adaptative-climate-card-editor` | `ha-form` for the options. Its own list of features: add, remove, up, down, options. | [CARD-CONF-4, 5](CARD_SPEC.md#8-configuration) |
 | Texts | `localize.ts`, `translations/en.json`, `fr.json` | The texts of the card. The other texts come from the frontend. | [§9](CARD_SPEC.md#9-languages) |
+| HA features | `ac-device`, `ac-hvac-modes` (`ha-features.ts`) | Their entries for Home Assistant. Each one takes what a card of Home Assistant gives a feature, and shows the device line or the mode bar. | [CARD-HAF-1 to 4, 9, 10](CARD_SPEC.md#10-features-in-home-assistant-cards) |
+| Monitoring feature | `ac-monitoring` (`monitoring-feature.ts`) | One button per monitoring sensor, on `ha-control-button-group` and `ha-control-button`. | [CARD-HAF-5 to 7](CARD_SPEC.md#card-haf-5) |
+| Mode bar editor | `ac-hvac-modes-editor` (`ha-features.ts`) | `ha-form` for `hvac_modes`, with the schema of the editor of the card. | [CARD-HAF-8](CARD_SPEC.md#card-haf-8) |
 
 Decisions on the components:
 
@@ -263,6 +273,58 @@ Decisions on the components:
   > changed between the minimum frontend and the source tag
   > ([CARD-ARCH-4](#card-arch-4)).
 
+- **CARD-ARCH-18**<a id="card-arch-18"></a> `index.ts` adds the three HA
+  features to `window.customCardFeatures`, each once, as it adds the card to
+  `window.customCards`. An entry gives the type without `custom:` (the tag of
+  its element), its English name
+  ([CARD-HAF-10](CARD_SPEC.md#card-haf-10)), and `isSupported`: true when
+  `context.entity_id` is a `climate` entity of the integration
+  ([CARD-HAF-2](CARD_SPEC.md#card-haf-2)). Only `ac-hvac-modes` is
+  `configurable`.
+
+  > **Why:** the editor of Home Assistant lists the custom features of
+  > `customCardFeatures`, and asks `isSupported` with the entity of its card.
+  > The integration also has binary sensors: the domain is checked.
+
+- **CARD-ARCH-19**<a id="card-arch-19"></a> `ac-device` and `ac-hvac-modes`
+  are thin wrappers. They take what `hui-card-feature` gives a feature:
+  `setConfig`, then `hass` and `context`. They show the element of the card
+  (`ac-device-feature`, `ac-hvac-modes-feature`) with
+  `hass.states[context.entity_id]`. `setConfig` checks the configuration
+  with `superstruct`, with loose objects ([CARD-ARCH-8](#card-arch-8)). An
+  error there becomes the error card of Home Assistant in the row
+  ([CARD-HAF-9](CARD_SPEC.md#card-haf-9)). `ac-device` centers the device
+  line in the height of the row (`--feature-height`).
+
+  > **Why:** the behavior of the device line and of the mode bar stays in
+  > one place. The card is not changed. The tile card clips only its
+  > background: the bubbles show under the row, as in the card.
+
+- **CARD-ARCH-20**<a id="card-arch-20"></a> `ac-monitoring` uses
+  `ha-control-button-group` and `ha-control-button` as is, with the CSS
+  variables of the features of Home Assistant (`--feature-height`,
+  `--feature-border-radius`, `--feature-button-spacing`). It reuses the
+  sensors and the icons of the header (`indicators()`, `monitoring.ts`). The
+  element of the header is renamed `ac-monitoring-indicators`. Its UIX path
+  in the README follows.
+
+  > **Why:** [CARD-ARCH-4](#card-arch-4) holds. We do not change them. They
+  > are the same in the minimum frontend and the source tag. An HA feature
+  > shows only inside `hui-card-feature`, whose module imports every feature
+  > of Home Assistant: the button feature imports both.
+
+- **CARD-ARCH-21**<a id="card-arch-21"></a> The editor of `ac-hvac-modes` is
+  an element (`getConfigElement`), not a form (`getConfigForm`). It gets
+  `hass` and `context`, and shows `ha-form` with the schema of the editor of
+  the card, made from the modes of the entity. `ac-features-editor` and it
+  share that schema. Without `getStubConfig`, Home Assistant starts each HA
+  feature with its type alone: all the modes
+  ([CARD-MODE-2](CARD_SPEC.md#card-mode-2)).
+
+  > **Why:** `getConfigForm` gives a fixed schema, without the entity: it
+  > cannot list its modes. `ha-form` is loaded: the editor of the card of
+  > Home Assistant uses it ([CARD-ARCH-9](#card-arch-9) is not needed).
+
 ## 6. Layout of the features
 
 The card measures itself, as the thermostat card does for its dial.
@@ -312,7 +374,10 @@ checks it exists in the minimum frontend:
 - the elements used as is: they exist, and their public interface
   (properties, events, documented CSS variables) is the same in both
   frontends. Their inner styles are theirs;
-- the calls to the backend.
+- the calls to the backend;
+- what the HA features need ([CARD-ARCH-18 to 21](#card-arch-18)):
+  `customCardFeatures` and `isSupported`, the `hass` and `context` given to
+  a feature, `getConfigElement`, and the `--feature-*` CSS variables used.
 
 It fails on anything missing.
 
@@ -352,3 +417,4 @@ It fails on anything missing.
 | [§7 Missing data](CARD_SPEC.md#7-missing-data) | Card, Features |
 | [§8 Configuration](CARD_SPEC.md#8-configuration) | Card, Editor |
 | [§9 Languages](CARD_SPEC.md#9-languages) | Texts |
+| [§10 Features in Home Assistant cards](CARD_SPEC.md#10-features-in-home-assistant-cards) | HA features, Monitoring feature, Mode bar editor, Device line, Mode bar, Monitoring, Texts |
