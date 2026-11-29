@@ -37,7 +37,8 @@ class AdaptativeClimateEntity(ClimateEntity):
     """`climate.<name>`: shows the state of the core, forwards the user requests."""
 
     _attr_has_entity_name = True
-    _attr_name = None
+    _attr_name = None  # kept None: the translation key only names the attributes
+    _attr_translation_key = "adaptative_climate"  # spec §2.2: attributes in the user's language
     _attr_should_poll = False
     _unrecorded_attributes = frozenset({"saved_settings"})
 

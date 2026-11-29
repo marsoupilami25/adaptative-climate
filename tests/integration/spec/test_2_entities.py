@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 from homeassistant.components.climate import ClimateEntityFeature
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.translation import async_get_translations
 import pytest
 
 from tests.integration.spec.harness import Bench, yaml_entry
@@ -110,6 +112,48 @@ async def test_attributes_shown_in_off(bench: Bench) -> None:
     for extra in ("saved_targets", "saved_settings", "target_gaps", "min_gap"):
         assert extra in ac.attributes, extra
     assert ac.attr("min_gap") == 1.0  # the default (§3.1.6)
+
+
+EXTRA_ATTRIBUTES = (
+    "active_entity_id",
+    "phase",
+    "mode_entity_ids",
+    "unavailable_modes",
+    "foreign_modes",
+    "saved_targets",
+    "saved_settings",
+    "target_gaps",
+    "min_gap",
+)
+
+
+@pytest.mark.parametrize("language", ["en", "fr"])
+async def test_extra_attributes_are_translated(bench: Bench, language: str) -> None:
+    """The names of the extra attributes, and the values of phase and unavailable_modes (§2.2)."""
+    heater(bench)
+    await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
+    ac = bench.ac("Living room")
+    assert ac.attr("friendly_name") == "Living room"  # the translation key does not name it
+    entry = er.async_get(bench.hass).async_get(ac.entity_id)
+    assert entry is not None and entry.platform == "adaptative_climate"
+    texts = await async_get_translations(bench.hass, language, "entity", ["adaptative_climate"])
+    prefix = f"component.adaptative_climate.entity.climate.{entry.translation_key}.state_attributes"
+    for name in EXTRA_ATTRIBUTES:
+        assert name in ac.attributes, name
+        assert texts.get(f"{prefix}.{name}.name"), name
+    for phase in ("heat", "cool"):
+        assert texts.get(f"{prefix}.phase.state.{phase}"), phase
+    for mode in ("heat", "cool", "heat_cool", "auto", "dry", "fan_only"):
+        assert texts.get(f"{prefix}.unavailable_modes.state.{mode}"), mode
+    sensors = "component.adaptative_climate.entity.binary_sensor"
+    for sensor, names in (
+        (ac.monitoring_sources, ("problems",)),
+        (ac.monitoring_temperatures, ("problems", "max_gap")),
+    ):
+        key = er.async_get(bench.hass).async_get(sensor.entity_id).translation_key
+        for name in names:
+            assert name in sensor.attributes, name
+            assert texts.get(f"{sensors}.{key}.state_attributes.{name}.name"), name
 
 
 @spec("ENT-ON-1")

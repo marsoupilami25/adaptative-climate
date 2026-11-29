@@ -243,12 +243,70 @@
     }
   },
   "entity": {
+    "climate": {
+      "adaptative_climate": {
+        "state_attributes": {
+          "active_entity_id": {
+            "name": "Active source"
+          },
+          "phase": {
+            "name": "Phase",
+            "state": {
+              "heat": "Heat",
+              "cool": "Cool"
+            }
+          },
+          "mode_entity_ids": {
+            "name": "Source entities of the modes"
+          },
+          "unavailable_modes": {
+            "name": "Unavailable modes",
+            "state": {
+              "heat": "Heat",
+              "cool": "Cool",
+              "heat_cool": "Heat/Cool",
+              "auto": "Auto",
+              "dry": "Dry",
+              "fan_only": "Fan only"
+            }
+          },
+          "foreign_modes": {
+            "name": "Modes not managed"
+          },
+          "saved_targets": {
+            "name": "Saved targets"
+          },
+          "saved_settings": {
+            "name": "Saved settings"
+          },
+          "target_gaps": {
+            "name": "Adjusted targets"
+          },
+          "min_gap": {
+            "name": "Minimum gap between low and high"
+          }
+        }
+      }
+    },
     "binary_sensor": {
       "monitoring_sources": {
-        "name": "Monitoring sources"
+        "name": "Monitoring sources",
+        "state_attributes": {
+          "problems": {
+            "name": "Problems"
+          }
+        }
       },
       "monitoring_temperatures": {
-        "name": "Monitoring temperatures"
+        "name": "Monitoring temperatures",
+        "state_attributes": {
+          "problems": {
+            "name": "Problems"
+          },
+          "max_gap": {
+            "name": "Largest gap between readings"
+          }
+        }
       }
     }
   },

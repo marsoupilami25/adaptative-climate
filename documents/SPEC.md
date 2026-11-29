@@ -3109,6 +3109,11 @@ Extra attributes:
 | `target_gaps` | The temperature targets shown otherwise than they are kept. | [ENT-TGT-13](#ent-tgt-13) |
 | `min_gap` | The smallest gap between the low and high targets, as configured ([§3.1.6](#316-temperature-limits-and-gap)). | [ENT-TGT-5](#ent-tgt-5) |
 
+Home Assistant shows the names of the extra attributes in the language of
+the user, English or French, and the values of `phase` and
+`unavailable_modes` too. The attributes of the monitoring sensors also have
+their names translated.
+
 The attributes of the monitoring sensors are in [§4](#4-monitoring).
 
 ### 2.3 Home Assistant versions

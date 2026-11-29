@@ -243,12 +243,70 @@
     }
   },
   "entity": {
+    "climate": {
+      "adaptative_climate": {
+        "state_attributes": {
+          "active_entity_id": {
+            "name": "Source active"
+          },
+          "phase": {
+            "name": "Phase",
+            "state": {
+              "heat": "Chauffage",
+              "cool": "Climatisation"
+            }
+          },
+          "mode_entity_ids": {
+            "name": "Entités sources des modes"
+          },
+          "unavailable_modes": {
+            "name": "Modes indisponibles",
+            "state": {
+              "heat": "Chauffage",
+              "cool": "Climatisation",
+              "heat_cool": "Chauffage/Climatisation",
+              "auto": "Auto",
+              "dry": "Déshumidification",
+              "fan_only": "Ventilation uniquement"
+            }
+          },
+          "foreign_modes": {
+            "name": "Modes non gérés"
+          },
+          "saved_targets": {
+            "name": "Consignes enregistrées"
+          },
+          "saved_settings": {
+            "name": "Réglages enregistrés"
+          },
+          "target_gaps": {
+            "name": "Consignes ajustées"
+          },
+          "min_gap": {
+            "name": "Écart minimal entre basse et haute"
+          }
+        }
+      }
+    },
     "binary_sensor": {
       "monitoring_sources": {
-        "name": "Surveillance des sources"
+        "name": "Surveillance des sources",
+        "state_attributes": {
+          "problems": {
+            "name": "Problèmes"
+          }
+        }
       },
       "monitoring_temperatures": {
-        "name": "Surveillance des températures"
+        "name": "Surveillance des températures",
+        "state_attributes": {
+          "problems": {
+            "name": "Problèmes"
+          },
+          "max_gap": {
+            "name": "Écart maximal entre relevés"
+          }
+        }
       }
     }
   },
