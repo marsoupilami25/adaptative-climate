@@ -48,7 +48,8 @@
               "request_confirmation_timer": "Confirmation de demande",
               "settle_timer": "Temps de stabilisation",
               "external_sensor_resend_timer": "Renvoi au capteur externe",
-              "request_retry_timer": "Nouvel essai de demande"
+              "request_retry_timer": "Nouvel essai de demande",
+              "resync_timer": "Renvoi des réglages"
             }
           },
           "monitoring": {
@@ -157,7 +158,8 @@
               "request_confirmation_timer": "Confirmation de demande",
               "settle_timer": "Temps de stabilisation",
               "external_sensor_resend_timer": "Renvoi au capteur externe",
-              "request_retry_timer": "Nouvel essai de demande"
+              "request_retry_timer": "Nouvel essai de demande",
+              "resync_timer": "Renvoi des réglages"
             }
           },
           "monitoring": {

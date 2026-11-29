@@ -289,9 +289,10 @@ async def test_src_set_7_mode_change_cancels_the_retry(bench: Bench) -> None:
 # --- SRC-SET-8, SRC-SET-9, SRC-SET-10: setting not applied ------------------------------------------------
 
 
-@spec("SRC-SET-8", "SRC-SET-10", "CFG-TIMER-2")
+@spec("SRC-SET-8", "SRC-SET-10")
 async def test_src_set_8_resync_every_30_min(bench: Bench) -> None:
-    """A device that takes the call but keeps its value gets it again every 30 min."""
+    """A device that takes the call but keeps its value gets it again every 30 min
+    (resync_timer by default)."""
     heater = await active_at(bench, 22.0)
     heater.ignore = {"set_temperature"}
     await ac(bench).set_temperature(temperature=23.0)
@@ -302,6 +303,22 @@ async def test_src_set_8_resync_every_30_min(bench: Bench) -> None:
     await bench.advance(10, step=1)
     assert heater.temperatures_asked() == [{"temperature": 23.0}, {"temperature": 23.0}]
     assert ac(bench).attr("temperature") == 23.0
+
+
+@spec("SRC-SET-8", "SRC-SET-9", "MON-SRC-4")
+async def test_src_set_8_resync_timer_set(bench: Bench) -> None:
+    """resync_timer 60: the setting not applied is sent again within a minute; the device
+    that applies it again ends the problem."""
+    heater = await active_at(bench, 22.0, resync_timer=60, monitoring_delay_timer=0)
+    heater.ignore = {"set_temperature"}
+    await ac(bench).set_temperature(temperature=23.0)
+    await bench.advance(31)
+    assert not_applied(bench)
+    heater.ignore = set()
+    await bench.advance(31)
+    assert heater.temperatures_asked() == [{"temperature": 23.0}, {"temperature": 23.0}]
+    assert heater.temperature == 23.0
+    assert not not_applied(bench)
 
 
 @spec("SRC-SET-9", "SRC-SET-10", "MON-SRC-4", "CFG-TIMER-2")

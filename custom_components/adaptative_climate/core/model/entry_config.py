@@ -54,6 +54,7 @@ class EntryConfig:
     settle_timer: float = 12
     external_sensor_resend_timer: float = 900
     request_retry_timer: float = 300
+    resync_timer: float = 1800
     monitoring_gap: float = 2.0
     monitoring_delay_timer: float = 900
     min_temp: float | None = None

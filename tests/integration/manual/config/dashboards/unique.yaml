@@ -162,7 +162,7 @@ views:
         - Press **Reset the sources**: ALL Virtual *off*, *Target* 20, low/high 19–25, fan *auto*, swings *off*, *Delay before obeying* 0.
         - On *Adaptative ALL*: press *heat*, set the target to 20 and the fan to *auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **One device** (ENT-TYPE-2)
            - *From*: **Start** (Adaptative ALL *off*; target 20, low/high 19–24, shared fan *auto*).
@@ -206,7 +206,7 @@ views:
         - Press **Reset the sources**: ALL Virtual *off*, *Target* 20, low/high 19–25, fan *auto*, swings *off*, *Delay before obeying* 0.
         - On *Adaptative ALL*: press *heat*, set the target to 20 and the fan to *auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **heat and cool share one target** (ENT-FEAT-4)
            - *From*: **Start** (Adaptative ALL *off*; target 20, low/high 19–24, shared fan *auto*).
@@ -250,7 +250,7 @@ views:
         - Press **Reset the sources**: ALL Virtual *off*, *Target* 20, low/high 19–25, fan *auto*, swings *off*, *Delay before obeying* 0.
         - On *Adaptative ALL*: press *heat*, set the target to 20 and the fan to *auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **First start** (ENT-CAP-4, SRC-DATA-13)
            - *From*: **Start** (Adaptative ALL *off*; target 20, low/high 19–24, shared fan *auto*).
@@ -293,7 +293,7 @@ views:
         - Press **Reset the sources**: ALL Virtual *off*, *Target* 20, low/high 19–25, fan *auto*, swings *off*, *Delay before obeying* 0.
         - On *Adaptative ALL*: press *heat*, set the target to 20 and the fan to *auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Own memory of fan_only** (ENT-FANV-2)
            - *From*: **Start** (Adaptative ALL *off*; target 20, low/high 19–24, shared fan *auto*).

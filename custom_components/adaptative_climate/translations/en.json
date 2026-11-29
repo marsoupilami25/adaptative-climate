@@ -48,7 +48,8 @@
               "request_confirmation_timer": "Request confirmation",
               "settle_timer": "Settle time",
               "external_sensor_resend_timer": "External sensor resend",
-              "request_retry_timer": "Request retry"
+              "request_retry_timer": "Request retry",
+              "resync_timer": "Resync of the settings"
             }
           },
           "monitoring": {
@@ -157,7 +158,8 @@
               "request_confirmation_timer": "Request confirmation",
               "settle_timer": "Settle time",
               "external_sensor_resend_timer": "External sensor resend",
-              "request_retry_timer": "Request retry"
+              "request_retry_timer": "Request retry",
+              "resync_timer": "Resync of the settings"
             }
           },
           "monitoring": {

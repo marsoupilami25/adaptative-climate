@@ -21,6 +21,7 @@ CONF_REQUEST_CONFIRMATION_TIMER = "request_confirmation_timer"
 CONF_SETTLE_TIMER = "settle_timer"
 CONF_EXTERNAL_SENSOR_RESEND_TIMER = "external_sensor_resend_timer"
 CONF_REQUEST_RETRY_TIMER = "request_retry_timer"
+CONF_RESYNC_TIMER = "resync_timer"
 CONF_MONITORING_GAP = "monitoring_gap"
 CONF_MONITORING_DELAY_TIMER = "monitoring_delay_timer"
 CONF_MIN_TEMP = "min_temp"
@@ -65,6 +66,7 @@ TIMER_KEYS = (
     CONF_SETTLE_TIMER,
     CONF_EXTERNAL_SENSOR_RESEND_TIMER,
     CONF_REQUEST_RETRY_TIMER,
+    CONF_RESYNC_TIMER,
 )
 
 #: Durations in seconds: default, minimum, minimum excluded (§3.1.4, §3.1.5).
@@ -74,6 +76,7 @@ TIMERS: dict[str, tuple[float, float, bool]] = {
     CONF_SETTLE_TIMER: (12, 0, True),
     CONF_EXTERNAL_SENSOR_RESEND_TIMER: (900, 0, True),
     CONF_REQUEST_RETRY_TIMER: (300, 0, True),
+    CONF_RESYNC_TIMER: (1800, 30, False),
     CONF_MONITORING_DELAY_TIMER: (900, 0, False),
 }
 

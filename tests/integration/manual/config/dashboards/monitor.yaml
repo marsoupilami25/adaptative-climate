@@ -256,7 +256,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, obeying, *Target* 20, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative MONITOR*, press *off*. Wait until *Monitoring sources* and *Monitoring temperatures* are *OK*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Source never seen** (MON-SRC-5)
            - *From*: Home Assistant stopped.
@@ -308,7 +308,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, obeying, *Target* 20, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative MONITOR*, press *off*. Wait until *Monitoring sources* and *Monitoring temperatures* are *OK*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Source unusable** (MON-SRC-1)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
@@ -360,7 +360,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, obeying, *Target* 20, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative MONITOR*, press *off*. Wait until *Monitoring sources* and *Monitoring temperatures* are *OK*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Gap sensor–source** (MON-TEMP-1, MON-TEMP-3)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).

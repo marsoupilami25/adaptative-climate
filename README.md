@@ -238,6 +238,7 @@ one mode at least.
 | `settle_timer` | no | 12 s | After a device enters a mode, how long the values it shows are ignored. |
 | `request_confirmation_timer` | no | 30 s | How long a device has to show the state asked. |
 | `request_retry_timer` | no | 300 s | When the state asked is sent again. |
+| `resync_timer` | no | 1800 s | How often the settings a device does not show are sent again (at least 30 s). |
 | `removal_confirmation_timer` | no | 60 s | How long a capability no longer shown by a device is kept. |
 | `external_sensor_resend_timer` | no | 900 s | How often the room temperature is written again to the external sensors. |
 

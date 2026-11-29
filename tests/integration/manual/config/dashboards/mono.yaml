@@ -142,7 +142,7 @@ views:
         - Press **Reset the sources**: HEAT Virtual *off*, *Target* 20, *Temperature* 20, fan *low*, every switch back to normal.
         - On *Adaptative HEAT*, press *heat*, set the target to 20 and the fan to *low*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **On** (ENT-STATE-3, SRC-REQ-2)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
@@ -190,7 +190,7 @@ views:
         - Press **Reset the sources**: HEAT Virtual *off*, *Target* 20, *Temperature* 20, fan *low*, every switch back to normal.
         - On *Adaptative HEAT*, press *heat*, set the target to 20 and the fan to *low*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Turned on on the device** (SRC-STATE-5, SRC-SET-11)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
@@ -234,7 +234,7 @@ views:
         - Press **Reset the sources**: HEAT Virtual *off*, *Target* 20, *Temperature* 20, fan *low*, every switch back to normal.
         - On *Adaptative HEAT*, press *heat*, set the target to 20 and the fan to *low*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Fan of the source** (ENT-FANV-5)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
@@ -282,7 +282,7 @@ views:
         - Press **Reset the sources**: HEAT Virtual *off*, *Target* 20, *Temperature* 20, fan *low*, every switch back to normal.
         - On *Adaptative HEAT*, press *heat*, set the target to 20 and the fan to *low*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Source unavailable** (ENT-NOSRC-2, MON-SRC-2)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
@@ -330,7 +330,7 @@ views:
         - Press **Reset the sources**: HEAT Virtual *off*, *Target* 20, *Temperature* 20, fan *low*, every switch back to normal.
         - On *Adaptative HEAT*, press *heat*, set the target to 20 and the fan to *low*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Device that does not obey** (SRC-REQ-5, MON-SRC-3)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
@@ -501,7 +501,7 @@ views:
         - Press **Reset the sources**: COOL Virtual *off*, *Target* 20, fan *auto*, swing *off*, every option offered.
         - On *Adaptative COOL*, press *cool*, set the target to 20, the fan to *auto* and the swing to *off*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Step** (ENT-STEP-1)
            - *From*: **Start** (Adaptative COOL *off*, target 20, fan *auto*, swing *off*; COOL Virtual *off*).
@@ -545,7 +545,7 @@ views:
         - Press **Reset the sources**: COOL Virtual *off*, *Target* 20, fan *auto*, swing *off*, every option offered.
         - On *Adaptative COOL*, press *cool*, set the target to 20, the fan to *auto* and the swing to *off*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **No option left** (ENT-FAN-2, ENT-FAN-4)
            - *From*: **Start** (Adaptative COOL *off*, target 20, fan *auto*, swing *off*; COOL Virtual *off*).
@@ -699,7 +699,7 @@ views:
         - Press **Reset the sources**: DEHUM Virtual *off*, fan *low*.
         - On *Adaptative DEHUM*, press *dry*, set the fan to *low*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **No target** (ENT-FEAT-1, §1.3.4.3)
            - *From*: **Start** (Adaptative DEHUM *off*, fan *low*).
@@ -852,7 +852,7 @@ views:
         - Press **Reset the sources**: FAN_ONLY Virtual *off*, fan *low*.
         - On *Adaptative FAN_ONLY*, press *fan_only*, set the fan to *low*, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **No target** (§1.3.4.3)
            - *From*: **Start** (Adaptative FAN_ONLY *off*, fan *low*).
@@ -1001,7 +1001,7 @@ views:
         - Press **Reset the sources**: AUTO Virtual *off*, *Target* 20.
         - On *Adaptative AUTO*, press *auto*, set the target to 20, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Single target** (ENT-TGT-7)
            - *From*: **Start** (Adaptative AUTO *off*, target 20).
@@ -1145,7 +1145,7 @@ views:
         - Press **Reset the sources**: HEAT_COOL Virtual *off*, *Target low* 19, *Target high* 25.
         - On *Adaptative HEAT_COOL*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         The card only knows the gap on release: while dragging, it stops low at high, and high at low.
 
@@ -1195,7 +1195,7 @@ views:
         - Press **Reset the sources**: HEAT_COOL Virtual *off*, *Target low* 19, *Target high* 25.
         - On *Adaptative HEAT_COOL*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         The card only knows the gap on release: while dragging, it stops low at high, and high at low.
 
@@ -1346,7 +1346,7 @@ views:
         - Press **Reset the sources**: HEATPUMP Virtual *off*, *Target* 20, *Temperature* 20.
         - On *Adaptative OFFSET*, press *heat*, set the target to 20, then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Reading and range** (ENT-REF-5, CFG-SENS-1, ENT-RANGE-1, ENT-RANGE-3)
            - *From*: **Start** (Adaptative OFFSET *off*, target 20).
@@ -1512,7 +1512,7 @@ views:
         - Press **Reset the sources**: TRV Virtual *off*, *Temperature* 20; *Room temperature* 20, room sensor available.
         - On *Adaptative TRV*, press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Written** (ENT-EXT-1, ENT-EXT-2)
            - *From*: **Start** (Adaptative TRV *off*; room 20).

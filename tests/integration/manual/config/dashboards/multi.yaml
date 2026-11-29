@@ -92,7 +92,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, available, *Target* 20, *Offset* 0, fans *auto*, swings *off*; *Room temperature* 20.
         - On *Adaptative MULTI*: press *heat*, set the target to 20 and the fan to *Auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Mode asked** (ENT-STATE-3)
            - *From*: **Start** (Adaptative MULTI *off*; target 20, *heat_cool* range 19–24, shared fan *Auto*; room 20).
@@ -140,7 +140,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, available, *Target* 20, *Offset* 0, fans *auto*, swings *off*; *Room temperature* 20.
         - On *Adaptative MULTI*: press *heat*, set the target to 20 and the fan to *Auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Mode unavailable** (ENT-HVAC-4)
            - *From*: **Start** (Adaptative MULTI *off*; target 20, *heat_cool* range 19–24, shared fan *Auto*; room 20).
@@ -188,7 +188,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, available, *Target* 20, *Offset* 0, fans *auto*, swings *off*; *Room temperature* 20.
         - On *Adaptative MULTI*: press *heat*, set the target to 20 and the fan to *Auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Range per mode** (ENT-RANGE-1, ENT-RANGE-2)
            - *From*: **Start** (Adaptative MULTI *off*; target 20, *heat_cool* range 19–24, shared fan *Auto*; room 20).
@@ -236,7 +236,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, available, *Target* 20, *Offset* 0, fans *auto*, swings *off*; *Room temperature* 20.
         - On *Adaptative MULTI*: press *heat*, set the target to 20 and the fan to *Auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Fan set in cool** (ENT-FANV-2, ENT-FAN-5)
            - *From*: **Start** (Adaptative MULTI *off*; target 20, *heat_cool* range 19–24, shared fan *Auto*; room 20).
@@ -288,7 +288,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, available, *Target* 20, *Offset* 0, fans *auto*, swings *off*; *Room temperature* 20.
         - On *Adaptative MULTI*: press *heat*, set the target to 20 and the fan to *Auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **No fan in off** (ENT-FAN-3, ENT-FAN-4)
            - *From*: **Start** (Adaptative MULTI *off*; target 20, *heat_cool* range 19–24, shared fan *Auto*; room 20).
@@ -324,7 +324,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, available, *Target* 20, *Offset* 0, fans *auto*, swings *off*; *Room temperature* 20.
         - On *Adaptative MULTI*: press *heat*, set the target to 20 and the fan to *Auto*; press *heat_cool*, set 19–24 (raise high first if needed); press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Room sensor** (ENT-REF-1)
            - *From*: **Start** (Adaptative MULTI *off*; target 20, *heat_cool* range 19–24, shared fan *Auto*; room 20).
@@ -438,7 +438,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*; humidity measured HEAT 40, COOL 50, DRY 60 %; target humidity COOL 50, DRY 55 %.
         - On *Adaptative MULTI*, press *off*; press **Target humidity 50 %**.
 
-        Delays of the tests: mode confirmation 10 s, monitoring 15 s (30 s at least for a setting not applied), removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, monitoring 15 s (30 s at least for a setting not applied), removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Mean of the sources** (ENT-HUM-2, ENT-HUM-4)
            - *From*: **Start** (Adaptative MULTI *off*; target humidity 50; humidity measured 40 / 50 / 60).
@@ -479,7 +479,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*; humidity measured HEAT 40, COOL 50, DRY 60 %; target humidity COOL 50, DRY 55 %.
         - On *Adaptative MULTI*, press *off*; press **Target humidity 50 %**.
 
-        Delays of the tests: mode confirmation 10 s, monitoring 15 s (30 s at least for a setting not applied), removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, monitoring 15 s (30 s at least for a setting not applied), removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Set in off** (ENT-HUM-9, ENT-HUM-14)
            - *From*: **Start** (Adaptative MULTI *off*; target humidity 50; COOL 50, DRY 55).
@@ -505,6 +505,10 @@ views:
            - *From*: after 5 (*dry*; target humidity 65).
            - *Do*: *DRY Virtual: applies the settings* off; press **Target humidity 50 %**.
            - *Expect*: *Target humidity* 50; *DRY Virtual: target humidity* stays 65. After 30 s, *Monitoring sources* goes to *Problem*: *Problems* `setting_not_applied humidity`.
+        7. **Sent again** (SRC-SET-8, MON-SRC-4)
+           - *From*: after 6 (*dry*; target humidity 50; DRY 65; *Monitoring sources* *Problem*).
+           - *Do*: *DRY Virtual: applies the settings* on; wait up to 60 s (the resync of the settings).
+           - *Expect*: *DRY Virtual: target humidity* 50, sent again by the resync; *Monitoring sources* back to *OK*.
 
         </small>
 - title: Sources

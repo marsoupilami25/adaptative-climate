@@ -1209,7 +1209,7 @@ stateDiagram-v2
 | `other_shown` | In `SETTLE`, a kept setting was shown with another value: the kept settings are sent again at the end of the settle timer ([SRC-SET-6](#src-set-6)). |
 | the retry | The call made on `Ssrm_send_retry_timeout`: if it fails, the send retry timer is not started again ([SRC-SET-7](#src-set-7)). |
 | settle timer | `settle_timer` ([§3.1.4](#314-timers-and-durations), 12 s by default). Started on entry of `SETTLE`, which always lasts the whole timer ([SRC-SET-14](#src-set-14)); cancelled on any other exit. Its end is `Ssrm_settle_timeout`. |
-| resync timer | 30 min, fixed ([CFG-TIMER-2](#cfg-timer-2)). Started at `HA=>S_start`, restarted at each end, never cancelled. Its end is `Ssrm_resync_timeout` ([SRC-SET-8](#src-set-8)). |
+| resync timer | `resync_timer` ([§3.1.4](#314-timers-and-durations), 30 min by default). Started at `HA=>S_start`, restarted at each end, never cancelled. Its end is `Ssrm_resync_timeout` ([SRC-SET-8](#src-set-8)). |
 | send retry timer | 5 s, fixed ([CFG-TIMER-2](#cfg-timer-2)). Started, or restarted, on a call in error; cancelled when the kept settings are withdrawn or the source becomes `UNUSABLE`. Its end is `Ssrm_send_retry_timeout` ([SRC-SET-7](#src-set-7)). |
 
 - **SRC-SET-1**<a id="src-set-1"></a> The setting request management keeps the last settings received
@@ -1282,9 +1282,9 @@ stateDiagram-v2
   - Only a call error triggers it, not a source entity that accepts the
     call without applying the setting ([SRC-SET-10](#src-set-10)).
 - **SRC-SET-8**<a id="src-set-8"></a> Resync: the resync timer runs all the time (started at
-  `HA=>S_start`, restarted at each end). Every 30 minutes, in `SETTLE` and
-  `ACTIVE`, the settings the source entity does not show (compared with
-  those sent) are sent again (a command lost by the device, a device back
+  `HA=>S_start`, restarted at each end). At the end of each
+  `resync_timer`, in `SETTLE` and `ACTIVE`, the settings the source entity
+  does not show (compared with those sent) are sent again (a command lost by the device, a device back
   to its own value without telling).
 - **SRC-SET-9**<a id="src-set-9"></a> Monitoring: in `ACTIVE`, a kept setting the source
   entity does not show (compared as in [SRC-SET-4](#src-set-4)) is a problem, setting
@@ -3315,6 +3315,7 @@ Every configurable duration is in seconds, and named `<what>_timer`
 | `settle_timer` | no | seconds, > 0 | 12 | After the source entity enters a mode asked, how long the settings it shows are ignored ([§1.2.5](#125-setting-request-management)). 12 s by default: integrations that poll their device usually refresh right after a command, then at most every 10 s (Home Assistant debounce of refresh requests); a value reported late by the device arrives within that time, plus a margin. |
 | `external_sensor_resend_timer` | no | seconds, > 0 | 900 | How often the value of the temperature sensor is written again to the external sensors, even unchanged ([ENT-EXT-4](#ent-ext-4)). 15 min by default: a margin for devices that need an update at least every 30 min, without loading battery devices. |
 | `request_retry_timer` | no | seconds, ≥ `request_confirmation_timer` | 300 | How long a source waits, after a mode request confirmation timed out, before sending the state asked again ([§1.2.4](#124-mode-request-confirmation)). |
+| `resync_timer` | no | seconds, ≥ 30 | 1800 | How often a source sends again the settings its source entity does not show ([SRC-SET-8](#src-set-8)). 30 min by default: a background check that catches a lost command or a device back to its own value, without loading the devices. At least 30 s: well above the send retry (5 s, [SRC-SET-7](#src-set-7)). |
 
 - **CFG-TIMER-1**<a id="cfg-timer-1"></a> `request_retry_timer` must be greater than or equal to
   `request_confirmation_timer`: a configuration that breaks it is refused.
@@ -3328,7 +3329,6 @@ Every configurable duration is in seconds, and named `<what>_timer`
   | Duration | Value | Rule | Why |
   |---|---|---|---|
   | Send retry timer | 5 s | [SRC-SET-7](#src-set-7) | A failed call is often a short error (device busy, network): one retry soon after; the resync covers a longer one. |
-  | Resync timer | 30 min | [SRC-SET-8](#src-set-8) | Background check: catches a lost command or a device back to its own value, without loading the devices. |
   | Minimum delay of a setting not applied | 30 s | [MON-SRC-4](#mon-src-4) | A device may take that long to show a setting: below it, `monitoring_delay_timer` would report normal delays. |
 
 #### 3.1.5 Monitoring

@@ -125,8 +125,9 @@ The scenarios name the cards by their titles: *Adaptative HEAT* is the entity
 under test (what the user does), *HEAT Virtual* its source (what happens on the
 device). Every entity shares the short delays of the tests (anchor
 `test_delays` in `configuration.yaml`): monitoring 15 s instead of 15 min,
-confirmation of a mode 10 s, next try 30 s, removal confirmation 20 s. A
-setting not applied is still reported after 30 s at least (MON-SRC-4).
+confirmation of a mode 10 s, next try 30 s, removal confirmation 20 s,
+resync of the settings 60 s instead of 30 min. A setting not applied is still
+reported after 30 s at least (MON-SRC-4).
 
 The entity is shown by the card of Adaptative Climate
 ([CARD_SPEC.md](../../../documents/CARD_SPEC.md)), with its device line, its

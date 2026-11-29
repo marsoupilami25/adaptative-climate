@@ -56,13 +56,15 @@ adaptative_climate:
     heat_entity: climate.heat_virtual_mono
     max_temp: 25
     # Delays of the manual tests, instead of the defaults (monitoring 900 s,
-    # confirmation of a mode 30 s, next try 300 s, removal confirmation 60 s).
+    # confirmation of a mode 30 s, next try 300 s, removal confirmation 60 s,
+    # resync of the settings 1800 s).
     # A setting not applied still waits 30 s at least (spec MON-SRC-4).
     <<: &test_delays
       monitoring_delay_timer: 15
       request_confirmation_timer: 10
       request_retry_timer: 30
       removal_confirmation_timer: 20
+      resync_timer: 60
   - name: Adaptative COOL
     cool_entity: climate.cool_virtual_mono
     <<: *test_delays

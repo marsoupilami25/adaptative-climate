@@ -77,6 +77,7 @@ REFUSED = [
     case("confirmation timer zero", "CFG-CHECK-1", heat_entity=HEATER, request_confirmation_timer=0),
     case("settle timer zero", "CFG-CHECK-1", heat_entity=HEATER, settle_timer=0),
     case("resend timer zero", "CFG-CHECK-1", heat_entity=HEATER, external_sensor_resend_timer=0),
+    case("resync timer below 30 s", "CFG-CHECK-1", heat_entity=HEATER, resync_timer=29),
     case("phase hysteresis negative", "CFG-CHECK-1", heat_entity=HEATER, phase_hysteresis=-1),
     case("monitoring gap zero", "CFG-CHECK-1", heat_entity=HEATER, monitoring_gap=0),
     case("monitoring delay negative", "CFG-CHECK-1", heat_entity=HEATER, monitoring_delay_timer=-1),

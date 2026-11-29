@@ -54,8 +54,7 @@ SETTLE_TIMER = "settle"
 RESYNC_TIMER = "resync"
 SEND_RETRY_TIMER = "send_retry"
 
-#: Fixed durations (CFG-TIMER-2).
-RESYNC_SECONDS = 30 * 60
+#: Fixed duration (CFG-TIMER-2); the resync is `resync_timer` (§3.1.4).
 SEND_RETRY_SECONDS = 5
 
 SERVICE_OF = {
@@ -100,7 +99,7 @@ class SettingRequestManagement:
         source = self._source
         timers = source.timers
         if kind == HA_START:
-            timers.start(RESYNC_TIMER, RESYNC_SECONDS)
+            timers.start(RESYNC_TIMER, source.entry.resync_timer)
         elif kind == AC_SETTINGS:
             self.kept.update(event.value)
             source.save()
@@ -142,7 +141,7 @@ class SettingRequestManagement:
         elif event.is_timeout(RESYNC_TIMER):
             if self.state != HOLD:
                 self.send()
-            timers.start(RESYNC_TIMER, RESYNC_SECONDS)
+            timers.start(RESYNC_TIMER, source.entry.resync_timer)
         elif event.is_timeout(SEND_RETRY_TIMER):
             if self.state != HOLD:
                 self.send(retry=True)

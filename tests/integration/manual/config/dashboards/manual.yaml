@@ -87,7 +87,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, *Target* 20, *Offset* 0; *Room temperature* 20, room sensor available.
         - Adaptative Manual does not exist: never created, or deleted (view *Reload and deletion*, 2).
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Creation** (§3)
            - *From*: **Start** (no Adaptative Manual).
@@ -131,7 +131,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, *Target* 20, *Offset* 0; *Room temperature* 20, room sensor available.
         - Adaptative Manual does not exist: never created, or deleted (view *Reload and deletion*, 2).
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **External sensor** (ENT-EXT-1, CFG-SENS-2)
            - *From*: Adaptative Manual created (view *Creation*, 1): *heat* on HEAT Virtual, *cool* on COOL Virtual, with the room sensor (view *Creation*, 3).
@@ -179,7 +179,7 @@ views:
         - On the view *Sources*, press **Reset the sources**: every source *off*, *Target* 20, *Offset* 0; *Room temperature* 20, room sensor available.
         - Adaptative Manual does not exist: never created, or deleted (view *Reload and deletion*, 2).
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Reload without change** (ENT-INIT-4)
            - *From*: Adaptative Manual created (view *Creation*, 1): *heat* on HEAT Virtual, *cool* on COOL Virtual, *off*.

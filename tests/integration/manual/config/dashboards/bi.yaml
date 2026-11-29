@@ -211,7 +211,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative BI*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Entering heat_cool** (ENT-WANT-1, ENT-TYPE-3)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
@@ -260,7 +260,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative BI*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Room between the targets** (ENT-WANT-3)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
@@ -305,7 +305,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative BI*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Sensor without value** (ENT-REF-6, MON-TEMP-4)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
@@ -358,7 +358,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative BI*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Takeover on a phase source** (ENT-TYPE-5)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
@@ -403,7 +403,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative BI*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Phase source away** (ENT-PHASE-5, MON-SRC-1)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
@@ -452,7 +452,7 @@ views:
         - Press **Reset the sources**: both sources *off*, available, *Offset* 0; *Room temperature* 20, room sensor available.
         - On *Adaptative BI*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
 
-        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s.
+        Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
         1. **Low pushes nothing** (ENT-TGT-6)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
