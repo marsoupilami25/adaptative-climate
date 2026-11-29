@@ -14,7 +14,8 @@
   },
   "device": {
     "unavailable": "{device} indisponible",
-    "foreign": "{device} est en {mode} · non géré"
+    "foreign": "{device} est en {mode} · non géré",
+    "none": "Aucun appareil actif"
   },
   "list": {
     "not_offered": "{name} : non proposé dans ce mode"

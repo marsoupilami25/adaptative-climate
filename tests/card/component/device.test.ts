@@ -1,5 +1,6 @@
 // The device line (CARD_SPEC.md §4).
 
+import { mdiPower } from "../../../frontend/node_modules/@mdi/js/mdi.js";
 import { acEntity, AIRCON, fakeHass, HEATER } from "../fakes";
 import { all, mountCard, one, text, type Mounted } from "./harness";
 
@@ -57,9 +58,18 @@ describe("CARD-DEV-1 to 7: the device line", () => {
     await (one(card, "ac-device-feature") as unknown as { updateComplete: Promise<unknown> }).updateComplete;
     expect(text(one(card, "ac-device-feature .reasons"))).toBe(`${HEATER === "climate.radiator" ? "Radiator" : HEATER} unavailable`);
   });
-  it("CARD-DEV-7: without an active source, the status icon only", async () => {
+  it("CARD-DEV-7: without an active source, the icon of the mode, No active device, then the status icon", async () => {
     const { card } = await mountCard(fakeHass(acEntity("off", { foreign_modes: { [AIRCON]: "dry" } })), line);
-    expect(all(card, "ac-device-feature .name")).toHaveLength(0);
+    expect(one(card, "ac-device-feature ha-svg-icon.mode").getAttribute("data-path")).toBe(mdiPower);
+    expect(text(one(card, "ac-device-feature .name"))).toBe("No active device");
     expect(all(card, "ac-device-feature .status")).toHaveLength(1);
+  });
+  it("CARD-DEV-7, CARD-LANG-2: in French", async () => {
+    const { card } = await mountCard(fakeHass(acEntity("off"), { language: "fr" }), line);
+    expect(text(one(card, "ac-device-feature .name"))).toBe("Aucun appareil actif");
+  });
+  it("CARD-MISS-1: the entity unavailable: the line empty", async () => {
+    const { card } = await mountCard(fakeHass(acEntity("unavailable", { active_entity_id: null })), line);
+    expect(all(card, "ac-device-feature .name, ac-device-feature ha-svg-icon.mode")).toHaveLength(0);
   });
 });

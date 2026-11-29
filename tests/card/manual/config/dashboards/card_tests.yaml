@@ -271,7 +271,7 @@ views:
         2. **Order of the parts** (CARD-LOOK-1)
            - *From*: **Start** (Adaptative MULTI *off*).
            - *Do*: nothing.
-           - *Expect*: on *Adaptative MULTI*, from top to bottom: the title, the dial, the device line (empty in *off*), the mode bar.
+           - *Expect*: on *Adaptative MULTI*, from top to bottom: the title, the dial, the device line (*No active device* in *off*), the mode bar.
         3. **Buttons of the dial** (CARD-DIAL-1)
            - *From*: **Start** (Adaptative MULTI *off*).
            - *Do*: on *Adaptative MULTI*, press *heat*, then +, then ⋮.
@@ -557,7 +557,7 @@ views:
         1. **Opened** (CARD-LOOK-9, CARD-CONF-7)
            - *From*: **Start** (Adaptative MULTI *off*; both expanders closed).
            - *Do*: open *Adaptative MULTI (expander)*, then *Reference (expander)*.
-           - *Expect*: no configuration error. *Adaptative MULTI* in *off*, its dial as large as on *Reference*; under it, the device line (empty) and the mode bar, *off* selected.
+           - *Expect*: no configuration error. *Adaptative MULTI* in *off*, its dial as large as on *Reference*; under it, the device line (*No active device*) and the mode bar, *off* selected.
         2. **A change while closed** (CARD-LOOK-9)
            - *From*: after 1 (Adaptative MULTI *off*; both expanders open).
            - *Do*: close *Adaptative MULTI (expander)*; on *Reference*, press *heat*; open *Adaptative MULTI (expander)*.
@@ -708,7 +708,7 @@ views:
         5. **No device** (CARD-LOOK-2)
            - *From*: after 4 (*heat_cool*, range 19–24, phase `heat`; *Room temperature* 17.5).
            - *Do*: on *Adaptative BI*, press *off*.
-           - *Expect*: the device line is empty, but keeps its height: the dial and the mode bar do not move.
+           - *Expect*: the device line shows the *off* icon and *No active device*, at the same height: the dial and the mode bar do not move.
 
         </small>
 
@@ -842,7 +842,7 @@ views:
         5. **No active device** (CARD-DEV-7)
            - *From*: **Start** (Adaptative BI *off*; both sources *off* and available).
            - *Do*: *Mode RADIATOR*: *fan_only*.
-           - *Expect*: Adaptative BI stays *off*. The device line shows no name, only the remote icon in amber, with the tooltip of 3.
+           - *Expect*: Adaptative BI stays *off*. The device line shows the *off* icon and *No active device*, in its usual color, then the remote icon in amber, with the tooltip of 3.
 
         </small>
 
@@ -1160,7 +1160,7 @@ views:
         4. **No device** (CARD-LOOK-2)
            - *From*: **Start** (Adaptative MULTI *heat*).
            - *Do*: on *Default size*, press *off*.
-           - *Expect*: the device line is empty but keeps its height: the dial does not move.
+           - *Expect*: the device line shows the *off* icon and *No active device*, at the same height: the dial does not move.
 
         </small>
 
@@ -1425,10 +1425,10 @@ views:
 
         **Start**: press **Reset the sources (monitor)**; on *Adaptative MONITOR*, press *off*; wait until both buttons of *Tile* are green.
 
-        1. **The three rows** (CARD-HAF-1, CARD-HAF-3, CARD-HAF-4, CARD-HAF-5)
+        1. **The three rows** (CARD-HAF-1, CARD-HAF-3, CARD-HAF-4, CARD-HAF-5, CARD-DEV-7)
            - *From*: **Start** (Adaptative MONITOR *off*; no monitoring problem).
-           - *Do*: on *Tile*, press *heat*; wait 12 s. Hover *Devices*, then *Temperatures*.
-           - *Expect*: under the tile, three rows, each as high as a feature of Home Assistant:
+           - *Do*: look at the device line of *Tile*. Then, on *Tile*, press *heat*; wait 12 s. Hover *Devices*, then *Temperatures*.
+           - *Expect*: in *off*, the device line shows the *off* icon and *No active device*. After *heat*, under the tile, three rows, each as high as a feature of Home Assistant:
              - the device line, centered: the heat icon and *RADIATOR Virtual (monitor)*, as on *Adaptative MONITOR*;
              - the mode bar: the modes of *Adaptative MONITOR*, *heat* filled;
              - two buttons side by side, with the look of the buttons of Home Assistant: *Devices* with the sync arrows, *Temperatures* with the thermometer with a check, both icons green. Tooltips: "The devices respond and obey", "The temperatures agree".

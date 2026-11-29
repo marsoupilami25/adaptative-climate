@@ -64,18 +64,21 @@ export class AcDeviceFeature extends LitElement {
       return nothing;
     }
     const active = this.stateObj.attributes.active_entity_id;
+    // No active source: said (CARD-DEV-7). Not known when the entity is
+    // unavailable: the attribute is missing (CARD-MISS-1, 2)
+    const none = active === null && this.stateObj.state !== "unavailable";
     const { status, lines } = this._reasons(active);
     const text = lines.join("\n");
     return html`
       <div class=${classMap({ line: true, [status ?? "ok"]: true })}>
-        ${active
+        ${active || none
           ? html`
               <ha-svg-icon
                 class="mode"
                 style=${styleMap({ color: stateColorCss(this.stateObj) })}
                 .path=${climateHvacModeIcon(this.stateObj.state)}
               ></ha-svg-icon>
-              <span class="name">${this._name(active)}</span>
+              <span class="name">${active ? this._name(active) : localize(this.hass, "device.none")}</span>
             `
           : nothing}
         ${status

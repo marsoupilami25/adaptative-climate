@@ -205,7 +205,7 @@ of its source entity.
 ```text
 normal       │          * Radiator living room            │
 unavailable  │          * Radiator living room §          │  name and § in error color, § = sync alert
-off          │                                            │  empty, same height
+off          │          * No active device                │  no active source
 foreign      │          * Radiator living room §          │  § in warning color, § = remote control
                                                └─ tooltip: "Air conditioner runs dry · not managed"
 ```
@@ -242,8 +242,15 @@ foreign      │          * Radiator living room §          │  § in warning 
 
   > **Why:** a touch screen has no tooltip.
 
-- **CARD-DEV-7**<a id="card-dev-7"></a> Without an active source, the line
-  shows only the status icon, when there is a reason for it.
+- **CARD-DEV-7**<a id="card-dev-7"></a> Without an active source
+  (`active_entity_id` is `None`), the line shows the icon of the current
+  mode, then "No active device", then the status icon when there is a reason
+  for it.
+
+  > **Why:** an empty line looks broken, above all in a tile. "Off" would
+  > repeat the state, shown by the dial or the tile. "Active" is meant as
+  > for the integration: a device may run a [foreign](SPEC.md#0-glossary)
+  > mode, which the status icon tells.
 
 ## 5. Features
 

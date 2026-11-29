@@ -14,7 +14,8 @@
   },
   "device": {
     "unavailable": "{device} unavailable",
-    "foreign": "{device} runs {mode} · not managed"
+    "foreign": "{device} runs {mode} · not managed",
+    "none": "No active device"
   },
   "list": {
     "not_offered": "{name}: not offered in this mode"
