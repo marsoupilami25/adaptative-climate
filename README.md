@@ -79,8 +79,9 @@ The thermostat card of Home Assistant, with what Adaptative Climate knows:
   list shows once the thermostat has that setting, greyed out in a mode
   that does not offer it. The values get the icons of Home Assistant, even
   when a device names them its own way (*Quiet*, *Turbo*, *Level 2*…).
-- **Humidity**: the current humidity in the dial, and the target humidity
-  as a slider or − / + buttons, the same in every mode.
+- **Humidity**: the current humidity in the dial, after the current
+  temperature, and the target humidity as a slider with its value or
+  − / + buttons, the same in every mode.
 - **Problems in the header**: one indicator per problem sensor, green
   or red; or a single dot; or only the problems. A press opens the sensor.
 - **Any size**: in a small card, the lists share rows so the dial keeps
@@ -312,7 +313,7 @@ The options of the rows:
 |---|---|---|---|---|
 | `ac-hvac-modes` | `hvac_modes` | no | every mode of the thermostat, in its order | The modes shown, in this order. |
 | `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`, `ac-swing-horizontal-modes` | `style` | no | `dropdown` | `dropdown`: a list that opens. `icons`: a bar with one button per value. |
-| `ac-target-humidity` | `style` | no | `slider` | `slider`: a slider and the value. `buttons`: the value with − and +. |
+| `ac-target-humidity` | `style` | no | `slider` | `slider`: a slider, its value in the middle, in a soft color of the mode. `buttons`: the value with − and +. |
 
 All the details: [card specification](documents/CARD_SPEC.md).
 
@@ -375,7 +376,7 @@ for the `$` of UIX ([DOM navigation](https://uix.lf.technology/concepts/dom/)):
 | Mode bar | `hui-climate-hvac-modes-card-feature $ ha-control-select $` | `ac-hvac-modes-feature $ ac-ha-control-select $` |
 | List, `dropdown` style | `hui-climate-fan-modes-card-feature $ ha-control-select-menu $` (and preset, swing...) | `ac-list-feature $ ac-dropdown $` |
 | List, `icons` style | `hui-climate-fan-modes-card-feature $ ha-control-select $` (and preset, swing...) | `ac-list-feature $ ac-ha-control-select $` |
-| Current humidity | | dial, then the class `.current-humidity` |
+| Current humidity | | dial, then the class `.current-humidity`, at the end of the line under the large number |
 | Target humidity | `hui-target-humidity-card-feature $` | `ac-humidity-feature $`, then `ac-ha-control-slider $` (`slider`) or `ac-ha-control-number-buttons $` (`buttons`) |
 
 A step of a path stops at the first match: `ac-features $ ac-list-feature $`
