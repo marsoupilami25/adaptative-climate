@@ -49,7 +49,7 @@ The bench:
 | Part | Role |
 |---|---|
 | `tests/card/fakes.ts` | the world of the card: an AC entity with the attributes of [SPEC.md §2.2](SPEC.md#22-attributes-of-the-ac-entity), its two sources, its two [monitoring sensors](SPEC.md#41-monitoring-sensors), and a `hass` object that records the service calls. |
-| `tests/card/component/harness.ts` | the card in a page, at a given size and layout. It answers the contexts of the frontend as Home Assistant does ([CARD-ARCH-6](CARD_ARCHITECTURE.md#card-arch-6)). It stands in for the elements used as is (`ha-card`, `ha-icon-button`, `ha-svg-icon`), and records the events the card sends. |
+| `tests/card/component/harness.ts` | the card in a page, at a given size and layout. It answers the contexts of the frontend as Home Assistant does ([CARD-ARCH-6](CARD_ARCHITECTURE.md#card-arch-6)). It stands in for the elements used as is (`ha-card`, `ha-icon-button`, `ha-svg-icon`), and records the events the card sends. For the editor, it stands in for `ha-form`, loaded through the card helpers of the frontend as Home Assistant loads it ([CARD-ARCH-9](CARD_ARCHITECTURE.md#card-arch-9)): the tests act on it as the user does on the form. |
 
 The card only gets the state of the entities, as from Home Assistant.
 

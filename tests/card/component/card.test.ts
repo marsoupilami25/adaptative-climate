@@ -86,6 +86,19 @@ describe("CARD-LOOK-1, CARD-LOOK-5 to 7: the features under the dial", () => {
   });
 });
 
+describe("CARD_ARCHITECTURE.md CARD-ARCH-12: the grid size the card asks for", () => {
+  const lists = { supported_features: TARGET | FAN | SWING, fan_modes: ["auto", "low"], swing_modes: ["on", "off"] };
+  const gridOptions = (card: HTMLElement) => (card as unknown as { getGridOptions(): unknown }).getGridOptions();
+  it.each([
+    ["no feature", [], 5, 2],
+    ["two lists: one row", [{ type: "ac-fan-modes" }, { type: "ac-swing-modes" }], 6, 3],
+    ["the device line and two lists: two rows", [{ type: "ac-device" }, { type: "ac-fan-modes" }, { type: "ac-swing-modes" }], 7, 4],
+  ])("counts the lists two per row: %s", async (_why, features, rows, minRows) => {
+    const { card } = await mountCard(fakeHass(acEntity("heat", lists)), { features: features as never });
+    expect(gridOptions(card)).toEqual({ columns: 12, rows, min_columns: 6, min_rows: minRows });
+  });
+});
+
 describe("CARD-LOOK-8: what UIX needs from the card (CARD_ARCHITECTURE.md CARD-ARCH-15)", () => {
   const uix = { style: ".title { font-weight: bold; }" };
   /** As UIX finds it inside another card: from ha-card up to the card that holds it, then its config or _config. */

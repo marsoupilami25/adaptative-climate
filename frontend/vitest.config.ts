@@ -17,11 +17,12 @@ export default mergeConfig(
     server: { fs: { allow: [".."] } },
     test: {
       globals: true,
-      // Coverage of the card code only (merged over both projects); report in
-      // frontend/coverage/ (git-ignored).
+      // Coverage of the card code only (merged over both projects): src/ha/ is
+      // code taken from the HA frontend, tested there, and only partly used by
+      // the card. Report in frontend/coverage/ (git-ignored).
       coverage: {
         provider: "v8",
-        include: ["src/**/*.ts"],
+        include: ["src/ac/**/*.ts", "src/index.ts"],
         reporter: ["text", "html"],
       },
       projects: [

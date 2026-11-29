@@ -28,6 +28,7 @@ npm test                    # unit and component tests
 npm run test:unit
 npm run test:component
 npx vitest run --project component -t "CARD-DEV-3"    # the tests of a rule
+npm run test:coverage       # unit and component tests, with code coverage
 npm run typecheck           # the card and its tests
 ```
 
@@ -35,6 +36,28 @@ The component tests need Chromium and its system libraries
 ([dev/README.md](../../dev/README.md#card)).
 
 Find the tests of a rule: `grep -rn 'CARD-DEV-3' tests/card`.
+
+## Code coverage
+
+`npm run test:coverage` measures the code covered by the unit and component
+tests together (`--coverage` also works on one project:
+`npx vitest run --project unit --coverage`). The report shows in the terminal,
+and in HTML in `frontend/coverage/index.html` (not versioned).
+
+- Only the code of the card counts: `src/ac/` and `src/index.ts`. `src/ha/` is
+  code taken from the frontend of Home Assistant and tested there. The card
+  uses only part of it, so it would lower the figures for nothing. The tests
+  still run it.
+- The provider is `@vitest/coverage-v8`. Its version must be exactly the one
+  of `vitest` and `@vitest/browser-playwright`: upgrade the three together.
+- To see the report:
+  - **in the editor**: *Run with Coverage* in the Testing tab colors the
+    covered lines;
+  - **in VS Code**: open the HTML report with the extension Live Preview
+    (`ms-vscode.live-server`), right click on `index.html` > *Show Preview*;
+  - **in Vitest UI**: `npx vitest --ui --coverage`, tab *Coverage*;
+  - **in the browser of Windows**: `explorer.exe coverage\\index.html`, from
+    `frontend/`.
 
 ## VS Code Testing tab
 

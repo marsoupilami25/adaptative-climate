@@ -4,6 +4,7 @@
 //   the "context-request" protocol, with the same keys (CARD-ARCH-6).
 // - The elements of Home Assistant used as is (ha-card, ha-icon-button,
 //   ha-svg-icon): small stand-ins, defined only when the page has none.
+// - ha-form, for the editor: a stand-in, loaded as the frontend loads it.
 
 import "../../../frontend/src/index";
 import type { AdaptativeClimateCardConfig } from "../../../frontend/src/ac/config";
@@ -54,6 +55,66 @@ for (const [name, element] of [
   if (!customElements.get(name)) {
     customElements.define(name, element);
   }
+}
+
+/**
+ * A stand-in of ha-form, for the editor: it keeps what the editor gives it.
+ * `change` is a change by the user: ha-form sends its whole data, changed.
+ * Not defined here: the editor loads it as from the frontend (fakeCardHelpers).
+ */
+export class StandInForm extends HTMLElement {
+  declare hass: HomeAssistant;
+  declare data: Record<string, unknown>;
+  declare schema: { name: string; required?: boolean; selector: Record<string, any> }[];
+  declare computeLabel: (item: { name: string }) => string;
+
+  change(changes: Record<string, unknown>): void {
+    this.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...this.data, ...changes } } }));
+  }
+}
+
+/**
+ * The card helpers of the frontend (window.loadCardHelpers). The editor of
+ * the thermostat card defines ha-form, as it imports it in the frontend
+ * (CARD-ARCH-9). `created` records the cards asked for.
+ */
+export function fakeCardHelpers(): { created: unknown[] } {
+  const created: unknown[] = [];
+  (window as unknown as { loadCardHelpers: unknown }).loadCardHelpers = async () => ({
+    createCardElement: (config: unknown) => {
+      created.push(config);
+      return {
+        constructor: {
+          getConfigElement: async () => {
+            if (!customElements.get("ha-form")) {
+              customElements.define("ha-form", StandInForm);
+            }
+            return document.createElement("hui-thermostat-card-editor");
+          },
+        },
+      };
+    },
+  });
+  return { created };
+}
+
+export interface MountedEditor {
+  editor: HTMLElement & { setConfig(config: unknown): void; hass?: HomeAssistant };
+  changes: Record<string, unknown>[];
+}
+
+/** The editor of the card in a page, as the frontend opens it (getConfigElement); `changes` records the configurations it sends. */
+export async function mountEditor(hass: HomeAssistant, config: Partial<AdaptativeClimateCardConfig> & Record<string, unknown>): Promise<MountedEditor> {
+  fakeCardHelpers();
+  const card = customElements.get("adaptative-climate-card") as unknown as { getConfigElement(): Promise<HTMLElement> };
+  const editor = (await card.getConfigElement()) as MountedEditor["editor"];
+  editor.setConfig({ type: "custom:adaptative-climate-card", entity: "climate.living_room", ...config });
+  editor.hass = hass;
+  const changes: MountedEditor["changes"] = [];
+  editor.addEventListener("config-changed", (event) => changes.push((event as CustomEvent).detail.config));
+  document.body.replaceChildren(editor);
+  await settle(editor);
+  return { editor, changes };
 }
 
 interface ContextRequest extends Event {
