@@ -548,10 +548,12 @@ A tile card with the three HA features. `*` is the icon of the current mode,
 - **CARD-HAF-5**<a id="card-haf-5"></a> `custom:ac-monitoring` shows one
   button per monitoring sensor, side by side. A button shows the icon of its
   sensor ([CARD-MON-3](#card-mon-3)), in green or red
-  ([CARD-MON-2](#card-mon-2)), then its short name: "Devices" or
-  "Temperatures". Its tooltip gives the state of the sensor.
+  ([CARD-MON-2](#card-mon-2)), then its short name, "Devices" or
+  "Temperatures", when the name fits in full. Its tooltip gives the state
+  of the sensor.
 
-  > **Why:** two icons alone would leave the row empty. The color keeps the
+  > **Why:** in a wide row, the name tells the sensor at a glance. In a
+  > narrow one, a cut name reads badly: the icon and its color keep the
   > meaning.
 
 - **CARD-HAF-6**<a id="card-haf-6"></a> Pressing a button of

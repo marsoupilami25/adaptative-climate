@@ -39,8 +39,10 @@ export class AcMonitoringHaFeature extends HaFeature<HaFeatureConfig> {
               .label=${indicatorText(this.hass!, indicator)}
               @click=${() => this._open(indicator.entityId)}
             >
-              <ha-svg-icon .path=${indicatorIcon(indicator)}></ha-svg-icon>
-              <span>${localize(this.hass, `monitoring.${indicator.kind}_name`)}</span>
+              <div class="content">
+                <ha-svg-icon .path=${indicatorIcon(indicator)}></ha-svg-icon>
+                <span>${localize(this.hass, `monitoring.${indicator.kind}_name`)}</span>
+              </div>
             </ha-control-button>
           `,
         )}
@@ -60,9 +62,27 @@ export class AcMonitoringHaFeature extends HaFeature<HaFeatureConfig> {
     }
     ha-control-button {
       flex-basis: 20px;
+      /* Narrower than its name: the name gives way (CARD-HAF-5) */
+      min-width: 0;
       --control-button-padding: 0 8px;
       --control-button-border-radius: var(--feature-border-radius);
       --control-button-focus-color: var(--feature-color);
+    }
+    /* One line high: a name that does not fit wraps to the second line,
+       clipped. The name shows only in full (CARD-HAF-5). Not a container
+       query: it would need a fixed width, and the width of a name depends
+       on the language and the theme. */
+    .content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: flex-start;
+      justify-content: center;
+      column-gap: 8px;
+      width: 100%;
+      min-width: 0;
+      height: 24px;
+      overflow: hidden;
     }
     ha-svg-icon {
       flex: none;
@@ -72,10 +92,7 @@ export class AcMonitoringHaFeature extends HaFeature<HaFeatureConfig> {
       color: var(--error-color);
     }
     span {
-      min-width: 0;
-      margin-inline-start: 8px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 24px;
       white-space: nowrap;
       color: var(--primary-text-color);
     }

@@ -1400,6 +1400,11 @@ views:
       - type: custom:ac-monitoring
       - type: custom:ac-device
       - type: custom:ac-hvac-modes
+    - type: tile
+      entity: climate.adaptative_monitor
+      name: Narrow
+      features:
+      - type: custom:ac-monitoring
   - type: grid
     cards: *monitor_controls
   - type: grid
@@ -1414,6 +1419,7 @@ views:
         **Who is who**
         - **Tile**: the tile card of Home Assistant on Adaptative MONITOR (`climate.adaptative_monitor`, the entity of *Tests monitoring*), with the three HA features: the device line, the mode bar, the monitoring. *heat* runs on RADIATOR Virtual (monitor), *cool* on AIRCON Virtual (monitor).
         - **Thermostat**: the thermostat card of Home Assistant, same entity, with the same features: the monitoring first, the mode bar last.
+        - **Narrow**: a tile of the default width, same entity, with the monitoring only.
         - **Adaptative MONITOR**: the card, same entity, to compare.
         - **RADIATOR available**: off, RADIATOR Virtual (monitor) is `unavailable`.
 
@@ -1427,7 +1433,7 @@ views:
              - the mode bar: the modes of *Adaptative MONITOR*, *heat* filled;
              - two buttons side by side, with the look of the buttons of Home Assistant: *Devices* with the sync arrows, *Temperatures* with the thermometer with a check, both icons green. Tooltips: "The devices respond and obey", "The temperatures agree".
 
-             *Thermostat* shows the same rows under its dial, in its order.
+             *Thermostat* shows the same rows under its dial, in its order. On *Narrow*, each button shows its name only when it fits in full, else its icon alone, centered: no name is cut, nothing goes out of the tile. Narrowing the window makes the names give way to the icons.
         2. **A device unavailable** (CARD-HAF-3, CARD-HAF-5, CARD-DEV-3, CARD-DEV-6)
            - *From*: after 1 (Adaptative MONITOR *heat*).
            - *Do*: *RADIATOR available* off; wait until *Devices* turns red (15 s). On *Tile*, press the sync alert of the device line, then the text that shows.

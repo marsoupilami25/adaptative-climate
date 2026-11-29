@@ -50,11 +50,17 @@ class StandInIconButton extends HTMLElement {
 }
 
 // The buttons of the features of Home Assistant, used as is by the HA feature
-// ac-monitoring (CARD-ARCH-20): `label` is the tooltip, the content a slot
+// ac-monitoring (CARD-ARCH-20): `label` is the tooltip, the content a slot.
+// Their layout is the one of Home Assistant: a flex button, its content
+// centered and clipped; the group shares its width between its buttons.
 class StandInControlButton extends HTMLElement {
   constructor() {
     super();
-    this.attachShadow({ mode: "open" }).innerHTML = "<slot></slot>";
+    this.attachShadow({ mode: "open" }).innerHTML = `<style>
+        :host { display: block; }
+        .button { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+          box-sizing: border-box; padding: var(--control-button-padding, 8px); overflow: hidden; }
+      </style><div class="button"><slot></slot></div>`;
   }
   set label(value: string) {
     this.setAttribute("title", value);
@@ -67,7 +73,12 @@ class StandInControlButton extends HTMLElement {
 class StandInControlButtonGroup extends HTMLElement {
   constructor() {
     super();
-    this.attachShadow({ mode: "open" }).innerHTML = `<div style="display: flex"><slot></slot></div>`;
+    this.attachShadow({ mode: "open" }).innerHTML = `<style>
+        :host { display: block; height: var(--control-button-group-thickness, 40px); }
+        .container { display: flex; width: 100%; height: 100%; }
+        ::slotted(*) { flex: 1; height: 100%; width: 100%; }
+        ::slotted(*:not(:last-child)) { margin-inline-end: var(--control-button-group-spacing, 12px); }
+      </style><div class="container"><slot></slot></div>`;
   }
 }
 

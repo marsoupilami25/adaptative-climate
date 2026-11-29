@@ -87,6 +87,23 @@ describe("CARD-HAF-5 to 7: the monitoring in a row", () => {
     expect([getComputedStyle(one(sources, "ha-svg-icon")).color, getComputedStyle(one(temperatures, "ha-svg-icon")).color]).toEqual([ERROR, SUCCESS]);
     expect([sources.title, temperatures.title]).toEqual(["The devices do not respond or do not obey", "The temperatures agree"]);
   });
+  it("CARD-HAF-5: a name shows only in full; one that does not fit leaves the icon alone", async () => {
+    // Whether the name of each button shows in full, in a row `width` px wide
+    const named = async (width: number) => {
+      const { feature } = await mountHaFeature(fakeHass(), MONITORING, { width });
+      for (const icon of all(feature, "ha-svg-icon") as HTMLElement[]) {
+        icon.style.cssText = "display: block; width: 24px; height: 24px"; // the size of the icon of Home Assistant
+      }
+      await settle(feature);
+      return buttons(feature).map((button) => {
+        const content = one(button, ".content").getBoundingClientRect();
+        const name = one(button, "span").getBoundingClientRect();
+        return name.top < content.bottom && name.right <= content.right;
+      });
+    };
+    expect(await named(400)).toEqual([true, true]);
+    expect(await named(120)).toEqual([false, false]);
+  });
   it("CARD-HAF-5, CARD-LANG-2: the short names in French", async () => {
     const { feature } = await mountHaFeature(fakeHass(acEntity(), { language: "fr" }), MONITORING);
     expect(buttons(feature).map((button) => text(one(button, "span")))).toEqual(["Appareils", "Températures"]);
