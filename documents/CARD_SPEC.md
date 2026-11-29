@@ -86,7 +86,7 @@ target.
 │  off │ HEAT │ cool │ h/c │ auto │ dry      │     ac-hvac-modes
 │  ◇ Eco                                  ▾  │     ac-preset-modes
 │  ◇ Auto           ▾ │  ◇ Off            ▾  │     ac-fan-modes, ac-swing-modes
-│  ◇ Off            ▾ │  💧 ━━━━━○── 50 %    │     ac-swing-horizontal-modes, ac-target-humidity
+│  ◇ Off            ▾ │  💧 ━━ 50 % ━○───    │     ac-swing-horizontal-modes, ac-target-humidity
 └────────────────────────────────────────────┘
 ```
 
@@ -350,7 +350,7 @@ style:
 
 ```text
 ┌────────────────────────────────────────────┐
-│  💧 ━━━━━━━━━━━━━━━━━━○──────── 50 %       │
+│  💧 ━━━━━━━━━━━━━ 50 % ━━━━○────────────   │
 └────────────────────────────────────────────┘
 ┌────────────────────────────────────────────┐
 │  💧              (−)   50 %   (+)          │
@@ -366,6 +366,14 @@ style:
   text label: the drop icon names it.
 
   > **Why:** it fits in half a row ([CARD-LOOK-6](#card-look-6)).
+
+- **CARD-HUM-4**<a id="card-hum-4"></a> In `slider` style, two things
+  differ from Home Assistant:
+  - the value shows in the middle of the bar;
+  - the filled part has the color of the current mode, softened.
+
+  > **Why:** without a label, the value says what the slider sets. The full
+  > color of the mode is too strong next to the dial.
 - **CARD-HUM-3**<a id="card-hum-3"></a> It is never greyed out by the mode,
   `off` included.
 

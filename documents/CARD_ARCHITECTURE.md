@@ -251,7 +251,11 @@ Decisions on the components:
   feature, not a copy of `hui-target-humidity-card-feature`. It copies the
   way that feature uses the two controls: their properties, the step and
   range of the entity, the value sent after a short pause
-  ([CARD-HUM-2](CARD_SPEC.md#card-hum-2)). It shows no text label.
+  ([CARD-HUM-2](CARD_SPEC.md#card-hum-2)). It shows no text label. In
+  `slider` style, the value is laid over the middle of the bar, and the color
+  of the mode is mixed with the background of the card
+  ([CARD-HUM-4](CARD_SPEC.md#card-hum-4)): from outside the copied slider,
+  with its CSS variables (level a, [CARD-ARCH-3](#card-arch-3)).
 
   > **Why:** the feature of Home Assistant 2026.6 does not accept a
   > `climate` entity. It is also a `hui-card-feature`, which does not fit

@@ -64,6 +64,28 @@ describe("CARD-HUM-1, CARD-HUM-2: the target humidity", () => {
   });
 });
 
+describe("CARD-HUM-2: the colors of the feature of Home Assistant", () => {
+  it("the slider in the color of the current mode", async () => {
+    const { card } = await mountCard(fakeHass(humid("heat")), feature());
+    const slider = one(card, "ac-humidity-feature .slider");
+    expect(slider.style.getPropertyValue("--feature-color")).toContain("--state-climate-heat-color");
+  });
+  it("CARD-HUM-4: the color of the mode softened, the value over the middle of the bar", async () => {
+    document.documentElement.style.setProperty("--state-climate-heat-color", "rgb(255, 0, 0)"); // as the theme does
+    const { card } = await mountCard(fakeHass(humid("heat")), feature(), { width: 500 });
+    const slider = one(card, "ac-humidity-feature ac-ha-control-slider");
+    const color = getComputedStyle(slider).getPropertyValue("--control-slider-color");
+    expect(color).toContain("color-mix");
+    expect(color).toContain("rgb(255, 0, 0) 50%");
+    document.documentElement.style.removeProperty("--state-climate-heat-color");
+    const value = one(card, "ac-humidity-feature .slider .value");
+    const bar = slider.getBoundingClientRect();
+    const label = value.getBoundingClientRect();
+    expect(Math.abs(label.left + label.right - (bar.left + bar.right)) / 2).toBeLessThan(1);
+    expect(getComputedStyle(value).pointerEvents).toBe("none");
+  });
+});
+
 describe("CARD-HUM-3, CARD-MISS-1: greyed or not", () => {
   it("CARD-HUM-3: not greyed in off", async () => {
     const { card } = await mountCard(fakeHass(humid("off")), feature());

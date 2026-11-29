@@ -680,8 +680,11 @@ export class HaStateControlClimateTemperature extends LitElement {
           display: inline-flex;
           align-items: center;
           gap: var(--ha-space-1, 4px);
-          margin-inline-start: var(--ha-space-1, 4px);
           white-space: nowrap;
+        }
+        /* After the temperature or the target only: alone, it stays centered */
+        * + .current-humidity {
+          margin-inline-start: var(--ha-space-1, 4px);
         }
         /* Dual target */
         .dual {

@@ -5,6 +5,8 @@
 import { mdiWaterPercent } from "@mdi/js";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators";
+import { styleMap } from "lit/directives/style-map";
+import { stateColorCss } from "../ha/common/entity/state_color";
 import { supportsFeature } from "../ha/common/entity/supports-feature";
 import "../ha/components/ha-control-number-buttons";
 import "../ha/components/ha-control-slider";
@@ -78,7 +80,8 @@ export class AcHumidityFeature extends LitElement {
             .locale=${this.hass.locale}
             @value-changed=${this._valueChanged}
           ></ac-ha-control-number-buttons>`
-        : html`<ac-ha-control-slider
+        : html`<div class="slider" style=${styleMap({ "--feature-color": stateColorCss(this.stateObj) })}>
+            <ac-ha-control-slider
               .value=${this._value}
               .min=${common.min}
               .max=${common.max}
@@ -91,7 +94,8 @@ export class AcHumidityFeature extends LitElement {
             ></ac-ha-control-slider>
             <span class="value"
               >${this._value == null ? "" : this.hass.formatEntityAttributeValue(this.stateObj, "humidity", this._value)}</span
-            >`;
+            >
+          </div>`;
     // No text label: the drop icon names it, and it fits in half a row (CARD-HUM-2)
     return html`
       <div class="row ${disabled ? "disabled" : ""}" title=${name}>
@@ -116,25 +120,49 @@ export class AcHumidityFeature extends LitElement {
     .row.disabled {
       opacity: 0.5;
     }
+    /* As the icons of the lists */
     ha-svg-icon {
       flex: none;
-      color: var(--state-climate-dry-color, var(--secondary-text-color));
+      color: var(--secondary-text-color);
     }
-    ac-ha-control-slider,
+    .slider,
     ac-ha-control-number-buttons {
       flex: 1;
       min-width: 0;
-      --control-slider-color: var(--state-climate-dry-color, var(--primary-color));
-      --control-slider-thickness: var(--feature-height);
-      --control-slider-border-radius: var(--feature-border-radius);
-      --control-number-buttons-border-radius: var(--feature-border-radius);
       height: var(--feature-height);
     }
+    .slider {
+      position: relative;
+    }
+    /* As the feature target-humidity of Home Assistant (cardFeatureStyles):
+       the color of the current mode, its background at 20 %; the filled part
+       softened, mixed with the background of the card (CARD-HUM-4) */
+    ac-ha-control-slider {
+      width: 100%;
+      --control-slider-color: color-mix(
+        in srgb,
+        var(--feature-color) 50%,
+        var(--card-background-color, var(--ha-card-background, white))
+      );
+      --control-slider-background: var(--feature-color);
+      --control-slider-background-opacity: 0.2;
+      --control-slider-thickness: var(--feature-height);
+      --control-slider-border-radius: var(--feature-border-radius);
+    }
+    ac-ha-control-number-buttons {
+      --control-number-buttons-border-radius: var(--feature-border-radius);
+    }
+    /* The value, over the middle of the bar (CARD-HUM-4); the slider gets the touches */
     .value {
-      flex: none;
-      min-width: 3em;
-      text-align: end;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
       font-size: var(--ha-font-size-m, 14px);
+      font-weight: var(--ha-font-weight-medium, 500);
+      color: var(--primary-text-color);
     }
   `;
 }
