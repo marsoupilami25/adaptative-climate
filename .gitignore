@@ -224,3 +224,5 @@ custom_components/adaptative_climate/frontend/
 frontend/.cache/
 # The screenshots of the failed component tests of the card (tests/card)
 frontend/.vitest/
+# The coverage report of the card tests
+frontend/coverage/

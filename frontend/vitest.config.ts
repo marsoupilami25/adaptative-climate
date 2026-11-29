@@ -17,6 +17,13 @@ export default mergeConfig(
     server: { fs: { allow: [".."] } },
     test: {
       globals: true,
+      // Coverage of the card code only (merged over both projects); report in
+      // frontend/coverage/ (git-ignored).
+      coverage: {
+        provider: "v8",
+        include: ["src/**/*.ts"],
+        reporter: ["text", "html"],
+      },
       projects: [
         {
           extends: true,
