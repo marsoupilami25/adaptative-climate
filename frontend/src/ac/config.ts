@@ -8,6 +8,7 @@ import {
   literal,
   optional,
   string,
+  type Struct,
   type as looseObject,
   union,
 } from "superstruct";
@@ -95,6 +96,33 @@ export function checkConfig(config: unknown): AdaptativeClimateCardConfig {
     throw new Error(`${config.entity}: not a climate entity`);
   }
   return config as AdaptativeClimateCardConfig;
+}
+
+// The HA features (CARD_SPEC.md §10): their type is `custom:` and the tag of
+// their element (CARD-HAF-1, CARD-ARCH-18)
+export const HA_FEATURE_TAGS = ["ac-device", "ac-hvac-modes", "ac-monitoring"] as const;
+export type HaFeatureTag = (typeof HA_FEATURE_TAGS)[number];
+
+export interface HaFeatureConfig {
+  type: `custom:${HaFeatureTag}`;
+}
+
+export interface HaHvacModesFeatureConfig extends HaFeatureConfig {
+  type: "custom:ac-hvac-modes";
+  hvac_modes?: string[];
+}
+
+// Loose objects, as the card: the cards of Home Assistant may add their own keys (CARD-HAF-9)
+const haFeatureStructs = {
+  "ac-device": looseObject({ type: literal("custom:ac-device") }),
+  "ac-hvac-modes": looseObject({ type: literal("custom:ac-hvac-modes"), hvac_modes: optional(array(string())) }),
+  "ac-monitoring": looseObject({ type: literal("custom:ac-monitoring") }),
+};
+
+/** Throws on a wrong value: Home Assistant shows the error in the row (CARD-HAF-9). */
+export function checkHaFeatureConfig<T extends HaFeatureConfig>(tag: HaFeatureTag, config: unknown): T {
+  assert(config, haFeatureStructs[tag] as Struct<HaFeatureConfig, unknown>);
+  return config as T;
 }
 
 /** The first AC entity, without feature, as the thermostat card (CARD-CONF-3). */

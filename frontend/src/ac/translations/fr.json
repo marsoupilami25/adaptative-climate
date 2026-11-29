@@ -8,6 +8,8 @@
     "sources_off": "Les appareils répondent et obéissent",
     "temperatures_on": "Les températures ne concordent pas",
     "temperatures_off": "Les températures concordent",
+    "sources_name": "Appareils",
+    "temperatures_name": "Températures",
     "none": "Aucun problème"
   },
   "device": {

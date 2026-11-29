@@ -1,8 +1,11 @@
 // Entry of the card file (CARD_ARCHITECTURE.md §3, §8): registers the
-// elements, and lists the card in "Add card" (CARD-CONF-3).
+// elements, lists the card in "Add card" (CARD-CONF-3), and the HA features
+// in the editor of the cards of Home Assistant (CARD-ARCH-18).
 
 import "./ac/card";
 import { CARD_TYPE } from "./ac/config";
+import { HA_FEATURES } from "./ac/ha-features";
+import "./ac/monitoring-feature";
 
 declare const __VERSION__: string;
 
@@ -16,6 +19,8 @@ interface CustomCardEntry {
 declare global {
   interface Window {
     customCards?: CustomCardEntry[];
+    // Ours and those of other custom cards
+    customCardFeatures?: { type: string }[];
   }
 }
 
@@ -33,4 +38,11 @@ if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
     name: "Adaptative Climate",
     description: "The thermostat of an Adaptative Climate entity.",
   });
+}
+
+window.customCardFeatures ??= [];
+for (const feature of HA_FEATURES) {
+  if (!window.customCardFeatures.some((entry) => entry.type === feature.type)) {
+    window.customCardFeatures.push(feature);
+  }
 }

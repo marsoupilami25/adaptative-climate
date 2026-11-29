@@ -1,4 +1,5 @@
-// The monitoring indicators of the header (CARD_SPEC.md §6).
+// The monitoring indicators of the header (CARD_SPEC.md §6), and what the HA
+// feature `ac-monitoring` reuses of them (CARD_ARCHITECTURE.md CARD-ARCH-20).
 
 import { mdiSync, mdiSyncAlert, mdiThermometerAlert, mdiThermometerCheck } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
@@ -16,10 +17,20 @@ const ICONS: Record<MonitoringSensor, { off: string; on: string }> = {
   temperatures: { off: mdiThermometerCheck, on: mdiThermometerAlert },
 };
 
-interface Indicator {
+export interface Indicator {
   kind: MonitoringSensor;
   entityId: string;
   on: boolean;
+}
+
+/** The icon of an indicator, off or on (CARD-MON-3). */
+export function indicatorIcon(indicator: Indicator): string {
+  return indicator.on ? ICONS[indicator.kind].on : ICONS[indicator.kind].off;
+}
+
+/** The state of the sensor of an indicator, in words. */
+export function indicatorText(hass: HomeAssistant, indicator: Indicator): string {
+  return localize(hass, `monitoring.${indicator.kind}_${indicator.on ? "on" : "off"}`);
 }
 
 /** The monitoring sensors of the entry, sources first, with their state. */
@@ -45,8 +56,8 @@ export function monitoringWidth(display: MonitoringDisplay, shown: Indicator[]):
   return display === "errors" ? shown.filter((indicator) => indicator.on).length : shown.length;
 }
 
-@customElement("ac-monitoring")
-export class AcMonitoring extends LitElement {
+@customElement("ac-monitoring-indicators")
+export class AcMonitoringIndicators extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 
   @property({ attribute: false }) public entityId!: string;
@@ -58,7 +69,7 @@ export class AcMonitoring extends LitElement {
   }
 
   private _text(indicator: Indicator): string {
-    return localize(this.hass, `monitoring.${indicator.kind}_${indicator.on ? "on" : "off"}`);
+    return indicatorText(this.hass, indicator);
   }
 
   protected render() {
@@ -75,7 +86,7 @@ export class AcMonitoring extends LitElement {
       (indicator) => html`
         <ha-icon-button
           class=${classMap({ on: indicator.on })}
-          .path=${indicator.on ? ICONS[indicator.kind].on : ICONS[indicator.kind].off}
+          .path=${indicatorIcon(indicator)}
           .label=${this._text(indicator)}
           @click=${() => this._open(indicator.entityId)}
         ></ha-icon-button>
@@ -140,6 +151,6 @@ export class AcMonitoring extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "ac-monitoring": AcMonitoring;
+    "ac-monitoring-indicators": AcMonitoringIndicators;
   }
 }

@@ -8,6 +8,8 @@
     "sources_off": "The devices respond and obey",
     "temperatures_on": "The temperatures do not agree",
     "temperatures_off": "The temperatures agree",
+    "sources_name": "Devices",
+    "temperatures_name": "Temperatures",
     "none": "No problem"
   },
   "device": {

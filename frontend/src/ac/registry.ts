@@ -11,6 +11,11 @@ export function isAcEntity(hass: HomeAssistant, entityId: string): boolean {
   return hass.entities?.[entityId]?.platform === DOMAIN;
 }
 
+/** An AC entity: a climate entity of the integration, which also has binary sensors (CARD-ARCH-18). */
+export function isAcClimateEntity(hass: HomeAssistant, entityId: string | undefined): boolean {
+  return !!entityId && entityId.startsWith("climate.") && isAcEntity(hass, entityId);
+}
+
 /** The AC entities, in the order of their ids. */
 export function acClimateEntities(hass: HomeAssistant): string[] {
   return Object.values(hass.entities ?? {})

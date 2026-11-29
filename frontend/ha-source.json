@@ -55,6 +55,8 @@
   ],
   "used_as_is": {
     "ha-card": "src/components/ha-card.ts",
+    "ha-control-button": "src/components/ha-control-button.ts",
+    "ha-control-button-group": "src/components/ha-control-button-group.ts",
     "ha-form": "src/components/ha-form/ha-form.ts",
     "ha-icon": "src/components/ha-icon.ts",
     "ha-icon-button": "src/components/ha-icon-button.ts",

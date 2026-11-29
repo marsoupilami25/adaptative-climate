@@ -37,6 +37,38 @@ const STYLES: Record<string, string[]> = {
 // Proposed in this order, each one once (CARD-CONF-4)
 const ORDER = FEATURE_ORDER.map((feature) => feature.type);
 
+/**
+ * The option `hvac_modes` of the mode bar: the modes of the entity, chosen
+ * and ordered (CARD-CONF-2). Shared with the editor of the HA feature
+ * (CARD-HAF-8, CARD-ARCH-21).
+ */
+export function hvacModesSchema(hass: HomeAssistant, stateObj: AcClimateEntity | undefined) {
+  const modes: string[] = stateObj?.attributes.hvac_modes ?? ["off", "heat", "cool", "heat_cool", "auto", "dry", "fan_only"];
+  const label = (mode: string) => (stateObj ? hass.formatEntityState(stateObj, mode) : mode);
+  return [
+    {
+      name: "hvac_modes",
+      selector: { select: { multiple: true, reorder: true, mode: "list", options: modes.map((value) => ({ value, label: label(value) })) } },
+    },
+  ];
+}
+
+/** The modes shown in the form: those of the option, else all those of the entity (CARD-MODE-2). */
+export function hvacModesData(config: { hvac_modes?: string[] }, stateObj: AcClimateEntity | undefined) {
+  return { hvac_modes: config.hvac_modes ?? stateObj?.attributes.hvac_modes ?? [] };
+}
+
+/** The feature with the options changed, an empty option left out: the default applies. */
+export function withOptions<T extends object>(config: T, changes: Record<string, unknown>): T {
+  const changed: Record<string, unknown> = { ...config, ...changes };
+  for (const key of Object.keys(changes)) {
+    if (changed[key] === undefined || (Array.isArray(changed[key]) && !(changed[key] as unknown[]).length)) {
+      delete changed[key];
+    }
+  }
+  return changed as T;
+}
+
 @customElement("ac-features-editor")
 export class AcFeaturesEditor extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
@@ -76,26 +108,14 @@ export class AcFeaturesEditor extends LitElement {
   }
 
   private _options(index: number, changes: Record<string, unknown>): void {
-    const feature: Record<string, unknown> = { ...this.features[index], ...changes };
-    for (const key of Object.keys(changes)) {
-      if (feature[key] === undefined || (Array.isArray(feature[key]) && !(feature[key] as unknown[]).length)) {
-        delete feature[key];
-      }
-    }
-    this._set(this.features.map((item, i) => (i === index ? (feature as unknown as FeatureConfig) : item)));
+    const feature = withOptions(this.features[index], changes);
+    this._set(this.features.map((item, i) => (i === index ? feature : item)));
   }
 
   // The options of a feature (CARD-CONF-2)
   private _schema(feature: FeatureConfig) {
     if (feature.type === "ac-hvac-modes") {
-      const modes: string[] = this.stateObj?.attributes.hvac_modes ?? ["off", "heat", "cool", "heat_cool", "auto", "dry", "fan_only"];
-      const label = (mode: string) => (this.stateObj ? this.hass.formatEntityState(this.stateObj, mode) : mode);
-      return [
-        {
-          name: "hvac_modes",
-          selector: { select: { multiple: true, reorder: true, mode: "list", options: modes.map((value) => ({ value, label: label(value) })) } },
-        },
-      ];
+      return hvacModesSchema(this.hass, this.stateObj);
     }
     const styles = STYLES[feature.type];
     if (styles) {
@@ -116,7 +136,7 @@ export class AcFeaturesEditor extends LitElement {
 
   private _data(feature: FeatureConfig): Record<string, unknown> {
     if (feature.type === "ac-hvac-modes") {
-      return { hvac_modes: feature.hvac_modes ?? this.stateObj?.attributes.hvac_modes ?? [] };
+      return hvacModesData(feature, this.stateObj);
     }
     return { style: STYLES[feature.type]?.[0], ...feature };
   }

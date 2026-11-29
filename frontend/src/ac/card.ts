@@ -139,7 +139,12 @@ export class AdaptativeClimateCard extends LitElement {
     const controlMaxWidth = this._resizeController.value ? `${this._resizeController.value}px` : undefined;
     return html`
       <ha-card role="group" aria-labelledby="title">
-        <ac-monitoring class="monitoring" .hass=${this.hass} .entityId=${entityId} .display=${monitoring}></ac-monitoring>
+        <ac-monitoring-indicators
+          class="monitoring"
+          .hass=${this.hass}
+          .entityId=${entityId}
+          .display=${monitoring}
+        ></ac-monitoring-indicators>
         <p
           class="title"
           id="title"
