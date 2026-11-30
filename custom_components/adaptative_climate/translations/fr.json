@@ -22,7 +22,7 @@
           },
           "readings": {
             "name": "Relevés de température",
-            "description": "Capteur de référence, décalages et capteurs externes des sources, hystérésis de phase.",
+            "description": "Capteur de référence, décalages et capteurs externes des sources, anticipation de phase.",
             "data": {
               "temperature_sensor": "Capteur de température",
               "heat_offset": "Décalage Chauffage",
@@ -37,7 +37,7 @@
               "auto_external_sensor": "Capteur externe Auto",
               "dry_external_sensor": "Capteur externe Déshumidification",
               "fan_only_external_sensor": "Capteur externe Ventilation",
-              "phase_hysteresis": "Hystérésis de phase"
+              "phase_anticipation": "Anticipation de phase"
             }
           },
           "timers": {
@@ -132,7 +132,7 @@
           },
           "readings": {
             "name": "Relevés de température",
-            "description": "Capteur de référence, décalages et capteurs externes des sources, hystérésis de phase.",
+            "description": "Capteur de référence, décalages et capteurs externes des sources, anticipation de phase.",
             "data": {
               "temperature_sensor": "Capteur de température",
               "heat_offset": "Décalage Chauffage",
@@ -147,7 +147,7 @@
               "auto_external_sensor": "Capteur externe Auto",
               "dry_external_sensor": "Capteur externe Déshumidification",
               "fan_only_external_sensor": "Capteur externe Ventilation",
-              "phase_hysteresis": "Hystérésis de phase"
+              "phase_anticipation": "Anticipation de phase"
             }
           },
           "timers": {

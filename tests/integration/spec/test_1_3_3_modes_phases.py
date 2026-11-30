@@ -2,7 +2,8 @@
 (ENT-TYPE, ENT-PHASE, ENT-WANT).
 
 A bi-source heat_cool: the heater for heat, the aircon for cool, the room
-sensor as reference temperature. Targets 19 / 24 °C, phase_hysteresis 1 °C.
+sensor as reference temperature. Targets 19 / 24 °C, phase_anticipation 0 (the
+thresholds are the targets).
 """
 
 from __future__ import annotations
@@ -192,7 +193,8 @@ async def test_ent_phase_4_phase_source_turned_off(bench: Bench) -> None:
         pytest.param(20.0, "heat", id="closest to low"),
         pytest.param(21.5, "heat", id="tie: heat"),
         pytest.param(22.0, "cool", id="closest to high"),
-        pytest.param(30.0, "cool", id="above high"),
+        pytest.param(18.0, "heat", id="below the heat threshold"),
+        pytest.param(30.0, "cool", id="above the cool threshold"),
     ],
 )
 async def test_ent_want_1_closest_target(bench: Bench, room: float, expected: str) -> None:
@@ -241,28 +243,54 @@ async def test_ent_want_1_undiscovered_phase_source_never_chosen(bench: Bench) -
 
 
 @spec("ENT-WANT-1", "ENT-PHASE-1")
-async def test_ent_want_1_chosen_again_after_a_restart(bench: Bench) -> None:
-    """Phase heat at 21; at 22 it is kept (hysteresis); after a restart, cool is closest."""
-    _, _, sensor = await bi_source(bench, 21.0)
+async def test_ent_want_1_a_restart_keeps_the_phase_between_the_thresholds(bench: Bench) -> None:
+    """Phase heat at 21; at 22 it is kept; after a restart, 24 is the closest target but the
+    heater still runs heat: heat is kept."""
+    heater, _, sensor = await bi_source(bench, 21.0)
     await ac(bench).set_hvac_mode("heat_cool")
     await sensor.set(22.0)
     assert phase(bench) == "heat"
     await bench.restart()
     assert ac(bench).state == "heat_cool"
+    assert phase(bench) == "heat"
+    assert heater.hvac_mode == "heat"
+
+
+@spec("ENT-WANT-1")
+async def test_ent_want_1_between_the_thresholds_the_phase_already_running(bench: Bench) -> None:
+    """At 22, 24 is the closest target, but the heater already runs heat: heat."""
+    heater, aircon, _ = await bi_source(bench, 22.0)
+    await ac(bench).set_hvac_mode("heat")
+    clear(heater, aircon)
+    await ac(bench).set_hvac_mode("heat_cool")
+    assert phase(bench) == "heat"
+    assert heater.modes_asked() == []
+    assert aircon.modes_asked() == []
+
+
+@spec("ENT-WANT-1", "ENT-WANT-4")
+async def test_ent_want_1_beyond_a_threshold_with_anticipation(bench: Bench) -> None:
+    """Anticipation 1, thresholds 20 / 23: at 23.5 cool, though the heater runs heat."""
+    heater, aircon, _ = await bi_source(bench, 23.5, phase_anticipation=1)
+    await ac(bench).set_hvac_mode("heat")
+    clear(heater, aircon)
+    await ac(bench).set_hvac_mode("heat_cool")
     assert phase(bench) == "cool"
+    assert aircon.modes_asked() == ["cool"]
+    assert heater.modes_asked() == ["off"]
 
 
 # --- ENT-WANT-3, ENT-PHASE-2: switching --------------------------------------------------------------
 
 
 @spec("ENT-WANT-3", "ENT-PHASE-2", "ENT-PHASE-3")
-async def test_ent_want_3_heat_to_cool_beyond_the_hysteresis(bench: Bench) -> None:
+async def test_ent_want_3_heat_to_cool_beyond_the_threshold(bench: Bench) -> None:
     heater, aircon, sensor = await bi_source(bench, 21.0)
     await ac(bench).set_hvac_mode("heat_cool")
     clear(heater, aircon)
-    await sensor.set(25.0)  # high + h, not above
+    await sensor.set(24.0)  # the cool threshold, not above
     assert phase(bench) == "heat"
-    await sensor.set(25.5)
+    await sensor.set(24.5)
     assert phase(bench) == "cool"
     assert ac(bench).attr("active_entity_id") == AIRCON
     assert aircon.modes_asked() == ["cool"]
@@ -272,13 +300,13 @@ async def test_ent_want_3_heat_to_cool_beyond_the_hysteresis(bench: Bench) -> No
 
 
 @spec("ENT-WANT-3", "ENT-PHASE-2")
-async def test_ent_want_3_cool_to_heat_beyond_the_hysteresis(bench: Bench) -> None:
+async def test_ent_want_3_cool_to_heat_beyond_the_threshold(bench: Bench) -> None:
     _, _, sensor = await bi_source(bench, 23.0)
     await ac(bench).set_hvac_mode("heat_cool")
     assert phase(bench) == "cool"
-    await sensor.set(18.0)
+    await sensor.set(19.0)  # the heat threshold, not below
     assert phase(bench) == "cool"
-    await sensor.set(17.5)
+    await sensor.set(18.5)
     assert phase(bench) == "heat"
 
 
@@ -292,16 +320,36 @@ async def test_ent_want_3_kept_without_local_temperature(bench: Bench) -> None:
     assert phase(bench) == "heat"
 
 
-@spec("ENT-WANT-3", "CFG-CHECK-1")
-async def test_ent_want_3_zero_hysteresis(bench: Bench) -> None:
-    _, _, sensor = await bi_source(bench, 21.0, phase_hysteresis=0)
+@spec("ENT-WANT-4", "ENT-WANT-3")
+async def test_ent_want_4_anticipation_moves_the_thresholds_inside(bench: Bench) -> None:
+    """Anticipation 1: thresholds 20 / 23, cool above 23, before the high target."""
+    _, _, sensor = await bi_source(bench, 21.0, phase_anticipation=1)
     await ac(bench).set_hvac_mode("heat_cool")
-    await sensor.set(24.5)
+    assert phase(bench) == "heat"
+    await sensor.set(23.0)
+    assert phase(bench) == "heat"
+    await sensor.set(23.5)
     assert phase(bench) == "cool"
 
 
+@spec("ENT-WANT-4", "ENT-WANT-3")
+async def test_ent_want_4_anticipation_brought_down(bench: Bench) -> None:
+    """Anticipation 5, min_gap 1: brought down to (24 - 19 - 1) / 2 = 2, thresholds 21 / 22."""
+    _, _, sensor = await bi_source(bench, 21.5, phase_anticipation=5)
+    await ac(bench).set_hvac_mode("heat_cool")
+    assert phase(bench) == "heat"
+    await sensor.set(22.0)
+    assert phase(bench) == "heat"
+    await sensor.set(22.5)
+    assert phase(bench) == "cool"
+    await sensor.set(21.0)
+    assert phase(bench) == "cool"
+    await sensor.set(20.5)
+    assert phase(bench) == "heat"
+
+
 @spec("ENT-PHASE-2", "ENT-WANT-3", "ENT-TGT-7")
-async def test_ent_phase_2_targets_changed_switch_without_hysteresis(bench: Bench) -> None:
+async def test_ent_phase_2_targets_changed_switch_at_once(bench: Bench) -> None:
     await bi_source(bench, 21.0)
     await ac(bench).set_hvac_mode("heat_cool")
     assert phase(bench) == "heat"
@@ -310,16 +358,17 @@ async def test_ent_phase_2_targets_changed_switch_without_hysteresis(bench: Benc
 
 
 @spec("ENT-PHASE-2", "ENT-TGT-9")
-async def test_ent_phase_2_target_taken_over_is_judged_without_hysteresis(bench: Bench) -> None:
-    """At 24.5 °C, within the hysteresis, heat is kept; a low target taken from the heater
-    is a change of the targets: judged without hysteresis, 24.5 is above 24: cool."""
-    heater, aircon, sensor = await bi_source(bench, 21.0)
+async def test_ent_phase_2_target_taken_over_is_checked_at_once(bench: Bench) -> None:
+    """Anticipation 3, brought down to 2: thresholds 21 / 22, heat kept at 22. A low target
+    of 18 taken from the heater moves the bound to 2.5: thresholds 20.5 / 21.5, so 22 is
+    above the cool threshold: cool at once, with no new reading."""
+    heater, _, sensor = await bi_source(bench, 21.0, phase_anticipation=3)
     await ac(bench).set_hvac_mode("heat_cool")
     await bench.advance(15)
-    await sensor.set(24.5)
+    await sensor.set(22.0)
     assert phase(bench) == "heat"
-    await heater.set(temperature=20.0)
-    assert ac(bench).attr("target_temp_low") == 20.0
+    await heater.set(temperature=18.0)
+    assert ac(bench).attr("target_temp_low") == 18.0
     assert phase(bench) == "cool"
 
 
@@ -333,7 +382,7 @@ async def test_ent_want_2_local_temperatures_from_two_sources(bench: Bench) -> N
     await ac(bench).set_hvac_mode("heat_cool")
     assert ac(bench).attr("current_temperature") == 21.0
     assert phase(bench) == "heat"
-    await aircon.set(current_temperature=27.0)  # one reading above high + h: not enough
+    await aircon.set(current_temperature=27.0)  # one reading above the cool threshold: not enough
     assert phase(bench) == "heat"
     await heater.set(current_temperature=25.5)  # both above: cool
     assert phase(bench) == "cool"
@@ -494,6 +543,7 @@ async def test_ent_want_3_low_above_high_keeps_the_phase(bench: Bench) -> None:
         aircon={"min_temp": 16.0, "max_temp": 25.0, "temperature": 24.0},
     )
     await aircon.set(hvac_mode="cool")  # cool discovered: high cannot go above 25
+    await aircon.set(hvac_mode="off")  # running cool, it would choose the cool phase (ENT-WANT-1)
     await ac(bench).set_hvac_mode("heat_cool")
     await bench.advance(15)
     assert phase(bench) == "heat"

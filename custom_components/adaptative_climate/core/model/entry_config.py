@@ -48,7 +48,7 @@ class EntryConfig:
     temperature_sensor: str | None = None
     #: External sensor entities, each one kept once (ENT-EXT-1).
     external_sensors: tuple[str, ...] = ()
-    phase_hysteresis: float = 1.0
+    phase_anticipation: float = 0.0
     removal_confirmation_timer: float = 60
     request_confirmation_timer: float = 30
     settle_timer: float = 12

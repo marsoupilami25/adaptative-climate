@@ -222,7 +222,7 @@ one mode at least.
 | `temperature_sensor` | no | | Room temperature. Without it, the readings of the devices are used. |
 | `<mode>_offset` | no | 0 | How much warmer than the room the device of that mode reads (−10 to 10). |
 | `<mode>_external_sensor` | no | | `number` or `input_number` that receives the room temperature. Needs `temperature_sensor`. |
-| `phase_hysteresis` | no | 1 °C | Heat/cool on two devices: margin beyond a target before switching between heating and cooling. |
+| `phase_anticipation` | no | 0 | Heat/cool on two devices: how far inside the targets it switches between heating and cooling, so that the other device starts before the target is passed. At most half of the gap between the targets minus `min_gap`. 0: switch once a target is passed. |
 | `min_temp`, `max_temp` | no | | Narrow the range of the devices, never widen it. Not set: the range of the device of each mode is used. |
 | `min_gap` | no | 1 °C | Smallest gap between the low and high targets. |
 | `sync_modes` | no | | Modes that share their fan and swing settings. |

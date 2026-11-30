@@ -15,7 +15,7 @@ from ...core.model.values import MODES
 
 CONF_NAME = "name"
 CONF_TEMPERATURE_SENSOR = "temperature_sensor"
-CONF_PHASE_HYSTERESIS = "phase_hysteresis"
+CONF_PHASE_ANTICIPATION = "phase_anticipation"
 CONF_REMOVAL_CONFIRMATION_TIMER = "removal_confirmation_timer"
 CONF_REQUEST_CONFIRMATION_TIMER = "request_confirmation_timer"
 CONF_SETTLE_TIMER = "settle_timer"
@@ -82,7 +82,7 @@ TIMERS: dict[str, tuple[float, float, bool]] = {
 
 #: Temperature gaps, (°C, °F): default, minimum, minimum excluded, maximum.
 GAPS: dict[str, tuple[tuple[float, float], tuple[float, float] | None, bool]] = {
-    CONF_PHASE_HYSTERESIS: ((1, 2), (0, 0), False),
+    CONF_PHASE_ANTICIPATION: ((0, 0), (0, 0), False),
     CONF_MONITORING_GAP: ((2, 4), (0, 0), True),
     CONF_MIN_GAP: ((1, 2), (1, 2), False),
 }
@@ -90,7 +90,7 @@ OFFSET_LIMIT = (10, 18)
 
 SECTIONS: dict[str, tuple[str, ...]] = {
     "modes": ENTITY_KEYS,
-    "readings": (CONF_TEMPERATURE_SENSOR, *OFFSET_KEYS, *EXTERNAL_KEYS, CONF_PHASE_HYSTERESIS),
+    "readings": (CONF_TEMPERATURE_SENSOR, *OFFSET_KEYS, *EXTERNAL_KEYS, CONF_PHASE_ANTICIPATION),
     "timers": TIMER_KEYS,
     "monitoring": (CONF_MONITORING_GAP, CONF_MONITORING_DELAY_TIMER),
     "limits": (CONF_MIN_TEMP, CONF_MAX_TEMP, CONF_MIN_GAP),
@@ -186,7 +186,7 @@ def form_schema(unit: str, values: Mapping[str, Any], with_name: bool) -> vol.Sc
         }
     )
     readings.update({_field(key, values): external for key in EXTERNAL_KEYS})
-    readings[_field(CONF_PHASE_HYSTERESIS, values, base[CONF_PHASE_HYSTERESIS])] = _number(
+    readings[_field(CONF_PHASE_ANTICIPATION, values, base[CONF_PHASE_ANTICIPATION])] = _number(
         unit, 0, 2 * limit, temp_step
     )
     timers = {_field(key, values, base[key]): seconds for key in TIMER_KEYS}

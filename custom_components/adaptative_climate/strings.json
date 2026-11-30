@@ -22,7 +22,7 @@
           },
           "readings": {
             "name": "Temperature readings",
-            "description": "Reference sensor, offsets and external sensors of the sources, phase hysteresis.",
+            "description": "Reference sensor, offsets and external sensors of the sources, phase anticipation.",
             "data": {
               "temperature_sensor": "Temperature sensor",
               "heat_offset": "Heat offset",
@@ -37,7 +37,7 @@
               "auto_external_sensor": "Auto external sensor",
               "dry_external_sensor": "Dry external sensor",
               "fan_only_external_sensor": "Fan only external sensor",
-              "phase_hysteresis": "Phase hysteresis"
+              "phase_anticipation": "Phase anticipation"
             }
           },
           "timers": {
@@ -132,7 +132,7 @@
           },
           "readings": {
             "name": "Temperature readings",
-            "description": "Reference sensor, offsets and external sensors of the sources, phase hysteresis.",
+            "description": "Reference sensor, offsets and external sensors of the sources, phase anticipation.",
             "data": {
               "temperature_sensor": "Temperature sensor",
               "heat_offset": "Heat offset",
@@ -147,7 +147,7 @@
               "auto_external_sensor": "Auto external sensor",
               "dry_external_sensor": "Dry external sensor",
               "fan_only_external_sensor": "Fan only external sensor",
-              "phase_hysteresis": "Phase hysteresis"
+              "phase_anticipation": "Phase anticipation"
             }
           },
           "timers": {
