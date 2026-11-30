@@ -161,6 +161,10 @@ leading `src/`. It has 36 files, about 5,500 lines, listed in
   `ac-ha-control-number-buttons`, `ac-ha-ripple`;
 - the imports of the elements used as is are removed.
 
+The copy is neither linted nor formatted (`frontend/eslint.config.mjs`,
+`frontend/.prettierignore`): it stays the code of the frontend, with only
+these changes and the patches below.
+
 Patches, in the order they apply:
 
 | Patch | File | Change | Rule |

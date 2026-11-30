@@ -6,6 +6,8 @@ The tools to install first: [dev/README.md](../../dev/README.md).
 ```text
 tests/card/
   tsconfig.json           the types of the tests (npm run typecheck)
+  eslint.config.mjs       the lint and format of the card, for the tests
+  prettier.config.mjs     (npm run lint, dev/README.md)
   fakes.ts                the AC entity and the hass object of the tests
   unit/                   1. unit tests: the logic, in happy-dom
   component/              2. component tests: the card in Chromium

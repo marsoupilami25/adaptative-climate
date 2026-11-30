@@ -7,6 +7,29 @@ on:
   workflow_call: # by release.yml: no release without the tests
 
 jobs:
+  # Lint and format, in the style of Home Assistant (dev/README.md): ruff for the
+  # Python code, ESLint and Prettier for the card
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/ruff-action@v4
+        with:
+          version-file: requirements_test.txt
+      - uses: astral-sh/ruff-action@v4
+        with:
+          version-file: requirements_test.txt
+          args: format --check --diff
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+
   # Spec and unit tests on the current Home Assistant (documents/TESTS.md)
   pytest:
     runs-on: ubuntu-latest

@@ -10,7 +10,7 @@
 | Python | 3.14 | Home Assistant and the tests | installed by uv: `uv python install 3.14` |
 | Node.js, npm | Node 24 or later, npm 11 or later | building the card (`frontend/`) | [nvm](https://github.com/nvm-sh/nvm): `nvm install 24` |
 | Chromium of Playwright, with its system libraries | the one of `frontend/package.json` | the component tests of the card | below ([Card](#card)) |
-| VS Code | | optional: the Testing tab | extensions Python (`ms-python.python`) for the integration, Vitest (`vitest.explorer`) for the card, installed in WSL |
+| VS Code | | optional: the Testing tab, the lint in the editor | extensions Python (`ms-python.python`) and Ruff (`charliermarsh.ruff`) for the integration, Vitest (`vitest.explorer`), ESLint (`dbaeumer.vscode-eslint`) and Prettier (`esbenp.prettier-vscode`) for the card, installed in WSL |
 
 On WSL, the npm of Windows may come first in the `PATH`. Check that Node and
 npm are those of Linux:
@@ -74,6 +74,38 @@ of nvm.
 `frontend/.npmrc` does not run the install scripts of the dependencies. The
 build is not in git: the CI makes it for a release
 ([ARCHITECTURE.md ARCH-15](../documents/ARCHITECTURE.md#arch-15)).
+
+## Lint and format
+
+The style of Home Assistant: for the Python code, the rules of
+[home-assistant/core](https://github.com/home-assistant/core) with ruff
+(`pyproject.toml`); for the card, the rules of its
+[frontend](https://github.com/home-assistant/frontend) with ESLint and
+Prettier (`frontend/eslint.config.mjs`, `frontend/prettier.config.js`). What
+differs for this repository is written in these files. The CI checks both
+(job `lint` of `.github/workflows/tests.yml`): no release with a finding.
+
+Before a commit:
+
+```bash
+# Python, from the repository: ruff comes with requirements_test.txt, in .venv-test
+~/ha-dev/.venv-test/bin/ruff check .     # --fix: the fixes ruff is sure of
+~/ha-dev/.venv-test/bin/ruff format .
+# The card and its tests
+cd frontend
+npm run lint
+npm run format                           # Prettier, then the fixes of ESLint
+```
+
+- `frontend/src/ha/`, the code copied from the frontend, is neither linted
+  nor formatted ([CARD_ARCHITECTURE.md §4](../documents/CARD_ARCHITECTURE.md#4-copied-code)).
+- `tests/card/` has its own `eslint.config.mjs` and `prettier.config.mjs`,
+  which take those of the card: ESLint and Prettier look for their
+  configuration from the folder of each file, and `tests/card/` is outside
+  `frontend/`.
+- In VS Code, the extensions Ruff, ESLint and Prettier show the findings in
+  the editor. Formatting on save is a setting of your own (`.vscode/` is not
+  in git).
 
 ## Release
 
