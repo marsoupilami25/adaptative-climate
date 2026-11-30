@@ -36,7 +36,9 @@ card, installed with it, shows what the thermostat does.
 - **One thermostat, several devices**: heat, cool, heat/cool, auto, dry
   and fan only, each on its own device. Only one runs at a time.
 - **Heat/cool from two devices**: a heater and an AC make one heat/cool
-  mode. It heats below the low target and cools above the high one.
+  mode. It heats below the low target and cools above the high one;
+  between the two, the device in use keeps its turn, also after a restart.
+  An anticipation can start the other device a bit before its target.
 - **Targets kept by the thermostat**: one target, or a low and a high
   one, sent to each device as it accepts them (its limits, its steps).
 - **Room temperature sensor**: one reference for the room, also written
