@@ -13,10 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+<<<<<<< Updated upstream
       - uses: astral-sh/ruff-action@v4
         with:
           version-file: requirements_test.txt
       - uses: astral-sh/ruff-action@v4
+=======
+      - uses: astral-sh/ruff-action@v4.1.0
+        with:
+          version-file: requirements_test.txt
+      - uses: astral-sh/ruff-action@v4.1.0
+>>>>>>> Stashed changes
         with:
           version-file: requirements_test.txt
           args: format --check --diff
