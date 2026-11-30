@@ -21,8 +21,6 @@ Exits with 1 when something is missing. The sources of both frontends are
 downloaded once into frontend/.cache. Standard library only.
 """
 
-from __future__ import annotations
-
 import json
 from pathlib import Path
 import re
@@ -62,37 +60,63 @@ def frontend_src(tag: str) -> Path:
 
 
 def read_all(folder: Path) -> dict[Path, str]:
-    return {file: file.read_text(encoding="utf-8") for file in folder.rglob("*.ts")} if folder.is_dir() else {}
+    """The TypeScript files of `folder`, by path (none if it does not exist)."""
+    return (
+        {file: file.read_text(encoding="utf-8") for file in folder.rglob("*.ts")}
+        if folder.is_dir()
+        else {}
+    )
 
 
 def check(ok: bool, what: str) -> None:
+    """Print one line of the scan, and remember what is missing."""
     print(f"  {'ok     ' if ok else 'MISSING'} {what}")
     if not ok:
         missing.append(what)
 
 
 def main() -> None:
+    """Scan what the card needs from the frontend, in the minimum tag."""
     minimum = frontend_src(SOURCE["minimum_tag"])
     source = frontend_src(SOURCE["source_tag"])
     ours = read_all(FRONTEND / "src" / "ha") | read_all(FRONTEND / "src" / "ac")
     text = "\n".join(ours.values())
-    min_text = "\n".join(file.read_text(encoding="utf-8") for file in minimum.rglob("*.ts"))
+    min_text = "\n".join(
+        file.read_text(encoding="utf-8") for file in minimum.rglob("*.ts")
+    )
     min_types = (minimum / "types.ts").read_text(encoding="utf-8")
-    print(f"Minimum frontend {SOURCE['minimum_tag']} (Home Assistant {SOURCE['minimum_home_assistant']}),"
-          f" source tag {SOURCE['source_tag']}")
+    print(
+        f"Minimum frontend {SOURCE['minimum_tag']} (Home Assistant {SOURCE['minimum_home_assistant']}),"
+        f" source tag {SOURCE['source_tag']}"
+    )
 
     print("Contexts")
-    shim = (FRONTEND / "src" / "ha" / "data" / "context" / "index.ts").read_text(encoding="utf-8")
-    min_contexts = (minimum / "data" / "context" / "index.ts").read_text(encoding="utf-8")
+    shim = (FRONTEND / "src" / "ha" / "data" / "context" / "index.ts").read_text(
+        encoding="utf-8"
+    )
+    min_contexts = (minimum / "data" / "context" / "index.ts").read_text(
+        encoding="utf-8"
+    )
     min_mixin = (minimum / "state" / "context-mixin.ts").read_text(encoding="utf-8")
     for content in ours.values():
-        for m in re.finditer(r"@consume\(\{\s*context:\s*(\w+)[\s\S]*?\}\)\s*(?:@\w+\([^)]*\)\s*)*(?:private|protected|public)?\s*(\w+)", content):
+        for m in re.finditer(
+            r"@consume\(\{\s*context:\s*(\w+)[\s\S]*?\}\)\s*(?:@\w+\([^)]*\)\s*)*(?:private|protected|public)?\s*(\w+)",
+            content,
+        ):
             name, prop = m.groups()
-            key = re.search(rf'export const {name}\s*=\s*createContext<[^>]*>\(\s*"([^"]+)"', shim)
-            check(bool(key) and f'"{key.group(1)}"' in min_contexts and name in min_mixin,
-                  f"context {name} ({key.group(1) if key else '?'}): defined and provided")
+            key = re.search(
+                rf'export const {name}\s*=\s*createContext<[^>]*>\(\s*"([^"]+)"', shim
+            )
+            check(
+                bool(key) and f'"{key.group(1)}"' in min_contexts and name in min_mixin,
+                f"context {name} ({key.group(1) if key else '?'}): defined and provided",
+            )
             for member in sorted(set(re.findall(rf"this\.{prop}\??\.(\w+)", content))):
-                check(re.search(rf"^\s+{member}\??[:(<]", min_types, re.M) is not None, f"  member {prop}.{member}")
+                check(
+                    re.search(rf"^\s+{member}\??[:(<]", min_types, re.MULTILINE)
+                    is not None,
+                    f"  member {prop}.{member}",
+                )
 
     print("CSS variables --ha-* without a fallback")
     for var in sorted(set(re.findall(r"var\(\s*(--ha-[a-z0-9-]+)\s*\)", text))):
@@ -100,7 +124,10 @@ def main() -> None:
 
     print("Members of hass")
     for member in sorted(set(re.findall(r"\bhass!?\??\.(\w+)", text))):
-        check(re.search(rf"^\s+{member}\??[:(<]", min_types, re.M) is not None, f"hass.{member}")
+        check(
+            re.search(rf"^\s+{member}\??[:(<]", min_types, re.MULTILINE) is not None,
+            f"hass.{member}",
+        )
 
     print("Translation keys")
     en = json.loads((minimum / "translations" / "en.json").read_text(encoding="utf-8"))
@@ -110,7 +137,9 @@ def main() -> None:
             node = node.get(part) if isinstance(node, dict) else None
         fallback = SOURCE.get("compat_fallbacks", {}).get(key)
         if node is None and fallback:
-            print(f"  patch   {key}: not in the minimum, fallback in the patch {fallback}")
+            print(
+                f"  patch   {key}: not in the minimum, fallback in the patch {fallback}"
+            )
             continue
         check(node is not None, key)
 
@@ -121,37 +150,79 @@ def main() -> None:
     for element, path in sorted(SOURCE["used_as_is"].items()):
         min_file = minimum / path.removeprefix("src/")
         src_file = source / path.removeprefix("src/")
-        check(min_file.is_file() and f'"{element}"' in min_file.read_text(encoding="utf-8"), f"<{element}> defined")
+        check(
+            min_file.is_file()
+            and f'"{element}"' in min_file.read_text(encoding="utf-8"),
+            f"<{element}> defined",
+        )
         if not (min_file.is_file() and src_file.is_file()):
             continue
-        old, new = min_file.read_text(encoding="utf-8"), src_file.read_text(encoding="utf-8")
+        old, new = (
+            min_file.read_text(encoding="utf-8"),
+            src_file.read_text(encoding="utf-8"),
+        )
         for kind, pattern in (
             ("property", r"@property\([^)]*\)\s*(?:public\s+)?(\w+)"),
             ("event", r'fireEvent\(\s*this,\s*"([a-z-]+)"'),
             ("documented CSS variable", r"@cssprop\s+(--[a-z0-9-]+)"),
         ):
-            for name in sorted(set(re.findall(pattern, new)) - set(re.findall(pattern, old))):
-                check(False, f"<{element}> {kind} {name}: in the source tag, not in the minimum")
+            for name in sorted(
+                set(re.findall(pattern, new)) - set(re.findall(pattern, old))
+            ):
+                check(
+                    False,
+                    f"<{element}> {kind} {name}: in the source tag, not in the minimum",
+                )
 
     print("HA features")
     lovelace = minimum / "panels" / "lovelace"
     custom = (minimum / "data" / "lovelace_custom_cards.ts").read_text(encoding="utf-8")
     check("customCardFeatures" in custom, "window.customCardFeatures")
-    check(re.search(r"isSupported\?:\s*\(\s*hass", custom) is not None, "  entry isSupported(hass, context)")
-    create = (lovelace / "create-element" / "create-element-base.ts").read_text(encoding="utf-8")
-    check("element.setConfig(config)" in create, "setConfig on the element of a custom type")
-    feature = (lovelace / "card-features" / "hui-card-feature.ts").read_text(encoding="utf-8")
+    check(
+        re.search(r"isSupported\?:\s*\(\s*hass", custom) is not None,
+        "  entry isSupported(hass, context)",
+    )
+    create = (lovelace / "create-element" / "create-element-base.ts").read_text(
+        encoding="utf-8"
+    )
+    check(
+        "element.setConfig(config)" in create,
+        "setConfig on the element of a custom type",
+    )
+    feature = (lovelace / "card-features" / "hui-card-feature.ts").read_text(
+        encoding="utf-8"
+    )
     for member in ("hass", "context"):
-        check(f"element.{member} = this.{member}" in feature, f"hui-card-feature gives {member} to a feature")
-    editor = (lovelace / "editor" / "feature-editor" / "hui-card-feature-element-editor.ts").read_text(encoding="utf-8")
-    check("elClass.getConfigElement()" in editor, "the editor of a feature asks getConfigElement")
-    features = (lovelace / "card-features" / "hui-card-features.ts").read_text(encoding="utf-8")
+        check(
+            f"element.{member} = this.{member}" in feature,
+            f"hui-card-feature gives {member} to a feature",
+        )
+    editor = (
+        lovelace / "editor" / "feature-editor" / "hui-card-feature-element-editor.ts"
+    ).read_text(encoding="utf-8")
+    check(
+        "elClass.getConfigElement()" in editor,
+        "the editor of a feature asks getConfigElement",
+    )
+    features = (lovelace / "card-features" / "hui-card-features.ts").read_text(
+        encoding="utf-8"
+    )
     for var in sorted(set(re.findall(r"var\(\s*(--feature-[a-z0-9-]+)", text))):
-        check(re.search(re.escape(var) + r"\s*:", features) is not None, f"{var} set by hui-card-features")
+        check(
+            re.search(re.escape(var) + r"\s*:", features) is not None,
+            f"{var} set by hui-card-features",
+        )
 
     print("Calls to the backend (to review)")
     for file, content in sorted(ours.items()):
-        for call in sorted(set(re.findall(r"\b(callService|callWS|callApi|sendMessagePromise|subscribeMessage)\(", content))):
+        for call in sorted(
+            set(
+                re.findall(
+                    r"\b(callService|callWS|callApi|sendMessagePromise|subscribeMessage)\(",
+                    content,
+                )
+            )
+        ):
             print(f"  {call:20s} {file.relative_to(FRONTEND)}")
 
     if missing:

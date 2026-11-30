@@ -1,7 +1,5 @@
 """Sstm: state management of a source (spec §1.2.3)."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from ..model.events import (
@@ -47,6 +45,7 @@ class StateManagement:
     """Sstm: the local state of the source, kept in sync with its source entity."""
 
     def __init__(self, source: Source) -> None:
+        """Initialize the state management of the source."""
         self._source = source
         self.state = STARTING
         self.mode: str | None = None  # m of ON(m)

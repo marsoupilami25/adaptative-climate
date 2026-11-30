@@ -1,9 +1,8 @@
 """Fixtures of the spec tests, and the collection of the rules they check."""
 
-from __future__ import annotations
-
 from collections.abc import AsyncGenerator
 import json
+from pathlib import Path
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
@@ -30,13 +29,17 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
-def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+def pytest_collection_modifyitems(
+    config: pytest.Config, items: list[pytest.Item]
+) -> None:
     path = config.getoption("--spec-rules")
     if not path:
         return
     rules = {
-        item.nodeid: sorted({rule for mark in item.iter_markers("spec") for rule in mark.args})
+        item.nodeid: sorted(
+            {rule for mark in item.iter_markers("spec") for rule in mark.args}
+        )
         for item in items
     }
-    with open(path, "w", encoding="utf-8") as file:
+    with Path(path).open("w", encoding="utf-8") as file:
         json.dump(rules, file, indent=1)

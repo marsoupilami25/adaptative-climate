@@ -3,8 +3,6 @@
 SRC-DATA-5, ENT-DATA-2 (invalid stored data), ENT-INIT-2, ENT-INIT-5, EVT-2, EVT-3.
 """
 
-from __future__ import annotations
-
 import copy
 from typing import Any
 
@@ -55,7 +53,9 @@ def stored_after_heating() -> dict[str, Any]:
 def restart(stored: dict[str, Any], heater_now: Snapshot | None = AWAY) -> Core:
     """A new start on that stored data; the heater away (nothing read from it)."""
     core = Core(
-        CONFIG, stored=stored, snapshots={HEATER: heater_now, AIRCON: climate("off", ["cool"])}
+        CONFIG,
+        stored=stored,
+        snapshots={HEATER: heater_now, AIRCON: climate("off", ["cool"])},
     )
     core.start()
     return core
@@ -78,7 +78,10 @@ def test_src_data_5_invalid_capability_dropped_others_kept(bad: Any) -> None:
     stored = stored_after_heating()
     stored[f"source:{HEATER}"]["modes"]["heat"]["max_temp"] = bad
     view = restart(stored).entity.view()
-    assert (view.min_temp, view.max_temp) == (10.0, 35.0)  # the default for the max only
+    assert (view.min_temp, view.max_temp) == (
+        10.0,
+        35.0,
+    )  # the default for the max only
     assert view.options["fan_mode"] == ["low", "high"]
 
 
@@ -117,7 +120,9 @@ def test_ent_data_2_invalid_target_taken_from_the_sources() -> None:
 
 def test_ent_data_2_invalid_fan_value_dropped() -> None:
     """The memory of heat is empty: nothing shown until the source reports a value.
-    The source keeps its own stored setting (independent, ENT-DATA-2) and sends it."""
+
+    The source keeps its own stored setting (independent, ENT-DATA-2) and sends it.
+    """
     stored = stored_after_heating()
     stored["entity"]["memory"]["heat"]["fan_mode"] = 3
     core = restart(stored, heater_now=heater("heat", fan_mode="low"))
@@ -167,7 +172,11 @@ def test_ent_init_2_stored_mode_whose_source_is_undiscovered() -> None:
 def test_ent_init_5_in_init_only_the_first_states_change_the_state() -> None:
     """Events in INIT: a setting from a source is ignored; the external sensor is written."""
     core = Core(
-        {**CONFIG, "temperature_sensor": "sensor.room", "heat_external_sensor": "number.trv"},
+        {
+            **CONFIG,
+            "temperature_sensor": "sensor.room",
+            "heat_external_sensor": "number.trv",
+        },
         snapshots={HEATER: heater(), AIRCON: climate("off", ["cool"])},
         sensor=21.0,
     )
@@ -191,7 +200,8 @@ def test_ent_init_5_in_init_only_the_first_states_change_the_state() -> None:
 def test_evt_2_only_events_of_the_spec_are_exchanged() -> None:
     """Every event delivered or posted in a full scenario is one the spec names."""
     declared = {
-        value for name, value in vars(events_module).items()
+        value
+        for name, value in vars(events_module).items()
         if name.isupper() and isinstance(value, str)
     }
     seen: set[str] = set()

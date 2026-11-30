@@ -6,8 +6,6 @@ the attributes of §2.2 and §4.1. The user requests are service calls of
 Home Assistant, as from a card or an automation.
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -67,7 +65,9 @@ class AC(Shown):
     def __init__(self, bench: Bench, name: str) -> None:
         super().__init__(bench, f"climate.{slugify(name)}")
         self.name = name
-        self.monitoring_sources = Shown(bench, f"binary_sensor.{slugify(name)}_monitoring_sources")
+        self.monitoring_sources = Shown(
+            bench, f"binary_sensor.{slugify(name)}_monitoring_sources"
+        )
         self.monitoring_temperatures = Shown(
             bench, f"binary_sensor.{slugify(name)}_monitoring_temperatures"
         )
@@ -115,4 +115,6 @@ class AC(Shown):
         await self._call("set_swing_mode", swing_mode=swing_mode)
 
     async def set_swing_horizontal_mode(self, swing_horizontal_mode: str) -> None:
-        await self._call("set_swing_horizontal_mode", swing_horizontal_mode=swing_horizontal_mode)
+        await self._call(
+            "set_swing_horizontal_mode", swing_horizontal_mode=swing_horizontal_mode
+        )

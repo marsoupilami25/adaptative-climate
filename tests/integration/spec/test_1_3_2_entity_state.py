@@ -1,11 +1,10 @@
-"""Spec §1.3.2 Entity state management (ENT-STATE, ENT-SEND, ENT-INIT, ENT-OFF, ENT-ON,
-ENT-WAIT, ENT-NOSRC).
+"""Spec §1.3.2 Entity state management.
+
+Rules ENT-STATE, ENT-SEND, ENT-INIT, ENT-OFF, ENT-ON, ENT-WAIT, ENT-NOSRC.
 
 A heater for heat, an aircon for cool (heat_cool is then bi-source, used in
 test_1_3_3_modes_phases.py).
 """
-
-from __future__ import annotations
 
 from typing import Any
 
@@ -25,8 +24,13 @@ def ac(bench: Bench) -> Any:
     return bench.ac("Living room")
 
 
-async def start(bench: Bench, *, heater: dict[str, Any] | None = None,
-                aircon: dict[str, Any] | None = None, **options: Any) -> tuple[Any, Any]:
+async def start(
+    bench: Bench,
+    *,
+    heater: dict[str, Any] | None = None,
+    aircon: dict[str, Any] | None = None,
+    **options: Any,
+) -> tuple[Any, Any]:
     """The heater and the aircon, and their entry; returns both devices."""
     h = bench.device(HEATER, ["heat"], **(heater or {}))
     a = bench.device(AIRCON, ["cool", "fan_only"], **(aircon or {}))
@@ -74,7 +78,7 @@ async def test_ent_state_2_turn_on_asks_for_the_last_used_mode(bench: Bench) -> 
 async def test_ent_state_2_turn_on_without_last_used_mode_asks_the_first_mode(
     bench: Bench,
 ) -> None:
-    heater, aircon = await start(bench)
+    heater, _ = await start(bench)
     await ac(bench).turn_on()
     assert ac(bench).state == "heat"
     assert heater.modes_asked() == ["heat"]
@@ -99,7 +103,10 @@ async def test_ent_state_2_last_used_mode_no_longer_configured_counts_as_none(
     bench.device("climate.dryer", ["dry"])
     await bench.start()
     await bench.create_entry(
-        name="Living room", heat_entity=HEATER, cool_entity=AIRCON, dry_entity="climate.dryer"
+        name="Living room",
+        heat_entity=HEATER,
+        cool_entity=AIRCON,
+        dry_entity="climate.dryer",
     )
     await ac(bench).set_hvac_mode("dry")
     await ac(bench).turn_off()
@@ -134,8 +141,10 @@ async def test_ent_state_3_change_asked_by_the_user_is_sent(bench: Bench) -> Non
 
 
 @spec("ENT-STATE-4", "ENT-HVAC-4")
-async def test_ent_state_4_mode_whose_source_is_not_available_is_refused(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+async def test_ent_state_4_mode_whose_source_is_not_available_is_refused(
+    bench: Bench,
+) -> None:
+    _, aircon = await start(bench)
     await aircon.set(available=False)
     with pytest.raises(HomeAssistantError):
         await ac(bench).set_hvac_mode("cool")
@@ -145,7 +154,7 @@ async def test_ent_state_4_mode_whose_source_is_not_available_is_refused(bench: 
 
 @spec("ENT-STATE-4")
 async def test_ent_state_4_off_always_accepted(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+    _, aircon = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await aircon.set(available=False)
     await ac(bench).set_hvac_mode("off")
@@ -153,7 +162,9 @@ async def test_ent_state_4_off_always_accepted(bench: Bench) -> None:
 
 
 @spec("ENT-STATE-4")
-async def test_ent_state_4_request_for_the_current_mode_does_nothing(bench: Bench) -> None:
+async def test_ent_state_4_request_for_the_current_mode_does_nothing(
+    bench: Bench,
+) -> None:
     heater, aircon = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await aircon.set(hvac_mode="fan_only")  # tolerated in a foreign mode
@@ -173,7 +184,9 @@ async def test_ent_state_4_request_for_the_current_mode_does_nothing(bench: Benc
 
 
 @spec("ENT-STATE-5")
-async def test_ent_state_5_active_source_leaving_for_a_foreign_mode(bench: Bench) -> None:
+async def test_ent_state_5_active_source_leaving_for_a_foreign_mode(
+    bench: Bench,
+) -> None:
     """The entity goes OFF; nothing is sent, the source keeps running."""
     heater, aircon = await start(bench)
     await ac(bench).set_hvac_mode("cool")
@@ -188,7 +201,7 @@ async def test_ent_state_5_active_source_leaving_for_a_foreign_mode(bench: Bench
 
 @spec("ENT-STATE-5", "SRC-STATE-5")
 async def test_ent_state_5_active_source_turned_off(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+    heater, _ = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await bench.advance(15)
     await heater.set(hvac_mode="off")
@@ -210,7 +223,9 @@ async def test_ent_state_5_other_source_in_a_foreign_mode_is_tolerated(
 
 
 @spec("ENT-STATE-5", "ENT-SEND-2")
-async def test_ent_state_5_foreign_source_turned_off_at_the_next_request(bench: Bench) -> None:
+async def test_ent_state_5_foreign_source_turned_off_at_the_next_request(
+    bench: Bench,
+) -> None:
     heater, aircon = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await aircon.set(hvac_mode="fan_only")
@@ -225,7 +240,7 @@ async def test_ent_state_5_foreign_source_back_from_unusable_resends_its_mode(
     bench: Bench,
 ) -> None:
     """No request meanwhile: its stored state is the foreign mode, resent."""
-    heater, aircon = await start(bench)
+    _, aircon = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await aircon.set(hvac_mode="fan_only")
     await aircon.set(available=False)
@@ -238,7 +253,7 @@ async def test_ent_state_5_foreign_source_back_from_unusable_resends_its_mode(
 async def test_ent_state_5_foreign_source_back_after_a_request_is_turned_off(
     bench: Bench,
 ) -> None:
-    heater, aircon = await start(bench)
+    _, aircon = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await aircon.set(hvac_mode="fan_only")
     await aircon.set(available=False)
@@ -296,8 +311,10 @@ async def test_ent_state_8_turn_on_does_nothing_while_waiting(bench: Bench) -> N
 
 @spec("ENT-SEND-1", "ENT-SEND-3", "ENT-TGT-7")
 async def test_ent_send_3_mode_and_targets_in_one_request(bench: Bench) -> None:
-    """set_temperature with hvac_mode: the new source gets its mode, then its target;
-    the source left gets only off."""
+    """set_temperature with hvac_mode: the new source gets its mode, then its target.
+
+    The source left gets only off.
+    """
     heater, aircon = await start(bench)
     await aircon.set(hvac_mode="cool")  # cool discovered
     await ac(bench).set_hvac_mode("heat")
@@ -310,7 +327,10 @@ async def test_ent_send_3_mode_and_targets_in_one_request(bench: Bench) -> None:
         blocking=True,
     )
     await bench.settle()
-    assert [call.service for call in aircon.calls] == ["set_hvac_mode", "set_temperature"]
+    assert [call.service for call in aircon.calls] == [
+        "set_hvac_mode",
+        "set_temperature",
+    ]
     assert aircon.temperatures_asked() == [{"temperature": 24.0}]
     assert heater.modes_asked() == ["off"]
     assert heater.temperatures_asked() == []
@@ -318,7 +338,7 @@ async def test_ent_send_3_mode_and_targets_in_one_request(bench: Bench) -> None:
 
 @spec("ENT-SEND-3", "SRC-STATE-8")
 async def test_ent_send_3_undiscovered_source_gets_nothing(bench: Bench) -> None:
-    heater, aircon = await start(bench, aircon={"present": False, "hvac_mode": "cool"})
+    _, aircon = await start(bench, aircon={"present": False, "hvac_mode": "cool"})
     await ac(bench).set_hvac_mode("heat")
     assert aircon.calls == []
     await aircon.appear()  # discovered while it runs: its own entry turns it off
@@ -389,8 +409,10 @@ async def test_ent_on_2_action_of_the_active_source_only(bench: Bench) -> None:
 
 
 @spec("ENT-ON-2")
-async def test_ent_on_2_action_read_when_the_active_source_changes(bench: Bench) -> None:
-    heater, aircon = await start(
+async def test_ent_on_2_action_read_when_the_active_source_changes(
+    bench: Bench,
+) -> None:
+    _, _ = await start(
         bench, heater={"hvac_action": "idle"}, aircon={"hvac_action": "cooling"}
     )
     await ac(bench).set_hvac_mode("heat")
@@ -401,7 +423,7 @@ async def test_ent_on_2_action_read_when_the_active_source_changes(bench: Bench)
 
 @spec("ENT-WAIT-1", "ENT-WAIT-2", "ENT-TGT-2")
 async def test_ent_wait_2_waiting_shows_the_mode_as_last_known(bench: Bench) -> None:
-    heater, aircon = await start(bench, heater={"min_temp": 10.0, "max_temp": 30.0})
+    heater, _ = await start(bench, heater={"min_temp": 10.0, "max_temp": 30.0})
     await ac(bench).set_hvac_mode("heat")
     await ac(bench).set_temperature(temperature=22.0)
     await heater.set(available=False)
@@ -415,7 +437,7 @@ async def test_ent_wait_2_waiting_shows_the_mode_as_last_known(bench: Bench) -> 
 
 @spec("ENT-WAIT-1")
 async def test_ent_wait_1_left_when_the_source_is_back(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+    heater, _ = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await heater.set(available=False)
     await heater.set(available=True)
@@ -423,8 +445,10 @@ async def test_ent_wait_1_left_when_the_source_is_back(bench: Bench) -> None:
 
 
 @spec("ENT-WAIT-1", "ENT-SET-1")
-async def test_ent_wait_1_targets_set_while_waiting_are_sent_on_return(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+async def test_ent_wait_1_targets_set_while_waiting_are_sent_on_return(
+    bench: Bench,
+) -> None:
+    heater, _ = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await heater.set(available=False)
     await ac(bench).set_temperature(temperature=23.0)
@@ -436,7 +460,7 @@ async def test_ent_wait_1_targets_set_while_waiting_are_sent_on_return(bench: Be
 @spec("ENT-WAIT-1")
 @pytest.mark.parametrize("exit_to", ["cool", "off"])
 async def test_ent_wait_1_left_on_a_user_request(bench: Bench, exit_to: str) -> None:
-    heater, aircon = await start(bench)
+    heater, _ = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await heater.set(available=False)
     await ac(bench).set_hvac_mode(exit_to)
@@ -496,7 +520,9 @@ async def test_ent_nosrc_3_no_user_request_while_unavailable(bench: Bench) -> No
 
 
 @spec("ENT-NOSRC-4", "SRC-UNUS-2")
-async def test_ent_nosrc_4_source_discovered_unusable_keeps_no_source(bench: Bench) -> None:
+async def test_ent_nosrc_4_source_discovered_unusable_keeps_no_source(
+    bench: Bench,
+) -> None:
     heater = bench.device(HEATER, ["cool"], present=False)
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     assert ac(bench).state == "unavailable"

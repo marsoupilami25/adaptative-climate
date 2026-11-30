@@ -3,8 +3,6 @@
 ENT-CARD-1: installing the integration is enough to get the card.
 """
 
-from __future__ import annotations
-
 import logging
 from pathlib import Path
 
@@ -33,11 +31,16 @@ async def async_setup_card(hass: HomeAssistant) -> None:
     neither served nor declared.
     """
     if not await hass.async_add_executor_job((FOLDER / FILE).is_file):
-        _LOGGER.warning("The card file %s is missing: build it (frontend/: npm run build)", FOLDER / FILE)
+        _LOGGER.warning(
+            "The card file %s is missing: build it (frontend/: npm run build)",
+            FOLDER / FILE,
+        )
         return
     # No cache headers: the version in the URL is what changes on an update,
     # and a build during development is seen at the next refresh.
-    await hass.http.async_register_static_paths([StaticPathConfig(URL_PATH, str(FOLDER), cache_headers=False)])
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(URL_PATH, str(FOLDER), cache_headers=False)]
+    )
     if "frontend" not in hass.config.components:
         return
     integration = await async_get_integration(hass, DOMAIN)

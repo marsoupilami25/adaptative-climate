@@ -3,8 +3,6 @@
 Pure Python (ARCHITECTURE ARCH-1). Spec §0, §1.1.2, §1.2.2.1, SRC-SET-4.
 """
 
-from __future__ import annotations
-
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 import math
@@ -64,9 +62,9 @@ HUMIDITY = "humidity"
 
 TEMPERATURE_SETTINGS: tuple[str, ...] = (TEMPERATURE, TARGET_TEMP_LOW, TARGET_TEMP_HIGH)
 FAN_SWING_SETTINGS: tuple[str, ...] = (FAN_MODE, SWING_MODE, SWING_HORIZONTAL_MODE)
-SETTINGS: tuple[str, ...] = TEMPERATURE_SETTINGS + (HUMIDITY,) + FAN_SWING_SETTINGS
+SETTINGS: tuple[str, ...] = (*TEMPERATURE_SETTINGS, HUMIDITY, *FAN_SWING_SETTINGS)
 #: The settings compared as numbers, within one step (SRC-SET-4).
-NUMBER_SETTINGS: tuple[str, ...] = TEMPERATURE_SETTINGS + (HUMIDITY,)
+NUMBER_SETTINGS: tuple[str, ...] = (*TEMPERATURE_SETTINGS, HUMIDITY)
 
 #: The capability attribute holding the options of each fan/swing setting.
 OPTIONS_OF: Mapping[str, str] = {
@@ -97,7 +95,11 @@ CASE_NONE = "none"
 
 CAP_NUMBERS: tuple[str, ...] = ("min_temp", "max_temp", "target_temp_step")
 CAP_LISTS: tuple[str, ...] = ("fan_modes", "swing_modes", "swing_horizontal_modes")
-HUMIDITY_CAP_NUMBERS: tuple[str, ...] = ("min_humidity", "max_humidity", "target_humidity_step")
+HUMIDITY_CAP_NUMBERS: tuple[str, ...] = (
+    "min_humidity",
+    "max_humidity",
+    "target_humidity_step",
+)
 
 #: Home Assistant defaults of the humidity capabilities (SRC-DATA-14).
 DEFAULT_MIN_HUMIDITY = 30.0
@@ -158,8 +160,14 @@ class ModeCaps:
             return None
         caps = cls()
         features = data.get("supported_features")
-        if isinstance(features, int) and not isinstance(features, bool) and features >= 0:
-            caps.supported_features = features & ~FEATURE_TARGET_HUMIDITY  # per source (SRC-DATA-14)
+        if (
+            isinstance(features, int)
+            and not isinstance(features, bool)
+            and features >= 0
+        ):
+            caps.supported_features = (
+                features & ~FEATURE_TARGET_HUMIDITY
+            )  # per source (SRC-DATA-14)
         for name in CAP_NUMBERS:
             setattr(caps, name, as_number(data.get(name)))
         for name in CAP_LISTS:
@@ -185,12 +193,16 @@ class HumidityCaps:
     @property
     def low(self) -> float:
         """min_humidity, default without."""
-        return self.min_humidity if self.min_humidity is not None else DEFAULT_MIN_HUMIDITY
+        return (
+            self.min_humidity if self.min_humidity is not None else DEFAULT_MIN_HUMIDITY
+        )
 
     @property
     def high(self) -> float:
         """max_humidity, default without."""
-        return self.max_humidity if self.max_humidity is not None else DEFAULT_MAX_HUMIDITY
+        return (
+            self.max_humidity if self.max_humidity is not None else DEFAULT_MAX_HUMIDITY
+        )
 
     @property
     def step(self) -> float:

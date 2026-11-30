@@ -5,8 +5,6 @@ all its modes. The feature, the range and the step come from ACcam
 (ENT-HUM-5 to ENT-HUM-7).
 """
 
-from __future__ import annotations
-
 import math
 from typing import TYPE_CHECKING, Any
 
@@ -28,7 +26,9 @@ def reference(entity: ACEntity) -> float | None:
         source = entity.sources.get(chosen)
         return source.humidity if source is not None else None
     # The mean of the source entities, each one once (entity.sources is keyed by entity)
-    values = [h for source in entity.sources.values() if (h := source.humidity) is not None]
+    values = [
+        h for source in entity.sources.values() if (h := source.humidity) is not None
+    ]
     return clean(sum(values) / len(values)) if values else None
 
 
@@ -83,7 +83,9 @@ def first_value(entity: ACEntity) -> bool:
     if entity.stored.humidity is not None or not entity.cam.has_humidity():
         return False
     value = None
-    for source in entity.entry.sources:  # in mode order of the first mode each one serves
+    for (
+        source
+    ) in entity.entry.sources:  # in mode order of the first mode each one serves
         if not entity.source_state(source.entity_id).available:
             continue
         shown = entity.sources[source.entity_id].settings.get(HUMIDITY)

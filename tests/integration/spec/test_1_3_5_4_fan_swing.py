@@ -4,8 +4,6 @@ fan_mode, swing_mode and swing_horizontal_mode are handled the same way:
 the main tests use fan, one test runs over the three.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 import pytest
@@ -29,10 +27,14 @@ def fan(bench: Bench) -> Any:
     return ac(bench).attr("fan_mode")
 
 
-async def start(bench: Bench, *, dryer: bool = False, **options: Any) -> tuple[Any, Any]:
+async def start(
+    bench: Bench, *, dryer: bool = False, **options: Any
+) -> tuple[Any, Any]:
     """Heater fan low/high (at low), aircon fan Auto/Low/High (at Auto)."""
     heater = bench.device(HEATER, ["heat"], fan_modes=["low", "high"], fan_mode="low")
-    aircon = bench.device(AIRCON, ["cool"], fan_modes=["Auto", "Low", "High"], fan_mode="Auto")
+    aircon = bench.device(
+        AIRCON, ["cool"], fan_modes=["Auto", "Low", "High"], fan_mode="Auto"
+    )
     entry = {"heat_entity": HEATER, "cool_entity": AIRCON}
     if dryer:
         bench.device(DRYER, ["dry"], fan_modes=["low", "high"], fan_mode="low")
@@ -52,7 +54,7 @@ async def mode(bench: Bench, hvac_mode: str) -> None:
 
 @spec("ENT-FANV-1", "ENT-FANV-6", "ENT-FANV-8", "ENT-SET-2")
 async def test_ent_fanv_1_each_mode_finds_its_value(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+    heater, _ = await start(bench)
     await mode(bench, "heat")
     assert fan(bench) == "low"  # empty memory: the value of the heater
     await ac(bench).set_fan_mode("high")
@@ -68,7 +70,7 @@ async def test_ent_fanv_1_each_mode_finds_its_value(bench: Bench) -> None:
 
 @spec("ENT-FANV-1", "ENT-DATA-1")
 async def test_ent_fanv_1_memory_saved_across_restarts(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+    heater, _ = await start(bench)
     await mode(bench, "heat")
     await ac(bench).set_fan_mode("high")
     await mode(bench, "cool")
@@ -92,11 +94,16 @@ async def test_ent_fanv_1_memory_saved_across_restarts(bench: Bench) -> None:
 async def test_ent_fanv_1_the_three_settings(
     bench: Bench, setting: str, options: list[str]
 ) -> None:
-    plural = {"fan_mode": "fan_modes", "swing_mode": "swing_modes",
-              "swing_horizontal_mode": "swing_horizontal_modes"}[setting]
+    plural = {
+        "fan_mode": "fan_modes",
+        "swing_mode": "swing_modes",
+        "swing_horizontal_mode": "swing_horizontal_modes",
+    }[setting]
     heater = bench.device(HEATER, ["heat"], **{plural: options, setting: options[0]})
     bench.device(AIRCON, ["cool"])
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)])
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)]
+    )
     await mode(bench, "heat")
     assert ac(bench).attr(plural) == options
     assert ac(bench).attr(setting) == options[0]
@@ -111,7 +118,7 @@ async def test_ent_fanv_1_the_three_settings(
 @spec("ENT-FANV-2", "ENT-FAN-5", "ENT-FAN-6")
 async def test_ent_fanv_2_synchronized_modes_share_their_value(bench: Bench) -> None:
     """Shared options low/high, written as heat writes them; the aircon gets its own spelling."""
-    heater, aircon = await start(bench, sync_modes=["heat", "cool"])
+    _, aircon = await start(bench, sync_modes=["heat", "cool"])
     await mode(bench, "heat")
     await ac(bench).set_fan_mode("high")
     await mode(bench, "cool")
@@ -122,7 +129,7 @@ async def test_ent_fanv_2_synchronized_modes_share_their_value(bench: Bench) -> 
 @spec("ENT-FANV-2", "ENT-FAN-8")
 async def test_ent_fanv_2_bi_source_sync_shares_the_two_phases(bench: Bench) -> None:
     sensor = bench.sensor(ROOM, 21.0)
-    heater, aircon = await start(bench, bi_source_sync=True, temperature_sensor=ROOM)
+    _, aircon = await start(bench, bi_source_sync=True, temperature_sensor=ROOM)
     await ac(bench).set_temperature(target_temp_low=19.0, target_temp_high=24.0)
     await mode(bench, "heat_cool")  # phase heat
     await ac(bench).set_fan_mode("high")
@@ -136,7 +143,7 @@ async def test_ent_fanv_2_bi_source_sync_shares_the_two_phases(bench: Bench) -> 
 
 @spec("ENT-FANV-3", "ENT-FAN-3")
 async def test_ent_fanv_3_value_not_shared_is_not_remembered(bench: Bench) -> None:
-    heater, aircon = await start(bench, sync_modes=["heat", "cool"])
+    _, aircon = await start(bench, sync_modes=["heat", "cool"])
     await mode(bench, "heat")
     await ac(bench).set_fan_mode("high")
     await mode(bench, "cool")
@@ -180,7 +187,7 @@ async def test_ent_fanv_4_value_taken_from_the_active_source(bench: Bench) -> No
 @spec("ENT-FANV-5", "ENT-CAP-6", "ENT-CAP-7")
 async def test_ent_fanv_5_remembered_value_sent_at_the_discovery(bench: Bench) -> None:
     """Cool never run: at its discovery, the shared value is sent, not the aircon's taken."""
-    heater, aircon = await start(bench, sync_modes=["heat", "cool"])
+    _, aircon = await start(bench, sync_modes=["heat", "cool"])
     await mode(bench, "heat")
     await ac(bench).set_fan_mode("high")
     await mode(bench, "cool")
@@ -189,8 +196,10 @@ async def test_ent_fanv_5_remembered_value_sent_at_the_discovery(bench: Bench) -
 
 
 @spec("ENT-FANV-5", "SRC-SET-12")
-async def test_ent_fanv_5_empty_memory_takes_the_value_of_the_source(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+async def test_ent_fanv_5_empty_memory_takes_the_value_of_the_source(
+    bench: Bench,
+) -> None:
+    _, aircon = await start(bench)
     await mode(bench, "cool")
     assert fan(bench) == "Auto"
     assert aircon.values_asked("fan_mode") == []
@@ -201,7 +210,7 @@ async def test_ent_fanv_5_empty_memory_takes_the_value_of_the_source(bench: Benc
 
 @spec("ENT-FANV-7", "ENT-SET-1")
 async def test_ent_fanv_7_value_set_while_waiting_sent_on_return(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+    heater, _ = await start(bench)
     await mode(bench, "heat")
     await heater.set(available=False)
     await ac(bench).set_fan_mode("high")
@@ -211,7 +220,9 @@ async def test_ent_fanv_7_value_set_while_waiting_sent_on_return(bench: Bench) -
 
 
 @spec("ENT-FANV-8", "SRC-SET-10")
-async def test_ent_fanv_8_setting_not_applied_keeps_the_value_of_the_entity(bench: Bench) -> None:
+async def test_ent_fanv_8_setting_not_applied_keeps_the_value_of_the_entity(
+    bench: Bench,
+) -> None:
     heater, _ = await start(bench)
     await mode(bench, "heat")
     heater.ignore = {"set_fan_mode"}
@@ -222,7 +233,9 @@ async def test_ent_fanv_8_setting_not_applied_keeps_the_value_of_the_entity(benc
 
 
 @spec("ENT-FANV-8", "ENT-FAN-3")
-async def test_ent_fanv_8_off_shows_none_unless_every_mode_is_synchronized(bench: Bench) -> None:
+async def test_ent_fanv_8_off_shows_none_unless_every_mode_is_synchronized(
+    bench: Bench,
+) -> None:
     await start(bench)
     await mode(bench, "heat")
     await ac(bench).set_hvac_mode("off")
@@ -230,8 +243,10 @@ async def test_ent_fanv_8_off_shows_none_unless_every_mode_is_synchronized(bench
 
 
 @spec("ENT-FANV-9", "ENT-FANV-8", "ENT-FAN-3")
-async def test_ent_fanv_9_value_set_in_off_with_every_mode_synchronized(bench: Bench) -> None:
-    heater, aircon = await start(bench, sync_modes=["heat", "cool"])
+async def test_ent_fanv_9_value_set_in_off_with_every_mode_synchronized(
+    bench: Bench,
+) -> None:
+    heater, _ = await start(bench, sync_modes=["heat", "cool"])
     await mode(bench, "heat")
     await ac(bench).set_hvac_mode("off")
     assert ac(bench).attr("fan_modes") == ["low", "high"]
@@ -244,9 +259,11 @@ async def test_ent_fanv_9_value_set_in_off_with_every_mode_synchronized(bench: B
 
 @spec("ENT-FANV-9", "ENT-FANV-8", "ENT-FAN-3")
 async def test_ent_fanv_9_value_set_in_off_with_a_single_mode(bench: Bench) -> None:
-    """A single configured mode: in OFF, its options and its value; before its discovery,
-    the options its source shows (provisional). A value set there is remembered for it,
-    and sent when it starts."""
+    """A single configured mode: in OFF, its options and its value.
+
+    Before its discovery, the options its source shows (provisional). A value set
+    there is remembered for it, and sent when it starts.
+    """
     heater = bench.device(HEATER, ["heat"], fan_modes=["low", "high"], fan_mode="low")
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     assert ac(bench).attr("fan_modes") == ["low", "high"]  # heat not discovered yet
@@ -270,7 +287,9 @@ async def test_ent_fanv_9_value_set_in_off_with_a_single_mode(bench: Bench) -> N
 
 
 @spec("ENT-DATA-1", "ENT-FANV-1", "ENT-INIT-4")
-async def test_ent_data_1_memory_of_a_mode_no_longer_configured_is_dropped(bench: Bench) -> None:
+async def test_ent_data_1_memory_of_a_mode_no_longer_configured_is_dropped(
+    bench: Bench,
+) -> None:
     bench.device(HEATER, ["heat"])
     dryer = bench.device(DRYER, ["dry"], fan_modes=["low", "high"], fan_mode="low")
     await bench.start()
@@ -283,15 +302,22 @@ async def test_ent_data_1_memory_of_a_mode_no_longer_configured_is_dropped(bench
     await dryer.set(fan_mode="low")
     dryer.clear_calls()
     await mode(bench, "dry")
-    assert dryer.values_asked("fan_mode") == []  # nothing remembered: its value is taken
+    assert (
+        dryer.values_asked("fan_mode") == []
+    )  # nothing remembered: its value is taken
     assert fan(bench) == "low"
 
 
 @spec("ENT-FANV-3", "ENT-FANV-5", "SRC-DATA-4", "ENT-CAP-7")
-async def test_ent_fanv_3_value_removed_while_the_mode_is_not_current(bench: Bench) -> None:
-    """While Home Assistant was stopped, the dryer lost its high speed. At the start (INIT,
-    no current mode), high is removed from the memory of dry, nothing is sent. Dry resumes
-    with an empty memory: nothing shown until the dryer reports a speed (ENT-FANV-8)."""
+async def test_ent_fanv_3_value_removed_while_the_mode_is_not_current(
+    bench: Bench,
+) -> None:
+    """While Home Assistant was stopped, the dryer lost its high speed.
+
+    At the start (INIT, no current mode), high is removed from the memory of dry,
+    nothing is sent. Dry resumes with an empty memory: nothing shown until the dryer
+    reports a speed (ENT-FANV-8).
+    """
     dryer = bench.device(DRYER, ["dry"], fan_modes=["low", "high"], fan_mode="low")
     await bench.start(
         [yaml_entry("Living room", dry_entity=DRYER, removal_confirmation_timer=0)]
@@ -314,9 +340,12 @@ async def test_ent_fanv_3_value_removed_while_the_mode_is_not_current(bench: Ben
 
 @spec("ENT-FANV-3", "ENT-FAN-6", "SRC-DATA-1")
 async def test_ent_fanv_3_value_still_offered_by_the_current_mode(bench: Bench) -> None:
-    """Heat and cool share their fan. The aircon, asked off, keeps running cool and loses
-    its high speed: high is no longer shared, so no longer remembered; heat still offers
-    it: it stays the value shown, nothing is sent."""
+    """Heat and cool share their fan.
+
+    The aircon, asked off, keeps running cool and loses its high speed: high is no
+    longer shared, so no longer remembered; heat still offers it: it stays the value
+    shown, nothing is sent.
+    """
     heater, aircon = await start(
         bench, sync_modes=["heat", "cool"], removal_confirmation_timer=0
     )

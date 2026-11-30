@@ -1,7 +1,5 @@
 """The climate entity, a view of the AC entity of the core (ARCHITECTURE ARCH-8, ENT-HA-1)."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from homeassistant.components.climate import (
@@ -20,7 +18,13 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from ...const import DOMAIN
 from ...core.entity.entity import ClimateView
 from ...core.model.events import U_SET_MODE, U_SET_SETTINGS, Event
-from ...core.model.values import FAN_MODE, HUMIDITY, OFF, SWING_HORIZONTAL_MODE, SWING_MODE
+from ...core.model.values import (
+    FAN_MODE,
+    HUMIDITY,
+    OFF,
+    SWING_HORIZONTAL_MODE,
+    SWING_MODE,
+)
 from ..entry.host import EntryHost
 
 
@@ -38,11 +42,14 @@ class AdaptativeClimateEntity(ClimateEntity):
 
     _attr_has_entity_name = True
     _attr_name = None  # kept None: the translation key only names the attributes
-    _attr_translation_key = "adaptative_climate"  # spec §2.2: attributes in the user's language
+    _attr_translation_key = (
+        "adaptative_climate"  # spec §2.2: attributes in the user's language
+    )
     _attr_should_poll = False
     _unrecorded_attributes = frozenset({"saved_settings"})
 
     def __init__(self, host: EntryHost) -> None:
+        """Initialize the climate entity of the entry."""
         self._host = host
         self._attr_unique_id = f"{host.model.entry_id}_climate"
         self._attr_device_info = device_info(host)
@@ -83,7 +90,7 @@ class AdaptativeClimateEntity(ClimateEntity):
 
     @property
     def hvac_modes(self) -> list[HVACMode]:
-        """off and the configured modes (ENT-HVAC-1)."""
+        """Off and the configured modes (ENT-HVAC-1)."""
         return [HVACMode(m) for m in self._view.hvac_modes]
 
     @property
@@ -239,7 +246,9 @@ class AdaptativeClimateEntity(ClimateEntity):
     def _request(self, event: Event) -> None:
         refusal = self._host.user_request(event)
         if refusal is not None:
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key=refusal)
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key=refusal
+            )
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """U=>AC_set_mode(m)."""

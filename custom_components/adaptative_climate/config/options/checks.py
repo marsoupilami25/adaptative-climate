@@ -1,7 +1,5 @@
 """CFG-CHECK-1: one function judges a configuration for the UI and the YAML alike (CFG-YAML-5)."""
 
-from __future__ import annotations
-
 from collections.abc import Mapping
 from typing import Any
 
@@ -41,7 +39,11 @@ from .schema import (
     unit_index,
 )
 
-TEMPERATURE_UNITS = (UnitOfTemperature.CELSIUS, UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.KELVIN)
+TEMPERATURE_UNITS = (
+    UnitOfTemperature.CELSIUS,
+    UnitOfTemperature.FAHRENHEIT,
+    UnitOfTemperature.KELVIN,
+)
 
 Error = tuple[str, str]  # (error key, detail)
 
@@ -71,16 +73,21 @@ def _check_ranges(values: Mapping[str, Any], unit: str) -> list[Error]:
     """An option outside the type or the range its table gives (§3.1)."""
     errors: list[Error] = []
     index = unit_index(unit)
-    for key in OFFSET_KEYS:
-        if abs(float(values[key])) > OFFSET_LIMIT[index]:
-            errors.append(("out_of_range", key))
+    errors.extend(
+        ("out_of_range", key)
+        for key in OFFSET_KEYS
+        if abs(float(values[key])) > OFFSET_LIMIT[index]
+    )
     for key, (_, minimum, excluded) in TIMERS.items():
         value = float(values[key])
         if value < minimum or (excluded and value <= minimum):
             errors.append(("out_of_range", key))
     for key in (CONF_MIN_HUMIDITY, CONF_MAX_HUMIDITY):
         value = values.get(key)
-        if value is not None and not HUMIDITY_LIMITS[0] <= float(value) <= HUMIDITY_LIMITS[1]:
+        if (
+            value is not None
+            and not HUMIDITY_LIMITS[0] <= float(value) <= HUMIDITY_LIMITS[1]
+        ):
             errors.append(("out_of_range", key))
     for key, (_, minimum, excluded) in GAPS.items():
         value = float(values[key])
@@ -91,7 +98,9 @@ def _check_ranges(values: Mapping[str, Any], unit: str) -> list[Error]:
     return errors
 
 
-def _check_name(hass: HomeAssistant, values: Mapping[str, Any], entry_id: str | None) -> list[Error]:
+def _check_name(
+    hass: HomeAssistant, values: Mapping[str, Any], entry_id: str | None
+) -> list[Error]:
     """CFG-NAME-1: unique among all the entries of the integration."""
     name = str(values.get(CONF_NAME, "")).strip()
     if not name:
@@ -129,7 +138,9 @@ def _check_modes(hass: HomeAssistant, values: Mapping[str, Any]) -> list[Error]:
     return errors
 
 
-def _check_sensors(hass: HomeAssistant, values: Mapping[str, Any], unit: str) -> list[Error]:
+def _check_sensors(
+    hass: HomeAssistant, values: Mapping[str, Any], unit: str
+) -> list[Error]:
     """CFG-SENS-2, CFG-SENS-4, CFG-SENS-6."""
     errors: list[Error] = []
     sensor = values.get(CONF_TEMPERATURE_SENSOR)
@@ -155,7 +166,9 @@ def _check_sensors(hass: HomeAssistant, values: Mapping[str, Any], unit: str) ->
         if externals == {None}:
             offsets = {float(values.get(offset_key(m), 0)) for m in modes}
             if len(offsets) > 1:
-                errors.append(("source_inconsistent", f"{entity_id}: {', '.join(modes)}"))
+                errors.append(
+                    ("source_inconsistent", f"{entity_id}: {', '.join(modes)}")
+                )
     return errors
 
 
@@ -192,7 +205,9 @@ def _check_other_entries(
             if entity_id not in theirs:
                 continue
             other_external, other_offset = theirs[entity_id]
-            if external != other_external or (external is None and offset != other_offset):
+            if external != other_external or (
+                external is None and offset != other_offset
+            ):
                 errors.append(
                     (
                         "source_inconsistent_entries",
@@ -200,4 +215,3 @@ def _check_other_entries(
                     )
                 )
     return errors
-

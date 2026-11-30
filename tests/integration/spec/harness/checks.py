@@ -1,13 +1,10 @@
 """What the user sees of a configuration: created, refused, logged."""
 
-from __future__ import annotations
-
 import logging
 from typing import Any
 
-import pytest
-
 from homeassistant.data_entry_flow import FlowResultType
+import pytest
 
 from .flows import INVALID_DATA
 
@@ -19,7 +16,9 @@ def created(result: Any) -> bool:
 
 def refused(result: Any) -> bool:
     """The form shows an error: the configuration is not applied."""
-    return result["type"] in (FlowResultType.FORM, INVALID_DATA) and bool(result.get("errors"))
+    return result["type"] in (FlowResultType.FORM, INVALID_DATA) and bool(
+        result.get("errors")
+    )
 
 
 def error_text(result: Any) -> str:

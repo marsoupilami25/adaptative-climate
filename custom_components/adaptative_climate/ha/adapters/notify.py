@@ -1,7 +1,5 @@
 """Notify port: logs and the event adaptative_climate_problem (MON-LIFE-2, MON-LIFE-3)."""
 
-from __future__ import annotations
-
 import logging
 from typing import Any
 
@@ -22,6 +20,7 @@ class NotifyAdapter:
     """Logs of an entry, prefixed by its name."""
 
     def __init__(self, hass: HomeAssistant, name: str) -> None:
+        """Initialize the logs of the entry `name`."""
         self._hass = hass
         self._name = name
 

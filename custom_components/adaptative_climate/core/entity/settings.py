@@ -4,8 +4,6 @@ Entry point of the five parts: reference temperature, external sensors,
 temperature targets, fan/swing values and memories, humidity.
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any
 
 from ..model.events import (
@@ -39,6 +37,7 @@ class SettingsManagement:
     """ACsem: temperature targets, fan/swing, external sensors."""
 
     def __init__(self, entity: ACEntity) -> None:
+        """Initialize the settings management of the entity."""
         self._entity = entity
         self.external = ExternalSensors(entity)
         self.fan = FanSwing(entity)
@@ -59,11 +58,15 @@ class SettingsManagement:
 
     # --- Expected settings of the active source (ENT-SEND-1) -----------------------
 
-    def settings_for(self, source_id: str, mode: str, label: str, phase: bool) -> dict[str, Any]:
+    def settings_for(
+        self, source_id: str, mode: str, label: str, phase: bool
+    ) -> dict[str, Any]:
         """Settings sent to a source in a source mode; none for a mode not discovered (ENT-CAP-5)."""
         if self._entity.cam.caps(source_id, mode) is None:
             return {}
-        values: dict[str, Any] = targets.send_values(self._entity, source_id, mode, label, phase)
+        values: dict[str, Any] = targets.send_values(
+            self._entity, source_id, mode, label, phase
+        )
         values.update(humidity.send_values(self._entity, source_id))  # ENT-HUM-10
         values.update(self.fan.send_values(source_id, mode, label, phase))
         return values
@@ -103,7 +106,11 @@ class SettingsManagement:
     def _reported(self, source_id: str, values: dict[str, Any]) -> None:
         entity = self._entity
         context = entity.context()
-        if context is None or context[0] != source_id or entity.stm.operating_mode() is None:
+        if (
+            context is None
+            or context[0] != source_id
+            or entity.stm.operating_mode() is None
+        ):
             return  # from any other source: ignored
         _, mode, label, phase = context
         sending = entity.sending
@@ -147,7 +154,9 @@ class SettingsManagement:
 
     # --- Capabilities changed (ENT-CAP-7) -------------------------------------------
 
-    def _capabilities_changed(self, geometry_changed: bool, humidity_changed: bool) -> None:
+    def _capabilities_changed(
+        self, geometry_changed: bool, humidity_changed: bool
+    ) -> None:
         entity = self._entity
         if geometry_changed:
             targets.bring_in_line(entity)  # ENT-TGT-4

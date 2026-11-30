@@ -5,8 +5,6 @@ or the entity of Home Assistant it comes from, `value` carries its argument
 (a mode, settings, a temperature, a snapshot...).
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Any
 

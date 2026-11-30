@@ -1,13 +1,16 @@
 """Spec §1.3.5.2 External sensors (ENT-EXT, CFG-SENS-2)."""
 
-from __future__ import annotations
-
 import logging
 from typing import Any
 
 import pytest
 
-from tests.integration.spec.harness import Bench, errors_logged, warnings_logged, yaml_entry
+from tests.integration.spec.harness import (
+    Bench,
+    errors_logged,
+    warnings_logged,
+    yaml_entry,
+)
 
 spec = pytest.mark.spec
 
@@ -22,12 +25,18 @@ def ac(bench: Bench) -> Any:
 
 
 async def start(
-    bench: Bench, room: Any = 21.0, *, external: dict[str, Any] | None = None, **options: Any
+    bench: Bench,
+    room: Any = 21.0,
+    *,
+    external: dict[str, Any] | None = None,
+    **options: Any,
 ) -> tuple[Any, Any, Any]:
-    """A heater whose valve takes an external temperature (5–35 °C, step 0.5)."""
+    """A heater whose valve takes an external temperature (5-35 °C, step 0.5)."""
     heater = bench.device(HEATER, ["heat"], current_temperature=25.0)
     sensor = bench.sensor(ROOM, room)
-    trv = bench.external(TRV, **{"minimum": 5.0, "maximum": 35.0, "step": 0.5, **(external or {})})
+    trv = bench.external(
+        TRV, **{"minimum": 5.0, "maximum": 35.0, "step": 0.5, **(external or {})}
+    )
     await bench.start(
         [
             yaml_entry(
@@ -61,7 +70,9 @@ async def test_ent_ext_1_written_on_every_change_even_off(bench: Bench) -> None:
 
 
 @spec("ENT-EXT-1", "CFG-SENS-4")
-async def test_ent_ext_1_one_entity_for_several_modes_written_once(bench: Bench) -> None:
+async def test_ent_ext_1_one_entity_for_several_modes_written_once(
+    bench: Bench,
+) -> None:
     bench.device(PUMP, ["heat", "cool"])
     sensor = bench.sensor(ROOM, 21.0)
     trv = bench.external(TRV, minimum=5.0, maximum=35.0, step=0.5)
@@ -87,7 +98,9 @@ async def test_ent_ext_1_one_entity_for_several_modes_written_once(bench: Bench)
 @spec("ENT-EXT-2")
 async def test_ent_ext_2_converted_to_its_unit(bench: Bench) -> None:
     _, _, trv = await start(
-        bench, 21.3, external={"unit": "°F", "minimum": 40.0, "maximum": 95.0, "step": 1.0}
+        bench,
+        21.3,
+        external={"unit": "°F", "minimum": 40.0, "maximum": 95.0, "step": 1.0},
     )
     assert trv.values_written == [70.0]
 
@@ -104,7 +117,9 @@ async def test_ent_ext_2_out_of_its_range_not_written(
     assert len(warnings_logged(caplog, TRV)) == 1
     await sensor.set(24.0)
     assert trv.values_written == [21.0, 24.0]
-    infos = [r for r in caplog.records if r.levelno == logging.INFO and TRV in r.getMessage()]
+    infos = [
+        r for r in caplog.records if r.levelno == logging.INFO and TRV in r.getMessage()
+    ]
     assert infos
 
 
@@ -112,7 +127,7 @@ async def test_ent_ext_2_out_of_its_range_not_written(
 async def test_ent_ext_2_write_error_is_logged(
     bench: Bench, caplog: pytest.LogCaptureFixture
 ) -> None:
-    _, sensor, trv = await start(bench, 21.0, external={"fail": True})
+    _, sensor, _ = await start(bench, 21.0, external={"fail": True})
     await sensor.set(22.0)
     assert errors_logged(caplog, TRV) or warnings_logged(caplog, TRV)
 
@@ -140,7 +155,7 @@ async def test_ent_ext_6_entity_appearing_gets_the_value(bench: Bench) -> None:
 @spec("ENT-EXT-3", "CFG-SENS-2")
 async def test_ent_ext_3_reading_of_the_source_without_offset(bench: Bench) -> None:
     """The heater reads 25 °C: with an external sensor, its offset is 0."""
-    heater, sensor, _ = await start(bench, 21.0)
+    _, sensor, _ = await start(bench, 21.0)
     await ac(bench).set_hvac_mode("heat")
     await sensor.set("unavailable")  # the reference falls back to the heater
     assert ac(bench).attr("current_temperature") == 25.0

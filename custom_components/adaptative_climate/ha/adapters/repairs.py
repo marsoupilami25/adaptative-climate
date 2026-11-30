@@ -1,7 +1,5 @@
 """Repairs port: issues of Home Assistant (ENT-HVAC-5, ENT-FAN-7, ENT-FAN-8)."""
 
-from __future__ import annotations
-
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
@@ -12,10 +10,13 @@ class RepairsAdapter:
     """Raises and clears the issues of an entry."""
 
     def __init__(self, hass: HomeAssistant) -> None:
+        """Initialize the repairs adapter."""
         self._hass = hass
         self._raised: set[str] = set()
 
-    def raise_issue(self, issue_id: str, key: str, placeholders: dict[str, str]) -> None:
+    def raise_issue(
+        self, issue_id: str, key: str, placeholders: dict[str, str]
+    ) -> None:
         """Raise (or update) an issue."""
         ir.async_create_issue(
             self._hass,

@@ -1,7 +1,5 @@
 """Spec §1.1.4 End of an entry: unload (END-1), next start (END-2), deletion (END-3)."""
 
-from __future__ import annotations
-
 import logging
 
 import pytest
@@ -79,7 +77,11 @@ async def test_end_1_repairs_issues_are_removed(
     caplog.clear()
     await bench.unload("Living room")
     assert bench.issues() == []
-    assert not [r for r in caplog.records if r.levelno == logging.INFO and HEATER in r.getMessage()]
+    assert not [
+        r
+        for r in caplog.records
+        if r.levelno == logging.INFO and HEATER in r.getMessage()
+    ]
 
 
 @spec("END-1", "MON-LIFE-2")
@@ -138,7 +140,9 @@ async def test_end_2_monitoring_starts_empty(bench: Bench) -> None:
 
 
 @spec("END-2", "ENT-HVAC-5")
-async def test_end_2_repairs_issue_raised_again_if_its_cause_is_still_there(bench: Bench) -> None:
+async def test_end_2_repairs_issue_raised_again_if_its_cause_is_still_there(
+    bench: Bench,
+) -> None:
     await mode_not_offered(bench)
     await bench.restart()
     assert len(bench.issues()) == 1

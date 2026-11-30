@@ -5,8 +5,6 @@ with its delay timer. It reads no data of the other actors and sends them
 nothing (MON-ROLE-1).
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable
 from typing import Any
 
@@ -31,6 +29,7 @@ class Monitoring(Actor):
         clock: ClockPort,
         sensor_entity_ids: Callable[[str], str | None],
     ) -> None:
+        """Initialize the monitoring of an entry."""
         super().__init__(MONITORING, timer_port)
         self.entry = entry
         self._notify = notify
@@ -75,7 +74,9 @@ class Monitoring(Actor):
         self.timers.cancel(lifecycle.timer)
         if lifecycle.state == REPORTED:
             # The message of the event is the text logged (MON-LIFE-3)
-            message = self._notify.log("info", f"problem ended: {lifecycle.problem.message}")
+            message = self._notify.log(
+                "info", f"problem ended: {lifecycle.problem.message}"
+            )
             self._fire(lifecycle, "ended", message)
 
     def _report(self, lifecycle: ProblemLifecycle) -> None:
@@ -109,4 +110,3 @@ class Monitoring(Actor):
             for lifecycle in self._problems.values()
             if lifecycle.state == REPORTED and lifecycle.problem.sensor == sensor
         ]
-

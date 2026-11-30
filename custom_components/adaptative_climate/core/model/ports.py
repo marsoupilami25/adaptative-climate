@@ -4,8 +4,6 @@ What the core needs from outside, said in its own words. The component
 `ha/adapters` implements them with Home Assistant.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -80,7 +78,9 @@ class StorePort(Protocol):
 class RepairsPort(Protocol):
     """Repairs issues of Home Assistant."""
 
-    def raise_issue(self, issue_id: str, key: str, placeholders: dict[str, str]) -> None:
+    def raise_issue(
+        self, issue_id: str, key: str, placeholders: dict[str, str]
+    ) -> None:
         """Raise (or update) an issue."""
 
     def clear_issue(self, issue_id: str) -> None:

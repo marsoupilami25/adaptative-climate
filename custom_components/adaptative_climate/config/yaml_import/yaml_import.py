@@ -1,17 +1,14 @@
 """Import and sync of the YAML entries (spec §3.2, CFG-YAML-1 to CFG-YAML-5)."""
 
-from __future__ import annotations
-
 from collections import Counter
 import logging
 from typing import Any
-
-import voluptuous as vol
 
 from homeassistant.config_entries import SOURCE_IMPORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
+import voluptuous as vol
 
 from ...const import DOMAIN
 from ..options.checks import check_config
@@ -40,7 +37,9 @@ async def async_import_yaml(hass: HomeAssistant, config: ConfigType) -> None:
     the error is logged. An imported entry of that name is kept, with its
     stored data, but not loaded: its setup fails with the error.
     """
-    errors: dict[str, str] = hass.data.setdefault(DOMAIN, {}).setdefault(YAML_ERRORS, {})
+    errors: dict[str, str] = hass.data.setdefault(DOMAIN, {}).setdefault(
+        YAML_ERRORS, {}
+    )
     errors.clear()
     #: Invalid YAML entries, by name ignoring case (CFG-NAME-1).
     invalid: dict[str, str] = {}
@@ -81,10 +80,14 @@ async def async_import_yaml(hass: HomeAssistant, config: ConfigType) -> None:
         problems = check_config(hass, data, existing.entry_id)
         if problems:
             _invalid(
-                invalid, name, "; ".join(f"{key} {detail}".strip() for key, detail in problems)
+                invalid,
+                name,
+                "; ".join(f"{key} {detail}".strip() for key, detail in problems),
             )
             continue
-        hass.config_entries.async_update_entry(existing, title=name, data=data)  # ENT-INIT-4
+        hass.config_entries.async_update_entry(
+            existing, title=name, data=data
+        )  # ENT-INIT-4
         kept.add(_key(name))
     for key, entry in imported.items():
         if key in kept:

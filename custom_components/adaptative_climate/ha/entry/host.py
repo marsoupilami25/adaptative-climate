@@ -4,12 +4,15 @@ It turns the callbacks of Home Assistant into stimuli, launches the
 outgoing calls, writes the views and the store after each stimulus.
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable, Coroutine
 from typing import Any, Protocol
 
-from homeassistant.core import Event as HassEvent, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import (
+    Event as HassEvent,
+    EventStateChangedData,
+    HomeAssistant,
+    callback,
+)
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.storage import Store
 
@@ -53,6 +56,7 @@ class EntryHost:
         store: Store[dict[str, Any]],
         stored: Any,
     ) -> None:
+        """Initialize the host of an entry."""
         self.hass = hass
         self.model = model
         self.notify = NotifyAdapter(hass, model.name)
@@ -89,7 +93,9 @@ class EntryHost:
             else None
         )
         self.humidity_sensor = (
-            HumiditySensorAdapter(hass, model.humidity_sensor) if model.humidity_sensor else None
+            HumiditySensorAdapter(hass, model.humidity_sensor)
+            if model.humidity_sensor
+            else None
         )
         self.entity = ACEntity(
             model,
@@ -117,7 +123,9 @@ class EntryHost:
         """Subscribe to the entities watched, then the start stimulus (EXEC-4)."""
         hass = self.hass
         self._unsubscribe.append(
-            async_track_state_change_event(hass, list(self.sources), self._source_changed)
+            async_track_state_change_event(
+                hass, list(self.sources), self._source_changed
+            )
         )
         if self.sensor is not None:
             self._last_temperature = self.sensor.temperature()

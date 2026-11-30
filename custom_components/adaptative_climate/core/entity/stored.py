@@ -1,7 +1,5 @@
 """Stored data of the AC entity (spec §1.3.6), fingerprint check at start (ARCHITECTURE §8)."""
 
-from __future__ import annotations
-
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -19,7 +17,9 @@ class EntityStored:
     mode: str = OFF
     last_used: str | None = None
     phase: str | None = None
-    targets: dict[str, float | None] = field(default_factory=lambda: dict.fromkeys(TARGETS))
+    targets: dict[str, float | None] = field(
+        default_factory=lambda: dict.fromkeys(TARGETS)
+    )
     humidity: float | None = None
     memory: dict[str, dict[str, str]] = field(default_factory=dict)
     fingerprint: str = ""
@@ -37,7 +37,9 @@ class EntityStored:
         }
 
 
-def restore(data: Any, entry: EntryConfig, memory_keys: set[str]) -> tuple[EntityStored, bool]:
+def restore(
+    data: Any, entry: EntryConfig, memory_keys: set[str]
+) -> tuple[EntityStored, bool]:
     """Restore each value alone (ENT-DATA-1, ENT-DATA-2); second: configuration changed."""
     stored = EntityStored(fingerprint=entry.fingerprint)
     if not isinstance(data, Mapping):
@@ -70,7 +72,9 @@ def restore(data: Any, entry: EntryConfig, memory_keys: set[str]) -> tuple[Entit
                 stored.memory[key] = kept
     # Configuration changed (ENT-INIT-4): stored mode off, phase forgotten.
     previous = data.get("fingerprint")
-    changed = isinstance(previous, str) and bool(previous) and previous != entry.fingerprint
+    changed = (
+        isinstance(previous, str) and bool(previous) and previous != entry.fingerprint
+    )
     if changed:
         stored.mode = OFF
         stored.phase = None

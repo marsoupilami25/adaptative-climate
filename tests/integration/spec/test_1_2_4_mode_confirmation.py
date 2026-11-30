@@ -3,8 +3,6 @@
 Short timers: confirmation 10 s, retry 20 s; the monitoring reports at once.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 import pytest
@@ -15,7 +13,11 @@ spec = pytest.mark.spec
 
 HEATER = "climate.heater"
 AIRCON = "climate.aircon"
-TIMERS = {"request_confirmation_timer": 10, "request_retry_timer": 20, "monitoring_delay_timer": 0}
+TIMERS = {
+    "request_confirmation_timer": 10,
+    "request_retry_timer": 20,
+    "monitoring_delay_timer": 0,
+}
 
 
 async def start(bench: Bench, **device: Any) -> Any:
@@ -39,7 +41,9 @@ def out_of_sync(bench: Bench) -> bool:
 
 
 @spec("SRC-REQ-1", "SRC-STATE-5")
-async def test_src_req_1_changes_not_showing_the_request_are_ignored(bench: Bench) -> None:
+async def test_src_req_1_changes_not_showing_the_request_are_ignored(
+    bench: Bench,
+) -> None:
     heater = await start(bench, obey=False)
     await ac(bench).set_hvac_mode("heat")
     await heater.set(hvac_mode="fan_only")  # passing through another mode
@@ -55,7 +59,9 @@ async def test_src_req_1_changes_not_showing_the_request_are_ignored(bench: Benc
 async def test_src_req_2_settings_sent_once_the_mode_is_shown(bench: Bench) -> None:
     """While the device does not show the mode, the settings wait; then they are sent."""
     heater = await start(bench, delay=5)
-    await heater.set(hvac_mode="heat")  # heat discovered: the entity shows a single target
+    await heater.set(
+        hvac_mode="heat"
+    )  # heat discovered: the entity shows a single target
     await heater.set(hvac_mode="off")
     await ac(bench).set_hvac_mode("heat")
     await ac(bench).set_temperature(temperature=23.0)
@@ -69,8 +75,10 @@ async def test_src_req_2_settings_sent_once_the_mode_is_shown(bench: Bench) -> N
 async def test_src_req_3_failed_call_is_logged_and_confirmed_until_its_timeout(
     bench: Bench, caplog: pytest.LogCaptureFixture
 ) -> None:
-    heater = await start(bench, fail={"set_hvac_mode"})
-    await ac(bench).set_hvac_mode("heat")  # the user gets no error: the call is not awaited
+    await start(bench, fail={"set_hvac_mode"})
+    await ac(bench).set_hvac_mode(
+        "heat"
+    )  # the user gets no error: the call is not awaited
     assert ac(bench).state == "heat"
     assert errors_logged(caplog, HEATER) or logged(caplog, 30, HEATER)
     await bench.advance(9)
@@ -81,7 +89,7 @@ async def test_src_req_3_failed_call_is_logged_and_confirmed_until_its_timeout(
 
 @spec("SRC-REQ-4", "SRC-REQ-5", "SRC-STATE-2")
 async def test_src_req_4_new_request_replaces_the_previous_one(bench: Bench) -> None:
-    """heat not followed, then off: off is sent, and confirmed at its timeout."""
+    """Heat not followed, then off: off is sent, and confirmed at its timeout."""
     heater = await start(bench, obey=False)
     await ac(bench).set_hvac_mode("heat")
     await bench.advance(3)
@@ -120,7 +128,9 @@ async def test_src_req_6_sent_again_every_retry_wait(bench: Bench) -> None:
 
 
 @spec("SRC-REQ-7", "SRC-REQ-2", "MON-SRC-3")
-async def test_src_req_7_retries_stop_when_the_device_shows_the_mode(bench: Bench) -> None:
+async def test_src_req_7_retries_stop_when_the_device_shows_the_mode(
+    bench: Bench,
+) -> None:
     heater = await start(bench, obey=False)
     await ac(bench).set_hvac_mode("heat")
     await bench.advance(15)  # retry wait, out of sync
@@ -172,7 +182,9 @@ async def test_src_req_9_out_of_sync_stays_during_the_retries(bench: Bench) -> N
 
 
 @spec("SRC-REQ-1", "SRC-STATE-6", "MON-SRC-3")
-async def test_src_req_1_unavailable_ends_the_retries_and_the_problem(bench: Bench) -> None:
+async def test_src_req_1_unavailable_ends_the_retries_and_the_problem(
+    bench: Bench,
+) -> None:
     heater = await start(bench, obey=False)
     await ac(bench).set_hvac_mode("heat")
     await bench.advance(15)
@@ -189,7 +201,7 @@ async def test_src_req_1_unavailable_ends_the_retries_and_the_problem(bench: Ben
 @spec("MON-SRC-3", "SRC-REQ-5", "CFG-TIMER-1")
 async def test_mon_src_3_out_of_sync_without_the_monitoring_delay(bench: Bench) -> None:
     """Reported at the confirm timeout, whatever monitoring_delay_timer (900 s here)."""
-    heater = bench.device(HEATER, ["heat"], obey=False)
+    bench.device(HEATER, ["heat"], obey=False)
     bench.device(AIRCON, ["cool"])
     await bench.start(
         [

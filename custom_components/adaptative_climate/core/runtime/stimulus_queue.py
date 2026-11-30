@@ -4,8 +4,6 @@ Every stimulus enters it; the runtime takes the next one only when the
 handling of the current one has ended (EXEC-3).
 """
 
-from __future__ import annotations
-
 from collections import deque
 from dataclasses import dataclass, field
 
@@ -23,6 +21,7 @@ class StimulusQueue:
     """First in, first out."""
 
     def __init__(self) -> None:
+        """Initialize the queue, empty."""
         self._queue: deque[Stimulus] = deque()
 
     def put(self, stimulus: Stimulus) -> None:
@@ -38,4 +37,5 @@ class StimulusQueue:
         self._queue.clear()
 
     def __len__(self) -> int:
+        """The number of stimuli waiting."""
         return len(self._queue)

@@ -1,7 +1,5 @@
 """core/model/values.py: modes, numbers, comparisons, conversions."""
 
-from __future__ import annotations
-
 from typing import Any
 
 import pytest
@@ -31,14 +29,22 @@ def test_mode_index_unknown_mode_last() -> None:
         (293.15, "K", "°F", 68.0),
     ],
 )
-def test_convert_temperature(value: float, from_unit: str, to_unit: str, expected: float) -> None:
+def test_convert_temperature(
+    value: float, from_unit: str, to_unit: str, expected: float
+) -> None:
     assert convert_temperature(value, from_unit, to_unit) == pytest.approx(expected)
 
 
-@pytest.mark.parametrize(("a", "b", "same"), [
-    (None, None, True), ("low", None, False), (None, "low", False),
-    ("Low", "LOW", True), ("1", "low", False),
-])
+@pytest.mark.parametrize(
+    ("a", "b", "same"),
+    [
+        (None, None, True),
+        ("low", None, False),
+        (None, "low", False),
+        ("Low", "LOW", True),
+        ("1", "low", False),
+    ],
+)
 def test_same_option(a: Any, b: Any, same: bool) -> None:
     """SRC-SET-4, ENT-FAN-5: ignoring case; no other name matched."""
     assert same_option(a, b) is same

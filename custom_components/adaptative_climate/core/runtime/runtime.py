@@ -3,8 +3,6 @@
 EXEC-1 to EXEC-4, ARCHITECTURE ARCH-3, ARCH-5, ARCH-11, §5.
 """
 
-from __future__ import annotations
-
 from collections import Counter, deque
 from collections.abc import Callable
 
@@ -17,6 +15,12 @@ from .stimulus_queue import Stimulus, StimulusQueue
 STEP_LIMIT = 1000
 
 
+def _guard(steps: int) -> None:
+    """Stop a stimulus that takes more than STEP_LIMIT steps (a loop)."""
+    if steps > STEP_LIMIT:
+        raise LoopGuardError("too many steps in one stimulus")
+
+
 class Runtime:
     """Runs one entry: one stimulus at a time, handled to the end (EXEC-3).
 
@@ -26,6 +30,7 @@ class Runtime:
     """
 
     def __init__(self, notify: NotifyPort) -> None:
+        """Initialize the runtime of an entry, with no actor."""
         self._notify = notify
         self._actors: dict[str, Actor] = {}
         self._order: list[str] = []
@@ -56,7 +61,9 @@ class Runtime:
 
     def start(self) -> None:
         """The start of the entry: one stimulus, in start order (EXEC-4)."""
-        self.submit(Stimulus([(actor_id, Event(HA_START, "HA")) for actor_id in self._order]))
+        self.submit(
+            Stimulus([(actor_id, Event(HA_START, "HA")) for actor_id in self._order])
+        )
 
     def stop(self) -> None:
         """Unload (END-1): every actor stops at once; nothing more is handled."""
@@ -101,8 +108,7 @@ class Runtime:
             steps += 1
             self._history.append(f"{event.sender}->{target}: {event.kind}")
             try:
-                if steps > STEP_LIMIT:
-                    raise LoopGuardError("too many steps in one stimulus")
+                _guard(steps)
                 actor.step(event)
                 if self._pending[target] == 0:
                     actor.end_of_step()

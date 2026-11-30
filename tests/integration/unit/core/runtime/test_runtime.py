@@ -3,8 +3,6 @@
 Test actors record what their functions get, in order.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 from custom_components.adaptative_climate.core.model.events import (
@@ -13,8 +11,10 @@ from custom_components.adaptative_climate.core.model.events import (
     TIMEOUT,
     Event,
 )
-from custom_components.adaptative_climate.core.runtime import actor as actor_module
-from custom_components.adaptative_climate.core.runtime import runtime as runtime_module
+from custom_components.adaptative_climate.core.runtime import (
+    actor as actor_module,
+    runtime as runtime_module,
+)
 from custom_components.adaptative_climate.core.runtime.actor import Actor
 from custom_components.adaptative_climate.core.runtime.runtime import Runtime
 from custom_components.adaptative_climate.core.runtime.stimulus_queue import (
@@ -51,7 +51,9 @@ class TestActor(Actor):
         self.log.append(f"{self.actor_id}:end")
 
 
-def runtime_with(*ids: str) -> tuple[Runtime, dict[str, TestActor], list[str], FakeNotify]:
+def runtime_with(
+    *ids: str,
+) -> tuple[Runtime, dict[str, TestActor], list[str], FakeNotify]:
     log: list[str] = []
     notify = FakeNotify()
     timers = FakeTimers(Clock())
@@ -74,14 +76,19 @@ def test_exec_1_external_event_to_every_function_before_internal_events() -> Non
         if event.kind == "ext":
             a.post(Event("int1"))
         elif event.kind == "int1":
-            a.post(Event("int2"))  # emitted while the internal queue is emptied: at the end
+            a.post(
+                Event("int2")
+            )  # emitted while the internal queue is emptied: at the end
 
     a.functions = [Recorder("f1", log, first_reacts), Recorder("f2", log)]
     runtime.submit(Stimulus([("a", Event("ext"))]))
     assert log == [
-        "f1:ext", "f2:ext",
-        "f1:int1", "f2:int1",
-        "f1:int2", "f2:int2",
+        "f1:ext",
+        "f2:ext",
+        "f1:int1",
+        "f2:int1",
+        "f1:int2",
+        "f2:int2",
         "a:end",
     ]
 
@@ -116,12 +123,23 @@ def test_exec_1_end_of_step_hook_when_both_queues_are_empty() -> None:
 def test_exec_2_events_of_one_sender_keep_their_order() -> None:
     runtime, actors, log, _ = runtime_with("a", "b")
     a = actors["a"]
-    a.functions = [Recorder("a", log, lambda e: [a.send("b", Event(k)) for k in ("x", "y", "z")]
-                            if e.kind == "go" else None)]
+    a.functions = [
+        Recorder(
+            "a",
+            log,
+            lambda e: (
+                [a.send("b", Event(k)) for k in ("x", "y", "z")]
+                if e.kind == "go"
+                else None
+            ),
+        )
+    ]
     actors["b"].functions = [Recorder("b", log)]
     runtime.submit(Stimulus([("a", Event("go"))]))
     assert [entry for entry in log if entry.startswith("b:") and entry != "b:end"] == [
-        "b:x", "b:y", "b:z"
+        "b:x",
+        "b:y",
+        "b:z",
     ]
 
 
@@ -148,7 +166,11 @@ def test_exec_4_start_in_start_order() -> None:
         actor.functions = [Recorder(actor_id, log)]
     runtime.start()
     starts = [entry for entry in log if entry.endswith(HA_START)]
-    assert starts == [f"entity:{HA_START}", f"source:{HA_START}", f"monitoring:{HA_START}"]
+    assert starts == [
+        f"entity:{HA_START}",
+        f"source:{HA_START}",
+        f"monitoring:{HA_START}",
+    ]
 
 
 # --- ARCH-11: loop guard --------------------------------------------------------------------------
@@ -161,15 +183,19 @@ def test_arch_11_internal_loop_is_stopped_and_logged(monkeypatch: Any) -> None:
     a.functions = [Recorder("f", log, lambda e: a.post(Event("again")))]
     runtime.submit(Stimulus([("a", Event("go"))]))
     assert notify.logged("error", "Loop guard")
-    runtime.submit(Stimulus([("a", Event("next")) ]))  # the runtime goes on
+    runtime.submit(Stimulus([("a", Event("next"))]))  # the runtime goes on
     assert "f:next" in log
 
 
 def test_arch_11_loop_between_actors_is_stopped_and_logged(monkeypatch: Any) -> None:
     monkeypatch.setattr(runtime_module, "STEP_LIMIT", 20)
     runtime, actors, log, notify = runtime_with("a", "b")
-    actors["a"].functions = [Recorder("a", log, lambda e: actors["a"].send("b", Event("ping")))]
-    actors["b"].functions = [Recorder("b", log, lambda e: actors["b"].send("a", Event("pong")))]
+    actors["a"].functions = [
+        Recorder("a", log, lambda e: actors["a"].send("b", Event("ping")))
+    ]
+    actors["b"].functions = [
+        Recorder("b", log, lambda e: actors["b"].send("a", Event("pong")))
+    ]
     runtime.submit(Stimulus([("a", Event("go"))]))
     assert notify.logged("error", "too many steps")
     assert len(log) < 50
@@ -191,7 +217,9 @@ def test_arch_7_end_of_a_timer_cancelled_or_restarted_is_ignored() -> None:
     runtime.submit(Stimulus([("a", Event(TIMEOUT, "timer", ("t", 2)))]))
     assert got() == [f"f:{TIMEOUT}"]
     assert not a.timers.running("t")
-    runtime.submit(Stimulus([("a", Event(TIMEOUT, "timer", ("t", 2)))]))  # ended already
+    runtime.submit(
+        Stimulus([("a", Event(TIMEOUT, "timer", ("t", 2)))])
+    )  # ended already
     assert got() == [f"f:{TIMEOUT}"]
 
 

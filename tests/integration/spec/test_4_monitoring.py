@@ -5,8 +5,6 @@ and setting not applied (MON-SRC-4) are checked with the sources
 (test_1_2_4_mode_confirmation.py, test_1_2_5_setting_requests.py).
 """
 
-from __future__ import annotations
-
 import logging
 from typing import Any
 
@@ -50,8 +48,12 @@ async def start(
     **options: Any,
 ) -> tuple[Any, Any]:
     """Heater and aircon reading 21 °C; a room sensor when `room` is given."""
-    h = bench.device(HEATER, ["heat"], **{"current_temperature": 21.0, **(heater or {})})
-    a = bench.device(AIRCON, ["cool"], **{"current_temperature": 21.0, **(aircon or {})})
+    h = bench.device(
+        HEATER, ["heat"], **{"current_temperature": 21.0, **(heater or {})}
+    )
+    a = bench.device(
+        AIRCON, ["cool"], **{"current_temperature": 21.0, **(aircon or {})}
+    )
     if room is not None:
         bench.sensor(ROOM, room)
         options["temperature_sensor"] = ROOM
@@ -116,7 +118,9 @@ async def test_mon_sens_4_never_unavailable_while_loaded(bench: Bench) -> None:
     await bench.start(
         [
             yaml_entry(
-                "Living room", heat_entity=HEATER, temperature_sensor=ROOM,
+                "Living room",
+                heat_entity=HEATER,
+                temperature_sensor=ROOM,
                 monitoring_delay_timer=DELAY,
             )
         ]
@@ -128,7 +132,9 @@ async def test_mon_sens_4_never_unavailable_while_loaded(bench: Bench) -> None:
     assert temperatures(bench).available
     await bench.sensors[ROOM].set(None)
     await bench.advance(DELAY + 1)
-    assert reports(temperatures(bench), ROOM)  # it still reports, the entity unavailable
+    assert reports(
+        temperatures(bench), ROOM
+    )  # it still reports, the entity unavailable
 
 
 # --- MON-SRC-1, MON-SRC-2: source unusable -------------------------------------------------------------
@@ -162,7 +168,9 @@ async def test_mon_src_1_ends_when_the_mode_no_longer_uses_it(bench: Bench) -> N
 async def test_mon_src_2_not_in_no_source(bench: Bench) -> None:
     """Its only source unusable: the entity is unavailable, which already says it."""
     heater = bench.device(HEATER, ["heat"])
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, monitoring_delay_timer=DELAY)])
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, monitoring_delay_timer=DELAY)]
+    )
     await ac(bench).set_hvac_mode("heat")
     await heater.set(available=False)
     assert ac(bench).state == "unavailable"
@@ -183,7 +191,9 @@ async def test_mon_src_2_ends_when_no_source_is_left(bench: Bench) -> None:
 
 
 @spec("MON-SRC-1", "MON-SRC-2")
-async def test_mon_src_1_bi_source_only_the_source_of_the_current_phase(bench: Bench) -> None:
+async def test_mon_src_1_bi_source_only_the_source_of_the_current_phase(
+    bench: Bench,
+) -> None:
     """A dryer keeps a source available: without phase source, WAITING(heat_cool)."""
     bench.device(DRYER, ["dry"], current_temperature=21.0)
     heater, aircon = await start(bench, room=21.0, dry_entity=DRYER)
@@ -259,17 +269,30 @@ async def test_mon_temp_1_gap_between_the_sensor_and_a_source(bench: Bench) -> N
 
 @spec("MON-TEMP-1")
 async def test_mon_temp_1_gap_between_two_sources(bench: Bench) -> None:
-    await start(bench, heater={"current_temperature": 19.0}, aircon={"current_temperature": 23.0})
+    await start(
+        bench,
+        heater={"current_temperature": 19.0},
+        aircon={"current_temperature": 23.0},
+    )
     await bench.advance(DELAY + 1)
     assert reports(temperatures(bench), HEATER)
     assert reports(temperatures(bench), AIRCON)
 
 
 @spec("MON-TEMP-1", "MON-TEMP-2")
-async def test_mon_temp_1_a_source_entity_is_not_compared_with_itself(bench: Bench) -> None:
+async def test_mon_temp_1_a_source_entity_is_not_compared_with_itself(
+    bench: Bench,
+) -> None:
     bench.device(PUMP, ["heat", "cool"], current_temperature=21.0)
     await bench.start(
-        [yaml_entry("Living room", heat_entity=PUMP, cool_entity=PUMP, monitoring_delay_timer=0)]
+        [
+            yaml_entry(
+                "Living room",
+                heat_entity=PUMP,
+                cool_entity=PUMP,
+                monitoring_delay_timer=0,
+            )
+        ]
     )
     await bench.advance(5)
     assert temperatures(bench).state == "off"
@@ -284,7 +307,9 @@ async def test_mon_temp_2_a_well_set_offset_clears_the_problem(bench: Bench) -> 
 
 @spec("MON-TEMP-2")
 @pytest.mark.parametrize(
-    "heater", [{"available": False}, {"current_temperature": None}], ids=["unusable", "no reading"]
+    "heater",
+    [{"available": False}, {"current_temperature": None}],
+    ids=["unusable", "no reading"],
 )
 async def test_mon_temp_2_source_without_reading_is_not_compared(
     bench: Bench, heater: dict[str, Any]
@@ -333,7 +358,9 @@ async def test_mon_life_1_a_problem_back_starts_from_zero(bench: Bench) -> None:
 
 
 @spec("MON-LIFE-2", "MON-LIFE-3", "MON-SEND-2")
-async def test_mon_life_3_events_and_logs(bench: Bench, caplog: pytest.LogCaptureFixture) -> None:
+async def test_mon_life_3_events_and_logs(
+    bench: Bench, caplog: pytest.LogCaptureFixture
+) -> None:
     heater = await heater_only(bench, current=25.0)
     await bench.advance(DELAY + 1)
     entry_id = bench.entry("Living room").entry_id
@@ -347,13 +374,19 @@ async def test_mon_life_3_events_and_logs(bench: Bench, caplog: pytest.LogCaptur
     await heater.set(current_temperature=21.0)
     [ended] = bench.problem_events(status="ended")
     assert ended["entity_id"] == temperatures(bench).entity_id
-    infos = [r for r in caplog.records if r.levelno == logging.INFO and r.getMessage() == ended["message"]]
+    infos = [
+        r
+        for r in caplog.records
+        if r.levelno == logging.INFO and r.getMessage() == ended["message"]
+    ]
     assert infos
 
 
 @spec("MON-ROLE-1")
 @pytest.mark.parametrize("delay", [0, 900])
-async def test_mon_role_1_nothing_depends_on_the_monitoring(bench: Bench, delay: int) -> None:
+async def test_mon_role_1_nothing_depends_on_the_monitoring(
+    bench: Bench, delay: int
+) -> None:
     """The sources behave the same whatever the monitoring reports."""
     heater, _ = await start(
         bench,

@@ -11,14 +11,11 @@ user would, and submits it until the flow ends or shows an error.
   the result is then `{"type": "invalid_data", "errors": {...}}`.
 """
 
-from __future__ import annotations
-
 from collections.abc import Mapping
 from typing import Any
 
-import voluptuous as vol
-
 from homeassistant.data_entry_flow import FlowResultType, InvalidData, section
+import voluptuous as vol
 
 #: The result of a form whose values the form itself rejects.
 INVALID_DATA = "invalid_data"
@@ -63,7 +60,9 @@ def field_names(schema: vol.Schema) -> set[str]:
     return names
 
 
-async def drive(flow_manager: Any, result: Mapping[str, Any], options: Mapping[str, Any]) -> Any:
+async def drive(
+    flow_manager: Any, result: Mapping[str, Any], options: Mapping[str, Any]
+) -> Any:
     """Answer each form with the options, until the flow ends or shows an error."""
     seen: set[str] = set()
     answered = False

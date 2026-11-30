@@ -5,8 +5,6 @@ of a sequence, and carries the rules that make it so (EXEC-1, EXEC-2 for the
 order of the events).
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 import pytest
@@ -29,13 +27,21 @@ def services(device: Any) -> list[str]:
     return [call.service for call in device.calls]
 
 
-async def aircon_off_with_memory(bench: Bench, *, swing: bool = False, **device: Any) -> Any:
+async def aircon_off_with_memory(
+    bench: Bench, *, swing: bool = False, **device: Any
+) -> Any:
     """An AC unit, cool discovered; the entity OFF, its memory for cool 24 / fan low."""
-    values: dict[str, Any] = {"fan_modes": ["low", "auto"], "fan_mode": "auto", **device}
+    values: dict[str, Any] = {
+        "fan_modes": ["low", "auto"],
+        "fan_mode": "auto",
+        **device,
+    }
     if swing:
         values.update(swing_modes=["off", "vertical"], swing_mode="off")
     aircon = bench.device(AIRCON, ["cool", "dry"], **values)
-    await bench.start([yaml_entry("Living room", cool_entity=AIRCON, dry_entity=AIRCON)])
+    await bench.start(
+        [yaml_entry("Living room", cool_entity=AIRCON, dry_entity=AIRCON)]
+    )
     await aircon.set(hvac_mode="cool")  # cool discovered, on the device
     await ac(bench).set_temperature(temperature=24.0)
     await ac(bench).set_fan_mode("low")
@@ -59,7 +65,15 @@ async def test_5_1_mode_change_by_the_user(bench: Bench) -> None:
     assert ac(bench).state == "cool"
 
 
-@spec("EXEC-1", "EXEC-2", "SRC-STATE-5", "SRC-SET-11", "SRC-SET-13", "ENT-STATE-5", "ENT-SEND-2")
+@spec(
+    "EXEC-1",
+    "EXEC-2",
+    "SRC-STATE-5",
+    "SRC-SET-11",
+    "SRC-SET-13",
+    "ENT-STATE-5",
+    "ENT-SEND-2",
+)
 async def test_5_2_takeover_on_the_device(bench: Bench) -> None:
     aircon = await aircon_off_with_memory(bench)
     await aircon.set(hvac_mode="dry")  # dry discovered
@@ -88,16 +102,32 @@ async def test_5_3_own_value_during_the_settle_time(bench: Bench) -> None:
     assert aircon.swing_mode == "off"
 
 
-@spec("EXEC-1", "EXEC-2", "ENT-CAP-5", "ENT-CAP-6", "SRC-SET-12", "ENT-FANV-5", "ENT-SEND-2")
+@spec(
+    "EXEC-1",
+    "EXEC-2",
+    "ENT-CAP-5",
+    "ENT-CAP-6",
+    "SRC-SET-12",
+    "ENT-FANV-5",
+    "ENT-SEND-2",
+)
 async def test_5_4_discovery_of_a_mode(bench: Bench) -> None:
     """T 22; the device starts in dry at 25 / fan auto: the fan is adopted, T is sent."""
     aircon = bench.device(
         AIRCON,
         ["cool", "dry"],
         temperature=22.0,
-        profiles={"dry": {"temperature": 25.0, "fan_modes": ["low", "auto"], "fan_mode": "auto"}},
+        profiles={
+            "dry": {
+                "temperature": 25.0,
+                "fan_modes": ["low", "auto"],
+                "fan_mode": "auto",
+            }
+        },
     )
-    await bench.start([yaml_entry("Living room", cool_entity=AIRCON, dry_entity=AIRCON)])
+    await bench.start(
+        [yaml_entry("Living room", cool_entity=AIRCON, dry_entity=AIRCON)]
+    )
     await ac(bench).set_hvac_mode("dry")
     assert aircon.modes_asked() == ["dry"]
     assert aircon.temperatures_asked() == [{"temperature": 22.0}]
@@ -113,7 +143,14 @@ async def test_5_5_target_change_switches_the_phase(bench: Bench) -> None:
     aircon = bench.device(AIRCON, ["cool"], temperature=25.0)
     sensor = bench.sensor(ROOM, 21.0)
     await bench.start(
-        [yaml_entry("Living room", heat_entity=RADIATOR, cool_entity=AIRCON, temperature_sensor=ROOM)]
+        [
+            yaml_entry(
+                "Living room",
+                heat_entity=RADIATOR,
+                cool_entity=AIRCON,
+                temperature_sensor=ROOM,
+            )
+        ]
     )
     await ac(bench).set_temperature(target_temp_low=19.0, target_temp_high=24.0)
     await ac(bench).set_hvac_mode("heat_cool")
@@ -175,7 +212,7 @@ async def test_5_7_restart_source_entity_loaded_later(bench: Bench) -> None:
 
 @spec("EXEC-1", "EXEC-2", "ENT-TGT-4", "ENT-TGT-9", "ENT-SEND-3", "ENT-CAP-7")
 async def test_5_8_one_update_changes_a_capability_and_a_target(bench: Bench) -> None:
-    """Range 16–30, high 27; the device limits to 26 and shows 25 at once: 25, nothing sent."""
+    """Range 16-30, high 27; the device limits to 26 and shows 25 at once: 25, nothing sent."""
     aircon = bench.device(AIRCON, ["cool"], min_temp=16.0, max_temp=30.0)
     await bench.start([yaml_entry("Living room", cool_entity=AIRCON)])
     await ac(bench).set_hvac_mode("cool")

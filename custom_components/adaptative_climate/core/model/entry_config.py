@@ -4,8 +4,6 @@ Built by `config/options/builder.py` from a checked configuration. It gives
 the core what it derives from the configuration.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 
 from .values import COOL, HEAT, HEAT_COOL, MODE_ORDER

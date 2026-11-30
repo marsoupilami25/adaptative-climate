@@ -18,8 +18,6 @@ The test plays the device:
 Nothing here knows the integration under test.
 """
 
-from __future__ import annotations
-
 import asyncio
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -174,7 +172,7 @@ class Device:
         """Forget the calls received so far."""
         self.calls.clear()
 
-    async def _receive(self, service: str, data: dict[str, Any]) -> None:
+    async def receive(self, service: str, data: dict[str, Any]) -> None:
         """A service call of Home Assistant reaches the device."""
         self.calls.append(Call(service, dict(data)))
         if self.hold is not None:
@@ -204,7 +202,9 @@ class Device:
             if "hvac_mode" in data:
                 self._enter(str(data["hvac_mode"]))
         else:
-            setattr(self, service.removeprefix("set_"), data[service.removeprefix("set_")])
+            setattr(
+                self, service.removeprefix("set_"), data[service.removeprefix("set_")]
+            )
         self.write()
 
     def _enter(self, mode: str) -> None:
@@ -423,32 +423,34 @@ class DeviceEntity(ClimateEntity):
         return self.device.target_humidity_step
 
     async def async_set_humidity(self, humidity: int) -> None:
-        await self.device._receive("set_humidity", {"humidity": humidity})
+        await self.device.receive("set_humidity", {"humidity": humidity})
 
     async def async_will_remove_from_hass(self) -> None:
         if self.device.entity is self:
             self.device.entity = None
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
-        await self.device._receive("set_hvac_mode", {"hvac_mode": str(hvac_mode)})
+        await self.device.receive("set_hvac_mode", {"hvac_mode": str(hvac_mode)})
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         data = {
             key: (str(value) if key == "hvac_mode" else value)
             for key, value in kwargs.items()
-            if key in ("temperature", "target_temp_low", "target_temp_high", "hvac_mode")
+            if key
+            in ("temperature", "target_temp_low", "target_temp_high", "hvac_mode")
         }
-        await self.device._receive("set_temperature", data)
+        await self.device.receive("set_temperature", data)
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
-        await self.device._receive("set_fan_mode", {"fan_mode": fan_mode})
+        await self.device.receive("set_fan_mode", {"fan_mode": fan_mode})
 
     async def async_set_swing_mode(self, swing_mode: str) -> None:
-        await self.device._receive("set_swing_mode", {"swing_mode": swing_mode})
+        await self.device.receive("set_swing_mode", {"swing_mode": swing_mode})
 
     async def async_set_swing_horizontal_mode(self, swing_horizontal_mode: str) -> None:
-        await self.device._receive(
-            "set_swing_horizontal_mode", {"swing_horizontal_mode": swing_horizontal_mode}
+        await self.device.receive(
+            "set_swing_horizontal_mode",
+            {"swing_horizontal_mode": swing_horizontal_mode},
         )
 
 

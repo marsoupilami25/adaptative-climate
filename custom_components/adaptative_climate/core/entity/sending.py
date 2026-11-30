@@ -1,7 +1,5 @@
 """Expected / sent: what the entity sends to its sources (ENT-SEND, §1.3.2.1)."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -24,6 +22,7 @@ class Sending:
     """expected(S) and sent(S) of each source (ENT-SEND-1, ENT-SEND-2)."""
 
     def __init__(self, entity: ACEntity) -> None:
+        """Initialize expected(S) and sent(S) of the sources."""
         self._entity = entity
         self.expected: dict[str, Expectation] = {}
         self.sent: dict[str, Expectation] = {}
@@ -37,7 +36,9 @@ class Sending:
 
     # --- Activities ------------------------------------------------------------
 
-    def expect_only(self, active: str | None, state: str | None, settings: dict[str, Any]) -> None:
+    def expect_only(
+        self, active: str | None, state: str | None, settings: dict[str, Any]
+    ) -> None:
         """`active` expected in `state` with its settings; every other source off.
 
         UNDISCOVERED sources are left as they are (ENT-SEND-3). With `active`
@@ -58,7 +59,9 @@ class Sending:
                 continue
             self.expected[source_id] = Expectation(OFF, {})
 
-    def expect_settings(self, source_id: str, settings: dict[str, Any], keys: set[str] | None = None) -> None:
+    def expect_settings(
+        self, source_id: str, settings: dict[str, Any], keys: set[str] | None = None
+    ) -> None:
         """Settings expected from the active source: all of them, or only `keys`."""
         expectation = self.expected[source_id]
         if keys is None:
@@ -77,7 +80,9 @@ class Sending:
         self.expected[source_id] = Expectation(state, {})
         self.sent[source_id] = Expectation(state, {})
 
-    def reported_setting(self, source_id: str, name: str, value: Any, sent_only: bool = False) -> None:
+    def reported_setting(
+        self, source_id: str, name: str, value: Any, sent_only: bool = False
+    ) -> None:
         """A setting reported by the active source."""
         self.sent[source_id].settings[name] = value
         if not sent_only:
@@ -96,7 +101,9 @@ class Sending:
             if expected.state is None:
                 continue
             if expected.state != sent.state:
-                entity.send(source_id, Event(AC_REQUEST, entity.actor_id, expected.state))
+                entity.send(
+                    source_id, Event(AC_REQUEST, entity.actor_id, expected.state)
+                )
                 sent.state = expected.state
                 sent.settings = {}
             if expected.state == OFF:

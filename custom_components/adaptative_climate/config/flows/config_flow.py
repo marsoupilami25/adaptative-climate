@@ -1,7 +1,5 @@
 """Config flow (UI), and the import of the YAML entries (spec §3, CFG-YAML-5)."""
 
-from __future__ import annotations
-
 import logging
 from typing import Any
 
@@ -27,7 +25,9 @@ class AdaptativeClimateConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """The whole configuration in one form, by sections."""
         unit = self.hass.config.units.temperature_unit
         errors: dict[str, str] = {}

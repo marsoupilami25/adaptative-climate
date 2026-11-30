@@ -1,7 +1,5 @@
 """Setup, unload, reload, delete of an entry (ARCHITECTURE §8, spec §1.1.4)."""
 
-from __future__ import annotations
-
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -18,7 +16,9 @@ PLATFORMS = [Platform.CLIMATE, Platform.BINARY_SENSOR]
 type AdaptativeClimateConfigEntry = ConfigEntry[EntryHost]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: AdaptativeClimateConfigEntry) -> bool:
+async def async_setup_entry(
+    hass: HomeAssistant, entry: AdaptativeClimateConfigEntry
+) -> bool:
     """Setup: model, store, runtime and adapters, views, then the start stimulus."""
     if (error := yaml_error(hass, entry.entry_id)) is not None:
         # Invalid YAML entry: kept with its stored data, not loaded (CFG-YAML-5)
@@ -39,7 +39,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: AdaptativeClimateConfigE
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: AdaptativeClimateConfigEntry) -> bool:
+async def async_unload_entry(
+    hass: HomeAssistant, entry: AdaptativeClimateConfigEntry
+) -> bool:
     """Unload (END-1): every actor stops at once; nothing is sent to the source entities."""
     entry.runtime_data.stop()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

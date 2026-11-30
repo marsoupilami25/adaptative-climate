@@ -1,7 +1,5 @@
 """Spec §1.3.5.1 Reference temperature (ENT-REF), offsets (CFG-SENS-1, CFG-SENS-6)."""
 
-from __future__ import annotations
-
 from typing import Any
 
 import pytest
@@ -32,10 +30,16 @@ async def start(
     **options: Any,
 ) -> tuple[Any, Any]:
     """Heater reading 19 °C, aircon reading 23 °C; with a room sensor if `room` is given."""
-    h = bench.device(HEATER, ["heat"], **{"current_temperature": 19.0, **(heater or {})})
-    a = bench.device(AIRCON, ["cool"], **{"current_temperature": 23.0, **(aircon or {})})
+    h = bench.device(
+        HEATER, ["heat"], **{"current_temperature": 19.0, **(heater or {})}
+    )
+    a = bench.device(
+        AIRCON, ["cool"], **{"current_temperature": 23.0, **(aircon or {})}
+    )
     if room is not ...:
-        bench.sensor(ROOM, **room) if isinstance(room, dict) else bench.sensor(ROOM, room)
+        bench.sensor(ROOM, **room) if isinstance(room, dict) else bench.sensor(
+            ROOM, room
+        )
         options["temperature_sensor"] = ROOM
     await bench.start(
         [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON, **options)]
@@ -53,10 +57,14 @@ async def start(
         pytest.param({"value": 21.5}, 21.5, id="°C"),
         pytest.param({"value": 68.0, "unit": "°F"}, 20.0, id="°F converted"),
         pytest.param({"value": 294.15, "unit": "K"}, 21.0, id="K converted"),
-        pytest.param({"value": 21.0, "unit": None, "device_class": None}, 21.0, id="no unit"),
+        pytest.param(
+            {"value": 21.0, "unit": None, "device_class": None}, 21.0, id="no unit"
+        ),
     ],
 )
-async def test_ent_ref_1_value_of_the_sensor(bench: Bench, room: Any, expected: float) -> None:
+async def test_ent_ref_1_value_of_the_sensor(
+    bench: Bench, room: Any, expected: float
+) -> None:
     await start(bench, room=room)
     assert current(bench) == pytest.approx(expected, abs=0.01)
 
@@ -105,8 +113,10 @@ async def test_ent_ref_2_last_used_source_in_off(bench: Bench) -> None:
 
 
 @spec("ENT-REF-2")
-async def test_ent_ref_2_first_available_source_when_no_mode_was_used(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+async def test_ent_ref_2_first_available_source_when_no_mode_was_used(
+    bench: Bench,
+) -> None:
+    heater, _ = await start(bench)
     assert current(bench) == 19.0
     await heater.set(available=False)
     assert current(bench) == 23.0
@@ -115,7 +125,7 @@ async def test_ent_ref_2_first_available_source_when_no_mode_was_used(bench: Ben
 @spec("ENT-REF-2", "ENT-REF-3")
 async def test_ent_ref_3_last_used_source_without_reading(bench: Bench) -> None:
     """Not a fallback: the last used source shows nothing, there is no reference."""
-    heater, aircon = await start(bench)
+    _, aircon = await start(bench)
     await ac(bench).set_hvac_mode("cool")
     await ac(bench).set_hvac_mode("off")
     await aircon.set(current_temperature=None)
@@ -124,7 +134,7 @@ async def test_ent_ref_3_last_used_source_without_reading(bench: Bench) -> None:
 
 @spec("ENT-REF-4", "ENT-WAIT-2")
 async def test_ent_ref_4_shown_while_waiting(bench: Bench) -> None:
-    heater, aircon = await start(bench, room=21.0)
+    heater, _ = await start(bench, room=21.0)
     await ac(bench).set_hvac_mode("heat")
     await heater.set(available=False)
     assert ac(bench).state == "unknown"
@@ -133,7 +143,7 @@ async def test_ent_ref_4_shown_while_waiting(bench: Bench) -> None:
 
 @spec("ENT-REF-2", "ENT-REF-3")
 async def test_ent_ref_3_active_source_away_without_sensor(bench: Bench) -> None:
-    heater, aircon = await start(bench)
+    heater, _ = await start(bench)
     await ac(bench).set_hvac_mode("heat")
     await heater.set(available=False)
     assert current(bench) is None
@@ -150,7 +160,9 @@ async def test_cfg_sens_1_reading_minus_the_offset(bench: Bench) -> None:
 
 
 @spec("CFG-SENS-1", "ENT-TGT-8", "ENT-TGT-9")
-async def test_cfg_sens_1_target_sent_plus_the_offset_taken_minus_it(bench: Bench) -> None:
+async def test_cfg_sens_1_target_sent_plus_the_offset_taken_minus_it(
+    bench: Bench,
+) -> None:
     heater, _ = await start(bench, heat_offset=2)
     await ac(bench).set_hvac_mode("heat")
     await ac(bench).set_temperature(temperature=21.0)

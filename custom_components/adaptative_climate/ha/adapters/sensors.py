@@ -1,7 +1,5 @@
 """Temperature sensor, humidity sensor and external sensor ports (ARCHITECTURE §6)."""
 
-from __future__ import annotations
-
 import logging
 import math
 from typing import TYPE_CHECKING
@@ -26,7 +24,11 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__package__)
 
-TEMPERATURE_UNITS = (UnitOfTemperature.CELSIUS, UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.KELVIN)
+TEMPERATURE_UNITS = (
+    UnitOfTemperature.CELSIUS,
+    UnitOfTemperature.FAHRENHEIT,
+    UnitOfTemperature.KELVIN,
+)
 
 
 def usable(state: State | None) -> bool:
@@ -40,7 +42,7 @@ def read_temperature(hass: HomeAssistant, state: State | None) -> float | None:
         return None
     try:
         value = float(state.state)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     if not math.isfinite(value):
         return None
@@ -57,6 +59,7 @@ class TemperatureSensorAdapter:
     """The temperature sensor."""
 
     def __init__(self, hass: HomeAssistant, entity_id: str) -> None:
+        """Initialize the adapter of the temperature sensor `entity_id`."""
         self._hass = hass
         self.entity_id = entity_id
 
@@ -71,7 +74,7 @@ def read_humidity(state: State | None) -> float | None:
         return None
     try:
         value = float(state.state)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     if not math.isfinite(value):
         return None
@@ -85,6 +88,7 @@ class HumiditySensorAdapter:
     """The humidity sensor."""
 
     def __init__(self, hass: HomeAssistant, entity_id: str) -> None:
+        """Initialize the adapter of the humidity sensor `entity_id`."""
         self._hass = hass
         self.entity_id = entity_id
 
@@ -97,6 +101,7 @@ class ExternalSensorAdapter:
     """An external sensor entity (number / input_number)."""
 
     def __init__(self, host: EntryHost, entity_id: str) -> None:
+        """Initialize the adapter of the external sensor `entity_id`."""
         self._host = host
         self.entity_id = entity_id
 
@@ -121,7 +126,10 @@ class ExternalSensorAdapter:
         domain = self.entity_id.split(".", 1)[0]
         try:
             await self._host.hass.services.async_call(
-                domain, "set_value", {ATTR_ENTITY_ID: self.entity_id, "value": value}, blocking=True
+                domain,
+                "set_value",
+                {ATTR_ENTITY_ID: self.entity_id, "value": value},
+                blocking=True,
             )
         except Exception as err:  # noqa: BLE001 - any error comes back as an event
             _LOGGER.debug("%s set_value(%s) failed: %s", self.entity_id, value, err)

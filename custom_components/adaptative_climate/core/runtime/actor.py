@@ -1,7 +1,5 @@
 """Frame of an actor: queues, steps, end-of-step hook, timers (EXEC-1, ARCH-5, ARCH-7)."""
 
-from __future__ import annotations
-
 from collections import deque
 from typing import TYPE_CHECKING, Protocol
 
@@ -34,6 +32,7 @@ class ActorTimers:
     """
 
     def __init__(self, owner: str, port: TimerPort) -> None:
+        """Initialize the timers of the actor `owner`."""
         self._owner = owner
         self._port = port
         self._numbers: dict[str, int] = {}
@@ -75,6 +74,7 @@ class Actor:
     """An actor: external queue (held by the runtime), internal queue, functions."""
 
     def __init__(self, actor_id: str, timer_port: TimerPort) -> None:
+        """Initialize the actor and its timers."""
         self.actor_id = actor_id
         self.timers = ActorTimers(actor_id, timer_port)
         self.functions: list[Function] = []

@@ -4,8 +4,6 @@ Computed from the data (`temperature@T`, `temperature@S`), read at each
 computation (ENT-REF-7).
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from ..model.values import COOL, HEAT, clean

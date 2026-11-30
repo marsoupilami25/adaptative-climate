@@ -4,13 +4,13 @@ Home Assistant 2026.11 reads the `native_*` names, 2026.6 the former ones: each
 version runs one path; both are read here.
 """
 
-from __future__ import annotations
-
 import dataclasses
 from types import SimpleNamespace
 from typing import Any
 
-from custom_components.adaptative_climate.ha.views.climate_view import AdaptativeClimateEntity
+from custom_components.adaptative_climate.ha.views.climate_view import (
+    AdaptativeClimateEntity,
+)
 from tests.integration.unit.core.kit import Core, climate
 
 HEATER = "climate.heater"
@@ -35,9 +35,13 @@ def test_ent_ha_1_both_names() -> None:
     assert entity.temperature_unit == entity.native_temperature_unit == "°C"
     assert entity.current_temperature == entity.native_current_temperature == 20.5
     assert entity.target_temperature == entity.native_target_temperature == 19.0
-    entity = view_entity(core, temperature=None, target_temp_low=19.0, target_temp_high=24.0)
+    entity = view_entity(
+        core, temperature=None, target_temp_low=19.0, target_temp_high=24.0
+    )
     assert entity.target_temperature_low == entity.native_target_temperature_low == 19.0
-    assert entity.target_temperature_high == entity.native_target_temperature_high == 24.0
+    assert (
+        entity.target_temperature_high == entity.native_target_temperature_high == 24.0
+    )
 
 
 def test_action_unknown_to_home_assistant_is_not_shown() -> None:

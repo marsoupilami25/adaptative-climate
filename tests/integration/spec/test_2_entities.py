@@ -1,7 +1,5 @@
 """Spec §2 Entities and attributes, and the Home Assistant versions (ENT-HA)."""
 
-from __future__ import annotations
-
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -84,7 +82,9 @@ async def test_each_entry_has_its_own_entities(bench: Bench) -> None:
 
 
 @spec("MON-SENS-4", "ENT-NOSRC-2")
-async def test_monitoring_sensors_available_while_the_ac_entity_is_not(bench: Bench) -> None:
+async def test_monitoring_sensors_available_while_the_ac_entity_is_not(
+    bench: Bench,
+) -> None:
     """No source ever seen: the AC entity is unavailable, its monitoring sensors are not."""
     await bench.start([yaml_entry("Living room", heat_entity="climate.not_loaded")])
     ac = bench.ac("Living room")
@@ -133,10 +133,14 @@ async def test_extra_attributes_are_translated(bench: Bench, language: str) -> N
     heater(bench)
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     ac = bench.ac("Living room")
-    assert ac.attr("friendly_name") == "Living room"  # the translation key does not name it
+    assert (
+        ac.attr("friendly_name") == "Living room"
+    )  # the translation key does not name it
     entry = er.async_get(bench.hass).async_get(ac.entity_id)
     assert entry is not None and entry.platform == "adaptative_climate"
-    texts = await async_get_translations(bench.hass, language, "entity", ["adaptative_climate"])
+    texts = await async_get_translations(
+        bench.hass, language, "entity", ["adaptative_climate"]
+    )
     prefix = f"component.adaptative_climate.entity.climate.{entry.translation_key}.state_attributes"
     for name in EXTRA_ATTRIBUTES:
         assert name in ac.attributes, name
@@ -174,7 +178,9 @@ async def test_active_entity_id_is_the_source_of_the_mode(bench: Bench) -> None:
 async def test_ent_ha_1_single_target_and_current_temperature(bench: Bench) -> None:
     heater(bench)
     bench.sensor(ROOM, 21.5)
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, temperature_sensor=ROOM)])
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, temperature_sensor=ROOM)]
+    )
     ac = bench.ac("Living room")
     await ac.set_hvac_mode("heat")
     await ac.set_temperature(temperature=22.0)
@@ -203,10 +209,19 @@ async def test_ent_ha_1_low_and_high_targets(bench: Bench) -> None:
 @spec("ENT-HA-1", "CFG-UNIT-1")
 async def test_ent_ha_1_in_fahrenheit(bench: Bench) -> None:
     """Home Assistant in °F: the entity shows its values in °F, without converting them twice."""
-    heater(bench, unit="°F", current_temperature=68.0, temperature=68.0, min_temp=45, max_temp=95)
+    heater(
+        bench,
+        unit="°F",
+        current_temperature=68.0,
+        temperature=68.0,
+        min_temp=45,
+        max_temp=95,
+    )
     bench.sensor(ROOM, 70.0, unit="°F")
     bench.fahrenheit()
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, temperature_sensor=ROOM)])
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, temperature_sensor=ROOM)]
+    )
     ac = bench.ac("Living room")
     await ac.set_hvac_mode("heat")
     await ac.set_temperature(temperature=72.0)
@@ -266,4 +281,3 @@ async def test_the_card_is_provided_with_the_integration(
     response = await client.get(f"{CARD_URL}?v=1")
     assert response.status == 200
     assert await response.read() == card_file
-

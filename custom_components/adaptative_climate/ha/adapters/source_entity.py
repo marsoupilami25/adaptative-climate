@@ -1,12 +1,15 @@
 """Source entity port: S=>SE_* calls; state changes turned into SE=>S_* events (ARCHITECTURE §6)."""
 
-from __future__ import annotations
-
 import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN
-from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    STATE_OFF,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.core import State
 
 from ...core.model.events import (
@@ -49,6 +52,7 @@ class SourceEntityAdapter:
     """A source entity, through Home Assistant."""
 
     def __init__(self, host: EntryHost, entity_id: str) -> None:
+        """Initialize the adapter of the source entity `entity_id`."""
         self._host = host
         self._entity_id = entity_id
 
@@ -69,7 +73,9 @@ class SourceEntityAdapter:
                 blocking=True,
             )
         except Exception as err:  # noqa: BLE001 - any error of the call comes back as an event
-            _LOGGER.debug("%s %s(%s) failed: %s", self._entity_id, call.service, data, err)
+            _LOGGER.debug(
+                "%s %s(%s) failed: %s", self._entity_id, call.service, data, err
+            )
             self._host.submit(
                 self._entity_id, Event(SE_CALL_FAILED, self._entity_id, call)
             )

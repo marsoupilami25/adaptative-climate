@@ -1,7 +1,5 @@
 """ACstm: state management of the AC entity: AC.apply, AC.follow (spec §1.3.2)."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from ..model.events import (
@@ -36,6 +34,7 @@ class EntityStateManagement:
     """ACstm: INIT, OPER (OFF, ON(m), WAITING(m)), NO_SOURCE."""
 
     def __init__(self, entity: ACEntity) -> None:
+        """Initialize the state management of the entity."""
         self._entity = entity
         self.state = INIT
         self.mode: str | None = None  # m of ON(m) and WAITING(m)
@@ -110,7 +109,9 @@ class EntityStateManagement:
                 self._enter_on(self.mode, activity=None)
         elif kind == S_USABLE:
             if self.state == WAITING and sender in entity.entry.sources_of(self.mode):
-                self._enter_on(self.mode, activity=None)  # the source resynchronizes itself
+                self._enter_on(
+                    self.mode, activity=None
+                )  # the source resynchronizes itself
         elif kind == S_UNUSABLE:
             if self.state == STATE_ON and sender in entity.entry.sources_of(self.mode):
                 if not entity.mode_available(self.mode):
@@ -133,7 +134,9 @@ class EntityStateManagement:
             self._enter_on(mode, activity="follow", source=sender)
             return
         # `log` in the spec: at warning level (§0, notation)
-        entity.notify.log("warning", f"{sender} runs {mode}, a mode it does not serve here")
+        entity.notify.log(
+            "warning", f"{sender} runs {mode}, a mode it does not serve here"
+        )
         if self.state == STATE_ON and sender == entity.active_source():
             self._enter_off(apply=False)
 
@@ -154,7 +157,11 @@ class EntityStateManagement:
         entity.sem.enter_oper()
         mode = entity.stored.mode
         sources = entity.entry.sources_of(mode) if mode != OFF else []
-        if mode == OFF or not sources or all(entity.source_state(s).undiscovered for s in sources):
+        if (
+            mode == OFF
+            or not sources
+            or all(entity.source_state(s).undiscovered for s in sources)
+        ):
             self._enter_off(apply=True)
         elif entity.mode_available(mode):
             self._enter_on(mode, activity="apply")
@@ -173,7 +180,11 @@ class EntityStateManagement:
 
     def _leaving_heat_cool(self, mode: str | None) -> None:
         entity = self._entity
-        if entity.entry.bi_source and mode != HEAT_COOL and entity.mom.state != "NO_PHASE":
+        if (
+            entity.entry.bi_source
+            and mode != HEAT_COOL
+            and entity.mom.state != "NO_PHASE"
+        ):
             entity.post(Event(ACSTM_LEFT))
 
     def _store_mode(self, mode: str) -> None:
@@ -194,7 +205,9 @@ class EntityStateManagement:
         if apply:
             self.apply_off()
 
-    def _enter_on(self, mode: str, activity: str | None, source: str | None = None) -> None:
+    def _enter_on(
+        self, mode: str, activity: str | None, source: str | None = None
+    ) -> None:
         entity = self._entity
         self._leaving_heat_cool(mode)
         self.state = STATE_ON

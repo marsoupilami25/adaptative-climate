@@ -1,7 +1,5 @@
 """Spec §3 Configuration: options, checks, UI and YAML (CFG-*), and ENT-INIT-4."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
@@ -73,17 +71,47 @@ async def heat_on(bench: Bench, name: str) -> None:
 REFUSED = [
     case("offset above 10", "CFG-CHECK-1", heat_entity=HEATER, heat_offset=10.5),
     case("offset below -10", "CFG-CHECK-1", heat_entity=HEATER, heat_offset=-10.5),
-    case("removal timer negative", "CFG-CHECK-1", heat_entity=HEATER, removal_confirmation_timer=-1),
-    case("confirmation timer zero", "CFG-CHECK-1", heat_entity=HEATER, request_confirmation_timer=0),
+    case(
+        "removal timer negative",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        removal_confirmation_timer=-1,
+    ),
+    case(
+        "confirmation timer zero",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        request_confirmation_timer=0,
+    ),
     case("settle timer zero", "CFG-CHECK-1", heat_entity=HEATER, settle_timer=0),
-    case("resend timer zero", "CFG-CHECK-1", heat_entity=HEATER, external_sensor_resend_timer=0),
+    case(
+        "resend timer zero",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        external_sensor_resend_timer=0,
+    ),
     case("resync timer below 30 s", "CFG-CHECK-1", heat_entity=HEATER, resync_timer=29),
-    case("phase anticipation negative", "CFG-CHECK-1", heat_entity=HEATER, phase_anticipation=-1),
+    case(
+        "phase anticipation negative",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        phase_anticipation=-1,
+    ),
     case("monitoring gap zero", "CFG-CHECK-1", heat_entity=HEATER, monitoring_gap=0),
-    case("monitoring delay negative", "CFG-CHECK-1", heat_entity=HEATER, monitoring_delay_timer=-1),
+    case(
+        "monitoring delay negative",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        monitoring_delay_timer=-1,
+    ),
     case("min gap below 1", "CFG-CHECK-1", heat_entity=HEATER, min_gap=0.5),
     case("source entity not a climate", "CFG-CHECK-1", heat_entity=ROOM),
-    case("temperature sensor not a sensor", "CFG-CHECK-1", heat_entity=HEATER, temperature_sensor=HEATER),
+    case(
+        "temperature sensor not a sensor",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        temperature_sensor=HEATER,
+    ),
     case(
         "external sensor not a number",
         "CFG-CHECK-1",
@@ -91,7 +119,9 @@ REFUSED = [
         temperature_sensor=ROOM,
         heat_external_sensor=TEMPLATE,
     ),
-    case("sync_modes not a mode", "CFG-CHECK-1", heat_entity=HEATER, sync_modes=["boost"]),
+    case(
+        "sync_modes not a mode", "CFG-CHECK-1", heat_entity=HEATER, sync_modes=["boost"]
+    ),
     case(
         "temperature sensor not a temperature",
         "CFG-CHECK-1",
@@ -187,7 +217,9 @@ REFUSED = [
 
 
 @pytest.mark.parametrize("options", REFUSED)
-async def test_cfg_check_1_refused_in_the_ui(bench: Bench, options: dict[str, Any]) -> None:
+async def test_cfg_check_1_refused_in_the_ui(
+    bench: Bench, options: dict[str, Any]
+) -> None:
     """The UI shows the error; the entry is not created."""
     world(bench)
     await bench.start()
@@ -234,7 +266,13 @@ ACCEPTED = [
         request_confirmation_timer=60,
         request_retry_timer=60,
     ),
-    case("limits min_gap apart", "CFG-LIM-1", heat_entity=HEATER, min_temp=18, max_temp=19),
+    case(
+        "limits min_gap apart",
+        "CFG-LIM-1",
+        heat_entity=HEATER,
+        min_temp=18,
+        max_temp=19,
+    ),
     case(
         "limits a larger min_gap apart",
         "CFG-LIM-1",
@@ -244,7 +282,12 @@ ACCEPTED = [
         min_gap=3,
     ),
     case("only one limit", "CFG-LIM-1", heat_entity=HEATER, max_temp=24),
-    case("sensor without unit", "CFG-SENS-6", heat_entity=HEATER, temperature_sensor=TEMPLATE),
+    case(
+        "sensor without unit",
+        "CFG-SENS-6",
+        heat_entity=HEATER,
+        temperature_sensor=TEMPLATE,
+    ),
     case("sensor in °F", "CFG-SENS-6", heat_entity=HEATER, temperature_sensor=ROOM_F),
     case("sensor in K", "CFG-SENS-6", heat_entity=HEATER, temperature_sensor=ROOM_K),
     case(
@@ -366,7 +409,11 @@ async def test_cfg_sens_4_error_names_the_modes_in_the_ui(bench: Bench) -> None:
     world(bench)
     await bench.start()
     result = await bench.create_entry(
-        name="Living room", heat_entity=PUMP, cool_entity=PUMP, heat_offset=1, cool_offset=2
+        name="Living room",
+        heat_entity=PUMP,
+        cool_entity=PUMP,
+        heat_offset=1,
+        cool_offset=2,
     )
     assert refused(result)
     text = error_text(result)
@@ -379,7 +426,9 @@ async def test_cfg_sens_4_error_names_the_modes_in_the_log(
     bench: Bench, caplog: pytest.LogCaptureFixture
 ) -> None:
     world(bench)
-    entry = yaml_entry("Living room", heat_entity=PUMP, cool_entity=PUMP, heat_offset=1, cool_offset=2)
+    entry = yaml_entry(
+        "Living room", heat_entity=PUMP, cool_entity=PUMP, heat_offset=1, cool_offset=2
+    )
     await bench.start([entry])
     assert errors_logged(caplog, "Living room", "heat", "cool")
 
@@ -388,7 +437,9 @@ async def test_cfg_sens_4_error_names_the_modes_in_the_log(
 
 
 @spec("CFG-SENS-5", "CFG-CHECK-1")
-async def test_cfg_sens_5_other_entry_with_another_offset_is_refused(bench: Bench) -> None:
+async def test_cfg_sens_5_other_entry_with_another_offset_is_refused(
+    bench: Bench,
+) -> None:
     world(bench)
     await bench.start()
     await ui_entry(bench, "Living room", heat_entity=PUMP, heat_offset=1)
@@ -401,7 +452,9 @@ async def test_cfg_sens_5_other_entry_with_another_offset_is_refused(bench: Benc
 
 
 @spec("CFG-SENS-5", "CFG-MODE-1")
-async def test_cfg_sens_5_other_entry_with_the_same_offset_is_accepted(bench: Bench) -> None:
+async def test_cfg_sens_5_other_entry_with_the_same_offset_is_accepted(
+    bench: Bench,
+) -> None:
     world(bench)
     await bench.start()
     await ui_entry(bench, "Living room", heat_entity=PUMP, heat_offset=1)
@@ -410,11 +463,17 @@ async def test_cfg_sens_5_other_entry_with_the_same_offset_is_accepted(bench: Be
 
 
 @spec("CFG-SENS-5", "CFG-CHECK-1")
-async def test_cfg_sens_5_other_entry_without_the_external_sensor_is_refused(bench: Bench) -> None:
+async def test_cfg_sens_5_other_entry_without_the_external_sensor_is_refused(
+    bench: Bench,
+) -> None:
     world(bench)
     await bench.start()
     await ui_entry(
-        bench, "Living room", heat_entity=PUMP, temperature_sensor=ROOM, heat_external_sensor=EXT2
+        bench,
+        "Living room",
+        heat_entity=PUMP,
+        temperature_sensor=ROOM,
+        heat_external_sensor=EXT2,
     )
     result = await bench.create_entry(name="Office", cool_entity=PUMP)
     assert refused(result)
@@ -422,7 +481,9 @@ async def test_cfg_sens_5_other_entry_without_the_external_sensor_is_refused(ben
 
 
 @spec("CFG-SENS-5", "CFG-YAML-5")
-async def test_cfg_sens_5_in_the_yaml(bench: Bench, caplog: pytest.LogCaptureFixture) -> None:
+async def test_cfg_sens_5_in_the_yaml(
+    bench: Bench, caplog: pytest.LogCaptureFixture
+) -> None:
     world(bench)
     living = yaml_entry("Living room", heat_entity=PUMP, heat_offset=1)
     await bench.start([living])
@@ -450,17 +511,23 @@ async def test_cfg_mode_2_its_own_ac_entity_is_refused(bench: Bench) -> None:
     world(bench)
     await bench.start()
     await ui_entry(bench, "Living room", heat_entity=HEATER)
-    result = await bench.change_options("Living room", cool_entity="climate.living_room")
+    result = await bench.change_options(
+        "Living room", cool_entity="climate.living_room"
+    )
     assert refused(result)
     assert bench.ac("Living room").attr("hvac_modes") == ["off", "heat"]
 
 
 @spec("CFG-MODE-2", "CFG-YAML-5")
-async def test_cfg_mode_2_in_the_yaml(bench: Bench, caplog: pytest.LogCaptureFixture) -> None:
+async def test_cfg_mode_2_in_the_yaml(
+    bench: Bench, caplog: pytest.LogCaptureFixture
+) -> None:
     world(bench)
     living = yaml_entry("Living room", heat_entity=HEATER)
     await bench.start([living])
-    await bench.restart([living, yaml_entry("Office", heat_entity="climate.living_room")])
+    await bench.restart(
+        [living, yaml_entry("Office", heat_entity="climate.living_room")]
+    )
     assert not bench.has_entry("Office")
     assert errors_logged(caplog, "Office")
 
@@ -511,7 +578,14 @@ async def test_cfg_mode_3_mono_source_heat_cool_uses_its_source(bench: Bench) ->
     """With heat_cool_entity, heat_cool is mono-source: its own source runs it."""
     world(bench)
     await bench.start(
-        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON, heat_cool_entity=PUMP)]
+        [
+            yaml_entry(
+                "Living room",
+                heat_entity=HEATER,
+                cool_entity=AIRCON,
+                heat_cool_entity=PUMP,
+            )
+        ]
     )
     await bench.ac("Living room").set_hvac_mode("heat_cool")
     assert bench.devices[PUMP].modes_asked() == ["heat_cool"]
@@ -520,10 +594,14 @@ async def test_cfg_mode_3_mono_source_heat_cool_uses_its_source(bench: Bench) ->
 
 
 @spec("CFG-MODE-3")
-async def test_cfg_mode_3_bi_source_heat_cool_uses_the_phase_sources(bench: Bench) -> None:
+async def test_cfg_mode_3_bi_source_heat_cool_uses_the_phase_sources(
+    bench: Bench,
+) -> None:
     """Without heat_cool_entity, heat_cool runs on the heat or the cool source."""
     world(bench)
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)])
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)]
+    )
     await bench.ac("Living room").set_hvac_mode("heat_cool")
     asked = bench.devices[HEATER].modes_asked() + bench.devices[AIRCON].modes_asked()
     assert "heat" in asked or "cool" in asked
@@ -532,18 +610,27 @@ async def test_cfg_mode_3_bi_source_heat_cool_uses_the_phase_sources(bench: Benc
 
 
 @spec("CFG-MODE-3")
-async def test_mode_entity_ids_lists_the_modes_with_their_own_source(bench: Bench) -> None:
+async def test_mode_entity_ids_lists_the_modes_with_their_own_source(
+    bench: Bench,
+) -> None:
     """`mode_entity_ids` (§2.2): a bi-source heat_cool has no source of its own."""
     world(bench)
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)])
-    assert bench.ac("Living room").attr("mode_entity_ids") == {"heat": HEATER, "cool": AIRCON}
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)]
+    )
+    assert bench.ac("Living room").attr("mode_entity_ids") == {
+        "heat": HEATER,
+        "cool": AIRCON,
+    }
 
 
 # --- CFG-NAME-1, CFG-YAML-2: unique names -----------------------------------------------------------
 
 
 @spec("CFG-NAME-1", "CFG-CHECK-1")
-async def test_cfg_name_1_name_used_in_the_ui_is_refused_ignoring_case(bench: Bench) -> None:
+async def test_cfg_name_1_name_used_in_the_ui_is_refused_ignoring_case(
+    bench: Bench,
+) -> None:
     world(bench)
     await bench.start()
     await ui_entry(bench, "Living room", heat_entity=HEATER)
@@ -553,7 +640,9 @@ async def test_cfg_name_1_name_used_in_the_ui_is_refused_ignoring_case(bench: Be
 
 
 @spec("CFG-NAME-1", "CFG-CHECK-1")
-async def test_cfg_name_1_name_of_a_yaml_entry_is_refused_in_the_ui(bench: Bench) -> None:
+async def test_cfg_name_1_name_of_a_yaml_entry_is_refused_in_the_ui(
+    bench: Bench,
+) -> None:
     world(bench)
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     result = await bench.create_entry(name="LIVING room", cool_entity=AIRCON)
@@ -601,7 +690,9 @@ async def test_cfg_yaml_2_two_yaml_entries_with_one_name_are_refused(
 @spec("CFG-YAML-1")
 async def test_cfg_yaml_1_yaml_entry_is_a_config_entry(bench: Bench) -> None:
     world(bench)
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)])
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)]
+    )
     entry = bench.entry("Living room")
     assert entry.state is ConfigEntryState.LOADED
     ac = bench.ac("Living room")
@@ -626,7 +717,9 @@ async def test_cfg_yaml_3_changed_yaml_entry_is_updated_and_off(bench: Bench) ->
     await heat_on(bench, "Living room")
     heater = bench.devices[HEATER]
     heater.clear_calls()
-    await bench.restart([yaml_entry("Living room", heat_entity=HEATER, temperature_sensor=ROOM)])
+    await bench.restart(
+        [yaml_entry("Living room", heat_entity=HEATER, temperature_sensor=ROOM)]
+    )
     ac = bench.ac("Living room")
     assert ac.state == "off"
     assert heater.modes_asked() == ["off"]
@@ -649,7 +742,10 @@ async def test_cfg_yaml_1_unchanged_yaml_entry_resumes(bench: Bench) -> None:
 async def test_cfg_yaml_3_entry_removed_from_the_yaml_is_deleted(bench: Bench) -> None:
     world(bench)
     await bench.start(
-        [yaml_entry("Living room", heat_entity=HEATER), yaml_entry("Office", cool_entity=AIRCON)]
+        [
+            yaml_entry("Living room", heat_entity=HEATER),
+            yaml_entry("Office", cool_entity=AIRCON),
+        ]
     )
     await heat_on(bench, "Living room")
     heater = bench.devices[HEATER]
@@ -696,7 +792,9 @@ async def test_cfg_yaml_5_entry_back_to_its_valid_yaml_resumes(bench: Bench) -> 
 
 
 @spec("CFG-YAML-5", "ENT-INIT-4")
-async def test_cfg_yaml_5_entry_back_with_another_valid_yaml_is_updated(bench: Bench) -> None:
+async def test_cfg_yaml_5_entry_back_with_another_valid_yaml_is_updated(
+    bench: Bench,
+) -> None:
     world(bench)
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     await heat_on(bench, "Living room")
@@ -724,7 +822,9 @@ async def test_cfg_yaml_4_ui_entries_are_not_affected_by_the_yaml(bench: Bench) 
 
 
 @spec("CFG-MODE-5", "CFG-CHECK-1", "CFG-YAML-1")
-async def test_cfg_mode_5_nothing_refused_at_a_start_with_an_unchanged_yaml(bench: Bench) -> None:
+async def test_cfg_mode_5_nothing_refused_at_a_start_with_an_unchanged_yaml(
+    bench: Bench,
+) -> None:
     """A mode lost meanwhile is handled while running: the entry and its data are kept."""
     world(bench)
     living = yaml_entry("Living room", heat_entity=HEATER)
@@ -750,7 +850,9 @@ async def test_cfg_mode_5_changed_yaml_is_checked_against_the_source(
 
 
 @spec("CFG-NAME-2", "CFG-YAML-3", "END-3")
-async def test_cfg_name_2_renaming_a_yaml_entry_starts_a_new_entry(bench: Bench) -> None:
+async def test_cfg_name_2_renaming_a_yaml_entry_starts_a_new_entry(
+    bench: Bench,
+) -> None:
     world(bench)
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     await heat_on(bench, "Living room")
@@ -788,7 +890,9 @@ async def test_options_replace_the_whole_configuration(bench: Bench) -> None:
     """The form shows the configuration; an option cleared is gone."""
     world(bench)
     await bench.start()
-    await ui_entry(bench, "Living room", heat_entity=HEATER, cool_entity=AIRCON, heat_offset=2)
+    await ui_entry(
+        bench, "Living room", heat_entity=HEATER, cool_entity=AIRCON, heat_offset=2
+    )
     result = await bench.change_options("Living room", cool_entity=None)
     assert created(result)
     ac = bench.ac("Living room")
@@ -863,7 +967,9 @@ ACCEPTED_F = [
 
 
 @pytest.mark.parametrize("options", REFUSED_F)
-async def test_cfg_unit_1_refused_in_fahrenheit(bench: Bench, options: dict[str, Any]) -> None:
+async def test_cfg_unit_1_refused_in_fahrenheit(
+    bench: Bench, options: dict[str, Any]
+) -> None:
     world(bench)
     bench.fahrenheit()
     await bench.start()
@@ -873,7 +979,9 @@ async def test_cfg_unit_1_refused_in_fahrenheit(bench: Bench, options: dict[str,
 
 
 @pytest.mark.parametrize("options", ACCEPTED_F)
-async def test_cfg_unit_1_accepted_in_fahrenheit(bench: Bench, options: dict[str, Any]) -> None:
+async def test_cfg_unit_1_accepted_in_fahrenheit(
+    bench: Bench, options: dict[str, Any]
+) -> None:
     world(bench)
     bench.fahrenheit()
     await bench.start()

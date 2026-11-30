@@ -1,10 +1,11 @@
 """The two monitoring binary sensors (spec §4.1)."""
 
-from __future__ import annotations
-
 from typing import Any
 
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
 from homeassistant.util import slugify
 
 from ...core.model.problems import SENSOR_SOURCES, SENSOR_TEMPERATURES
@@ -20,6 +21,7 @@ class MonitoringSensor(BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     def __init__(self, host: EntryHost, sensor: str) -> None:
+        """Initialize the monitoring binary sensor `sensor` of the entry."""
         self._host = host
         self._sensor = sensor
         self._attr_translation_key = f"monitoring_{sensor}"
@@ -72,4 +74,7 @@ class MonitoringSensor(BinarySensorEntity):
 
 def monitoring_sensors(host: EntryHost) -> list[MonitoringSensor]:
     """Both sensors of an entry."""
-    return [MonitoringSensor(host, SENSOR_SOURCES), MonitoringSensor(host, SENSOR_TEMPERATURES)]
+    return [
+        MonitoringSensor(host, SENSOR_SOURCES),
+        MonitoringSensor(host, SENSOR_TEMPERATURES),
+    ]

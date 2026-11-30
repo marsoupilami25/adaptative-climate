@@ -6,8 +6,6 @@ The test drives it with stimuli (start, changes of the source entities,
 user requests, time) and reads the fakes (calls, store, logs, issues).
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -23,7 +21,9 @@ from custom_components.adaptative_climate.core.model.events import (
     Call,
     Event,
 )
-from custom_components.adaptative_climate.core.model.ports import ExternalSensorAttributes
+from custom_components.adaptative_climate.core.model.ports import (
+    ExternalSensorAttributes,
+)
 from custom_components.adaptative_climate.core.model.values import Snapshot
 from custom_components.adaptative_climate.core.monitoring.monitoring import Monitoring
 from custom_components.adaptative_climate.core.runtime.runtime import Runtime
@@ -94,14 +94,18 @@ class FakeNotify:
         self.events.append(data)
 
     def logged(self, level: str, text: str = "") -> list[str]:
-        return [message for lvl, message in self.logs if lvl == level and text in message]
+        return [
+            message for lvl, message in self.logs if lvl == level and text in message
+        ]
 
 
 class FakeRepairs:
     def __init__(self) -> None:
         self.issues: dict[str, tuple[str, dict[str, str]]] = {}
 
-    def raise_issue(self, issue_id: str, key: str, placeholders: dict[str, str]) -> None:
+    def raise_issue(
+        self, issue_id: str, key: str, placeholders: dict[str, str]
+    ) -> None:
         self.issues[issue_id] = (key, placeholders)
 
     def clear_issue(self, issue_id: str) -> None:
@@ -123,7 +127,11 @@ class FakeSourceEntity:
         self.calls.append((call.service, dict(data)))
 
     def modes_asked(self) -> list[str]:
-        return [data["hvac_mode"] for service, data in self.calls if service == "set_hvac_mode"]
+        return [
+            data["hvac_mode"]
+            for service, data in self.calls
+            if service == "set_hvac_mode"
+        ]
 
 
 @dataclass
@@ -200,7 +208,12 @@ class Core:
         }
         self.sources = {
             cfg.entity_id: Source(
-                cfg, self.model, self.entities[cfg.entity_id], self.timers, self.store, self.notify
+                cfg,
+                self.model,
+                self.entities[cfg.entity_id],
+                self.timers,
+                self.store,
+                self.notify,
             )
             for cfg in self.model.sources
         }
@@ -217,7 +230,11 @@ class Core:
             self.notify,
         )
         self.monitoring = Monitoring(
-            self.model, self.timers, self.notify, self.clock, lambda s: f"binary_sensor.{s}"
+            self.model,
+            self.timers,
+            self.notify,
+            self.clock,
+            lambda s: f"binary_sensor.{s}",
         )
         self.runtime.add_actor(self.entity)
         for source in self.sources.values():
@@ -246,7 +263,9 @@ class Core:
         """Time passes; each timer ended is a stimulus, in order."""
         target = self.clock.now_s + seconds
         while True:
-            pending = [t for t in self.timers.running.items() if t[1][1] <= target + 1e-9]
+            pending = [
+                t for t in self.timers.running.items() if t[1][1] <= target + 1e-9
+            ]
             if not pending:
                 break
             (owner, name), (number, when) = min(pending, key=lambda t: t[1][1])

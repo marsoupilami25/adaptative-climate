@@ -4,8 +4,6 @@ Kept on the scale of the entity (the reference); the offset is added only
 when a target is sent to a source (ENT-TGT-1, ENT-TGT-8).
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any
 
 from ..model.values import (
@@ -58,7 +56,11 @@ def _fit(value: float, rng: tuple[float, float], step: float) -> float:
 def _too_close(entity: ACEntity) -> bool:
     """Low and high both kept, closer than min_gap (ENT-TGT-5)."""
     low, high = entity.stored.targets[LOW], entity.stored.targets[HIGH]
-    return low is not None and high is not None and high - low < entity.entry.min_gap - EPSILON
+    return (
+        low is not None
+        and high is not None
+        and high - low < entity.entry.min_gap - EPSILON
+    )
 
 
 def _push_other(entity: ACEntity, kept: str) -> None:
@@ -73,10 +75,14 @@ def _push_other(entity: ACEntity, kept: str) -> None:
     gap = entity.entry.min_gap
     if kept == LOW:
         limit = round_to_step(cam.target_range(HIGH)[1], step, -1)
-        targets[HIGH] = max(targets[HIGH], min(round_to_step(targets[LOW] + gap, step, 1), limit))
+        targets[HIGH] = max(
+            targets[HIGH], min(round_to_step(targets[LOW] + gap, step, 1), limit)
+        )
     else:
         limit = round_to_step(cam.target_range(LOW)[0], step, 1)
-        targets[LOW] = min(targets[LOW], max(round_to_step(targets[HIGH] - gap, step, -1), limit))
+        targets[LOW] = min(
+            targets[LOW], max(round_to_step(targets[HIGH] - gap, step, -1), limit)
+        )
 
 
 def _give_way(entity: ACEntity, changed: str) -> None:
@@ -154,7 +160,8 @@ def user_set(entity: ACEntity, request: dict[str, Any]) -> bool:
         targets[name] = _fit(float(value), cam.target_range(name), step)
         attribute = {LOW: TARGET_TEMP_LOW, HIGH: TARGET_TEMP_HIGH}.get(name)
         if attribute is not None and (
-            before[attribute] is None or abs(targets[name] - before[attribute]) > EPSILON
+            before[attribute] is None
+            or abs(targets[name] - before[attribute]) > EPSILON
         ):
             changed.append(name)
     if cam.has_low_high() and (LOW in values or HIGH in values) and _too_close(entity):
@@ -180,7 +187,11 @@ def takeover(entity: ACEntity, taken: dict[str, float]) -> set[str]:
     for name, value in taken.items():
         targets[name] = round_to_step(value, step)  # kept even outside the ranges
     moved: set[str] = set()
-    if cam.has_low_high() and len({LOW, HIGH} & taken.keys()) == 1 and _too_close(entity):
+    if (
+        cam.has_low_high()
+        and len({LOW, HIGH} & taken.keys()) == 1
+        and _too_close(entity)
+    ):
         # The other one moves; the target taken never gives way.
         kept = LOW if LOW in taken else HIGH
         other = HIGH if kept == LOW else LOW
@@ -257,7 +268,9 @@ def send_values(
     if case not in (CASE_SINGLE, CASE_LOW_HIGH):
         return {}
     targets = entity.stored.targets
-    low_range, high_range = cam.context_range(source_id, mode, shown=False)  # never a guess (ENT-CAP-5)
+    low_range, high_range = cam.context_range(
+        source_id, mode, shown=False
+    )  # never a guess (ENT-CAP-5)
     offset = entity.entry.offset_of(source_id)
     step = cam.source_step(source_id, mode)
     raw_min, raw_max = cam.raw_range(source_id, mode)

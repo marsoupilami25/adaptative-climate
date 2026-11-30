@@ -5,8 +5,6 @@ The entity builds its capabilities from those of its sources
 step, ranges, temperature targets used by each mode, fan/swing options.
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any
 
 from ..model.events import ACCAM_CAPABILITIES_CHANGED, HA_START, S_CAPABILITIES, Event
@@ -16,11 +14,11 @@ from ..model.values import (
     CASE_LOW_HIGH,
     CASE_NONE,
     COOL,
-    FAN_ONLY,
-    FAN_SWING_SETTINGS,
     DEFAULT_HUMIDITY_STEP,
     DEFAULT_MAX_HUMIDITY,
     DEFAULT_MIN_HUMIDITY,
+    FAN_ONLY,
+    FAN_SWING_SETTINGS,
     FEATURE_OF,
     FEATURE_TARGET_HUMIDITY,
     FEATURE_TARGET_TEMPERATURE,
@@ -28,8 +26,8 @@ from ..model.values import (
     FEATURE_TURN_OFF,
     FEATURE_TURN_ON,
     HEAT,
-    HUMIDITY,
     HIGH,
+    HUMIDITY,
     LOW,
     PHASES,
     SINGLE,
@@ -62,6 +60,7 @@ class CapabilitiesManagement:
     """ACcam: rebuilds the capabilities of the entity on S=>AC_capabilities."""
 
     def __init__(self, entity: ACEntity) -> None:
+        """Initialize the capabilities management of the entity."""
         self._entity = entity
         self._geometry: Any = None
         self._humidity_geometry: Any = None
@@ -86,7 +85,9 @@ class CapabilitiesManagement:
             self._humidity_geometry = humidity
             self._log_discoveries()
             self._entity.check_sync_issues()
-            self._entity.post(Event(ACCAM_CAPABILITIES_CHANGED, value=(changed, humidity_changed)))
+            self._entity.post(
+                Event(ACCAM_CAPABILITIES_CHANGED, value=(changed, humidity_changed))
+            )
 
     def _targets_shown(self) -> dict[str, tuple[bool, tuple[str, ...]]]:
         entry = self._entity.entry
@@ -95,7 +96,10 @@ class CapabilitiesManagement:
             context = self.mode_context(mode)
             if entry.is_bi(mode) or context is None:
                 continue
-            result[mode] = (self.caps(*context) is not None, tuple(sorted(self.mode_targets(mode))))
+            result[mode] = (
+                self.caps(*context) is not None,
+                tuple(sorted(self.mode_targets(mode))),
+            )
         return result
 
     def _log_discoveries(self) -> None:
@@ -134,8 +138,10 @@ class CapabilitiesManagement:
         return caps if caps is not None else FALLBACK
 
     def shown_caps(self, source_id: str, mode: str) -> ModeCaps:
-        """What a mode shows: its capabilities with the held ones (SRC-DATA-13), or the
-        provisional ones before its discovery (ENT-CAP-4).
+        """What a mode shows.
+
+        Its capabilities with the held ones (SRC-DATA-13), or the provisional
+        ones before its discovery (ENT-CAP-4).
 
         To show and to accept settings only, never to decide what to send (ENT-CAP-5).
         """
@@ -157,8 +163,16 @@ class CapabilitiesManagement:
         """min_temp / max_temp of a source in a mode, as read (defaults without)."""
         entry = self._entity.entry
         caps = self.caps(source_id, mode)
-        low = caps.min_temp if caps and caps.min_temp is not None else entry.default_min_temp
-        high = caps.max_temp if caps and caps.max_temp is not None else entry.default_max_temp
+        low = (
+            caps.min_temp
+            if caps and caps.min_temp is not None
+            else entry.default_min_temp
+        )
+        high = (
+            caps.max_temp
+            if caps and caps.max_temp is not None
+            else entry.default_max_temp
+        )
         return low, high
 
     def context_range(self, source_id: str, mode: str, shown: bool = True) -> Range:
@@ -168,7 +182,11 @@ class CapabilitiesManagement:
         with the held capabilities. Not shown (to send): the range read in the mode only.
         """
         entry = self._entity.entry
-        caps = self.shown_caps(source_id, mode) if shown else self.caps(source_id, mode) or FALLBACK
+        caps = (
+            self.shown_caps(source_id, mode)
+            if shown
+            else self.caps(source_id, mode) or FALLBACK
+        )
         if caps is FALLBACK:
             return self._narrow((entry.default_min_temp, entry.default_max_temp))
         offset = entry.offset_of(source_id)
@@ -211,8 +229,11 @@ class CapabilitiesManagement:
         return self.context_range(*context)
 
     def widest_range(self) -> Range:
-        """The range shown in OFF (ENT-RANGE-2): the widest of the modes with a temperature
-        target; with none, of all the modes."""
+        """The range shown in OFF (ENT-RANGE-2).
+
+        The widest of the modes with a temperature target; with none, of all the
+        modes.
+        """
         modes = self._entity.entry.modes
         ranges = [self.mode_range(m) for m in modes if self.mode_targets(m)]
         ranges = ranges or [self.mode_range(m) for m in modes]
@@ -230,7 +251,9 @@ class CapabilitiesManagement:
         if entry.is_bi(mode):
             return {TARGET_TEMP_LOW: LOW, TARGET_TEMP_HIGH: HIGH}
         context = self.mode_context(mode)
-        case = self.shown_caps(*context).case() if context else None  # provisional before discovery
+        case = (
+            self.shown_caps(*context).case() if context else None
+        )  # provisional before discovery
         if case is None or case == CASE_NONE:
             return {}
         # Whatever the mode, the case of its source decides (ENT-FEAT-4).
@@ -251,11 +274,15 @@ class CapabilitiesManagement:
 
     def has_single(self) -> bool:
         """A configured mode shows a single temperature target (ENT-FEAT-3)."""
-        return any(TEMPERATURE in self.mode_targets(m) for m in self._entity.entry.modes)
+        return any(
+            TEMPERATURE in self.mode_targets(m) for m in self._entity.entry.modes
+        )
 
     def has_low_high(self) -> bool:
         """A configured mode shows low/high (ENT-FEAT-3)."""
-        return any(TARGET_TEMP_LOW in self.mode_targets(m) for m in self._entity.entry.modes)
+        return any(
+            TARGET_TEMP_LOW in self.mode_targets(m) for m in self._entity.entry.modes
+        )
 
     def step(self) -> float:
         """Step of the entity: divides every step of the sources (ENT-STEP-1)."""
@@ -288,15 +315,20 @@ class CapabilitiesManagement:
         caps = self.caps(source_id, mode)
         return caps.options(setting) if caps else None
 
-    def shown_options(self, source_id: str, mode: str, setting: str) -> list[str] | None:
+    def shown_options(
+        self, source_id: str, mode: str, setting: str
+    ) -> list[str] | None:
         """Options shown in a discovered mode, held ones included (SRC-DATA-13)."""
         if self.caps(source_id, mode) is None:
             return None
         return self.shown_caps(source_id, mode).options(setting)
 
     def provisional_options(self, setting: str) -> list[str] | None:
-        """ENT-FAN-3: with a single configured mode not discovered yet, the provisional
-        options of its source (shown in OFF); None otherwise."""
+        """Provisional options shown in OFF (ENT-FAN-3).
+
+        With a single configured mode not discovered yet, the options of its
+        source; None otherwise.
+        """
         modes = self._entity.entry.modes
         if len(modes) != 1 or (context := self.mode_context(modes[0])) is None:
             return None
@@ -325,9 +357,13 @@ class CapabilitiesManagement:
         if self.has_low_high():
             features |= FEATURE_TARGET_TEMPERATURE_RANGE
         for setting in FAN_SWING_SETTINGS:
-            if any(self.shown_options(s, m, setting) is not None for s, m in self.contexts()):
-                features |= FEATURE_OF[setting]
-            elif self.provisional_options(setting) is not None:
+            if (
+                any(
+                    self.shown_options(s, m, setting) is not None
+                    for s, m in self.contexts()
+                )
+                or self.provisional_options(setting) is not None
+            ):
                 features |= FEATURE_OF[setting]
         if self.has_humidity():
             features |= FEATURE_TARGET_HUMIDITY
@@ -360,7 +396,9 @@ class CapabilitiesManagement:
         return caps if caps is not None and caps.supported else None
 
     def _humidity_sources(self) -> list[HumidityCaps]:
-        return [c for s in self._entity.sources if (c := self.humidity_caps(s)) is not None]
+        return [
+            c for s in self._entity.sources if (c := self.humidity_caps(s)) is not None
+        ]
 
     def has_humidity(self) -> bool:
         """ENT-HUM-5: at least one source declares TARGET_HUMIDITY."""
@@ -382,7 +420,9 @@ class CapabilitiesManagement:
 
     def humidity_step(self) -> float:
         """ENT-HUM-7: divides the step of every source; 1 % for a source without."""
-        return steps_gcd(c.step for c in self._humidity_sources()) or DEFAULT_HUMIDITY_STEP
+        return (
+            steps_gcd(c.step for c in self._humidity_sources()) or DEFAULT_HUMIDITY_STEP
+        )
 
     def humidity_geometry(self) -> Any:
         """What brings the target humidity back in line when it changes (ENT-HUM-12)."""
@@ -402,7 +442,6 @@ class CapabilitiesManagement:
             caps = self.humidity_caps(source_id)
             return caps.step if caps is not None else DEFAULT_HUMIDITY_STEP
         return self.source_step(source_id, mode)
-
 
 
 def _merged(caps: ModeCaps, held: ModeCaps) -> ModeCaps:

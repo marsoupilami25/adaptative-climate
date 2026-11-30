@@ -1,7 +1,5 @@
 """Every rule of the spec is checked by a spec test, or justified in not_observable.md."""
 
-from __future__ import annotations
-
 from tests.integration.spec import rule_coverage
 
 

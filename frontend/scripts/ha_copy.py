@@ -11,8 +11,6 @@ The shims of src/ha are ours: never written by this script.
 Standard library only, and GNU patch.
 """
 
-from __future__ import annotations
-
 import argparse
 import difflib
 import json
@@ -47,6 +45,7 @@ written for the card, and hold only what the copied files need.
 
 
 def load() -> dict:
+    """Read ha-source.json."""
     return json.loads(SOURCE.read_text(encoding="utf-8"))
 
 
@@ -56,6 +55,7 @@ def local(path: str) -> str:
 
 
 def fetch(source: dict, tag: str, out: Path) -> None:
+    """Download the copied files of the frontend at `tag` into `out`."""
     for path in source["files"]:
         url = RAW.format(repository=source["repository"], tag=tag, path=path)
         with urllib.request.urlopen(url, timeout=30) as response:
@@ -73,7 +73,9 @@ def mechanical(source: dict, out: Path) -> None:
     closing = re.compile(rf"</({names})(?![\w-])")
     element = re.compile(rf"(?<![\w/.-])({names})(?![\w-])")
     used = "|".join(re.escape(name) for name in source["used_as_is"])
-    side_effect_import = re.compile(rf'^import "[./]*(?:components/)?(?:{used})";\n', re.M)
+    side_effect_import = re.compile(
+        rf'^import "[./]*(?:components/)?(?:{used})";\n', re.MULTILINE
+    )
     for path in source["files"]:
         file = out / local(path)
         text = file.read_text(encoding="utf-8")
@@ -87,24 +89,38 @@ def mechanical(source: dict, out: Path) -> None:
 
 
 def apply_patches(names: list[str], out: Path) -> None:
+    """Apply the patches `names` to `out`, in order; stop at the first that fails."""
     for name in names:
         patch = PATCHES / f"{name}.patch"
         result = subprocess.run(
-            ["patch", "-p1", "--forward", "--batch", "--no-backup-if-mismatch", "-d", str(out), "-i", str(patch)],
+            [
+                "patch",
+                "-p1",
+                "--forward",
+                "--batch",
+                "--no-backup-if-mismatch",
+                "-d",
+                str(out),
+                "-i",
+                str(patch),
+            ],
             capture_output=True,
             text=True,
+            check=False,
         )
         if result.returncode != 0:
             sys.exit(f"Patch {name} does not apply:\n{result.stdout}{result.stderr}")
 
 
 def stage(source: dict, tag: str, patches: list[str], out: Path) -> None:
+    """Download the files at `tag`, make the mechanical changes, apply the patches."""
     fetch(source, tag, out)
     mechanical(source, out)
     apply_patches(patches, out)
 
 
 def update(tag: str | None) -> None:
+    """Copy the files of the frontend at `tag` (the source tag by default)."""
     source = load()
     tag = tag or source["source_tag"]
     with tempfile.TemporaryDirectory() as tmp:
@@ -135,9 +151,12 @@ def update(tag: str | None) -> None:
 
 
 def make_patch(name: str) -> None:
+    """Write the patch `name`: the difference with the copy before it."""
     source = load()
     if name in source["patches"] and source["patches"][-1] != name:
-        sys.exit(f"{name} is not the last patch: only the last one can be written again")
+        sys.exit(
+            f"{name} is not the last patch: only the last one can be written again"
+        )
     before = [patch for patch in source["patches"] if patch != name]
     with tempfile.TemporaryDirectory() as tmp:
         staged = Path(tmp)
@@ -159,7 +178,10 @@ def make_patch(name: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    """Run the command of the command line: update or make-patch."""
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("update").add_argument("tag", nargs="?")
     commands.add_parser("make-patch").add_argument("name")

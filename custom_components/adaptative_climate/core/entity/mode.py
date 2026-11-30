@@ -1,7 +1,5 @@
 """ACmom: mode management of the AC entity: mono/bi-source, phase, AC.wanted (spec §1.3.3)."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from ..model.events import (
@@ -32,6 +30,7 @@ class ModeManagement:
     """ACmom: the phase of the bi-source heat_cool (§1.3.3.2)."""
 
     def __init__(self, entity: ACEntity) -> None:
+        """Initialize the mode management, in NO_PHASE."""
         self._entity = entity
         self.state = NO_PHASE
         self.phase: str | None = None
@@ -56,11 +55,13 @@ class ModeManagement:
             self._set_phase(None)
         elif self.state == NO_PHASE:
             return
-        elif kind == T_TEMPERATURE:
+        elif kind == T_TEMPERATURE or (
+            kind == S_TEMPERATURE and event.sender in self._phase_sources()
+        ):
             self._check()
-        elif kind == S_TEMPERATURE and event.sender in self._phase_sources():
-            self._check()
-        elif kind == S_OFF and event.sender in self._phase_sources() and was_undiscovered:
+        elif (
+            kind == S_OFF and event.sender in self._phase_sources() and was_undiscovered
+        ):
             self._check()  # discovery of a phase source
         elif kind == ACSEM_TARGETS_CHANGED:
             self._check()
@@ -87,7 +88,9 @@ class ModeManagement:
             self._entity.save()
 
     def _undiscovered_phase(self, phase: str) -> bool:
-        return self._entity.source_state(self._entity.entry.phase_source(phase)).undiscovered
+        return self._entity.source_state(
+            self._entity.entry.phase_source(phase)
+        ).undiscovered
 
     # --- Transitions -----------------------------------------------------------------
 
@@ -124,7 +127,9 @@ class ModeManagement:
         low, high = targets[LOW], targets[HIGH]
         if low is None or high is None or low > high:
             return None
-        anticipation = max(0.0, min(entry.phase_anticipation, (high - low - entry.min_gap) / 2))
+        anticipation = max(
+            0.0, min(entry.phase_anticipation, (high - low - entry.min_gap) / 2)
+        )
         return low + anticipation, high - anticipation
 
     def wanted_entering(self) -> str:
@@ -166,8 +171,16 @@ class ModeManagement:
         heat_threshold, cool_threshold = thresholds
         local_low, local_high = reference.local_temperatures(self._entity)
         if phase == HEAT:
-            if local_high is not None and local_high > cool_threshold and not self._undiscovered_phase(COOL):
+            if (
+                local_high is not None
+                and local_high > cool_threshold
+                and not self._undiscovered_phase(COOL)
+            ):
                 return COOL
-        elif local_low is not None and local_low < heat_threshold and not self._undiscovered_phase(HEAT):
+        elif (
+            local_low is not None
+            and local_low < heat_threshold
+            and not self._undiscovered_phase(HEAT)
+        ):
             return HEAT
         return phase

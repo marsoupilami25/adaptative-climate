@@ -8,8 +8,6 @@ missing; exits with 1 when a rule is missing.
     python tests/integration/spec/rule_coverage.py [--all]   (--all: list every rule)
 """
 
-from __future__ import annotations
-
 from collections import defaultdict
 import json
 from pathlib import Path
@@ -22,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[3]
 SPEC = ROOT / "documents" / "SPEC.md"
 NOT_OBSERVABLE = ROOT / "tests" / "integration" / "spec" / "not_observable.md"
 RULE = re.compile(r"\b([A-Z][A-Z0-9]*(?:-[A-Z]+)*-\d+[a-z]?)\b")
-DEFINITION = re.compile(r"^\s*[-*]\s+\*\*([A-Z][A-Z0-9]*(?:-[A-Z]+)*-\d+[a-z]?)\*\*", re.M)
+DEFINITION = re.compile(
+    r"^\s*[-*]\s+\*\*([A-Z][A-Z0-9]*(?:-[A-Z]+)*-\d+[a-z]?)\*\*", re.MULTILINE
+)
 
 
 def spec_rules() -> list[str]:
@@ -75,13 +75,19 @@ def main() -> int:
     missing = [rule for rule in rules if rule not in tested and rule not in justified]
     covered = [rule for rule in rules if rule in tested]
     print(f"{len(rules)} rules: {len(covered)} tested, ", end="")
-    print(f"{len([r for r in rules if r in justified and r not in tested])} not observable, ", end="")
+    print(
+        f"{len([r for r in rules if r in justified and r not in tested])} not observable, ",
+        end="",
+    )
     print(f"{len(missing)} missing")
     if "--all" in sys.argv:
         for rule in rules:
             status = (
-                f"{len(tested[rule])} tests" if rule in tested else
-                "not observable" if rule in justified else "MISSING"
+                f"{len(tested[rule])} tests"
+                if rule in tested
+                else "not observable"
+                if rule in justified
+                else "MISSING"
             )
             print(f"  {rule:<14} {status}")
     by_prefix: dict[str, list[str]] = defaultdict(list)

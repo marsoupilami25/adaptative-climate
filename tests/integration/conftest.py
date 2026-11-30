@@ -1,7 +1,5 @@
 """Shared by the pytest suites of tests/integration (spec, unit)."""
 
-from __future__ import annotations
-
 import pytest
 
 # The `custom_components` package of the repository, imported before Home

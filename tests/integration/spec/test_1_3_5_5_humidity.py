@@ -1,13 +1,13 @@
-"""Spec §1.3.5.5 Humidity (ENT-HUM), SRC-DATA-14, §3.1.8 (CFG-HUM), and the humidity in
-SRC-SET-4 and MON-SRC-4.
+"""Spec §1.3.5.5 Humidity.
+
+Rules ENT-HUM, SRC-DATA-14, §3.1.8 (CFG-HUM), and the humidity in SRC-SET-4 and
+MON-SRC-4.
 
 The usual setup: a heater for heat (no target humidity, reads 40 %), an aircon for cool
-(target humidity 30–60 %, step 2, reads 50 %, target 50 %) and a dehumidifier for dry
-(target humidity 40–80 %, step 5, reads 60 %, target 55 %). The entity: range 30–80 %,
+(target humidity 30-60 %, step 2, reads 50 %, target 50 %) and a dehumidifier for dry
+(target humidity 40-80 %, step 5, reads 60 %, target 55 %). The entity: range 30-80 %,
 step 1 %.
 """
-
-from __future__ import annotations
 
 from typing import Any
 
@@ -96,7 +96,15 @@ async def start(bench: Bench, **options: Any) -> tuple[Any, Any, Any]:
     """The usual setup, started; the entity is OFF, nothing discovered yet."""
     h, a, d = devices(bench)
     await bench.start(
-        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON, dry_entity=DRYER, **options)]
+        [
+            yaml_entry(
+                "Living room",
+                heat_entity=HEATER,
+                cool_entity=AIRCON,
+                dry_entity=DRYER,
+                **options,
+            )
+        ]
     )
     return h, a, d
 
@@ -129,7 +137,9 @@ async def test_ent_hum_7_step_divides_every_step(bench: Bench) -> None:
 
 
 @spec("ENT-HUM-5")
-async def test_ent_hum_5_not_declared_without_a_source_that_has_it(bench: Bench) -> None:
+async def test_ent_hum_5_not_declared_without_a_source_that_has_it(
+    bench: Bench,
+) -> None:
     bench.device(HEATER, ["heat"], current_humidity=40.0)
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     assert not declared(bench)
@@ -141,7 +151,7 @@ async def test_ent_hum_5_not_declared_without_a_source_that_has_it(bench: Bench)
 
 @spec("ENT-HUM-6", "CFG-HUM-3")
 async def test_ent_hum_6_limits_only_narrow(bench: Bench) -> None:
-    """min_humidity 40 narrows; max_humidity 90, outside the range 30–80, changes nothing."""
+    """min_humidity 40 narrows; max_humidity 90, outside the range 30-80, changes nothing."""
     await start(bench, min_humidity=40, max_humidity=90)
     assert humidity_range(bench)[:2] == (40.0, 80.0)
 
@@ -200,7 +210,11 @@ async def test_ent_hum_2_each_source_entity_counts_once(bench: Bench) -> None:
     bench.device(PUMP, ["heat", "cool"], current_humidity=40.0)
     bench.device(DRYER, ["dry"], current_humidity=60.0)
     await bench.start(
-        [yaml_entry("Living room", heat_entity=PUMP, cool_entity=PUMP, dry_entity=DRYER)]
+        [
+            yaml_entry(
+                "Living room", heat_entity=PUMP, cool_entity=PUMP, dry_entity=DRYER
+            )
+        ]
     )
     assert current(bench) == 50.0
 
@@ -210,7 +224,11 @@ async def test_ent_hum_2_a_source_without_reading_does_not_count(bench: Bench) -
     """The heater shows no current humidity, the dehumidifier is unavailable: 50 %."""
     devices(bench, heater={"current_humidity": None}, dryer={"available": False})
     await bench.start(
-        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON, dry_entity=DRYER)]
+        [
+            yaml_entry(
+                "Living room", heat_entity=HEATER, cool_entity=AIRCON, dry_entity=DRYER
+            )
+        ]
     )
     assert current(bench) == 50.0
 
@@ -224,7 +242,9 @@ async def test_ent_hum_2_the_source_of_the_mode_chosen(bench: Bench) -> None:
 
 
 @spec("ENT-HUM-3")
-async def test_ent_hum_3_chosen_source_without_reading_no_fallback(bench: Bench) -> None:
+async def test_ent_hum_3_chosen_source_without_reading_no_fallback(
+    bench: Bench,
+) -> None:
     _, _, dryer = await start(bench, humidity_reference="dry")
     await dryer.set(current_humidity=None)
     assert current(bench) is None
@@ -235,7 +255,9 @@ async def test_ent_hum_3_chosen_source_without_reading_no_fallback(bench: Bench)
     ("sensor", "expected"),
     [
         pytest.param({"value": 47.0}, 47.0, id="%"),
-        pytest.param({"value": 47.0, "unit": None, "device_class": None}, 47.0, id="no unit"),
+        pytest.param(
+            {"value": 47.0, "unit": None, "device_class": None}, 47.0, id="no unit"
+        ),
         pytest.param({"value": "unavailable"}, 50.0, id="unavailable: the sources"),
         pytest.param({"value": "damp"}, 50.0, id="text: the sources"),
     ],
@@ -245,7 +267,9 @@ async def test_ent_hum_1_the_humidity_sensor(
 ) -> None:
     devices(bench)
     value = sensor.pop("value")
-    bench.sensor(HUMIDITY_SENSOR, value, **{"unit": "%", "device_class": "humidity", **sensor})
+    bench.sensor(
+        HUMIDITY_SENSOR, value, **{"unit": "%", "device_class": "humidity", **sensor}
+    )
     await bench.start(
         [
             yaml_entry(
@@ -274,7 +298,9 @@ async def test_ent_hum_1_a_change_of_the_sensor_is_followed(bench: Bench) -> Non
 
 
 @spec("ENT-HUM-1", "CFG-HUM-1")
-async def test_ent_hum_1_a_unit_that_is_not_a_humidity_while_running(bench: Bench) -> None:
+async def test_ent_hum_1_a_unit_that_is_not_a_humidity_while_running(
+    bench: Bench,
+) -> None:
     devices(bench)
     room = bench.sensor(HUMIDITY_SENSOR, 47.0, unit="%", device_class="humidity")
     await bench.start(
@@ -288,7 +314,9 @@ async def test_ent_hum_1_a_unit_that_is_not_a_humidity_while_running(bench: Benc
 
 
 @spec("ENT-HUM-13")
-async def test_ent_hum_13_first_value_from_the_first_source_that_shows_one(bench: Bench) -> None:
+async def test_ent_hum_13_first_value_from_the_first_source_that_shows_one(
+    bench: Bench,
+) -> None:
     """The heater shows none; the aircon (cool) comes before the dehumidifier (dry)."""
     await start(bench)
     assert humidity(bench) == 50.0
@@ -304,8 +332,12 @@ async def test_ent_hum_13_a_source_not_available_is_skipped(bench: Bench) -> Non
 
 @spec("ENT-HUM-13")
 async def test_ent_hum_13_nothing_shown_middle_of_the_range(bench: Bench) -> None:
-    """Range 30–80, step 2: 55 is between 54 and 56, the lower one is taken."""
-    devices(bench, aircon={"humidity": None}, dryer={"humidity": None, "target_humidity_step": 2})
+    """Range 30-80, step 2: 55 is between 54 and 56, the lower one is taken."""
+    devices(
+        bench,
+        aircon={"humidity": None},
+        dryer={"humidity": None, "target_humidity_step": 2},
+    )
     await bench.start([yaml_entry("Living room", cool_entity=AIRCON, dry_entity=DRYER)])
     assert humidity(bench) == 54.0
 
@@ -366,8 +398,10 @@ async def test_ent_hum_9_out_of_the_range_refused(bench: Bench) -> None:
 
 
 @spec("ENT-HUM-10", "SRC-SET-2")
-async def test_ent_hum_10_sent_in_the_range_and_on_the_step_of_the_source(bench: Bench) -> None:
-    """72 %: the aircon (30–60) gets 60, the dehumidifier (step 5) 70; 72 is kept."""
+async def test_ent_hum_10_sent_in_the_range_and_on_the_step_of_the_source(
+    bench: Bench,
+) -> None:
+    """72 %: the aircon (30-60) gets 60, the dehumidifier (step 5) 70; 72 is kept."""
     _, aircon, dryer = await start(bench)
     await ac(bench).set_humidity(72)
     await run(bench, "cool")
@@ -379,7 +413,7 @@ async def test_ent_hum_10_sent_in_the_range_and_on_the_step_of_the_source(bench:
 
 @spec("ENT-HUM-10")
 async def test_ent_hum_10_rounded_toward_the_inside_of_the_source(bench: Bench) -> None:
-    """The dehumidifier at 41–80 %, step 5: 35 % gives 41, which is not on its step: 45."""
+    """The dehumidifier at 41-80 %, step 5: 35 % gives 41, which is not on its step: 45."""
     _, _, dryer = devices(bench, dryer={"min_humidity": 41.0})
     await bench.start([yaml_entry("Living room", cool_entity=AIRCON, dry_entity=DRYER)])
     await ac(bench).set_humidity(35)
@@ -389,7 +423,7 @@ async def test_ent_hum_10_rounded_toward_the_inside_of_the_source(bench: Bench) 
 
 @spec("ENT-HUM-10")
 async def test_ent_hum_10_rounded_toward_the_inside_at_the_top(bench: Bench) -> None:
-    """The dehumidifier at 40–78 %, step 5: 80 % gives 78, which is not on its step: 75."""
+    """The dehumidifier at 40-78 %, step 5: 80 % gives 78, which is not on its step: 75."""
     _, _, dryer = devices(bench, dryer={"max_humidity": 78.0})
     await bench.start([yaml_entry("Living room", cool_entity=AIRCON, dry_entity=DRYER)])
     await ac(bench).set_humidity(78)
@@ -407,7 +441,9 @@ async def test_ent_hum_10_set_in_a_mode_reaches_the_active_source(bench: Bench) 
 
 
 @spec("ENT-HUM-10", "ENT-HUM-8")
-async def test_ent_hum_10_a_source_without_target_humidity_gets_none(bench: Bench) -> None:
+async def test_ent_hum_10_a_source_without_target_humidity_gets_none(
+    bench: Bench,
+) -> None:
     heater, _, _ = await start(bench)
     await run(bench, "heat")
     await ac(bench).set_humidity(58)
@@ -421,10 +457,19 @@ async def test_ent_hum_10_bi_source_the_source_of_the_phase(bench: Bench) -> Non
     heater = bench.device(
         HEATER, ["heat"], temperature=19.0, humidity_target=True, humidity=45.0
     )
-    aircon = bench.device(AIRCON, ["cool"], temperature=25.0, humidity_target=True, humidity=45.0)
+    aircon = bench.device(
+        AIRCON, ["cool"], temperature=25.0, humidity_target=True, humidity=45.0
+    )
     bench.sensor(ROOM, 15.0)
     await bench.start(
-        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON, temperature_sensor=ROOM)]
+        [
+            yaml_entry(
+                "Living room",
+                heat_entity=HEATER,
+                cool_entity=AIRCON,
+                temperature_sensor=ROOM,
+            )
+        ]
     )
     await ac(bench).set_humidity(52)
     await run(bench, "heat_cool")
@@ -526,19 +571,28 @@ def world(bench: Bench) -> None:
 @pytest.mark.parametrize(
     "options",
     [
-        pytest.param({"cool_entity": AIRCON, "humidity_sensor": ROOM}, id="sensor not in %"),
         pytest.param(
-            {"cool_entity": AIRCON, "humidity_reference": "dry"}, id="reference without source"
+            {"cool_entity": AIRCON, "humidity_sensor": ROOM}, id="sensor not in %"
         ),
         pytest.param(
-            {"heat_entity": HEATER, "cool_entity": AIRCON, "humidity_reference": "heat_cool"},
+            {"cool_entity": AIRCON, "humidity_reference": "dry"},
+            id="reference without source",
+        ),
+        pytest.param(
+            {
+                "heat_entity": HEATER,
+                "cool_entity": AIRCON,
+                "humidity_reference": "heat_cool",
+            },
             id="reference on the bi-source heat_cool",
         ),
         pytest.param(
             {"cool_entity": AIRCON, "min_humidity": 60, "max_humidity": 60},
             id="max not above min",
         ),
-        pytest.param({"cool_entity": AIRCON, "max_humidity": 120}, id="max out of range"),
+        pytest.param(
+            {"cool_entity": AIRCON, "max_humidity": 120}, id="max out of range"
+        ),
     ],
 )
 async def test_cfg_hum_refused(bench: Bench, options: dict[str, Any]) -> None:

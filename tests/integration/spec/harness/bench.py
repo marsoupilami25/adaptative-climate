@@ -15,24 +15,25 @@ The bench knows Home Assistant and the names of the spec only: the domain,
 the entity ids of §2.1, the options of §3.1, the event and the issues of §4.4.
 """
 
-from __future__ import annotations
-
 import asyncio
-import json
 from collections.abc import Mapping
 from contextlib import AsyncExitStack
 from datetime import timedelta
+import json
 import logging
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
-
 from homeassistant import loader
 from homeassistant.config_entries import ConfigEntries, ConfigEntry, ConfigEntryState
 from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import entity_registry as er, frame, issue_registry as ir
 from homeassistant.setup import async_setup_component
-from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM, UnitSystem
+from homeassistant.util.unit_system import (
+    METRIC_SYSTEM,
+    US_CUSTOMARY_SYSTEM,
+    UnitSystem,
+)
 
 from tests.integration.ha_test import (
     MockModule,
@@ -84,7 +85,9 @@ class Bench:
         self.devices[entity_id] = device
         return device
 
-    def sensor(self, entity_id: str, value: float | str | None = 20.0, **values: Any) -> RoomSensor:
+    def sensor(
+        self, entity_id: str, value: float | str | None = 20.0, **values: Any
+    ) -> RoomSensor:
         """A sensor entity (`sensor.*`), the temperature sensor of an entry."""
         assert entity_id not in self.sensors, entity_id
         sensor = RoomSensor(entity_id=entity_id, value=value, **values)
@@ -113,7 +116,9 @@ class Bench:
     def running(self) -> bool:
         return self._hass is not None
 
-    async def start(self, yaml: list[dict[str, Any]] | None = None, *, setup: bool = True) -> None:
+    async def start(
+        self, yaml: list[dict[str, Any]] | None = None, *, setup: bool = True
+    ) -> None:
         """Home Assistant starts, with that YAML for the integration (None: no YAML).
 
         `setup=False`: the integration is not set up (to set the scene first);
@@ -128,7 +133,9 @@ class Bench:
         self._hass = hass
         self._catch_exceptions(hass)
         frame.async_setup(hass)  # as the `hass` fixture does
-        hass.data.pop(loader.DATA_CUSTOM_COMPONENTS, None)  # custom integrations enabled
+        hass.data.pop(
+            loader.DATA_CUSTOM_COMPONENTS, None
+        )  # custom integrations enabled
         hass.config.units = self.units
         # The config entries of the previous instance, from the storage
         hass.config_entries = ConfigEntries(hass, {"_": "not empty"})
@@ -142,7 +149,11 @@ class Bench:
         registry = er.async_get(hass)
         for entity_id in restored:
             entry = registry.async_get(entity_id)
-            if entry is not None and not entry.disabled and hass.states.get(entity_id) is None:
+            if (
+                entry is not None
+                and not entry.disabled
+                and hass.states.get(entity_id) is None
+            ):
                 entry.write_unavailable_state(hass)
 
     async def setup_integration(self) -> None:
@@ -181,7 +192,9 @@ class Bench:
         assert self._stack is not None
         stack, self._stack, self._hass = self._stack, None, None
         await stack.aclose()
-        await asyncio.sleep(0)  # the test instance is forgotten on the next loop iteration
+        await asyncio.sleep(
+            0
+        )  # the test instance is forgotten on the next loop iteration
         for device in self.devices.values():
             device.hass = device.entity = device.add_entities = None
         for item in (*self.sensors.values(), *self.externals.values()):
@@ -210,7 +223,9 @@ class Bench:
         for item in self._registry:
             config_entry = None
             if item["config_entry_id"] is not None:
-                config_entry = hass.config_entries.async_get_entry(item["config_entry_id"])
+                config_entry = hass.config_entries.async_get_entry(
+                    item["config_entry_id"]
+                )
                 if config_entry is None:
                     continue
             entry = registry.async_get_or_create(
@@ -229,7 +244,9 @@ class Bench:
         previous = loop.get_exception_handler()
 
         def handler(loop: asyncio.AbstractEventLoop, context: dict[str, Any]) -> None:
-            self._exceptions.append(context.get("exception") or Exception(context["message"]))
+            self._exceptions.append(
+                context.get("exception") or Exception(context["message"])
+            )
             if previous is not None:
                 previous(loop, context)
             else:
@@ -245,13 +262,20 @@ class Bench:
         """The devices and sensors appear in the new instance."""
 
         async def setup_platform(
-            hass: HomeAssistant, config: Any, add_entities: Any, discovery_info: Any = None
+            hass: HomeAssistant,
+            config: Any,
+            add_entities: Any,
+            discovery_info: Any = None,
         ) -> None:
             bind_devices(hass, self.devices.values(), add_entities)
 
         mock_integration(hass, MockModule(BENCH))
-        mock_platform(hass, f"{BENCH}.climate", MockPlatform(async_setup_platform=setup_platform))
-        assert await async_setup_component(hass, "climate", {"climate": [{"platform": BENCH}]})
+        mock_platform(
+            hass, f"{BENCH}.climate", MockPlatform(async_setup_platform=setup_platform)
+        )
+        assert await async_setup_component(
+            hass, "climate", {"climate": [{"platform": BENCH}]}
+        )
         for sensor in self.sensors.values():
             sensor.hass = hass
             sensor.write()
@@ -278,12 +302,18 @@ class Bench:
 
     def entry(self, name: str) -> ConfigEntry:
         """The config entry of that name (its title)."""
-        found = [entry for entry in self.entries() if entry.title.casefold() == name.casefold()]
+        found = [
+            entry
+            for entry in self.entries()
+            if entry.title.casefold() == name.casefold()
+        ]
         assert len(found) == 1, f"{len(found)} entries named {name}"
         return found[0]
 
     def has_entry(self, name: str) -> bool:
-        return any(entry.title.casefold() == name.casefold() for entry in self.entries())
+        return any(
+            entry.title.casefold() == name.casefold() for entry in self.entries()
+        )
 
     async def create_entry(self, **options: Any) -> Any:
         """A user creates an entry in the UI with these options (config flow)."""
@@ -311,7 +341,9 @@ class Bench:
 
     async def reload(self, name: str) -> None:
         """Reload asked from Home Assistant, without configuration change."""
-        assert await self.hass.config_entries.async_reload(self.entry(name).entry_id) in (
+        assert await self.hass.config_entries.async_reload(
+            self.entry(name).entry_id
+        ) in (
             True,
             None,
         )

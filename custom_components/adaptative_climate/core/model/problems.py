@@ -3,8 +3,6 @@
 Spec §4.2, §4.3, §4.4.
 """
 
-from __future__ import annotations
-
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
@@ -49,6 +47,7 @@ class ProblemTracker:
     """Keeps the problems told the monitoring; gives the difference (MON-SEND-1)."""
 
     def __init__(self) -> None:
+        """Initialize the tracker, with no problem told."""
         self._told: dict[Problem, Problem] = {}
 
     def diff(self, current: Iterable[Problem]) -> tuple[list[Problem], list[Problem]]:

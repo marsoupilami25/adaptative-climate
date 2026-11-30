@@ -1,7 +1,5 @@
 """Smrc: mode request confirmation of a source (spec §1.2.4)."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from ..model.events import (
@@ -33,6 +31,7 @@ class ModeRequestConfirmation:
     """Smrc: sends the state asked, checks that it is shown, retries."""
 
     def __init__(self, source: Source) -> None:
+        """Initialize the mode request confirmation of the source."""
         self._source = source
         self.state = IDLE
         self.request: str | None = None  # r

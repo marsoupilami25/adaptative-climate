@@ -1,8 +1,8 @@
-"""core/entity: the checks of a user request that Home Assistant makes before (ENT-STATE-4,
-ENT-TGT-7, ENT-FAN-4, ENT-NOSRC-3). "The entity checks the same": called directly here.
-"""
+"""core/entity: the checks of a user request that Home Assistant makes before.
 
-from __future__ import annotations
+ENT-STATE-4, ENT-TGT-7, ENT-FAN-4, ENT-NOSRC-3. "The entity checks the same":
+called directly here.
+"""
 
 from typing import Any
 
@@ -15,7 +15,10 @@ from custom_components.adaptative_climate.core.entity.entity import (
     SETTING_NOT_AVAILABLE,
     TEMPERATURE_OUT_OF_RANGE,
 )
-from custom_components.adaptative_climate.core.model.events import U_SET_MODE, U_SET_SETTINGS
+from custom_components.adaptative_climate.core.model.events import (
+    U_SET_MODE,
+    U_SET_SETTINGS,
+)
 from custom_components.adaptative_climate.core.model.values import Snapshot
 from tests.integration.unit.core.kit import Core, climate
 
@@ -28,18 +31,35 @@ def heating(**config: Any) -> Core:
     """The heater (fan low/high) in heat; the aircon off."""
     core = Core(
         {"heat_entity": HEATER, **config},
-        snapshots={HEATER: climate("off", ["heat"], fan_modes=["low", "high"], fan_mode="low",
-                                   supported_features=FAN)},
+        snapshots={
+            HEATER: climate(
+                "off",
+                ["heat"],
+                fan_modes=["low", "high"],
+                fan_mode="low",
+                supported_features=FAN,
+            )
+        },
     )
     core.start()
     core.user(U_SET_MODE, "heat")
-    core.change(HEATER, climate("heat", ["heat"], fan_modes=["low", "high"], fan_mode="low",
-                                supported_features=FAN))
+    core.change(
+        HEATER,
+        climate(
+            "heat",
+            ["heat"],
+            fan_modes=["low", "high"],
+            fan_mode="low",
+            supported_features=FAN,
+        ),
+    )
     return core
 
 
 def test_ent_nosrc_3_user_request_while_unavailable_is_ignored() -> None:
-    core = Core({"heat_entity": HEATER}, snapshots={HEATER: Snapshot("unavailable", {})})
+    core = Core(
+        {"heat_entity": HEATER}, snapshots={HEATER: Snapshot("unavailable", {})}
+    )
     core.start()
     core.user(U_SET_MODE, "heat")
     core.user(U_SET_SETTINGS, {"temperature": 22.0})
@@ -58,15 +78,26 @@ def test_ent_state_4_mode_not_configured_is_refused() -> None:
 @pytest.mark.parametrize(
     ("request_", "refusal"),
     [
-        pytest.param({"target_temp_low": 19.0, "target_temp_high": 24.0}, FEATURE_NOT_SUPPORTED,
-                     id="low/high without the feature"),
-        pytest.param({"temperature": 50.0}, TEMPERATURE_OUT_OF_RANGE, id="out of range"),
-        pytest.param({"temperature": "warm"}, TEMPERATURE_OUT_OF_RANGE, id="not a number"),
+        pytest.param(
+            {"target_temp_low": 19.0, "target_temp_high": 24.0},
+            FEATURE_NOT_SUPPORTED,
+            id="low/high without the feature",
+        ),
+        pytest.param(
+            {"temperature": 50.0}, TEMPERATURE_OUT_OF_RANGE, id="out of range"
+        ),
+        pytest.param(
+            {"temperature": "warm"}, TEMPERATURE_OUT_OF_RANGE, id="not a number"
+        ),
         pytest.param({"fan_mode": "turbo"}, INVALID_OPTION, id="option not shown"),
-        pytest.param({"swing_mode": "on"}, SETTING_NOT_AVAILABLE, id="setting not discovered"),
+        pytest.param(
+            {"swing_mode": "on"}, SETTING_NOT_AVAILABLE, id="setting not discovered"
+        ),
     ],
 )
-def test_ent_tgt_7_ent_fan_4_settings_checked(request_: dict[str, Any], refusal: str) -> None:
+def test_ent_tgt_7_ent_fan_4_settings_checked(
+    request_: dict[str, Any], refusal: str
+) -> None:
     core = heating()
     before = core.entity.view()
     core.user(U_SET_SETTINGS, request_)

@@ -1,7 +1,5 @@
 """The bench itself: the spec tests see the integration through Home Assistant only."""
 
-from __future__ import annotations
-
 import ast
 from pathlib import Path
 
@@ -22,7 +20,9 @@ def test_no_import_of_the_integration() -> None:
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names = [node.module]
             offenders += [
-                f"{path.name}: {name}" for name in names if name.startswith("custom_components")
+                f"{path.name}: {name}"
+                for name in names
+                if name.startswith("custom_components")
             ]
     assert offenders == []
 

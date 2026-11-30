@@ -6,8 +6,6 @@ target of the phase: the low target moves first. It only differs from the genera
 sending: called directly here.
 """
 
-from __future__ import annotations
-
 from custom_components.adaptative_climate.core.entity import targets
 from custom_components.adaptative_climate.core.model.values import HIGH, LOW
 from tests.integration.unit.core.kit import Core, climate
@@ -19,8 +17,14 @@ RANGE = 2 | 128 | 256  # target_temp_low / target_temp_high, off, on
 
 def aircon(state: str) -> object:
     return climate(
-        state, ["cool"], min_temp=16.0, max_temp=30.0, temperature=None,
-        target_temp_low=18.0, target_temp_high=22.0, supported_features=RANGE,
+        state,
+        ["cool"],
+        min_temp=16.0,
+        max_temp=30.0,
+        temperature=None,
+        target_temp_low=18.0,
+        target_temp_high=22.0,
+        supported_features=RANGE,
     )
 
 
@@ -28,8 +32,10 @@ def bi_source() -> Core:
     """A heater (single target) and an aircon with low/high in cool, cool discovered."""
     core = Core(
         {"heat_entity": HEATER, "cool_entity": AIRCON},
-        snapshots={HEATER: climate("off", ["heat"], min_temp=18.0, max_temp=30.0),
-                   AIRCON: aircon("off")},
+        snapshots={
+            HEATER: climate("off", ["heat"], min_temp=18.0, max_temp=30.0),
+            AIRCON: aircon("off"),
+        },
     )
     core.start()
     core.change(AIRCON, aircon("cool"))  # cool discovered
@@ -39,7 +45,9 @@ def bi_source() -> Core:
 
 def test_ent_tgt_8_phase_cool_keeps_high_the_low_target_moves_first() -> None:
     core = bi_source()
-    core.entity.stored.targets.update({LOW: 18.0, HIGH: 18.5})  # gap broken by a takeover
+    core.entity.stored.targets.update(
+        {LOW: 18.0, HIGH: 18.5}
+    )  # gap broken by a takeover
     sent = targets.send_values(core.entity, AIRCON, "cool", "cool", True)
     assert sent == {"target_temp_low": 17.5, "target_temp_high": 18.5}
 

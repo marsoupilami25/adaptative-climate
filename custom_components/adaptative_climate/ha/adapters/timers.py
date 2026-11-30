@@ -1,7 +1,5 @@
 """Timer and clock ports (ARCHITECTURE ARCH-7): Home Assistant scheduled callbacks."""
 
-from __future__ import annotations
-
 from collections.abc import Callable
 from datetime import datetime
 from functools import partial
@@ -21,6 +19,7 @@ class TimerAdapter:
     """Each end of a timer is a stimulus for the actor that owns it."""
 
     def __init__(self, hass: HomeAssistant, host: EntryHost) -> None:
+        """Initialize the timers of the entry."""
         self._hass = hass
         self._host = host
         self._handles: dict[tuple[str, str], Callable[[], None]] = {}
@@ -28,7 +27,9 @@ class TimerAdapter:
     def start(self, owner: str, name: str, number: int, seconds: float) -> None:
         """Start, or restart, a timer."""
         self.cancel(owner, name)
-        job = HassJob(partial(self._ended, owner, name, number), cancel_on_shutdown=True)
+        job = HassJob(
+            partial(self._ended, owner, name, number), cancel_on_shutdown=True
+        )
         self._handles[(owner, name)] = async_call_later(self._hass, seconds, job)
 
     def cancel(self, owner: str, name: str) -> None:

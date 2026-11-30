@@ -8,8 +8,6 @@ Like the devices, they outlive the Home Assistant instances: each instance
 shows them again at its start.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -47,8 +45,10 @@ class RoomSensor:
         self.hass.states.async_set(self.entity_id, state, attributes)
 
     async def set(self, *value: float | str | None, **changes: Any) -> None:
-        """Change the value (`set(21.5)`, `set(None)` for unknown, `set("unavailable")`),
-        or `unit`, `present`..., then let Home Assistant settle."""
+        """Change the value, or `unit`, `present`..., then let Home Assistant settle.
+
+        The value: `set(21.5)`, `set(None)` for unknown, `set("unavailable")`.
+        """
         if value:
             (self.value,) = value
         for key, item in changes.items():
@@ -88,7 +88,11 @@ class ExternalSensor:
         if not self.available:
             self.hass.states.async_set(self.entity_id, STATE_UNAVAILABLE, {})
             return
-        attributes: dict[str, Any] = {"min": self.minimum, "max": self.maximum, "step": self.step}
+        attributes: dict[str, Any] = {
+            "min": self.minimum,
+            "max": self.maximum,
+            "step": self.step,
+        }
         if self.unit is not None:
             attributes["unit_of_measurement"] = self.unit
         self.hass.states.async_set(self.entity_id, str(self.value), attributes)

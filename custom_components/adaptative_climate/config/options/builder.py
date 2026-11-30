@@ -1,7 +1,5 @@
 """Builds the configuration model and its fingerprint (ARCHITECTURE ARCH-10, §8, §9)."""
 
-from __future__ import annotations
-
 from collections.abc import Mapping
 import hashlib
 import json
@@ -76,7 +74,9 @@ def served_modes(data: Mapping[str, Any]) -> dict[str, list[str]]:
     return result
 
 
-def source_options(data: Mapping[str, Any], unit: str) -> dict[str, tuple[str | None, float]]:
+def source_options(
+    data: Mapping[str, Any], unit: str
+) -> dict[str, tuple[str | None, float]]:
     """Source entity -> (external sensor, offset) (CFG-SENS-2, CFG-SENS-4)."""
     values = normalize(data, unit)
     result = {}
@@ -118,8 +118,12 @@ def build(entry_id: str, data: Mapping[str, Any], unit: str) -> EntryConfig:
         if source.external_sensor and source.external_sensor not in externals:
             externals.append(source.external_sensor)
     if unit == UnitOfTemperature.FAHRENHEIT:
-        default_min = round(TemperatureConverter.convert(7, UnitOfTemperature.CELSIUS, unit), 1)
-        default_max = round(TemperatureConverter.convert(35, UnitOfTemperature.CELSIUS, unit), 1)
+        default_min = round(
+            TemperatureConverter.convert(7, UnitOfTemperature.CELSIUS, unit), 1
+        )
+        default_max = round(
+            TemperatureConverter.convert(35, UnitOfTemperature.CELSIUS, unit), 1
+        )
         default_step = 1.0
     else:
         default_min, default_max, default_step = 7.0, 35.0, 0.5

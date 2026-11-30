@@ -4,8 +4,6 @@ The spec tests load `http` but not `frontend` (its package is not installed):
 the declaration to the frontend, and a missing card file, are checked here.
 """
 
-from __future__ import annotations
-
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,7 +23,9 @@ def loaded(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> list[str]:
     hass.config.components.update({"http", "frontend"})
     hass.http = SimpleNamespace(async_register_static_paths=AsyncMock())
     declared: list[str] = []
-    monkeypatch.setattr(card, "add_extra_js_url", lambda _hass, url: declared.append(url))
+    monkeypatch.setattr(
+        card, "add_extra_js_url", lambda _hass, url: declared.append(url)
+    )
     return declared
 
 
@@ -41,7 +41,9 @@ async def test_declared_to_the_frontend_with_the_version(
     monkeypatch.setattr(card, "FOLDER", tmp_path)
     await card.async_setup_card(hass)
     version = json.loads(MANIFEST.read_text())["version"]
-    assert loaded == [f"/adaptative_climate/frontend/adaptative-climate-card.js?v={version}"]
+    assert loaded == [
+        f"/adaptative_climate/frontend/adaptative-climate-card.js?v={version}"
+    ]
     (configs,), _ = hass.http.async_register_static_paths.call_args
     assert [(config.url_path, config.path) for config in configs] == [
         ("/adaptative_climate/frontend", str(tmp_path))

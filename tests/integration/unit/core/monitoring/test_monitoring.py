@@ -1,8 +1,11 @@
 """core/monitoring: what the spec says of the monitoring but no stimulus from outside reaches."""
 
-from __future__ import annotations
-
-from custom_components.adaptative_climate.core.model.events import M_DOWN, M_UP, TIMEOUT, Event
+from custom_components.adaptative_climate.core.model.events import (
+    M_DOWN,
+    M_UP,
+    TIMEOUT,
+    Event,
+)
 from custom_components.adaptative_climate.core.model.problems import Problem
 from tests.integration.unit.core.kit import Core, climate
 

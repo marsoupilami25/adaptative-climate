@@ -1,7 +1,5 @@
 """Ssrm: setting request management of a source (spec §1.2.5)."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any
 
 from ..model.events import (
@@ -84,6 +82,7 @@ class SettingRequestManagement:
     """Ssrm: keeps, sends, protects and follows the settings."""
 
     def __init__(self, source: Source) -> None:
+        """Initialize the setting request management of the source."""
         self._source = source
         self.state = HOLD
         self.other_shown = False
@@ -188,7 +187,9 @@ class SettingRequestManagement:
         if TEMPERATURE in kept and not same_setting(
             TEMPERATURE, shown.get(TEMPERATURE), kept[TEMPERATURE], step
         ):
-            source.port.call(Call(SET_TEMPERATURE, retry), {TEMPERATURE: kept[TEMPERATURE]})
+            source.port.call(
+                Call(SET_TEMPERATURE, retry), {TEMPERATURE: kept[TEMPERATURE]}
+            )
         if TARGET_TEMP_LOW in kept or TARGET_TEMP_HIGH in kept:
             low = kept.get(TARGET_TEMP_LOW, shown.get(TARGET_TEMP_LOW))
             high = kept.get(TARGET_TEMP_HIGH, shown.get(TARGET_TEMP_HIGH))
@@ -197,7 +198,9 @@ class SettingRequestManagement:
                 and high is not None
                 and not (
                     same_setting(TARGET_TEMP_LOW, shown.get(TARGET_TEMP_LOW), low, step)
-                    and same_setting(TARGET_TEMP_HIGH, shown.get(TARGET_TEMP_HIGH), high, step)
+                    and same_setting(
+                        TARGET_TEMP_HIGH, shown.get(TARGET_TEMP_HIGH), high, step
+                    )
                 )
             ):
                 source.port.call(
@@ -232,7 +235,9 @@ class SettingRequestManagement:
         source = self._source
         shown = shown_settings(source.snapshot)
         for name, value in self.kept.items():
-            if name in shown and not same_setting(name, shown[name], value, source.step_of(name)):
+            if name in shown and not same_setting(
+                name, shown[name], value, source.step_of(name)
+            ):
                 self.other_shown = True
         self._report(changed_only=True)
 

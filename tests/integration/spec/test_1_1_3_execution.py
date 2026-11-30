@@ -4,8 +4,6 @@ The inside of the actors (queues, steps) is in not_observable.md; its effects
 on the order of the calls are replayed in test_5_sequences.py.
 """
 
-from __future__ import annotations
-
 import asyncio
 from typing import Any
 
@@ -26,12 +24,16 @@ def ac(bench: Bench) -> Any:
 async def start(bench: Bench) -> tuple[Any, Any]:
     heater = bench.device(HEATER, ["heat"])
     aircon = bench.device(AIRCON, ["cool"])
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)])
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)]
+    )
     return heater, aircon
 
 
 @spec("EVT-1", "EXEC-3")
-async def test_evt_1_calls_to_the_source_entities_are_not_waited_for(bench: Bench) -> None:
+async def test_evt_1_calls_to_the_source_entities_are_not_waited_for(
+    bench: Bench,
+) -> None:
     """A slow device: the user request ends before its call; its effect comes back later."""
     heater, _ = await start(bench)
     hold = heater.hold = asyncio.Event()
@@ -50,7 +52,9 @@ async def test_evt_1_calls_to_the_source_entities_are_not_waited_for(bench: Benc
             if heater.calls:
                 break
             await asyncio.sleep(0)
-        assert heater.modes_asked() == ["heat"]  # the call is on its way, held by the device
+        assert heater.modes_asked() == [
+            "heat"
+        ]  # the call is on its way, held by the device
         assert heater.hvac_mode == "off"
     finally:
         heater.hold = None

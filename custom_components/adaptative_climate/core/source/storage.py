@@ -4,8 +4,6 @@ Stored data, restore at HA=>S_start, update on each change of the source
 entity, removal confirmation.
 """
 
-from __future__ import annotations
-
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -111,7 +109,9 @@ def restore_data(stored: Any) -> tuple[SourceData, bool]:
     kept = stored.get("kept")
     if isinstance(kept, Mapping):
         for name, value in kept.items():
-            if name in SETTINGS and (as_number(value) is not None or isinstance(value, str)):
+            if name in SETTINGS and (
+                as_number(value) is not None or isinstance(value, str)
+            ):
                 data.kept[name] = value
     return data, has_state
 
@@ -134,6 +134,7 @@ class StorageManagement:
     """Sdsm: permanent, it does not depend on the state of the source."""
 
     def __init__(self, source: Source) -> None:
+        """Initialize the data storage management of the source."""
         self._source = source
         self._pending: dict[str, Pending] = {}
 
@@ -208,9 +209,11 @@ class StorageManagement:
             if item not in stored:
                 stored.append(item)
                 changed = True
-        for item in stored:
-            if item not in shown:
-                removals.append(Pending(HVAC_MODES, HVAC_MODES, item))
+        removals.extend(
+            Pending(HVAC_MODES, HVAC_MODES, item)
+            for item in stored
+            if item not in shown
+        )
         self.data.hvac_modes = stored
 
         # capabilities of the mode it runs in
@@ -244,7 +247,9 @@ class StorageManagement:
             if pending.key not in self._pending:
                 self._pending[pending.key] = pending
                 if source.entry.removal_confirmation_timer > 0:
-                    source.timers.start(pending.key, source.entry.removal_confirmation_timer)
+                    source.timers.start(
+                        pending.key, source.entry.removal_confirmation_timer
+                    )
 
         if changed:
             source.save()
@@ -277,9 +282,11 @@ class StorageManagement:
             if not caps.supported_features & bit:
                 caps.supported_features |= bit
                 changed = True
-        for bit in _bits(caps.supported_features):
-            if not shown_bits & bit:
-                removals.append(Pending(mode, FEATURES, bit))
+        removals.extend(
+            Pending(mode, FEATURES, bit)
+            for bit in _bits(caps.supported_features)
+            if not shown_bits & bit
+        )
         # numbers
         for name in CAP_NUMBERS:
             value = as_number(snapshot.get(name))
@@ -301,9 +308,9 @@ class StorageManagement:
                 if item not in stored:
                     stored.append(item)
                     changed = True
-            for item in stored:
-                if item not in shown:
-                    removals.append(Pending(mode, name, item))
+            removals.extend(
+                Pending(mode, name, item) for item in stored if item not in shown
+            )
         # low_high_seen (SRC-DATA-8), never removed
         if not caps.low_high_seen and _low_high_shown(snapshot):
             caps.low_high_seen = True
@@ -344,12 +351,18 @@ class StorageManagement:
         """At the discovery of a mode: the provisional capabilities it does not show, held."""
         source = self._source
         seconds = source.entry.removal_confirmation_timer
-        held = ModeCaps(supported_features=provisional.supported_features & ~read.supported_features)
+        held = ModeCaps(
+            supported_features=provisional.supported_features & ~read.supported_features
+        )
         for name in CAP_NUMBERS:
             if getattr(read, name) is None:
                 setattr(held, name, getattr(provisional, name))
         for name in CAP_LISTS:
-            setattr(held, name, [i for i in getattr(provisional, name) if i not in getattr(read, name)])
+            setattr(
+                held,
+                name,
+                [i for i in getattr(provisional, name) if i not in getattr(read, name)],
+            )
         empty = not held.supported_features and all(
             getattr(held, name) in (None, []) for name in (*CAP_NUMBERS, *CAP_LISTS)
         )
@@ -445,7 +458,9 @@ def _features(snapshot: Snapshot) -> int:
 
 
 def _read_humidity(snapshot: Snapshot) -> HumidityCaps:
-    caps = HumidityCaps(supported=bool(_raw_features(snapshot) & FEATURE_TARGET_HUMIDITY))
+    caps = HumidityCaps(
+        supported=bool(_raw_features(snapshot) & FEATURE_TARGET_HUMIDITY)
+    )
     for name in HUMIDITY_CAP_NUMBERS:
         setattr(caps, name, as_number(snapshot.get(name)))
     return caps

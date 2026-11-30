@@ -1,7 +1,5 @@
 """Seen / Reported state machine of one problem (spec §4.4)."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 
 from ..model.problems import Problem

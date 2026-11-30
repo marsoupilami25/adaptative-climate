@@ -1,15 +1,12 @@
 """Options of spec §3.1: types, ranges, defaults (in the unit of Home Assistant, CFG-UNIT-1)."""
 
-from __future__ import annotations
-
 from collections.abc import Mapping
 from typing import Any
-
-import voluptuous as vol
 
 from homeassistant.const import UnitOfTemperature
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import config_validation as cv, selector
+import voluptuous as vol
 
 from ...core.model.values import MODES
 
@@ -90,11 +87,21 @@ OFFSET_LIMIT = (10, 18)
 
 SECTIONS: dict[str, tuple[str, ...]] = {
     "modes": ENTITY_KEYS,
-    "readings": (CONF_TEMPERATURE_SENSOR, *OFFSET_KEYS, *EXTERNAL_KEYS, CONF_PHASE_ANTICIPATION),
+    "readings": (
+        CONF_TEMPERATURE_SENSOR,
+        *OFFSET_KEYS,
+        *EXTERNAL_KEYS,
+        CONF_PHASE_ANTICIPATION,
+    ),
     "timers": TIMER_KEYS,
     "monitoring": (CONF_MONITORING_GAP, CONF_MONITORING_DELAY_TIMER),
     "limits": (CONF_MIN_TEMP, CONF_MAX_TEMP, CONF_MIN_GAP),
-    "humidity": (CONF_HUMIDITY_SENSOR, CONF_HUMIDITY_REFERENCE, CONF_MIN_HUMIDITY, CONF_MAX_HUMIDITY),
+    "humidity": (
+        CONF_HUMIDITY_SENSOR,
+        CONF_HUMIDITY_REFERENCE,
+        CONF_MIN_HUMIDITY,
+        CONF_MAX_HUMIDITY,
+    ),
     "fan_swing": (CONF_SYNC_MODES, CONF_BI_SOURCE_SYNC),
 }
 
@@ -107,7 +114,7 @@ def unit_index(unit: str) -> int:
 def defaults(unit: str) -> dict[str, Any]:
     """Default value of each option with one."""
     index = unit_index(unit)
-    result: dict[str, Any] = {key: 0.0 for key in OFFSET_KEYS}
+    result: dict[str, Any] = dict.fromkeys(OFFSET_KEYS, 0.0)
     result.update({key: float(value[0]) for key, value in TIMERS.items()})
     result.update({key: float(value[0][index]) for key, value in GAPS.items()})
     result[CONF_SYNC_MODES] = []
@@ -144,7 +151,9 @@ YAML_ENTRY_SCHEMA = vol.Schema(
 # --- UI forms (config flow, options flow) ----------------------------------------------
 
 
-def _number(unit: str | None, minimum: float, maximum: float, step: float) -> selector.NumberSelector:
+def _number(
+    unit: str | None, minimum: float, maximum: float, step: float
+) -> selector.NumberSelector:
     return selector.NumberSelector(
         selector.NumberSelectorConfig(
             min=minimum,
@@ -186,20 +195,24 @@ def form_schema(unit: str, values: Mapping[str, Any], with_name: bool) -> vol.Sc
         }
     )
     readings.update({_field(key, values): external for key in EXTERNAL_KEYS})
-    readings[_field(CONF_PHASE_ANTICIPATION, values, base[CONF_PHASE_ANTICIPATION])] = _number(
-        unit, 0, 2 * limit, temp_step
+    readings[_field(CONF_PHASE_ANTICIPATION, values, base[CONF_PHASE_ANTICIPATION])] = (
+        _number(unit, 0, 2 * limit, temp_step)
     )
     timers = {_field(key, values, base[key]): seconds for key in TIMER_KEYS}
     monitoring = {
         _field(CONF_MONITORING_GAP, values, base[CONF_MONITORING_GAP]): _number(
             unit, 0, 2 * limit, temp_step
         ),
-        _field(CONF_MONITORING_DELAY_TIMER, values, base[CONF_MONITORING_DELAY_TIMER]): seconds,
+        _field(
+            CONF_MONITORING_DELAY_TIMER, values, base[CONF_MONITORING_DELAY_TIMER]
+        ): seconds,
     }
     limits = {
         _field(CONF_MIN_TEMP, values): _number(unit, -100, 200, temp_step),
         _field(CONF_MAX_TEMP, values): _number(unit, -100, 200, temp_step),
-        _field(CONF_MIN_GAP, values, base[CONF_MIN_GAP]): _number(unit, 0, 2 * limit, temp_step),
+        _field(CONF_MIN_GAP, values, base[CONF_MIN_GAP]): _number(
+            unit, 0, 2 * limit, temp_step
+        ),
     }
     humidity = {
         _field(CONF_HUMIDITY_SENSOR, values): sensor,
@@ -225,9 +238,9 @@ def form_schema(unit: str, values: Mapping[str, Any], with_name: bool) -> vol.Sc
     }
     schema: dict[Any, Any] = {}
     if with_name:
-        schema[vol.Required(CONF_NAME, default=values.get(CONF_NAME, vol.UNDEFINED))] = (
-            selector.TextSelector()
-        )
+        schema[
+            vol.Required(CONF_NAME, default=values.get(CONF_NAME, vol.UNDEFINED))
+        ] = selector.TextSelector()
     for name, fields in (
         ("modes", modes),
         ("readings", readings),
@@ -237,7 +250,9 @@ def form_schema(unit: str, values: Mapping[str, Any], with_name: bool) -> vol.Sc
         ("humidity", humidity),
         ("fan_swing", fan_swing),
     ):
-        schema[vol.Required(name)] = section(vol.Schema(fields), {"collapsed": name != "modes"})
+        schema[vol.Required(name)] = section(
+            vol.Schema(fields), {"collapsed": name != "modes"}
+        )
     return vol.Schema(schema)
 
 

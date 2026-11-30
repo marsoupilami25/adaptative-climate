@@ -5,8 +5,6 @@ state, `unavailable_modes`, `foreign_modes`, `active_entity_id`...) and
 through the calls its device receives.
 """
 
-from __future__ import annotations
-
 import logging
 from typing import Any
 
@@ -71,7 +69,9 @@ async def test_src_state_1_never_seen_source_is_undiscovered(bench: Bench) -> No
 
 
 @spec("SRC-STATE-1", "SRC-UNUS-1", "SRC-UNUS-3")
-async def test_src_state_1_known_source_not_usable_at_start_is_unusable(bench: Bench) -> None:
+async def test_src_state_1_known_source_not_usable_at_start_is_unusable(
+    bench: Bench,
+) -> None:
     heater = bench.device(HEATER, ["heat"])
     aircon = bench.device(AIRCON, ["cool"])
     await start(bench, heat_entity=HEATER, cool_entity=AIRCON)
@@ -110,7 +110,9 @@ async def test_src_state_3_request_moves_the_state_at_once(bench: Bench) -> None
 
 
 @spec("SRC-STATE-2")
-async def test_src_state_2_request_during_a_confirmation_is_always_sent(bench: Bench) -> None:
+async def test_src_state_2_request_during_a_confirmation_is_always_sent(
+    bench: Bench,
+) -> None:
     """request(heat), then request(off) while the device still shows off: off is sent."""
     await heating(bench, obey=False)
     heater = bench.devices[HEATER]
@@ -120,7 +122,9 @@ async def test_src_state_2_request_during_a_confirmation_is_always_sent(bench: B
 
 
 @spec("SRC-STATE-2", "SRC-STATE-5")
-async def test_src_state_2_state_entered_from_the_device_sends_nothing(bench: Bench) -> None:
+async def test_src_state_2_state_entered_from_the_device_sends_nothing(
+    bench: Bench,
+) -> None:
     heater = bench.device(HEATER, ["heat"])
     await start(bench, heat_entity=HEATER)
     await heater.set(hvac_mode="heat")
@@ -191,9 +195,13 @@ async def test_src_state_5_change_not_showing_the_request_is_ignored_while_confi
 
 
 @spec("SRC-STATE-5", "SRC-REQ-8")
-async def test_src_state_5_change_during_the_retry_wait_is_followed(bench: Bench) -> None:
+async def test_src_state_5_change_during_the_retry_wait_is_followed(
+    bench: Bench,
+) -> None:
     heater = bench.device(HEATER, ["heat", "fan_only"], obey=False)
-    await start(bench, heat_entity=HEATER, request_confirmation_timer=10, request_retry_timer=60)
+    await start(
+        bench, heat_entity=HEATER, request_confirmation_timer=10, request_retry_timer=60
+    )
     await ac(bench).set_hvac_mode("heat")
     await bench.advance(11)  # retry wait
     await heater.set(hvac_mode="fan_only")  # changed on the device: followed
@@ -219,7 +227,10 @@ async def test_src_state_5_mode_change_during_settle_is_followed(bench: Bench) -
 @spec("SRC-STATE-6", "ENT-WAIT-1")
 @pytest.mark.parametrize(
     "change",
-    [pytest.param({"available": False}, id="unavailable"), pytest.param({"hvac_mode": None}, id="unknown")],
+    [
+        pytest.param({"available": False}, id="unavailable"),
+        pytest.param({"hvac_mode": None}, id="unknown"),
+    ],
 )
 async def test_src_state_6_device_not_usable_makes_the_source_unusable(
     bench: Bench, change: dict[str, Any]
@@ -235,7 +246,9 @@ async def test_src_state_6_device_not_usable_makes_the_source_unusable(
 async def test_src_state_6_unusable_ends_the_confirmation(bench: Bench) -> None:
     """No retry while the device is away."""
     heater = bench.device(HEATER, ["heat"], obey=False)
-    await start(bench, heat_entity=HEATER, request_confirmation_timer=10, request_retry_timer=20)
+    await start(
+        bench, heat_entity=HEATER, request_confirmation_timer=10, request_retry_timer=20
+    )
     await ac(bench).set_hvac_mode("heat")
     await heater.set(available=False)
     heater.clear_calls()
@@ -244,7 +257,9 @@ async def test_src_state_6_unusable_ends_the_confirmation(bench: Bench) -> None:
 
 
 @spec("SRC-STATE-6", "SRC-DATA-10", "SRC-UNUS-2", "ENT-HVAC-5")
-async def test_src_state_6_served_mode_lost_after_its_removal_confirmation(bench: Bench) -> None:
+async def test_src_state_6_served_mode_lost_after_its_removal_confirmation(
+    bench: Bench,
+) -> None:
     await heating_with_aircon(bench)
     heater = bench.devices[HEATER]
     await bench.advance(15)
@@ -273,13 +288,18 @@ async def test_ent_hvac_5_issue_removed_when_the_mode_is_offered_again(
     await heater.set(hvac_modes=["off", "heat", "cool"])
     assert bench.issues() == []
     assert [
-        r for r in caplog.records
-        if r.levelno == logging.INFO and HEATER in r.getMessage() and "heat" in r.getMessage()
+        r
+        for r in caplog.records
+        if r.levelno == logging.INFO
+        and HEATER in r.getMessage()
+        and "heat" in r.getMessage()
     ]
 
 
 @spec("SRC-STATE-7", "SRC-STATE-10", "SRC-SET-13")
-async def test_src_state_7_back_from_unusable_goes_to_the_stored_state(bench: Bench) -> None:
+async def test_src_state_7_back_from_unusable_goes_to_the_stored_state(
+    bench: Bench,
+) -> None:
     """Home Assistant wins: the device, turned off while away, is turned on again."""
     await heating(bench)
     heater = bench.devices[HEATER]
@@ -343,7 +363,9 @@ async def test_src_state_8_discovered_source_goes_off(bench: Bench) -> None:
 
 
 @spec("SRC-STATE-8", "SRC-UNDISC-1", "SRC-UNUS-2", "ENT-HVAC-5")
-async def test_src_state_8_discovered_without_its_mode_is_unusable(bench: Bench) -> None:
+async def test_src_state_8_discovered_without_its_mode_is_unusable(
+    bench: Bench,
+) -> None:
     heater = bench.device(HEATER, ["cool"], present=False)
     aircon = bench.device(AIRCON, ["cool"])
     await start(bench, heat_entity=HEATER, cool_entity=AIRCON)
@@ -356,15 +378,28 @@ async def test_src_state_8_discovered_without_its_mode_is_unusable(bench: Bench)
 
 @spec("SRC-UNDISC-2", "ENT-STEP-1", "ENT-CAP-4", "SRC-DATA-13")
 async def test_src_undisc_2_undiscovered_source_offers_nothing(bench: Bench) -> None:
-    """Never seen usable: not counted for the step; heat counts as a single target at
-    7–35 °C. Once seen, its provisional capabilities count (here, no step: 0.5)."""
+    """Never seen usable: not counted for the step.
+
+    Heat counts as a single target at 7-35 °C. Once seen, its provisional
+    capabilities count (here, no step: 0.5).
+    """
     heater = bench.device(HEATER, ["heat"], present=False, min_temp=10.0, max_temp=30.0)
-    bench.device(AIRCON, ["cool"], target_temp_step=1.0, temperature=24.0, min_temp=16.0, max_temp=30.0)
+    bench.device(
+        AIRCON,
+        ["cool"],
+        target_temp_step=1.0,
+        temperature=24.0,
+        min_temp=16.0,
+        max_temp=30.0,
+    )
     await start(bench, heat_entity=HEATER, cool_entity=AIRCON)
     await ac(bench).set_hvac_mode("cool")  # the cool mode is discovered, step 1
     assert ac(bench).attr("target_temp_step") == 1.0
     await ac(bench).set_hvac_mode("off")
-    assert (ac(bench).attr("min_temp"), ac(bench).attr("max_temp")) == (7.0, 35.0)  # heat: 7–35
+    assert (ac(bench).attr("min_temp"), ac(bench).attr("max_temp")) == (
+        7.0,
+        35.0,
+    )  # heat: 7-35
     await heater.appear()  # seen: what it shows counts, heat not discovered yet
     assert ac(bench).attr("target_temp_step") == 0.5
     assert (ac(bench).attr("min_temp"), ac(bench).attr("max_temp")) == (10.0, 30.0)
@@ -411,7 +446,9 @@ async def test_src_state_12_action_is_reported(bench: Bench) -> None:
 
 
 @spec("SRC-STATE-12", "ENT-ON-2")
-async def test_src_state_12_action_shown_as_is_during_the_confirmation(bench: Bench) -> None:
+async def test_src_state_12_action_shown_as_is_during_the_confirmation(
+    bench: Bench,
+) -> None:
     """The device may still show the action of its previous mode."""
     await heating(bench, obey=False, hvac_action="off")
     assert ac(bench).state == "heat"
@@ -441,12 +478,18 @@ async def test_src_unus_1_capabilities_kept_while_not_usable(bench: Bench) -> No
 
 
 @spec("SRC-UNUS-2")
-async def test_src_unus_2_source_of_several_modes_is_unusable_for_all(bench: Bench) -> None:
+async def test_src_unus_2_source_of_several_modes_is_unusable_for_all(
+    bench: Bench,
+) -> None:
     """Losing one served mode makes the source unusable for every mode it serves."""
     pump = bench.device(PUMP, ["heat", "cool"])
     bench.device(AIRCON, ["dry"])
     await start(
-        bench, heat_entity=PUMP, cool_entity=PUMP, dry_entity=AIRCON, removal_confirmation_timer=0
+        bench,
+        heat_entity=PUMP,
+        cool_entity=PUMP,
+        dry_entity=AIRCON,
+        removal_confirmation_timer=0,
     )
     await pump.set(hvac_modes=["off", "cool"])
     unavailable = ac(bench).attr("unavailable_modes")

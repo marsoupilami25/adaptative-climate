@@ -10,8 +10,6 @@ Both give the same helpers under different module names. The tests import
 them from here only.
 """
 
-from __future__ import annotations
-
 try:
     from pytest_homeassistant import common
 except ImportError:  # Home Assistant before 2026.11

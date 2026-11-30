@@ -1,13 +1,19 @@
 """The AC entity actor, its problems, its Repairs issues and its view (spec §1.3, §2.2)."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from itertools import combinations
 from typing import TYPE_CHECKING, Any
 
 from ..model.entry_config import EntryConfig
-from ..model.events import HA_START, HA_UNLOAD, M_DOWN, M_UP, U_SET_MODE, U_SET_SETTINGS, Event
+from ..model.events import (
+    HA_START,
+    HA_UNLOAD,
+    M_DOWN,
+    M_UP,
+    U_SET_MODE,
+    U_SET_SETTINGS,
+    Event,
+)
 from ..model.ports import (
     ExternalSensorPort,
     HumiditySensorPort,
@@ -110,6 +116,7 @@ class ACEntity(Actor):
         notify: NotifyPort,
         humidity_port: HumiditySensorPort | None = None,
     ) -> None:
+        """Initialize the AC entity of an entry, its functions and its sources."""
         super().__init__(ENTITY, timer_port)
         self.entry = entry
         self.sources = sources
@@ -234,7 +241,9 @@ class ACEntity(Actor):
                 return refusal
         if TEMPERATURE in request and not self.cam.has_single():
             return FEATURE_NOT_SUPPORTED
-        if (TARGET_TEMP_LOW in request or TARGET_TEMP_HIGH in request) and not self.cam.has_low_high():
+        if (
+            TARGET_TEMP_LOW in request or TARGET_TEMP_HIGH in request
+        ) and not self.cam.has_low_high():
             return FEATURE_NOT_SUPPORTED
         low, high = self.shown_range()
         for name in TEMPERATURE_SETTINGS:
@@ -279,20 +288,24 @@ class ACEntity(Actor):
         # the entity is unavailable, which already says it.
         if state == WAITING:
             unusable = entry.sources_of(self.stm.mode)
-        elif state == STATE_ON and entry.is_bi(self.stm.mode) and self.mom.state == WAITING_PHASE:
+        elif (
+            state == STATE_ON
+            and entry.is_bi(self.stm.mode)
+            and self.mom.state == WAITING_PHASE
+        ):
             unusable = [self.active_source()]  # only the source of the phase
-        for source_id in unusable:
-            if source_id and self.source_state(source_id).unusable:
-                problems.append(
-                    Problem(
-                        SOURCE_UNUSABLE,
-                        (source_id,),
-                        SENSOR_SOURCES,
-                        delay,
-                        f"{source_id} is unusable",
-                        {"source": source_id},
-                    )
-                )
+        problems.extend(
+            Problem(
+                SOURCE_UNUSABLE,
+                (source_id,),
+                SENSOR_SOURCES,
+                delay,
+                f"{source_id} is unusable",
+                {"source": source_id},
+            )
+            for source_id in unusable
+            if source_id and self.source_state(source_id).unusable
+        )
         if state == INIT:
             return problems
         gap = entry.monitoring_gap
@@ -353,7 +366,10 @@ class ACEntity(Actor):
     # --- Repairs issues (ENT-HVAC-5, ENT-FAN-7, ENT-FAN-8) ----------------------------------
 
     def _set_issues(
-        self, group: str, wanted: dict[str, tuple[str, dict[str, str]]], unload: bool = False
+        self,
+        group: str,
+        wanted: dict[str, tuple[str, dict[str, str]]],
+        unload: bool = False,
     ) -> None:
         """Raise the issues wanted (warning), remove the others (info, not at unload)."""
         raised = self._issues.setdefault(group, {})
@@ -362,7 +378,9 @@ class ACEntity(Actor):
                 key, placeholders = raised.pop(issue_id)
                 self.repairs.clear_issue(issue_id)
                 if not unload:
-                    self.notify.log("info", f"Repairs issue {key} resolved: {placeholders}")
+                    self.notify.log(
+                        "info", f"Repairs issue {key} resolved: {placeholders}"
+                    )
         for issue_id, (key, placeholders) in wanted.items():
             if raised.get(issue_id) != (key, placeholders):
                 raised[issue_id] = (key, placeholders)
@@ -379,7 +397,11 @@ class ACEntity(Actor):
             for mode in sorted(source.cfg.served_source_modes - set(offered)):
                 wanted[f"{self.entry.entry_id}_{mode}_not_supported"] = (
                     "mode_not_supported",
-                    {"name": self.entry.name, "entity_id": source.cfg.entity_id, "mode": mode},
+                    {
+                        "name": self.entry.name,
+                        "entity_id": source.cfg.entity_id,
+                        "mode": mode,
+                    },
                 )
         self._set_issues("modes", wanted)
 
@@ -394,10 +416,15 @@ class ACEntity(Actor):
                 {"name": entry.name},
             )
         groups: list[tuple[str, list[tuple[str, str, str]]]] = [
-            ("sync", [(m, *c) for m in fan.sync_modes() if (c := self.cam.mode_context(m))])
+            (
+                "sync",
+                [(m, *c) for m in fan.sync_modes() if (c := self.cam.mode_context(m))],
+            )
         ]
         if entry.bi_source and entry.bi_source_sync:
-            groups.append(("bi_source", [(p, *self.cam.phase_context(p)) for p in PHASES]))
+            groups.append(
+                ("bi_source", [(p, *self.cam.phase_context(p)) for p in PHASES])
+            )
         for group, members in groups:
             for setting in FAN_SWING_SETTINGS:
                 discovered = [

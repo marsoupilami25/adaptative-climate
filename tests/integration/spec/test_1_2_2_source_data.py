@@ -5,8 +5,6 @@ The capabilities a source stores are seen through the AC entity: the range
 A heat pump serves heat and cool, with other capabilities in each mode.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 import pytest
@@ -30,20 +28,32 @@ def shown_range(bench: Bench) -> tuple[float, float]:
 
 
 def pump(bench: Bench, **values: Any) -> Any:
-    """Heat at 10–30 °C, cool at 16–32 °C, both with fan low/high; 15–25 °C shown while off."""
+    """Heat at 10-30 °C, cool at 16-32 °C, both with fan low/high; 15-25 °C shown while off."""
     profiles = {
         "off": {"min_temp": 15.0, "max_temp": 25.0},
         "heat": {"min_temp": 10.0, "max_temp": 30.0, "fan_modes": ["low", "high"]},
         "cool": {"min_temp": 16.0, "max_temp": 32.0, "fan_modes": ["low", "high"]},
     }
-    return bench.device(PUMP, ["heat", "cool"], fan_mode="low", profiles=profiles, **values)
+    return bench.device(
+        PUMP, ["heat", "cool"], fan_mode="low", profiles=profiles, **values
+    )
 
 
-async def start(bench: Bench, dryer: dict[str, Any] | None = None, **options: Any) -> None:
+async def start(
+    bench: Bench, dryer: dict[str, Any] | None = None, **options: Any
+) -> None:
     """The pump for heat and cool, a dryer for dry (the entity keeps a source)."""
     bench.device(DRYER, ["dry"], **(dryer or {}))
     await bench.start(
-        [yaml_entry("Living room", heat_entity=PUMP, cool_entity=PUMP, dry_entity=DRYER, **options)]
+        [
+            yaml_entry(
+                "Living room",
+                heat_entity=PUMP,
+                cool_entity=PUMP,
+                dry_entity=DRYER,
+                **options,
+            )
+        ]
     )
 
 
@@ -51,7 +61,9 @@ async def start(bench: Bench, dryer: dict[str, Any] | None = None, **options: An
 
 
 @spec("SRC-DATA-1", "ENT-CAP-2", "ENT-RANGE-1", "ENT-RANGE-2")
-async def test_src_data_1_capabilities_read_while_running_the_mode(bench: Bench) -> None:
+async def test_src_data_1_capabilities_read_while_running_the_mode(
+    bench: Bench,
+) -> None:
     pump(bench)
     await start(bench, dryer={"min_temp": 18.0, "max_temp": 26.0})
     await ac(bench).set_hvac_mode("dry")
@@ -59,7 +71,7 @@ async def test_src_data_1_capabilities_read_while_running_the_mode(bench: Bench)
     assert shown_range(bench) == (10.0, 30.0)
     await ac(bench).set_hvac_mode("cool")
     assert shown_range(bench) == (16.0, 32.0)
-    # In OFF, the widest range of the modes (heat_cool, bi-source: 10–32)
+    # In OFF, the widest range of the modes (heat_cool, bi-source: 10-32)
     await ac(bench).set_hvac_mode("off")
     assert shown_range(bench) == (10.0, 32.0)
 
@@ -103,7 +115,9 @@ async def test_src_data_4_changes_while_stopped_are_seen_at_once(bench: Bench) -
 
 
 @spec("SRC-DATA-4", "SRC-DATA-10")
-async def test_src_data_4_item_gone_while_stopped_waits_its_confirmation(bench: Bench) -> None:
+async def test_src_data_4_item_gone_while_stopped_waits_its_confirmation(
+    bench: Bench,
+) -> None:
     device = pump(bench)
     await start(bench)
     await ac(bench).set_hvac_mode("heat")
@@ -185,7 +199,9 @@ async def test_src_data_8_low_high_once_shown_in_the_mode(bench: Bench) -> None:
         target_temp_high=None,
     )
     bench.device(DRYER, ["dry"])
-    await bench.start([yaml_entry("Living room", heat_cool_entity=PUMP, dry_entity=DRYER)])
+    await bench.start(
+        [yaml_entry("Living room", heat_cool_entity=PUMP, dry_entity=DRYER)]
+    )
     await ac(bench).set_hvac_mode("heat_cool")
     assert ac(bench).attr("temperature") is not None
     assert ac(bench).attr("target_temp_low") is None
@@ -205,14 +221,20 @@ async def test_src_data_8_low_high_once_shown_in_the_mode(bench: Bench) -> None:
 
 @spec("SRC-DATA-9", "ENT-INIT-4")
 async def test_src_data_9_source_entity_removed_loses_its_data(bench: Bench) -> None:
-    # The heater shows 10–30 in heat, 7–35 while off
+    # The heater shows 10-30 in heat, 7-35 while off
     heater = bench.device(
-        HEATER, ["heat"],
-        profiles={"heat": {"min_temp": 10.0, "max_temp": 30.0}, "off": {"min_temp": 7.0, "max_temp": 35.0}},
+        HEATER,
+        ["heat"],
+        profiles={
+            "heat": {"min_temp": 10.0, "max_temp": 30.0},
+            "off": {"min_temp": 7.0, "max_temp": 35.0},
+        },
     )
     aircon = bench.device(AIRCON, ["cool"], min_temp=16.0, max_temp=32.0)
     await bench.start()
-    result = await bench.create_entry(name="Living room", heat_entity=HEATER, cool_entity=AIRCON)
+    result = await bench.create_entry(
+        name="Living room", heat_entity=HEATER, cool_entity=AIRCON
+    )
     assert result["type"] == "create_entry"
     await heater.set(hvac_mode="heat")
     await heater.set(hvac_mode="off")
@@ -222,7 +244,7 @@ async def test_src_data_9_source_entity_removed_loses_its_data(bench: Bench) -> 
     await bench.change_options("Living room", heat_entity=None)
     await bench.change_options("Living room", heat_entity=HEATER)
     # Heat is no longer discovered: its range is the provisional one again,
-    # what the heater shows now, off (SRC-DATA-13): 7–35, the widest
+    # what the heater shows now, off (SRC-DATA-13): 7-35, the widest
     assert shown_range(bench) == (7.0, 35.0)
 
 
@@ -230,9 +252,13 @@ async def test_src_data_9_source_entity_removed_loses_its_data(bench: Bench) -> 
 
 
 @spec("SRC-DATA-13", "ENT-CAP-4", "ENT-RANGE-1")
-async def test_src_data_13_provisional_capabilities_follow_the_source_entity(bench: Bench) -> None:
-    """Heat never run: the entity shows what the heater shows now, off; a change counts at
-    once; not stored: read again at start."""
+async def test_src_data_13_provisional_capabilities_follow_the_source_entity(
+    bench: Bench,
+) -> None:
+    """Heat never run: the entity shows what the heater shows now, off.
+
+    A change counts at once; not stored: read again at start.
+    """
     heater = bench.device(HEATER, ["heat"], min_temp=10.0, max_temp=30.0)
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     assert shown_range(bench) == (10.0, 30.0)
@@ -246,12 +272,23 @@ async def test_src_data_13_provisional_capabilities_follow_the_source_entity(ben
 
 @spec("SRC-DATA-13", "ENT-CAP-6", "ENT-FAN-2")
 async def test_src_data_13_held_capability_found_again_meanwhile(bench: Bench) -> None:
-    """The heater shows its fan a few seconds after it enters heat: held meanwhile, the
-    fan never disappears."""
-    heater = bench.device(HEATER, ["heat", "cool"], fan_modes=["low", "high"], fan_mode="low",
-                          profiles={"heat": {"fan_modes": None}})
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER, cool_entity=HEATER)])
-    await ac(bench).set_hvac_mode("heat")  # heat discovered without fan: the fan is held
+    """The heater shows its fan a few seconds after it enters heat.
+
+    Held meanwhile, the fan never disappears.
+    """
+    heater = bench.device(
+        HEATER,
+        ["heat", "cool"],
+        fan_modes=["low", "high"],
+        fan_mode="low",
+        profiles={"heat": {"fan_modes": None}},
+    )
+    await bench.start(
+        [yaml_entry("Living room", heat_entity=HEATER, cool_entity=HEATER)]
+    )
+    await ac(bench).set_hvac_mode(
+        "heat"
+    )  # heat discovered without fan: the fan is held
     assert ac(bench).attr("fan_modes") == ["low", "high"]
     await bench.advance(5)
     await heater.set(fan_modes=["low", "high"])  # shown now: stored

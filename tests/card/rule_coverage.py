@@ -12,8 +12,6 @@ Prints the rules covered and missing; exits with 1 when a rule is missing.
     python3 tests/card/rule_coverage.py [--all]   (--all: list every rule)
 """
 
-from __future__ import annotations
-
 from collections import defaultdict
 from pathlib import Path
 import re
@@ -22,8 +20,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "documents" / "CARD_SPEC.md"
 TESTS = ROOT / "tests" / "card"
-RULE = re.compile(r"\bCARD-(?!ARCH-)[A-Z]+-\d+\b")  # CARD-ARCH-n: decisions of CARD_ARCHITECTURE.md
-DEFINITION = re.compile(r"^\s*[-*]\s+\*\*(CARD-[A-Z]+-\d+)\*\*", re.M)
+RULE = re.compile(
+    r"\bCARD-(?!ARCH-)[A-Z]+-\d+\b"
+)  # CARD-ARCH-n: decisions of CARD_ARCHITECTURE.md
+DEFINITION = re.compile(r"^\s*[-*]\s+\*\*(CARD-[A-Z]+-\d+)\*\*", re.MULTILINE)
 
 
 def spec_rules() -> list[str]:
@@ -56,10 +56,18 @@ def main() -> int:
     manual = cited("manual/**/*.yaml")
     justified = not_observable()
     unknown = sorted((set(automatic) | set(manual) | justified) - set(rules))
-    missing = [rule for rule in rules if rule not in automatic and rule not in manual and rule not in justified]
+    missing = [
+        rule
+        for rule in rules
+        if rule not in automatic and rule not in manual and rule not in justified
+    ]
     if "--all" in sys.argv:
         for rule in rules:
-            how = [label for label, where in (("auto", automatic), ("manual", manual)) if rule in where]
+            how = [
+                label
+                for label, where in (("auto", automatic), ("manual", manual))
+                if rule in where
+            ]
             how += ["not observable"] if rule in justified else []
             print(f"  {rule:16s} {', '.join(how) or 'MISSING'}")
     print(

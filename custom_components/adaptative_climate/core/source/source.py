@@ -1,7 +1,5 @@
 """The source actor: its four functions, its data @S, its problems (spec §1.2)."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Any
 
@@ -78,6 +76,7 @@ class Source(Actor):
         store: StorePort,
         notify: NotifyPort,
     ) -> None:
+        """Initialize the source and its functions."""
         super().__init__(cfg.entity_id, timer_port)
         self.cfg = cfg
         self.entry = entry
@@ -228,20 +227,20 @@ class Source(Actor):
                     {"source": entity_id, "requested": self.mrc.request},
                 )
             )
-        for name in self.srm.not_applied():
-            problems.append(
-                Problem(
-                    SETTING_NOT_APPLIED,
-                    (entity_id, name),
-                    SENSOR_SOURCES,
-                    max(delay, SETTING_NOT_APPLIED_MIN_DELAY),
-                    f"{entity_id} does not apply {name} {self.data.kept.get(name)}",
-                    {
-                        "source": entity_id,
-                        "setting": name,
-                        "sent": self.data.kept.get(name),
-                        "shown": shown_settings(self.snapshot).get(name),
-                    },
-                )
+        problems.extend(
+            Problem(
+                SETTING_NOT_APPLIED,
+                (entity_id, name),
+                SENSOR_SOURCES,
+                max(delay, SETTING_NOT_APPLIED_MIN_DELAY),
+                f"{entity_id} does not apply {name} {self.data.kept.get(name)}",
+                {
+                    "source": entity_id,
+                    "setting": name,
+                    "sent": self.data.kept.get(name),
+                    "shown": shown_settings(self.snapshot).get(name),
+                },
             )
+            for name in self.srm.not_applied()
+        )
         return problems

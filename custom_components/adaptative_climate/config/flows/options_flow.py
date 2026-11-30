@@ -1,7 +1,5 @@
 """Options flow (UI): saves the whole configuration at once (CFG-YAML-4)."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from homeassistant.config_entries import ConfigFlowResult, OptionsFlow
@@ -13,7 +11,9 @@ from ..options.schema import CONF_NAME, flatten, form_schema
 class AdaptativeClimateOptionsFlow(OptionsFlow):
     """The options replace the whole configuration of the entry; it is then reloaded."""
 
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """The same form as the config flow, without the name."""
         entry = self.config_entry
         unit = self.hass.config.units.temperature_unit

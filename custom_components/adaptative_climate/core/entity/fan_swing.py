@@ -1,7 +1,5 @@
 """Fan and swing values and memories of the AC entity (spec §1.3.5.4, §1.3.4.6)."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any
 
 from ..model.values import FAN_SWING_SETTINGS, MODE_ORDER, PHASES, match_option
@@ -17,6 +15,7 @@ class FanSwing:
     """Memories of the modes (ENT-FANV-1, ENT-FANV-2) and the values not shared."""
 
     def __init__(self, entity: ACEntity) -> None:
+        """Initialize the fan/swing memories of the entity."""
         self._entity = entity
         #: A value chosen in the current mode that its memory cannot hold (ENT-FANV-3).
         self.not_shared: dict[str, str] = {}
@@ -27,7 +26,11 @@ class FanSwing:
         """The synchronized modes: configured, a bi-source heat_cool excepted (ENT-FAN-7)."""
         entry = self._entity.entry
         return sorted(
-            (m for m in set(entry.sync_modes) if m in entry.modes and not entry.is_bi(m)),
+            (
+                m
+                for m in set(entry.sync_modes)
+                if m in entry.modes and not entry.is_bi(m)
+            ),
             key=MODE_ORDER.index,
         )
 
@@ -38,8 +41,11 @@ class FanSwing:
         return bool(modes) and set(modes) <= set(self.sync_modes())
 
     def off_key(self) -> str | None:
-        """The memory shown and set in OFF (ENT-FAN-3, ENT-FANV-9): the shared memory when
-        every mode is synchronized, the memory of the mode with a single configured mode."""
+        """The memory shown and set in OFF (ENT-FAN-3, ENT-FANV-9).
+
+        The shared memory when every mode is synchronized, the memory of the
+        mode with a single configured mode.
+        """
         if self.all_synced():
             return SYNC
         modes = self._entity.entry.modes
@@ -83,7 +89,9 @@ class FanSwing:
         ]
         if not lists:
             return cam.provisional_options(setting)
-        return [o for o in lists[0] if all(match_option(o, other) for other in lists[1:])]
+        return [
+            o for o in lists[0] if all(match_option(o, other) for other in lists[1:])
+        ]
 
     def remembered(self, key: str, setting: str) -> str | None:
         """The value remembered in a memory."""
@@ -108,7 +116,9 @@ class FanSwing:
         _, _, label, phase = context
         return self.key_of(label, phase)
 
-    def send_values(self, source_id: str, mode: str, label: str, phase: bool) -> dict[str, str]:
+    def send_values(
+        self, source_id: str, mode: str, label: str, phase: bool
+    ) -> dict[str, str]:
         """Values sent to a source in a mode: the remembered ones (ENT-FANV-6)."""
         cam = self._entity.cam
         key = self.key_of(label, phase)
@@ -137,10 +147,14 @@ class FanSwing:
         if context is None:
             return None, []
         source_id, mode, label, phase = context
-        options = entity.cam.shown_options(source_id, mode, setting)  # held ones included
+        options = entity.cam.shown_options(
+            source_id, mode, setting
+        )  # held ones included
         if options is None:
             return None, []
-        value = self.not_shared.get(setting) or self.remembered(self.key_of(label, phase), setting)
+        value = self.not_shared.get(setting) or self.remembered(
+            self.key_of(label, phase), setting
+        )
         return (match_option(value, options) or value) if value else None, options
 
     # --- Changes ------------------------------------------------------------------------
@@ -173,7 +187,11 @@ class FanSwing:
             self.not_shared.pop(setting, None)
         else:
             context = self._entity.context()
-            options = self._entity.cam.options(context[0], context[1], setting) if context else None
+            options = (
+                self._entity.cam.options(context[0], context[1], setting)
+                if context
+                else None
+            )
             self.not_shared[setting] = match_option(value, options) or value
 
     def check_memory(self) -> dict[str, Any]:
@@ -200,7 +218,9 @@ class FanSwing:
                 source_id, mode = context[0], context[1]
                 options = entity.cam.options(source_id, mode, setting)
                 if match_option(removed, options):
-                    self.not_shared[setting] = removed  # still offered: stays the value shown
+                    self.not_shared[setting] = (
+                        removed  # still offered: stays the value shown
+                    )
                     continue
                 shown = entity.sources[source_id].settings.get(setting)
                 if shown is not None:
