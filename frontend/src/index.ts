@@ -7,6 +7,8 @@ import { CARD_TYPE } from "./ac/config";
 import { HA_FEATURES } from "./ac/ha-features";
 import "./ac/monitoring-feature";
 
+// Defined by Vite at the build (vite.config.ts), as the frontend of Home Assistant does
+// eslint-disable-next-line @typescript-eslint/naming-convention
 declare const __VERSION__: string;
 
 interface CustomCardEntry {
@@ -25,10 +27,11 @@ declare global {
 }
 
 // The version in the browser console: it shows which card file is loaded.
+// eslint-disable-next-line no-console
 console.info(
   `%c ADAPTATIVE-CLIMATE-CARD %c v${__VERSION__} `,
   "color: white; font-weight: bold; background: #ff6f22",
-  "color: #ff6f22; font-weight: bold",
+  "color: #ff6f22; font-weight: bold"
 );
 
 window.customCards ??= [];

@@ -15,9 +15,14 @@ import type { AcClimateEntity } from "./entity";
 import { localize } from "./localize";
 
 /** The modes of the bar: those of the option, else those of the entity, in their order (CARD-MODE-2). */
-export function barModes(stateObj: AcClimateEntity, config: HvacModesFeatureConfig): string[] {
+export function barModes(
+  stateObj: AcClimateEntity,
+  config: HvacModesFeatureConfig
+): string[] {
   const offered: string[] = stateObj.attributes.hvac_modes ?? [];
-  return config.hvac_modes ? config.hvac_modes.filter((mode) => offered.includes(mode)) : offered;
+  return config.hvac_modes
+    ? config.hvac_modes.filter((mode) => offered.includes(mode))
+    : offered;
 }
 
 @customElement("ac-hvac-modes-feature")
@@ -26,7 +31,9 @@ export class AcHvacModesFeature extends LitElement {
 
   @property({ attribute: false }) public stateObj!: AcClimateEntity;
 
-  @property({ attribute: false }) public config: HvacModesFeatureConfig = { type: "ac-hvac-modes" };
+  @property({ attribute: false }) public config: HvacModesFeatureConfig = {
+    type: "ac-hvac-modes",
+  };
 
   // The mode shown: the one pressed until the entity answers, as on the thermostat card
   @state() private _currentMode?: string;
@@ -44,7 +51,11 @@ export class AcHvacModesFeature extends LitElement {
   private _showNotice(text: string): void {
     this._notice = text;
     window.clearTimeout(this._noticeTimer);
-    this._noticeTimer = window.setTimeout(() => (this._notice = undefined), 4000);
+    this._noticeTimer = window.setTimeout(() => this._dismissNotice(), 4000);
+  }
+
+  private _dismissNotice(): void {
+    this._notice = undefined;
   }
 
   protected willUpdate(changed: PropertyValues<this>): void {
@@ -55,7 +66,11 @@ export class AcHvacModesFeature extends LitElement {
 
   private _devices(mode: string): string[] {
     const sources = this.stateObj.attributes.mode_entity_ids ?? {};
-    const ids = sources[mode] ? [sources[mode]] : mode === "heat_cool" ? [sources.heat, sources.cool] : [];
+    const ids = sources[mode]
+      ? [sources[mode]]
+      : mode === "heat_cool"
+        ? [sources.heat, sources.cool]
+        : [];
     return ids.filter(Boolean).map((id) => {
       const source = this.hass.states[id];
       return source ? this.hass.formatEntityName(source) : id;
@@ -64,7 +79,10 @@ export class AcHvacModesFeature extends LitElement {
 
   private _option(mode: string): ControlSelectOption {
     // The tooltip gives the mode and its devices (CARD-MODE-5)
-    const label = [this.hass.formatEntityState(this.stateObj, mode), ...this._devices(mode)].join(" · ");
+    const label = [
+      this.hass.formatEntityState(this.stateObj, mode),
+      ...this._devices(mode),
+    ].join(" · ");
     return {
       value: mode,
       label,
@@ -74,7 +92,9 @@ export class AcHvacModesFeature extends LitElement {
     };
   }
 
-  private async _valueChanged(ev: CustomEvent<{ value: string }>): Promise<void> {
+  private async _valueChanged(
+    ev: CustomEvent<{ value: string }>
+  ): Promise<void> {
     const mode = ev.detail.value;
     if (mode === this.stateObj.state) {
       return;
@@ -87,7 +107,7 @@ export class AcHvacModesFeature extends LitElement {
       this._showNotice(
         devices
           ? localize(this.hass, "mode.not_available", { mode: name, devices })
-          : localize(this.hass, "mode.not_available_unknown", { mode: name }),
+          : localize(this.hass, "mode.not_available_unknown", { mode: name })
       );
       return;
     }
@@ -117,9 +137,17 @@ export class AcHvacModesFeature extends LitElement {
         .disabled=${this.stateObj.state === "unavailable"}
         @value-changed=${this._valueChanged}
       ></ac-ha-control-select>
-      ${this._notice
-        ? html`<div class="notice" role="status" @click=${() => (this._notice = undefined)}>${this._notice}</div>`
-        : nothing}
+      ${
+        this._notice
+          ? html`<div
+              class="notice"
+              role="status"
+              @click=${this._dismissNotice}
+            >
+              ${this._notice}
+            </div>`
+          : nothing
+      }
     `;
   }
 

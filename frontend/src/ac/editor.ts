@@ -5,7 +5,11 @@ import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { fireEvent } from "../ha/common/dom/fire_event";
 import type { HomeAssistant } from "../ha/types";
-import { type AdaptativeClimateCardConfig, type FeatureConfig, MONITORING_DISPLAYS } from "./config";
+import {
+  type AdaptativeClimateCardConfig,
+  type FeatureConfig,
+  MONITORING_DISPLAYS,
+} from "./config";
 import type { AcClimateEntity } from "./entity";
 import "./features-editor";
 import { localize } from "./localize";
@@ -26,8 +30,13 @@ export async function loadHaForm(): Promise<void> {
   if (customElements.get("ha-form")) {
     return;
   }
-  const helpers = await (window as unknown as { loadCardHelpers?: () => Promise<any> }).loadCardHelpers?.();
-  const card = await helpers?.createCardElement({ type: "thermostat", entity: "climate.loader" });
+  const helpers = await (
+    window as unknown as { loadCardHelpers?: () => Promise<any> }
+  ).loadCardHelpers?.();
+  const card = await helpers?.createCardElement({
+    type: "thermostat",
+    entity: "climate.loader",
+  });
   await card?.constructor?.getConfigElement?.();
 }
 
@@ -42,23 +51,42 @@ export class AdaptativeClimateCardEditor extends LitElement {
   }
 
   private _schema() {
-    const option = (value: string) => ({ value, label: localize(this.hass, `editor.monitoring_${value}`) });
+    const option = (value: string) => ({
+      value,
+      label: localize(this.hass, `editor.monitoring_${value}`),
+    });
     return [
       {
         name: "entity",
         required: true,
-        selector: { entity: { filter: { integration: DOMAIN, domain: "climate" } } },
+        selector: {
+          entity: { filter: { integration: DOMAIN, domain: "climate" } },
+        },
       },
       { name: "name", selector: { text: {} } },
       {
         name: "monitoring",
-        selector: { select: { mode: "dropdown", options: MONITORING_DISPLAYS.map(option) } },
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: MONITORING_DISPLAYS.map(option),
+          },
+        },
       },
       { name: "show_current_as_primary", selector: { boolean: {} } },
     ];
   }
 
-  private _label = (schema: { name: string }) => localize(this.hass, `editor.${schema.name}`);
+  private _label = (schema: { name: string }) =>
+    localize(this.hass, `editor.${schema.name}`);
+
+  private _valueChanged(ev: CustomEvent): void {
+    this._changed(ev.detail.value);
+  }
+
+  private _featuresChanged(ev: CustomEvent): void {
+    this._changed({ features: ev.detail.features });
+  }
 
   /** The new configuration: the keys of the dashboard kept, the empty ones removed (CARD-CONF-5). */
   private _changed(changes: Partial<AdaptativeClimateCardConfig>): void {
@@ -76,20 +104,24 @@ export class AdaptativeClimateCardEditor extends LitElement {
     if (!this.hass || !this._config) {
       return nothing;
     }
-    const data = { monitoring: "always", show_current_as_primary: false, ...this._config };
+    const data = {
+      monitoring: "always",
+      show_current_as_primary: false,
+      ...this._config,
+    };
     return html`
       <ha-form
         .hass=${this.hass}
         .data=${data}
         .schema=${this._schema()}
         .computeLabel=${this._label}
-        @value-changed=${(ev: CustomEvent) => this._changed(ev.detail.value)}
+        @value-changed=${this._valueChanged}
       ></ha-form>
       <ac-features-editor
         .hass=${this.hass}
         .stateObj=${this.hass.states[this._config.entity] as AcClimateEntity | undefined}
         .features=${this._config.features ?? []}
-        @features-changed=${(ev: CustomEvent) => this._changed({ features: ev.detail.features })}
+        @features-changed=${this._featuresChanged}
       ></ac-features-editor>
     `;
   }

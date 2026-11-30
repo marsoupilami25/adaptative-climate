@@ -16,8 +16,12 @@ function colors({ root, card }: Mounted): { name: string; status: string } {
   root.style.setProperty("--error-color", ERROR);
   root.style.setProperty("--warning-color", WARNING);
   root.style.setProperty("--secondary-text-color", TEXT);
-  const color = (selector: string) => getComputedStyle(one(card, selector)).color;
-  return { name: color("ac-device-feature .name"), status: color("ac-device-feature .status") };
+  const color = (selector: string) =>
+    getComputedStyle(one(card, selector)).color;
+  return {
+    name: color("ac-device-feature .name"),
+    status: color("ac-device-feature .status"),
+  };
 }
 
 describe("CARD-DEV-1 to 7: the device line", () => {
@@ -29,23 +33,38 @@ describe("CARD-DEV-1 to 7: the device line", () => {
   it("CARD-DEV-2: one line, an ellipsis when too long", async () => {
     const { card } = await mountCard(fakeHass(acEntity("heat")), line);
     const style = getComputedStyle(one(card, "ac-device-feature .name"));
-    expect([style.whiteSpace, style.textOverflow]).toEqual(["nowrap", "ellipsis"]);
+    expect([style.whiteSpace, style.textOverflow]).toEqual([
+      "nowrap",
+      "ellipsis",
+    ]);
   });
   it("CARD-DEV-3: the active source unavailable: the name and the status icon, in the error color", async () => {
-    const mounted = await mountCard(fakeHass(acEntity("heat"), { heater: "unavailable" }), line);
+    const mounted = await mountCard(
+      fakeHass(acEntity("heat"), { heater: "unavailable" }),
+      line
+    );
     expect(colors(mounted)).toEqual({ name: ERROR, status: ERROR });
   });
   it("CARD-DEV-3: a device in a foreign mode: the status icon only, in the warning color", async () => {
-    const mounted = await mountCard(fakeHass(acEntity("heat", { foreign_modes: { [AIRCON]: "dry" } })), line);
+    const mounted = await mountCard(
+      fakeHass(acEntity("heat", { foreign_modes: { [AIRCON]: "dry" } })),
+      line
+    );
     expect(colors(mounted)).toEqual({ name: TEXT, status: WARNING });
   });
   it("CARD-DEV-4: both reasons: the unavailable one shows", async () => {
-    const hass = fakeHass(acEntity("heat", { foreign_modes: { [AIRCON]: "dry" } }), { heater: "unavailable" });
+    const hass = fakeHass(
+      acEntity("heat", { foreign_modes: { [AIRCON]: "dry" } }),
+      { heater: "unavailable" }
+    );
     const { card } = await mountCard(hass, line);
     expect(all(card, "ac-device-feature .line.unavailable")).toHaveLength(1);
   });
   it("CARD-DEV-5: the tooltip gives each reason on its own line", async () => {
-    const hass = fakeHass(acEntity("heat", { foreign_modes: { [AIRCON]: "dry" } }), { heater: "unavailable" });
+    const hass = fakeHass(
+      acEntity("heat", { foreign_modes: { [AIRCON]: "dry" } }),
+      { heater: "unavailable" }
+    );
     const { card } = await mountCard(hass, line);
     expect(one(card, "ac-device-feature .status").title.split("\n")).toEqual([
       "Radiator unavailable",
@@ -53,23 +72,47 @@ describe("CARD-DEV-1 to 7: the device line", () => {
     ]);
   });
   it("CARD-DEV-6: pressing the status icon shows the same text", async () => {
-    const { card } = await mountCard(fakeHass(acEntity("heat"), { heater: "unavailable" }), line);
+    const { card } = await mountCard(
+      fakeHass(acEntity("heat"), { heater: "unavailable" }),
+      line
+    );
     one(card, "ac-device-feature .status").click();
-    await (one(card, "ac-device-feature") as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-    expect(text(one(card, "ac-device-feature .reasons"))).toBe(`${HEATER === "climate.radiator" ? "Radiator" : HEATER} unavailable`);
+    await (
+      one(card, "ac-device-feature") as unknown as {
+        updateComplete: Promise<unknown>;
+      }
+    ).updateComplete;
+    expect(text(one(card, "ac-device-feature .reasons"))).toBe(
+      `${HEATER === "climate.radiator" ? "Radiator" : HEATER} unavailable`
+    );
   });
   it("CARD-DEV-7: without an active source, the icon of the mode, No active device, then the status icon", async () => {
-    const { card } = await mountCard(fakeHass(acEntity("off", { foreign_modes: { [AIRCON]: "dry" } })), line);
-    expect(one(card, "ac-device-feature ha-svg-icon.mode").getAttribute("data-path")).toBe(mdiPower);
+    const { card } = await mountCard(
+      fakeHass(acEntity("off", { foreign_modes: { [AIRCON]: "dry" } })),
+      line
+    );
+    expect(
+      one(card, "ac-device-feature ha-svg-icon.mode").getAttribute("data-path")
+    ).toBe(mdiPower);
     expect(text(one(card, "ac-device-feature .name"))).toBe("No active device");
     expect(all(card, "ac-device-feature .status")).toHaveLength(1);
   });
   it("CARD-DEV-7, CARD-LANG-2: in French", async () => {
-    const { card } = await mountCard(fakeHass(acEntity("off"), { language: "fr" }), line);
-    expect(text(one(card, "ac-device-feature .name"))).toBe("Aucun appareil actif");
+    const { card } = await mountCard(
+      fakeHass(acEntity("off"), { language: "fr" }),
+      line
+    );
+    expect(text(one(card, "ac-device-feature .name"))).toBe(
+      "Aucun appareil actif"
+    );
   });
   it("CARD-MISS-1: the entity unavailable: the line empty", async () => {
-    const { card } = await mountCard(fakeHass(acEntity("unavailable", { active_entity_id: null })), line);
-    expect(all(card, "ac-device-feature .name, ac-device-feature ha-svg-icon.mode")).toHaveLength(0);
+    const { card } = await mountCard(
+      fakeHass(acEntity("unavailable", { active_entity_id: null })),
+      line
+    );
+    expect(
+      all(card, "ac-device-feature .name, ac-device-feature ha-svg-icon.mode")
+    ).toHaveLength(0);
   });
 });

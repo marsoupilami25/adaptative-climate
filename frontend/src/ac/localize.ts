@@ -5,7 +5,9 @@ import type { HomeAssistant } from "../ha/types";
 import en from "./translations/en.json";
 import fr from "./translations/fr.json";
 
-type Tree = { [key: string]: string | Tree };
+interface Tree {
+  [key: string]: string | Tree;
+}
 
 const LANGUAGES: Record<string, Tree> = { en, fr };
 
@@ -21,9 +23,12 @@ function lookup(tree: Tree, key: string): string | undefined {
 export function localize(
   hass: HomeAssistant | undefined,
   key: string,
-  values: Record<string, string> = {},
+  values: Record<string, string> = {}
 ): string {
   const language = (hass?.language ?? "en").split("-")[0];
   const text = lookup(LANGUAGES[language] ?? en, key) ?? lookup(en, key) ?? key;
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
+  return text.replace(
+    /\{(\w+)\}/g,
+    (match, name: string) => values[name] ?? match
+  );
 }

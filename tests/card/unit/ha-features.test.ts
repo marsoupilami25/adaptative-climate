@@ -6,7 +6,9 @@ import { AC, fakeHass, HEATER, SOURCES } from "../fakes";
 
 describe("CARD-HAF-1: the HA features", () => {
   it("are the device line, the mode bar and the monitoring; only the mode bar has options (CARD-HAF-7)", () => {
-    expect(HA_FEATURES.map((entry) => [entry.type, entry.configurable ?? false])).toEqual([
+    expect(
+      HA_FEATURES.map((entry) => [entry.type, entry.configurable ?? false])
+    ).toEqual([
       ["ac-device", false],
       ["ac-hvac-modes", true],
       ["ac-monitoring", false],

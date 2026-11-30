@@ -16,7 +16,13 @@ import { customElement, property, state } from "lit/decorators";
 import { fireEvent } from "../ha/common/dom/fire_event";
 import { climateHvacModeIcon } from "../ha/data/climate";
 import type { HomeAssistant } from "../ha/types";
-import { FEATURE_ORDER, type FeatureConfig, HUMIDITY_TYPE, LIST_TYPES, type ListType } from "./config";
+import {
+  FEATURE_ORDER,
+  type FeatureConfig,
+  HUMIDITY_TYPE,
+  LIST_TYPES,
+  type ListType,
+} from "./config";
 import type { AcClimateEntity } from "./entity";
 import { LISTS } from "./lists";
 import { localize } from "./localize";
@@ -30,7 +36,9 @@ const ICONS: Record<string, string> = {
 
 // The styles of each feature that has one (CARD-CONF-2), the default first
 const STYLES: Record<string, string[]> = {
-  ...Object.fromEntries(LIST_TYPES.map((type) => [type, ["dropdown", "icons"]])),
+  ...Object.fromEntries(
+    LIST_TYPES.map((type) => [type, ["dropdown", "icons"]])
+  ),
   [HUMIDITY_TYPE]: ["slider", "buttons"],
 };
 
@@ -42,27 +50,57 @@ const ORDER = FEATURE_ORDER.map((feature) => feature.type);
  * and ordered (CARD-CONF-2). Shared with the editor of the HA feature
  * (CARD-HAF-8, CARD-ARCH-21).
  */
-export function hvacModesSchema(hass: HomeAssistant, stateObj: AcClimateEntity | undefined) {
-  const modes: string[] = stateObj?.attributes.hvac_modes ?? ["off", "heat", "cool", "heat_cool", "auto", "dry", "fan_only"];
-  const label = (mode: string) => (stateObj ? hass.formatEntityState(stateObj, mode) : mode);
+export function hvacModesSchema(
+  hass: HomeAssistant,
+  stateObj: AcClimateEntity | undefined
+) {
+  const modes: string[] = stateObj?.attributes.hvac_modes ?? [
+    "off",
+    "heat",
+    "cool",
+    "heat_cool",
+    "auto",
+    "dry",
+    "fan_only",
+  ];
+  const label = (mode: string) =>
+    stateObj ? hass.formatEntityState(stateObj, mode) : mode;
   return [
     {
       name: "hvac_modes",
-      selector: { select: { multiple: true, reorder: true, mode: "list", options: modes.map((value) => ({ value, label: label(value) })) } },
+      selector: {
+        select: {
+          multiple: true,
+          reorder: true,
+          mode: "list",
+          options: modes.map((value) => ({ value, label: label(value) })),
+        },
+      },
     },
   ];
 }
 
 /** The modes shown in the form: those of the option, else all those of the entity (CARD-MODE-2). */
-export function hvacModesData(config: { hvac_modes?: string[] }, stateObj: AcClimateEntity | undefined) {
-  return { hvac_modes: config.hvac_modes ?? stateObj?.attributes.hvac_modes ?? [] };
+export function hvacModesData(
+  config: { hvac_modes?: string[] },
+  stateObj: AcClimateEntity | undefined
+) {
+  return {
+    hvac_modes: config.hvac_modes ?? stateObj?.attributes.hvac_modes ?? [],
+  };
 }
 
 /** The feature with the options changed, an empty option left out: the default applies. */
-export function withOptions<T extends object>(config: T, changes: Record<string, unknown>): T {
+export function withOptions<T extends object>(
+  config: T,
+  changes: Record<string, unknown>
+): T {
   const changed: Record<string, unknown> = { ...config, ...changes };
   for (const key of Object.keys(changes)) {
-    if (changed[key] === undefined || (Array.isArray(changed[key]) && !(changed[key] as unknown[]).length)) {
+    if (
+      changed[key] === undefined ||
+      (Array.isArray(changed[key]) && !(changed[key] as unknown[]).length)
+    ) {
       delete changed[key];
     }
   }
@@ -86,6 +124,40 @@ export class AcFeaturesEditor extends LitElement {
 
   private _set(features: FeatureConfig[]): void {
     fireEvent(this, "features-changed", { features });
+  }
+
+  private _optionLabel = (item: { name: string }) => this._t(item.name);
+
+  private _addLabel = () => this._t("add");
+
+  /** The index of the feature, set on the element of the event (`data-index`). */
+  private _index(ev: Event): number {
+    return Number((ev.currentTarget as HTMLElement).dataset.index);
+  }
+
+  private _toggleOptions(ev: Event): void {
+    const index = this._index(ev);
+    this._open = this._open === index ? undefined : index;
+  }
+
+  private _moveUp(ev: Event): void {
+    this._move(this._index(ev), -1);
+  }
+
+  private _moveDown(ev: Event): void {
+    this._move(this._index(ev), 1);
+  }
+
+  private _removeClicked(ev: Event): void {
+    this._remove(this._index(ev));
+  }
+
+  private _optionsChanged(ev: CustomEvent): void {
+    this._options(this._index(ev), ev.detail.value);
+  }
+
+  private _addChanged(ev: CustomEvent): void {
+    this._add(ev.detail.value.add);
   }
 
   private _move(index: number, by: number): void {
@@ -125,7 +197,10 @@ export class AcFeaturesEditor extends LitElement {
           selector: {
             select: {
               mode: "dropdown",
-              options: styles.map((value) => ({ value, label: this._t(`style_${value}`) })),
+              options: styles.map((value) => ({
+                value,
+                label: this._t(`style_${value}`),
+              })),
             },
           },
         },
@@ -142,7 +217,9 @@ export class AcFeaturesEditor extends LitElement {
   }
 
   protected render() {
-    const missing = ORDER.filter((type) => !this.features.some((feature) => feature.type === type));
+    const missing = ORDER.filter(
+      (type) => !this.features.some((feature) => feature.type === type)
+    );
     return html`
       <div class="title">${this._t("features")}</div>
       ${this.features.map((feature, index) => {
@@ -150,50 +227,80 @@ export class AcFeaturesEditor extends LitElement {
         const open = this._open === index;
         return html`
           <div class="feature">
-            <ha-svg-icon .path=${ICONS[feature.type] ?? mdiTuneVertical}></ha-svg-icon>
+            <ha-svg-icon
+              .path=${ICONS[feature.type] ?? mdiTuneVertical}
+            ></ha-svg-icon>
             <span class="name">${this._t(feature.type)}</span>
-            ${schema
-              ? html`<ha-icon-button
-                  .label=${this._t("options")}
-                  .path=${open ? mdiChevronUp : mdiChevronDown}
-                  @click=${() => (this._open = open ? undefined : index)}
-                ></ha-icon-button>`
-              : nothing}
-            <ha-icon-button .label=${this._t("move_up")} .path=${mdiArrowUp} .disabled=${index === 0} @click=${() => this._move(index, -1)}></ha-icon-button>
+            ${
+              schema
+                ? html`<ha-icon-button
+                    .label=${this._t("options")}
+                    .path=${open ? mdiChevronUp : mdiChevronDown}
+                    data-index=${index}
+                    @click=${this._toggleOptions}
+                  ></ha-icon-button>`
+                : nothing
+            }
+            <ha-icon-button
+              .label=${this._t("move_up")}
+              .path=${mdiArrowUp}
+              .disabled=${index === 0}
+              data-index=${index}
+              @click=${this._moveUp}
+            ></ha-icon-button>
             <ha-icon-button
               .label=${this._t("move_down")}
               .path=${mdiArrowDown}
               .disabled=${index === this.features.length - 1}
-              @click=${() => this._move(index, 1)}
+              data-index=${index}
+              @click=${this._moveDown}
             ></ha-icon-button>
-            <ha-icon-button .label=${this._t("remove")} .path=${mdiDelete} @click=${() => this._remove(index)}></ha-icon-button>
+            <ha-icon-button
+              .label=${this._t("remove")}
+              .path=${mdiDelete}
+              data-index=${index}
+              @click=${this._removeClicked}
+            ></ha-icon-button>
           </div>
-          ${schema && open
-            ? html`<ha-form
-                class="options"
-                .hass=${this.hass}
-                .data=${this._data(feature)}
-                .schema=${schema}
-                .computeLabel=${(item: { name: string }) => this._t(item.name)}
-                @value-changed=${(ev: CustomEvent) => this._options(index, ev.detail.value)}
-              ></ha-form>`
-            : nothing}
+          ${
+            schema && open
+              ? html`<ha-form
+                  class="options"
+                  .hass=${this.hass}
+                  .data=${this._data(feature)}
+                  .schema=${schema}
+                  .computeLabel=${this._optionLabel}
+                  data-index=${index}
+                  @value-changed=${this._optionsChanged}
+                ></ha-form>`
+              : nothing
+          }
         `;
       })}
-      ${missing.length
-        ? html`<ha-form
-            .hass=${this.hass}
-            .data=${{}}
-            .schema=${[
-              {
-                name: "add",
-                selector: { select: { mode: "dropdown", options: missing.map((type) => ({ value: type, label: this._t(type as ListType) })) } },
-              },
-            ]}
-            .computeLabel=${() => this._t("add")}
-            @value-changed=${(ev: CustomEvent) => this._add(ev.detail.value.add)}
-          ></ha-form>`
-        : nothing}
+      ${
+        missing.length
+          ? html`<ha-form
+              .hass=${this.hass}
+              .data=${{}}
+              .schema=${[
+                {
+                  name: "add",
+                  selector: {
+                    select: {
+                      mode: "dropdown",
+                      options: missing.map((type) => ({
+                        value: type,
+                        label: this._t(type as ListType),
+                      })),
+                    },
+                  },
+                },
+              ]}
+              .computeLabel=${this._addLabel}
+              @value-changed=${this._addChanged}
+            ></ha-form>`
+          : nothing
+      }
     `;
   }
 

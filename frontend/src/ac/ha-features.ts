@@ -38,12 +38,18 @@ export interface HaFeatureEntry {
 }
 
 // For an AC entity only, in every card that takes features (CARD-HAF-2)
-const isSupported = (hass: HomeAssistant, context: FeatureContext) => isAcClimateEntity(hass, context.entity_id);
+const isSupported = (hass: HomeAssistant, context: FeatureContext) =>
+  isAcClimateEntity(hass, context.entity_id);
 
 /** The HA features, named in English (CARD-HAF-10); only the mode bar has options. */
 export const HA_FEATURES: HaFeatureEntry[] = [
   { type: "ac-device", name: "Adaptative Climate device", isSupported },
-  { type: "ac-hvac-modes", name: "Adaptative Climate modes", isSupported, configurable: true },
+  {
+    type: "ac-hvac-modes",
+    name: "Adaptative Climate modes",
+    isSupported,
+    configurable: true,
+  },
   { type: "ac-monitoring", name: "Adaptative Climate monitoring", isSupported },
 ];
 
@@ -63,7 +69,9 @@ export abstract class HaFeature<C extends HaFeatureConfig> extends LitElement {
 
   protected get _stateObj(): AcClimateEntity | undefined {
     const entityId = this.context?.entity_id;
-    return entityId ? (this.hass?.states[entityId] as AcClimateEntity | undefined) : undefined;
+    return entityId
+      ? (this.hass?.states[entityId] as AcClimateEntity | undefined)
+      : undefined;
   }
 }
 
@@ -77,7 +85,10 @@ export class AcDeviceHaFeature extends HaFeature<HaFeatureConfig> {
     if (!this._config || !this.hass || !stateObj) {
       return nothing;
     }
-    return html`<ac-device-feature .hass=${this.hass} .stateObj=${stateObj}></ac-device-feature>`;
+    return html`<ac-device-feature
+      .hass=${this.hass}
+      .stateObj=${stateObj}
+    ></ac-device-feature>`;
   }
 
   // Centered in the height of the row: the bubble shows under it (CARD-ARCH-19)
@@ -106,7 +117,10 @@ export class AcHvacModesHaFeature extends HaFeature<HaHvacModesFeatureConfig> {
 
   public setConfig(config: HaHvacModesFeatureConfig): void {
     super.setConfig(config);
-    this._barConfig = { type: "ac-hvac-modes", hvac_modes: this._config?.hvac_modes };
+    this._barConfig = {
+      type: "ac-hvac-modes",
+      hvac_modes: this._config?.hvac_modes,
+    };
   }
 
   protected render() {
@@ -114,7 +128,11 @@ export class AcHvacModesHaFeature extends HaFeature<HaHvacModesFeatureConfig> {
     if (!this._config || !this.hass || !stateObj) {
       return nothing;
     }
-    return html`<ac-hvac-modes-feature .hass=${this.hass} .stateObj=${stateObj} .config=${this._barConfig}></ac-hvac-modes-feature>`;
+    return html`<ac-hvac-modes-feature
+      .hass=${this.hass}
+      .stateObj=${stateObj}
+      .config=${this._barConfig}
+    ></ac-hvac-modes-feature>`;
   }
 }
 
@@ -133,15 +151,28 @@ export class AcHvacModesEditor extends LitElement {
 
   private get _stateObj(): AcClimateEntity | undefined {
     const entityId = this.context?.entity_id;
-    return entityId ? (this.hass?.states[entityId] as AcClimateEntity | undefined) : undefined;
+    return entityId
+      ? (this.hass?.states[entityId] as AcClimateEntity | undefined)
+      : undefined;
   }
 
-  private _valueChanged(ev: CustomEvent<{ value: Record<string, unknown> }>): void {
+  private _valueChanged(
+    ev: CustomEvent<{ value: Record<string, unknown> }>
+  ): void {
     ev.stopPropagation();
     const config = withOptions(this._config!, ev.detail.value);
     // The event of the editors of Home Assistant; its type is the one of the card editor
-    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent("config-changed", {
+        detail: { config },
+        bubbles: true,
+        composed: true,
+      })
+    );
   }
+
+  private _computeLabel = (item: { name: string }) =>
+    localize(this.hass, `editor.${item.name}`);
 
   protected render() {
     if (!this.hass || !this._config) {
@@ -153,7 +184,7 @@ export class AcHvacModesEditor extends LitElement {
         .hass=${this.hass}
         .data=${hvacModesData(this._config, stateObj)}
         .schema=${hvacModesSchema(this.hass, stateObj)}
-        .computeLabel=${(item: { name: string }) => localize(this.hass, `editor.${item.name}`)}
+        .computeLabel=${this._computeLabel}
         @value-changed=${this._valueChanged}
       ></ha-form>
     `;

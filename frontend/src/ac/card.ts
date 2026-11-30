@@ -11,7 +11,12 @@ import { styleMap } from "lit/directives/style-map";
 import { fireEvent } from "../ha/common/dom/fire_event";
 import "../ha/state-control/climate/ha-state-control-climate-temperature";
 import type { HomeAssistant } from "../ha/types";
-import { type AdaptativeClimateCardConfig, CARD_TYPE, checkConfig, stubConfig } from "./config";
+import {
+  type AdaptativeClimateCardConfig,
+  CARD_TYPE,
+  checkConfig,
+  stubConfig,
+} from "./config";
 import "./editor";
 import { loadHaForm } from "./editor";
 import "./features";
@@ -42,7 +47,9 @@ declare global {
 }
 
 /** The handle filled with the color of the current phase (CARD-PHASE-1 to 3). */
-export function phaseEmphasis(stateObj: AcClimateEntity): "low" | "high" | undefined {
+export function phaseEmphasis(
+  stateObj: AcClimateEntity
+): "low" | "high" | undefined {
   const phase = stateObj.attributes.phase;
   return phase === "heat" ? "low" : phase === "cool" ? "high" : undefined;
 }
@@ -59,7 +66,9 @@ export class AdaptativeClimateCard extends LitElement {
   // The dial gets the height of the container, as on the thermostat card
   private _resizeController = new ResizeController(this, {
     callback: (entries) => {
-      const container = entries[0]?.target.shadowRoot?.querySelector(".container") as HTMLElement | undefined;
+      const container = entries[0]?.target.shadowRoot?.querySelector(
+        ".container"
+      ) as HTMLElement | undefined;
       return container?.clientHeight;
     },
   });
@@ -74,7 +83,9 @@ export class AdaptativeClimateCard extends LitElement {
     return document.createElement("adaptative-climate-card-editor");
   }
 
-  public static getStubConfig(hass: HomeAssistant): AdaptativeClimateCardConfig {
+  public static getStubConfig(
+    hass: HomeAssistant
+  ): AdaptativeClimateCardConfig {
     return stubConfig(hass);
   }
 
@@ -89,11 +100,20 @@ export class AdaptativeClimateCard extends LitElement {
   public getGridOptions(): GridOptions {
     // The lists counted two per row: the card starts compact (CARD-ARCH-12).
     // As the thermostat card: two thirds of a grid row per feature row.
-    const stateObj = this._config ? (this.hass?.states[this._config.entity] as AcClimateEntity | undefined) : undefined;
+    const stateObj = this._config
+      ? (this.hass?.states[this._config.entity] as AcClimateEntity | undefined)
+      : undefined;
     const placed = layOut(stateObj, this._config?.features ?? [], true);
-    const featureRows = placed.filter((item) => !item.half).length + placed.filter((item) => item.half).length / 2;
+    const featureRows =
+      placed.filter((item) => !item.half).length +
+      placed.filter((item) => item.half).length / 2;
     const extra = Math.ceil((featureRows * 2) / 3);
-    return { columns: 12, rows: 5 + extra, min_columns: 6, min_rows: 2 + extra };
+    return {
+      columns: 12,
+      rows: 5 + extra,
+      min_columns: 6,
+      min_rows: 2 + extra,
+    };
   }
 
   /** Lists two per row: when the height is automatic or short, if the width allows (CARD-LOOK-5 to 7). */
@@ -109,7 +129,9 @@ export class AdaptativeClimateCard extends LitElement {
       return true; // automatic height (CARD-ARCH-10)
     }
     // Room in height: the dial at its size, and each list on its own row (CARD-ARCH-11)
-    const oneByRow = featuresHeight(layOut(stateObj, this._config?.features ?? [], false));
+    const oneByRow = featuresHeight(
+      layOut(stateObj, this._config?.features ?? [], false)
+    );
     const dial = Math.min(DIAL_MAX, size.width - 16) + 16;
     return size.height - TITLE_HEIGHT - PADDING - oneByRow < dial;
   }
@@ -119,7 +141,11 @@ export class AdaptativeClimateCard extends LitElement {
   }
 
   private _warning(key: string) {
-    return html`<ha-card><p class="warning">${localize(this.hass, key, { entity: this._config!.entity })}</p></ha-card>`;
+    return html`<ha-card
+      ><p class="warning">
+        ${localize(this.hass, key, { entity: this._config!.entity })}
+      </p></ha-card
+    >`;
   }
 
   protected render() {
@@ -136,7 +162,9 @@ export class AdaptativeClimateCard extends LitElement {
     }
     const monitoring = this._config.monitoring ?? "always";
     const places = monitoringWidth(monitoring, indicators(this.hass, entityId));
-    const controlMaxWidth = this._resizeController.value ? `${this._resizeController.value}px` : undefined;
+    const controlMaxWidth = this._resizeController.value
+      ? `${this._resizeController.value}px`
+      : undefined;
     return html`
       <ha-card role="group" aria-labelledby="title">
         <ac-monitoring-indicators
@@ -169,14 +197,16 @@ export class AdaptativeClimateCard extends LitElement {
           @click=${this._handleMoreInfo}
           tabindex="0"
         ></ha-icon-button>
-        ${this._config.features?.length
-          ? html`<ac-features
-              .hass=${this.hass}
-              .stateObj=${stateObj}
-              .features=${this._config.features}
-              .pack=${this._pack(stateObj)}
-            ></ac-features>`
-          : nothing}
+        ${
+          this._config.features?.length
+            ? html`<ac-features
+                .hass=${this.hass}
+                .stateObj=${stateObj}
+                .features=${this._config.features}
+                .pack=${this._pack(stateObj)}
+              ></ac-features>`
+            : nothing
+        }
       </ha-card>
     `;
   }

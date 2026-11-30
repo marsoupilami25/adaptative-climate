@@ -5,7 +5,13 @@ import { css, html, LitElement, nothing } from "lit";
 import { customElement, property } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import type { HomeAssistant } from "../ha/types";
-import { type FeatureConfig, HUMIDITY_TYPE, LIST_TYPES, type ListFeatureConfig, type ListType } from "./config";
+import {
+  type FeatureConfig,
+  HUMIDITY_TYPE,
+  LIST_TYPES,
+  type ListFeatureConfig,
+  type ListType,
+} from "./config";
 import "./device-feature";
 import type { AcClimateEntity } from "./entity";
 import "./humidity-feature";
@@ -30,11 +36,17 @@ function isList(config: FeatureConfig): config is ListFeatureConfig {
 
 // Lists in dropdown style, and the target humidity in any style (CARD-LOOK-4)
 function inGroup(config: FeatureConfig): boolean {
-  return config.type === HUMIDITY_TYPE || (isList(config) && (config.style ?? "dropdown") === "dropdown");
+  return (
+    config.type === HUMIDITY_TYPE ||
+    (isList(config) && (config.style ?? "dropdown") === "dropdown")
+  );
 }
 
 /** A feature with nothing to show takes no space (CARD-LOOK-2). */
-function shownFeature(stateObj: AcClimateEntity | undefined, config: FeatureConfig): boolean {
+function shownFeature(
+  stateObj: AcClimateEntity | undefined,
+  config: FeatureConfig
+): boolean {
   if (!stateObj) {
     return true;
   }
@@ -57,12 +69,20 @@ function packed(group: FeatureConfig[]): Placed[] {
  * that follow each other form a group (CARD-LOOK-4); `pack` puts a group two
  * per row.
  */
-export function layOut(stateObj: AcClimateEntity | undefined, features: FeatureConfig[], pack: boolean): Placed[] {
+export function layOut(
+  stateObj: AcClimateEntity | undefined,
+  features: FeatureConfig[],
+  pack: boolean
+): Placed[] {
   const shown = features.filter((config) => shownFeature(stateObj, config));
   const placed: Placed[] = [];
   let group: FeatureConfig[] = [];
   const flush = () => {
-    placed.push(...(pack ? packed(group) : group.map((config) => ({ config, half: false }))));
+    placed.push(
+      ...(pack
+        ? packed(group)
+        : group.map((config) => ({ config, half: false })))
+    );
     group = [];
   };
   for (const config of shown) {
@@ -82,12 +102,17 @@ export function featuresHeight(placed: Placed[]): number {
   const rows: number[] = [];
   for (let index = 0; index < placed.length; index++) {
     const item = placed[index];
-    rows.push(item.config.type === "ac-device" ? DEVICE_HEIGHT : FEATURE_HEIGHT);
+    rows.push(
+      item.config.type === "ac-device" ? DEVICE_HEIGHT : FEATURE_HEIGHT
+    );
     if (item.half) {
       index++; // its pair is on the same row
     }
   }
-  return rows.reduce((sum, height) => sum + height, 0) + Math.max(0, rows.length - 1) * FEATURE_GAP;
+  return (
+    rows.reduce((sum, height) => sum + height, 0) +
+    Math.max(0, rows.length - 1) * FEATURE_GAP
+  );
 }
 
 @customElement("ac-features")
@@ -103,21 +128,39 @@ export class AcFeatures extends LitElement {
   private _feature(config: FeatureConfig) {
     switch (config.type) {
       case "ac-device":
-        return html`<ac-device-feature .hass=${this.hass} .stateObj=${this.stateObj}></ac-device-feature>`;
+        return html`<ac-device-feature
+          .hass=${this.hass}
+          .stateObj=${this.stateObj}
+        ></ac-device-feature>`;
       case "ac-hvac-modes":
-        return html`<ac-hvac-modes-feature .hass=${this.hass} .stateObj=${this.stateObj} .config=${config}></ac-hvac-modes-feature>`;
+        return html`<ac-hvac-modes-feature
+          .hass=${this.hass}
+          .stateObj=${this.stateObj}
+          .config=${config}
+        ></ac-hvac-modes-feature>`;
       case HUMIDITY_TYPE:
-        return html`<ac-humidity-feature .hass=${this.hass} .stateObj=${this.stateObj} .config=${config}></ac-humidity-feature>`;
+        return html`<ac-humidity-feature
+          .hass=${this.hass}
+          .stateObj=${this.stateObj}
+          .config=${config}
+        ></ac-humidity-feature>`;
       default:
         return isList(config)
-          ? html`<ac-list-feature .hass=${this.hass} .stateObj=${this.stateObj} .config=${config}></ac-list-feature>`
+          ? html`<ac-list-feature
+              .hass=${this.hass}
+              .stateObj=${this.stateObj}
+              .config=${config}
+            ></ac-list-feature>`
           : nothing;
     }
   }
 
   protected render() {
     return layOut(this.stateObj, this.features, this.pack).map(
-      (item) => html`<div class=${classMap({ cell: true, half: item.half })}>${this._feature(item.config)}</div>`,
+      (item) =>
+        html`<div class=${classMap({ cell: true, half: item.half })}>
+          ${this._feature(item.config)}
+        </div>`
     );
   }
 
@@ -125,7 +168,10 @@ export class AcFeatures extends LitElement {
   static styles = css`
     :host {
       --feature-height: 42px;
-      --feature-border-radius: var(--ha-card-features-border-radius, var(--ha-border-radius-lg));
+      --feature-border-radius: var(
+        --ha-card-features-border-radius,
+        var(--ha-border-radius-lg)
+      );
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--ha-card-feature-gap, 12px);

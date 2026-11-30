@@ -12,14 +12,22 @@ export function isAcEntity(hass: HomeAssistant, entityId: string): boolean {
 }
 
 /** An AC entity: a climate entity of the integration, which also has binary sensors (CARD-ARCH-18). */
-export function isAcClimateEntity(hass: HomeAssistant, entityId: string | undefined): boolean {
-  return !!entityId && entityId.startsWith("climate.") && isAcEntity(hass, entityId);
+export function isAcClimateEntity(
+  hass: HomeAssistant,
+  entityId: string | undefined
+): boolean {
+  return (
+    !!entityId && entityId.startsWith("climate.") && isAcEntity(hass, entityId)
+  );
 }
 
 /** The AC entities, in the order of their ids. */
 export function acClimateEntities(hass: HomeAssistant): string[] {
   return Object.values(hass.entities ?? {})
-    .filter((entry) => entry.platform === DOMAIN && entry.entity_id.startsWith("climate."))
+    .filter(
+      (entry) =>
+        entry.platform === DOMAIN && entry.entity_id.startsWith("climate.")
+    )
     .map((entry) => entry.entity_id)
     .sort();
 }
@@ -29,7 +37,10 @@ export function acClimateEntities(hass: HomeAssistant): string[] {
  * platform, known translation keys (CARD-ARCH-7). Entity ids can be renamed,
  * these cannot.
  */
-export function monitoringSensors(hass: HomeAssistant, entityId: string): Partial<Record<MonitoringSensor, string>> {
+export function monitoringSensors(
+  hass: HomeAssistant,
+  entityId: string
+): Partial<Record<MonitoringSensor, string>> {
   const device = hass.entities?.[entityId]?.device_id;
   const found: Partial<Record<MonitoringSensor, string>> = {};
   if (!device) {

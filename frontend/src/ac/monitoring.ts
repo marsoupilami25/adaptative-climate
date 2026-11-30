@@ -1,7 +1,12 @@
 // The monitoring indicators of the header (CARD_SPEC.md §6), and what the HA
 // feature `ac-monitoring` reuses of them (CARD_ARCHITECTURE.md CARD-ARCH-20).
 
-import { mdiSync, mdiSyncAlert, mdiThermometerAlert, mdiThermometerCheck } from "@mdi/js";
+import {
+  mdiSync,
+  mdiSyncAlert,
+  mdiThermometerAlert,
+  mdiThermometerCheck,
+} from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
@@ -29,8 +34,14 @@ export function indicatorIcon(indicator: Indicator): string {
 }
 
 /** The state of the sensor of an indicator, in words. */
-export function indicatorText(hass: HomeAssistant, indicator: Indicator): string {
-  return localize(hass, `monitoring.${indicator.kind}_${indicator.on ? "on" : "off"}`);
+export function indicatorText(
+  hass: HomeAssistant,
+  indicator: Indicator
+): string {
+  return localize(
+    hass,
+    `monitoring.${indicator.kind}_${indicator.on ? "on" : "off"}`
+  );
 }
 
 /** The monitoring sensors of the entry, sources first, with their state. */
@@ -38,7 +49,9 @@ export function indicators(hass: HomeAssistant, entityId: string): Indicator[] {
   const sensors = monitoringSensors(hass, entityId);
   return (["sources", "temperatures"] as const).flatMap((kind) => {
     const sensor = sensors[kind];
-    return sensor ? [{ kind, entityId: sensor, on: hass.states[sensor]?.state === "on" }] : [];
+    return sensor
+      ? [{ kind, entityId: sensor, on: hass.states[sensor]?.state === "on" }]
+      : [];
   });
 }
 
@@ -46,14 +59,19 @@ export function indicators(hass: HomeAssistant, entityId: string): Indicator[] {
 export const INDICATOR_WIDTH = 30;
 
 /** How many places the header gives to the monitoring, for the title. */
-export function monitoringWidth(display: MonitoringDisplay, shown: Indicator[]): number {
+export function monitoringWidth(
+  display: MonitoringDisplay,
+  shown: Indicator[]
+): number {
   if (display === "hidden") {
     return 0;
   }
   if (display === "compact") {
     return shown.length ? 1 : 0;
   }
-  return display === "errors" ? shown.filter((indicator) => indicator.on).length : shown.length;
+  return display === "errors"
+    ? shown.filter((indicator) => indicator.on).length
+    : shown.length;
 }
 
 @customElement("ac-monitoring-indicators")
@@ -66,6 +84,11 @@ export class AcMonitoringIndicators extends LitElement {
 
   private _open(entityId: string): void {
     fireEvent(this, "hass-more-info", { entityId });
+  }
+
+  /** Opens the sensor set on the element of the event (`data-entity-id`). */
+  private _openClicked(ev: Event): void {
+    this._open((ev.currentTarget as HTMLElement).dataset.entityId!);
   }
 
   private _text(indicator: Indicator): string {
@@ -81,16 +104,18 @@ export class AcMonitoringIndicators extends LitElement {
       return this._renderDot(all);
     }
     // always: every sensor; errors: the sensors on, from the left (CARD-MON-1)
-    const shown = this.display === "errors" ? all.filter((indicator) => indicator.on) : all;
+    const shown =
+      this.display === "errors" ? all.filter((indicator) => indicator.on) : all;
     return shown.map(
       (indicator) => html`
         <ha-icon-button
           class=${classMap({ on: indicator.on })}
           .path=${indicatorIcon(indicator)}
           .label=${this._text(indicator)}
-          @click=${() => this._open(indicator.entityId)}
+          data-entity-id=${indicator.entityId}
+          @click=${this._openClicked}
         ></ha-icon-button>
-      `,
+      `
     );
   }
 
@@ -100,13 +125,16 @@ export class AcMonitoringIndicators extends LitElement {
       return nothing;
     }
     const on = all.filter((indicator) => indicator.on);
-    const label = on.length ? on.map((indicator) => this._text(indicator)).join("\n") : localize(this.hass, "monitoring.none");
+    const label = on.length
+      ? on.map((indicator) => this._text(indicator)).join("\n")
+      : localize(this.hass, "monitoring.none");
     return html`
       <button
         class=${classMap({ dot: true, on: on.length > 0 })}
         title=${label}
         aria-label=${label}
-        @click=${() => this._open((on[0] ?? all[0]).entityId)}
+        data-entity-id=${(on[0] ?? all[0]).entityId}
+        @click=${this._openClicked}
       >
         <span></span>
       </button>

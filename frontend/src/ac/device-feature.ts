@@ -35,21 +35,33 @@ export class AcDeviceFeature extends LitElement {
   }
 
   /** The reasons for the status icon, one per line, and the status shown (CARD-DEV-3 to 5). */
-  private _reasons(active: string | null | undefined): { status?: Status; lines: string[] } {
+  private _reasons(active: string | null | undefined): {
+    status?: Status;
+    lines: string[];
+  } {
     const lines: string[] = [];
     let status: Status | undefined;
-    if (active && (this.hass.states[active]?.state ?? "unavailable") === "unavailable") {
+    if (
+      active &&
+      (this.hass.states[active]?.state ?? "unavailable") === "unavailable"
+    ) {
       status = "unavailable"; // wins over foreign (CARD-DEV-4)
-      lines.push(localize(this.hass, "device.unavailable", { device: this._name(active) }));
+      lines.push(
+        localize(this.hass, "device.unavailable", {
+          device: this._name(active),
+        })
+      );
     }
-    for (const [entityId, mode] of Object.entries(this.stateObj.attributes.foreign_modes ?? {})) {
+    for (const [entityId, mode] of Object.entries(
+      this.stateObj.attributes.foreign_modes ?? {}
+    )) {
       status ??= "foreign";
       const source = this.hass.states[entityId];
       lines.push(
         localize(this.hass, "device.foreign", {
           device: this._name(entityId),
           mode: source ? this.hass.formatEntityState(source, mode) : mode,
-        }),
+        })
       );
     }
     return { status, lines };
@@ -71,23 +83,34 @@ export class AcDeviceFeature extends LitElement {
     const text = lines.join("\n");
     return html`
       <div class=${classMap({ line: true, [status ?? "ok"]: true })}>
-        ${active || none
-          ? html`
-              <ha-svg-icon
-                class="mode"
-                style=${styleMap({ color: stateColorCss(this.stateObj) })}
-                .path=${climateHvacModeIcon(this.stateObj.state)}
-              ></ha-svg-icon>
-              <span class="name">${active ? this._name(active) : localize(this.hass, "device.none")}</span>
-            `
-          : nothing}
-        ${status
-          ? html`
-              <button class="status" title=${text} aria-label=${text} @click=${this._toggleReasons}>
-                <ha-svg-icon .path=${STATUS_ICONS[status]}></ha-svg-icon>
-              </button>
-            `
-          : nothing}
+        ${
+          active || none
+            ? html`
+                <ha-svg-icon
+                  class="mode"
+                  style=${styleMap({ color: stateColorCss(this.stateObj) })}
+                  .path=${climateHvacModeIcon(this.stateObj.state)}
+                ></ha-svg-icon>
+                <span class="name"
+                  >${active ? this._name(active) : localize(this.hass, "device.none")}</span
+                >
+              `
+            : nothing
+        }
+        ${
+          status
+            ? html`
+                <button
+                  class="status"
+                  title=${text}
+                  aria-label=${text}
+                  @click=${this._toggleReasons}
+                >
+                  <ha-svg-icon .path=${STATUS_ICONS[status]}></ha-svg-icon>
+                </button>
+              `
+            : nothing
+        }
       </div>
       ${status && this._showReasons ? html`<div class="reasons" @click=${this._toggleReasons}>${text}</div>` : nothing}
     `;

@@ -37,7 +37,9 @@ export class AcHumidityFeature extends LitElement {
     }
   }
 
-  private async _valueChanged(ev: CustomEvent<{ value: number }>): Promise<void> {
+  private async _valueChanged(
+    ev: CustomEvent<{ value: number }>
+  ): Promise<void> {
     const value = ev.detail.value;
     if (typeof value !== "number" || isNaN(value)) {
       return;
@@ -55,7 +57,12 @@ export class AcHumidityFeature extends LitElement {
   }
 
   protected render() {
-    if (!this.hass || !this.stateObj || !this.config || !humidityShown(this.stateObj)) {
+    if (
+      !this.hass ||
+      !this.stateObj ||
+      !this.config ||
+      !humidityShown(this.stateObj)
+    ) {
       return nothing;
     }
     const attributes = this.stateObj.attributes;
@@ -80,7 +87,10 @@ export class AcHumidityFeature extends LitElement {
             .locale=${this.hass.locale}
             @value-changed=${this._valueChanged}
           ></ac-ha-control-number-buttons>`
-        : html`<div class="slider" style=${styleMap({ "--feature-color": stateColorCss(this.stateObj) })}>
+        : html`<div
+            class="slider"
+            style=${styleMap({ "--feature-color": stateColorCss(this.stateObj) })}
+          >
             <ac-ha-control-slider
               .value=${this._value}
               .min=${common.min}

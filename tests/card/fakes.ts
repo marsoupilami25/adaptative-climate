@@ -26,7 +26,10 @@ export interface Call {
 }
 
 /** An AC entity: a climate entity with the attributes of SPEC.md §2.2. */
-export function acEntity(state = "heat", attributes: Record<string, unknown> = {}): AcClimateEntity {
+export function acEntity(
+  state = "heat",
+  attributes: Record<string, unknown> = {}
+): AcClimateEntity {
   return {
     entity_id: AC,
     state,
@@ -42,7 +45,8 @@ export function acEntity(state = "heat", attributes: Record<string, unknown> = {
       target_temp_step: 0.5,
       temperature: 21,
       current_temperature: 20,
-      active_entity_id: state === "heat" ? HEATER : state === "cool" ? AIRCON : null,
+      active_entity_id:
+        state === "heat" ? HEATER : state === "cool" ? AIRCON : null,
       phase: null,
       mode_entity_ids: { heat: HEATER, cool: AIRCON },
       unavailable_modes: [],
@@ -52,8 +56,19 @@ export function acEntity(state = "heat", attributes: Record<string, unknown> = {
   } as unknown as AcClimateEntity;
 }
 
-function entity(entityId: string, state: string, attributes: Record<string, unknown> = {}) {
-  return { entity_id: entityId, state, last_changed: "", last_updated: "", context: { id: "", parent_id: null, user_id: null }, attributes };
+function entity(
+  entityId: string,
+  state: string,
+  attributes: Record<string, unknown> = {}
+) {
+  return {
+    entity_id: entityId,
+    state,
+    last_changed: "",
+    last_updated: "",
+    context: { id: "", parent_id: null, user_id: null },
+    attributes,
+  };
 }
 
 const NAMES: Record<string, string> = {
@@ -69,13 +84,23 @@ const NAMES: Record<string, string> = {
  */
 export function fakeHass(
   stateObj: AcClimateEntity = acEntity(),
-  options: { language?: string; sources?: string; temperatures?: string; heater?: string; aircon?: string } = {},
+  options: {
+    language?: string;
+    sources?: string;
+    temperatures?: string;
+    heater?: string;
+    aircon?: string;
+  } = {}
 ): HomeAssistant & { calls: Call[] } {
   const calls: Call[] = [];
   const states: Record<string, unknown> = {
     [AC]: stateObj,
-    [HEATER]: entity(HEATER, options.heater ?? "off", { friendly_name: "Radiator" }),
-    [AIRCON]: entity(AIRCON, options.aircon ?? "off", { friendly_name: "Air conditioner" }),
+    [HEATER]: entity(HEATER, options.heater ?? "off", {
+      friendly_name: "Radiator",
+    }),
+    [AIRCON]: entity(AIRCON, options.aircon ?? "off", {
+      friendly_name: "Air conditioner",
+    }),
     [SOURCES]: entity(SOURCES, options.sources ?? "off"),
     [TEMPERATURES]: entity(TEMPERATURES, options.temperatures ?? "off"),
   };
@@ -89,20 +114,45 @@ export function fakeHass(
     states,
     entities: {
       [AC]: registry(AC, { platform: "adaptative_climate", device_id: "dev1" }),
-      [SOURCES]: registry(SOURCES, { platform: "adaptative_climate", device_id: "dev1", translation_key: "monitoring_sources" }),
-      [TEMPERATURES]: registry(TEMPERATURES, { platform: "adaptative_climate", device_id: "dev1", translation_key: "monitoring_temperatures" }),
+      [SOURCES]: registry(SOURCES, {
+        platform: "adaptative_climate",
+        device_id: "dev1",
+        translation_key: "monitoring_sources",
+      }),
+      [TEMPERATURES]: registry(TEMPERATURES, {
+        platform: "adaptative_climate",
+        device_id: "dev1",
+        translation_key: "monitoring_temperatures",
+      }),
       [HEATER]: registry(HEATER, { platform: "demo" }),
       [AIRCON]: registry(AIRCON, { platform: "demo" }),
     },
     language: options.language ?? "en",
-    locale: { language: options.language ?? "en", number_format: "language", time_format: "language" },
+    locale: {
+      language: options.language ?? "en",
+      number_format: "language",
+      time_format: "language",
+    },
     config: { unit_system: { temperature: "°C" } },
     localize: (key: string) => key,
-    formatEntityState: (obj: { attributes: Record<string, unknown>; state: string }, state?: string) => `state:${state ?? obj.state}`,
-    formatEntityAttributeValue: (_obj: unknown, attribute: string, value?: unknown) => `${attribute}:${value}`,
-    formatEntityAttributeName: (_obj: unknown, attribute: string) => `name:${attribute}`,
-    formatEntityName: (obj: { entity_id: string }, name?: string) => name ?? NAMES[obj.entity_id] ?? obj.entity_id,
-    callService: async (domain: string, service: string, data?: Record<string, unknown>) => {
+    formatEntityState: (
+      obj: { attributes: Record<string, unknown>; state: string },
+      state?: string
+    ) => `state:${state ?? obj.state}`,
+    formatEntityAttributeValue: (
+      _obj: unknown,
+      attribute: string,
+      value?: unknown
+    ) => `${attribute}:${value}`,
+    formatEntityAttributeName: (_obj: unknown, attribute: string) =>
+      `name:${attribute}`,
+    formatEntityName: (obj: { entity_id: string }, name?: string) =>
+      name ?? NAMES[obj.entity_id] ?? obj.entity_id,
+    callService: async (
+      domain: string,
+      service: string,
+      data?: Record<string, unknown>
+    ) => {
       calls.push({ domain, service, data });
       return undefined;
     },

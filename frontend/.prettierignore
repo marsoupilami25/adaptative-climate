@@ -1,0 +1,6 @@
+# The code copied from the Home Assistant frontend stays equal to the copy plus its patches.
+src/ha/
+dist/
+coverage/
+.cache/
+.vitest/

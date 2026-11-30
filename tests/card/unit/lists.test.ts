@@ -10,7 +10,9 @@ describe("CARD-LIST-6: icons of values", () => {
   });
   it("ignores the case and the separators", () => {
     expect(valueIcon(fan, "Low")).toBe(valueIcon(fan, "low"));
-    expect(valueIcon(LISTS["ac-swing-modes"], "Up-Down")).toBe(valueIcon(LISTS["ac-swing-modes"], "up_down"));
+    expect(valueIcon(LISTS["ac-swing-modes"], "Up-Down")).toBe(
+      valueIcon(LISTS["ac-swing-modes"], "up_down")
+    );
   });
   it("knows common synonyms", () => {
     expect(valueIcon(fan, "quiet")).toBe(valueIcon(fan, "low"));

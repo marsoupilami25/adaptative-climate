@@ -20,6 +20,11 @@ export class AcMonitoringHaFeature extends HaFeature<HaFeatureConfig> {
     fireEvent(this, "hass-more-info", { entityId });
   }
 
+  /** Opens the sensor set on the element of the event (`data-entity-id`). */
+  private _openClicked(ev: Event): void {
+    this._open((ev.currentTarget as HTMLElement).dataset.entityId!);
+  }
+
   protected render() {
     const entityId = this.context?.entity_id;
     if (!this._config || !this.hass || !entityId) {
@@ -37,14 +42,17 @@ export class AcMonitoringHaFeature extends HaFeature<HaFeatureConfig> {
             <ha-control-button
               class=${classMap({ on: indicator.on })}
               .label=${indicatorText(this.hass!, indicator)}
-              @click=${() => this._open(indicator.entityId)}
+              data-entity-id=${indicator.entityId}
+              @click=${this._openClicked}
             >
               <div class="content">
                 <ha-svg-icon .path=${indicatorIcon(indicator)}></ha-svg-icon>
-                <span>${localize(this.hass, `monitoring.${indicator.kind}_name`)}</span>
+                <span
+                  >${localize(this.hass, `monitoring.${indicator.kind}_name`)}</span
+                >
               </div>
             </ha-control-button>
-          `,
+          `
         )}
       </ha-control-button-group>
     `;

@@ -14,8 +14,13 @@ import type { AcClimateEntity } from "./entity";
 import { LISTS, valueIcon } from "./lists";
 import { localize } from "./localize";
 
-function attribute(stateObj: AcClimateEntity | undefined, name: string): unknown {
-  return (stateObj?.attributes as unknown as Record<string, unknown> | undefined)?.[name];
+function attribute(
+  stateObj: AcClimateEntity | undefined,
+  name: string
+): unknown {
+  return (
+    stateObj?.attributes as unknown as Record<string, unknown> | undefined
+  )?.[name];
 }
 
 /** The options the current mode offers; maybe none. */
@@ -49,11 +54,14 @@ export class AcListFeature extends LitElement {
 
   protected willUpdate(changed: PropertyValues<this>): void {
     if (changed.has("stateObj") || changed.has("config")) {
-      this._value = attribute(this.stateObj, this._kind.attribute) as string | undefined;
+      this._value = attribute(this.stateObj, this._kind.attribute) as
+        string | undefined;
     }
   }
 
-  private async _valueChanged(ev: CustomEvent<{ value: string }>): Promise<void> {
+  private async _valueChanged(
+    ev: CustomEvent<{ value: string }>
+  ): Promise<void> {
     const value = ev.detail.value;
     const kind = this._kind;
     const before = this._value;
@@ -77,17 +85,29 @@ export class AcListFeature extends LitElement {
       return nothing;
     }
     const values = offered(this.stateObj, this.config.type);
-    const label = (value: string) => this.hass.formatEntityAttributeValue(this.stateObj, kind.attribute, value);
-    const name = this.hass.formatEntityAttributeName(this.stateObj, kind.attribute);
+    const label = (value: string) =>
+      this.hass.formatEntityAttributeValue(
+        this.stateObj,
+        kind.attribute,
+        value
+      );
+    const name = this.hass.formatEntityAttributeName(
+      this.stateObj,
+      kind.attribute
+    );
     // Greyed out without option in the current mode (CARD-LIST-1, 5)
     const empty = !values.length;
     const disabled = this.stateObj.state === "unavailable" || empty;
-    const tooltip = empty ? localize(this.hass, "list.not_offered", { name }) : undefined;
+    const tooltip = empty
+      ? localize(this.hass, "list.not_offered", { name })
+      : undefined;
     const icon = empty ? (kind.offIcon ?? kind.icon) : kind.icon;
     if (this.config.style === "icons") {
       if (empty) {
         // Nothing to choose: the bar, faded, with the icon of the list (CARD-LIST-5)
-        return html`<div class="empty" title=${tooltip} aria-label=${tooltip}><ha-svg-icon .path=${icon}></ha-svg-icon></div>`;
+        return html`<div class="empty" title=${tooltip} aria-label=${tooltip}>
+          <ha-svg-icon .path=${icon}></ha-svg-icon>
+        </div>`;
       }
       // A bar, one button per option; the current one filled (CARD-LIST-4).
       // Icons if every value has one, else the labels: a bar of dots cannot be

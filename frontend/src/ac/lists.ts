@@ -59,7 +59,8 @@ export interface ListKind {
 }
 
 // The same icon for several names
-const named = (icon: string, ...names: string[]) => Object.fromEntries(names.map((name) => [name, icon]));
+const named = (icon: string, ...names: string[]) =>
+  Object.fromEntries(names.map((name) => [name, icon]));
 
 export const LISTS: Record<ListType, ListKind> = {
   "ac-preset-modes": {
@@ -90,9 +91,34 @@ export const LISTS: Record<ListType, ListKind> = {
       ...named(mdiFanAuto, "auto", "automatic"),
       ...named(mdiWeatherWindy, "diffuse"),
       ...named(mdiTarget, "focus"),
-      ...named(mdiSpeedometer, "high", "max", "maximum", "turbo", "powerful", "strong", "boost"),
-      ...named(mdiSpeedometerSlow, "low", "min", "minimum", "quiet", "silent", "silence", "mute"),
-      ...named(mdiSpeedometerMedium, "medium", "middle", "mid", "med", "normal"),
+      ...named(
+        mdiSpeedometer,
+        "high",
+        "max",
+        "maximum",
+        "turbo",
+        "powerful",
+        "strong",
+        "boost"
+      ),
+      ...named(
+        mdiSpeedometerSlow,
+        "low",
+        "min",
+        "minimum",
+        "quiet",
+        "silent",
+        "silence",
+        "mute"
+      ),
+      ...named(
+        mdiSpeedometerMedium,
+        "medium",
+        "middle",
+        "mid",
+        "med",
+        "normal"
+      ),
       ...named(mdiFanOff, "off"),
       ...named(mdiFan, "on"),
     },
@@ -150,7 +176,10 @@ const DIGITS = [
  * (CARD-LIST-6); none for an unknown value: its label shows (CARD-LIST-7).
  */
 export function valueIcon(kind: ListKind, value: string): string | undefined {
-  const name = value.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const name = value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
   const known = kind.values[name];
   if (known) {
     return known;

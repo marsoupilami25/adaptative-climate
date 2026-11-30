@@ -102,11 +102,19 @@ for (const [name, element] of [
 export class StandInForm extends HTMLElement {
   declare hass: HomeAssistant;
   declare data: Record<string, unknown>;
-  declare schema: { name: string; required?: boolean; selector: Record<string, any> }[];
+  declare schema: {
+    name: string;
+    required?: boolean;
+    selector: Record<string, any>;
+  }[];
   declare computeLabel: (item: { name: string }) => string;
 
   change(changes: Record<string, unknown>): void {
-    this.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...this.data, ...changes } } }));
+    this.dispatchEvent(
+      new CustomEvent("value-changed", {
+        detail: { value: { ...this.data, ...changes } },
+      })
+    );
   }
 }
 
@@ -117,38 +125,53 @@ export class StandInForm extends HTMLElement {
  */
 export function fakeCardHelpers(): { created: unknown[] } {
   const created: unknown[] = [];
-  (window as unknown as { loadCardHelpers: unknown }).loadCardHelpers = async () => ({
-    createCardElement: (config: unknown) => {
-      created.push(config);
-      return {
-        constructor: {
-          getConfigElement: async () => {
-            if (!customElements.get("ha-form")) {
-              customElements.define("ha-form", StandInForm);
-            }
-            return document.createElement("hui-thermostat-card-editor");
+  (window as unknown as { loadCardHelpers: unknown }).loadCardHelpers =
+    async () => ({
+      createCardElement: (config: unknown) => {
+        created.push(config);
+        return {
+          constructor: {
+            getConfigElement: async () => {
+              if (!customElements.get("ha-form")) {
+                customElements.define("ha-form", StandInForm);
+              }
+              return document.createElement("hui-thermostat-card-editor");
+            },
           },
-        },
-      };
-    },
-  });
+        };
+      },
+    });
   return { created };
 }
 
 export interface MountedEditor {
-  editor: HTMLElement & { setConfig(config: unknown): void; hass?: HomeAssistant };
+  editor: HTMLElement & {
+    setConfig(config: unknown): void;
+    hass?: HomeAssistant;
+  };
   changes: Record<string, unknown>[];
 }
 
 /** The editor of the card in a page, as the frontend opens it (getConfigElement); `changes` records the configurations it sends. */
-export async function mountEditor(hass: HomeAssistant, config: Partial<AdaptativeClimateCardConfig> & Record<string, unknown>): Promise<MountedEditor> {
+export async function mountEditor(
+  hass: HomeAssistant,
+  config: Partial<AdaptativeClimateCardConfig> & Record<string, unknown>
+): Promise<MountedEditor> {
   fakeCardHelpers();
-  const card = customElements.get("adaptative-climate-card") as unknown as { getConfigElement(): Promise<HTMLElement> };
+  const card = customElements.get("adaptative-climate-card") as unknown as {
+    getConfigElement(): Promise<HTMLElement>;
+  };
   const editor = (await card.getConfigElement()) as MountedEditor["editor"];
-  editor.setConfig({ type: "custom:adaptative-climate-card", entity: "climate.living_room", ...config });
+  editor.setConfig({
+    type: "custom:adaptative-climate-card",
+    entity: "climate.living_room",
+    ...config,
+  });
   editor.hass = hass;
   const changes: MountedEditor["changes"] = [];
-  editor.addEventListener("config-changed", (event) => changes.push((event as CustomEvent).detail.config));
+  editor.addEventListener("config-changed", (event) =>
+    changes.push((event as CustomEvent).detail.config)
+  );
   document.body.replaceChildren(editor);
   await settle(editor);
   return { editor, changes };
@@ -170,13 +193,21 @@ function contexts(hass: HomeAssistant): Record<string, unknown> {
       formatEntityAttributeName: hass.formatEntityAttributeName,
       formatEntityName: hass.formatEntityName,
     },
-    hassInternationalization: { language: hass.language, locale: hass.locale, localize: hass.localize },
+    hassInternationalization: {
+      language: hass.language,
+      locale: hass.locale,
+      localize: hass.localize,
+    },
   };
 }
 
 export interface Mounted {
   root: HTMLElement;
-  card: HTMLElement & { hass?: HomeAssistant; layout?: string; updateComplete: Promise<boolean> };
+  card: HTMLElement & {
+    hass?: HomeAssistant;
+    layout?: string;
+    updateComplete: Promise<boolean>;
+  };
   events: { type: string; detail: unknown }[];
 }
 
@@ -184,7 +215,7 @@ export interface Mounted {
 export async function mountCard(
   hass: HomeAssistant,
   config: Partial<AdaptativeClimateCardConfig> & Record<string, unknown>, // with the keys of the dashboard (uix...)
-  size: { width?: number; height?: number; layout?: string } = {},
+  size: { width?: number; height?: number; layout?: string } = {}
 ): Promise<Mounted> {
   document.body.innerHTML = "";
   const root = document.createElement("div");
@@ -203,10 +234,14 @@ export async function mountCard(
   });
   const events: Mounted["events"] = [];
   for (const type of ["hass-more-info"]) {
-    root.addEventListener(type, (event) => events.push({ type, detail: (event as CustomEvent).detail }));
+    root.addEventListener(type, (event) =>
+      events.push({ type, detail: (event as CustomEvent).detail })
+    );
   }
   document.body.appendChild(root);
-  const card = document.createElement("adaptative-climate-card") as Mounted["card"];
+  const card = document.createElement(
+    "adaptative-climate-card"
+  ) as Mounted["card"];
   (card as unknown as { setConfig(config: unknown): void }).setConfig({
     type: "custom:adaptative-climate-card",
     entity: "climate.living_room",
@@ -221,7 +256,10 @@ export async function mountCard(
 
 export interface MountedFeature {
   root: HTMLElement;
-  feature: HTMLElement & { hass?: HomeAssistant; updateComplete: Promise<boolean> };
+  feature: HTMLElement & {
+    hass?: HomeAssistant;
+    updateComplete: Promise<boolean>;
+  };
   events: { type: string; detail: unknown }[];
 }
 
@@ -235,18 +273,31 @@ export interface MountedFeature {
 export async function mountHaFeature(
   hass: HomeAssistant,
   config: { type: string } & Record<string, unknown>,
-  options: { context?: Record<string, string>; width?: number } = {},
+  options: { context?: Record<string, string>; width?: number } = {}
 ): Promise<MountedFeature> {
   document.body.innerHTML = "";
   const root = document.createElement("div");
   root.style.cssText = `width: ${options.width ?? 400}px; --feature-height: 42px; --feature-border-radius: 12px; --feature-button-spacing: 12px; --feature-color: blue;`;
   const events: MountedFeature["events"] = [];
-  root.addEventListener("hass-more-info", (event) => events.push({ type: "hass-more-info", detail: (event as CustomEvent).detail }));
+  root.addEventListener("hass-more-info", (event) =>
+    events.push({
+      type: "hass-more-info",
+      detail: (event as CustomEvent).detail,
+    })
+  );
   document.body.appendChild(root);
-  const feature = document.createElement(config.type.replace(/^custom:/, "")) as MountedFeature["feature"];
-  (feature as unknown as { setConfig(config: unknown): void }).setConfig(config);
+  const feature = document.createElement(
+    config.type.replace(/^custom:/, "")
+  ) as MountedFeature["feature"];
+  (feature as unknown as { setConfig(config: unknown): void }).setConfig(
+    config
+  );
   const context = options.context ?? { entity_id: "climate.living_room" };
-  Object.assign(feature, { hass, context, stateObj: context.entity_id ? hass.states[context.entity_id] : undefined });
+  Object.assign(feature, {
+    hass,
+    context,
+    stateObj: context.entity_id ? hass.states[context.entity_id] : undefined,
+  });
   root.appendChild(feature);
   await settle(feature);
   return { root, feature, events };
@@ -266,17 +317,22 @@ export interface MountedFeatureEditor {
 export async function mountHaFeatureEditor(
   hass: HomeAssistant,
   config: { type: string } & Record<string, unknown>,
-  context: Record<string, string> = { entity_id: "climate.living_room" },
+  context: Record<string, string> = { entity_id: "climate.living_room" }
 ): Promise<MountedFeatureEditor> {
   if (!customElements.get("ha-form")) {
     customElements.define("ha-form", StandInForm);
   }
-  const feature = customElements.get(config.type.replace(/^custom:/, "")) as unknown as { getConfigElement(): HTMLElement | Promise<HTMLElement> };
-  const editor = (await feature.getConfigElement()) as MountedFeatureEditor["editor"];
+  const feature = customElements.get(
+    config.type.replace(/^custom:/, "")
+  ) as unknown as { getConfigElement(): HTMLElement | Promise<HTMLElement> };
+  const editor =
+    (await feature.getConfigElement()) as MountedFeatureEditor["editor"];
   Object.assign(editor, { hass, context });
   editor.setConfig(config);
   const changes: MountedFeatureEditor["changes"] = [];
-  editor.addEventListener("config-changed", (event) => changes.push((event as CustomEvent).detail.config));
+  editor.addEventListener("config-changed", (event) =>
+    changes.push((event as CustomEvent).detail.config)
+  );
   document.body.replaceChildren(editor);
   await settle(editor);
   return { editor, changes };
@@ -284,13 +340,26 @@ export async function mountHaFeatureEditor(
 
 /** Wait until the card and the elements inside it have rendered. */
 export async function settle(element: Element): Promise<void> {
+  // One round after the other: each render can create elements the next round waits for
+  /* eslint-disable no-await-in-loop */
   for (let round = 0; round < 4; round++) {
     const pending = all(element, "*")
-      .map((el) => (el as unknown as { updateComplete?: Promise<unknown> }).updateComplete)
+      .map(
+        (el) =>
+          (el as unknown as { updateComplete?: Promise<unknown> })
+            .updateComplete
+      )
       .filter(Boolean);
-    await Promise.all([(element as unknown as { updateComplete?: Promise<unknown> }).updateComplete, ...pending]);
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await Promise.all([
+      (element as unknown as { updateComplete?: Promise<unknown> })
+        .updateComplete,
+      ...pending,
+    ]);
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => resolve(undefined));
+    });
   }
+  /* eslint-enable no-await-in-loop */
 }
 
 /** The parent of an element, through the shadow roots: the host for the top of a shadow root. */
@@ -303,12 +372,20 @@ function composedParent(element: Element): Element | null {
 }
 
 /** Whether `element` matches `parts`, compound selectors each a descendant of the one before, through the shadow roots. */
-function matchesThrough(element: Element, parts: string[], root: Element | ShadowRoot | Document): boolean {
+function matchesThrough(
+  element: Element,
+  parts: string[],
+  root: Element | ShadowRoot | Document
+): boolean {
   if (!element.matches(parts[parts.length - 1])) {
     return false;
   }
   let index = parts.length - 2;
-  for (let node = composedParent(element); node && index >= 0; node = composedParent(node)) {
+  for (
+    let node = composedParent(element);
+    node && index >= 0;
+    node = composedParent(node)
+  ) {
     if (node.matches(parts[index])) {
       index--;
     }
@@ -325,7 +402,10 @@ function matchesThrough(element: Element, parts: string[], root: Element | Shado
  * `.trigger` in the shadow root of `ac-dropdown`. Only descendant
  * combinators and lists ("a, b") are understood.
  */
-export function all(root: Element | ShadowRoot | Document, selector: string): Element[] {
+export function all(
+  root: Element | ShadowRoot | Document,
+  selector: string
+): Element[] {
   const elements: Element[] = [];
   const visit = (node: Element | ShadowRoot | Document) => {
     for (const child of node.querySelectorAll("*")) {
@@ -339,12 +419,19 @@ export function all(root: Element | ShadowRoot | Document, selector: string): El
     visit(root.shadowRoot); // the shadow root of the root itself
   }
   visit(root);
-  const alternatives = selector.split(",").map((part) => part.trim().split(/\s+/));
-  return [...new Set(elements)].filter((element) => alternatives.some((parts) => matchesThrough(element, parts, root)));
+  const alternatives = selector
+    .split(",")
+    .map((part) => part.trim().split(/\s+/));
+  return [...new Set(elements)].filter((element) =>
+    alternatives.some((parts) => matchesThrough(element, parts, root))
+  );
 }
 
 /** The first element matching `selector`, through the shadow roots. */
-export function one<T extends Element = HTMLElement>(root: Element | ShadowRoot | Document, selector: string): T {
+export function one<T extends Element = HTMLElement>(
+  root: Element | ShadowRoot | Document,
+  selector: string
+): T {
   const found = all(root, selector)[0];
   if (!found) {
     throw new Error(`No ${selector}`);
@@ -354,5 +441,8 @@ export function one<T extends Element = HTMLElement>(root: Element | ShadowRoot 
 
 /** The text of an element, with the text of its shadow root. */
 export function text(element: Element): string {
-  return (element.shadowRoot?.textContent ?? "") + (element.textContent ?? "");
+  // Trimmed, as shown: the templates put their text on its own line (Prettier)
+  return (
+    (element.shadowRoot?.textContent ?? "") + (element.textContent ?? "")
+  ).trim();
 }

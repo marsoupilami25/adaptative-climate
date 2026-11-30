@@ -61,9 +61,13 @@ export class AcDropdown extends LitElement {
     menu.showPopover();
     // Below the list, or above when there is no room below
     const below = rect.bottom + 4 + menu.offsetHeight <= window.innerHeight;
-    menu.style.top = below ? `${rect.bottom + 4}px` : `${Math.max(4, rect.top - 4 - menu.offsetHeight)}px`;
+    menu.style.top = below
+      ? `${rect.bottom + 4}px`
+      : `${Math.max(4, rect.top - 4 - menu.offsetHeight)}px`;
     window.addEventListener("scroll", this._onScroll, true);
-    const current = menu.querySelector<HTMLElement>("[aria-selected='true']") ?? menu.querySelector<HTMLElement>("[role='option']");
+    const current =
+      menu.querySelector<HTMLElement>("[aria-selected='true']") ??
+      menu.querySelector<HTMLElement>("[role='option']");
     current?.focus();
   }
 
@@ -78,6 +82,10 @@ export class AcDropdown extends LitElement {
     if (!this._open) {
       window.removeEventListener("scroll", this._onScroll, true);
     }
+  }
+
+  private _optionClicked(ev: Event): void {
+    this._choose((ev.currentTarget as HTMLElement).dataset.value!);
   }
 
   private _choose(value: string): void {
@@ -96,11 +104,15 @@ export class AcDropdown extends LitElement {
   }
 
   private _menuKey(ev: KeyboardEvent): void {
-    const items = [...this._menu.querySelectorAll<HTMLElement>("[role='option']")];
+    const items = [
+      ...this._menu.querySelectorAll<HTMLElement>("[role='option']"),
+    ];
     const index = items.indexOf(this.shadowRoot!.activeElement as HTMLElement);
     if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
       ev.preventDefault();
-      const next = (index + (ev.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
+      const next =
+        (index + (ev.key === "ArrowDown" ? 1 : items.length - 1)) %
+        items.length;
       items[next]?.focus();
     } else if (ev.key === "Home" || ev.key === "End") {
       ev.preventDefault();
@@ -130,7 +142,14 @@ export class AcDropdown extends LitElement {
         <span class="value">${current?.label ?? this.value ?? "—"}</span>
         ${this.disabled ? nothing : html`<ha-svg-icon class="arrow" .path=${mdiMenuDown}></ha-svg-icon>`}
       </button>
-      <div id="menu" popover="auto" role="listbox" aria-label=${this.label} @toggle=${this._toggled} @keydown=${this._menuKey}>
+      <div
+        id="menu"
+        popover="auto"
+        role="listbox"
+        aria-label=${this.label}
+        @toggle=${this._toggled}
+        @keydown=${this._menuKey}
+      >
         ${this.options.map(
           (option) => html`
             <div
@@ -138,13 +157,14 @@ export class AcDropdown extends LitElement {
               tabindex="-1"
               aria-selected=${option.value === this.value ? "true" : "false"}
               class=${classMap({ option: true, selected: option.value === this.value })}
-              @click=${() => this._choose(option.value)}
+              data-value=${option.value}
+              @click=${this._optionClicked}
             >
               <ha-svg-icon class="check" .path=${mdiCheck}></ha-svg-icon>
               ${option.path ? html`<ha-svg-icon .path=${option.path}></ha-svg-icon>` : nothing}
               <span>${option.label}</span>
             </div>
-          `,
+          `
         )}
       </div>
     `;
