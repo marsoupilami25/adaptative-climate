@@ -74,7 +74,7 @@ integration reads it: its modes, mode and action, temperature, targets, range
 | *Offers ...* | off: the source offers nothing but `off` (a served mode lost) |
 | *Fan on*, *Swing on* | off: the source no longer has that setting (empty list) |
 | *Fan without ...* | on: one fan option leaves the list |
-| *Humidity*, *Target humidity* | in the case multi: the humidity HEAT, COOL and DRY measure, and the target humidity of COOL (30–60 %, step 2) and DRY (40–80 %, step 5); shown on the views MULTI 7 and MULTI 8 |
+| *Humidity*, *Target humidity* | in the case multi: the humidity HEAT, COOL and DRY measure, and the target humidity of COOL (30–60 %, step 2) and DRY (40–80 %, step 5); shown on the views MULTI 8 and MULTI 9 |
 
 The switches go back to their initial value at each restart. The range
 (`min`/`max`) and the step of a source are fixed: a change of range is tested

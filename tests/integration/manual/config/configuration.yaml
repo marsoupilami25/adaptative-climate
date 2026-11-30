@@ -114,6 +114,7 @@ adaptative_climate:
     auto_entity: climate.auto_virtual_multi
     temperature_sensor: sensor.room_sensor_multi
     sync_modes: [heat, cool, dry]
+    phase_anticipation: 1
     <<: *test_delays
 
   # --- Case unique: every mode on one source ------------------------------------------

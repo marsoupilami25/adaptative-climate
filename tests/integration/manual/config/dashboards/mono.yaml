@@ -287,7 +287,7 @@ views:
         1. **Source unavailable** (ENT-NOSRC-2, MON-SRC-2)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
            - *Do*: press *heat*; on HEAT Virtual, *Available* off.
-           - *Expect*: Adaptative HEAT is unavailable: its only source is away. *Monitoring sources* stays *OK*: the unavailable entity already says it.
+           - *Expect*: Adaptative HEAT is unavailable: its only source is away. *Monitoring sources* stays *OK* and **Problems** shows none: the unavailable entity already says it.
         2. **Source back** (SRC-STATE-7, SRC-STATE-10)
            - *From*: after 1 (Adaptative HEAT unavailable; HEAT Virtual unavailable).
            - *Do*: on HEAT Virtual, *Mode* *off*, then *Available* on.
@@ -295,7 +295,7 @@ views:
         3. **Source unknown** (SRC-STATE-6)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
            - *Do*: press *heat*; on HEAT Virtual, *Unknown* on.
-           - *Expect*: Adaptative HEAT is unavailable. *Monitoring sources* stays *OK*.
+           - *Expect*: Adaptative HEAT is unavailable. *Monitoring sources* stays *OK*, **Problems**: none.
         4. **Source known again** (SRC-STATE-7, SRC-STATE-10)
            - *From*: after 3 (Adaptative HEAT unavailable; HEAT Virtual unknown).
            - *Do*: on HEAT Virtual, *Mode* *off*, then *Unknown* off.
@@ -335,11 +335,11 @@ views:
         1. **Device that does not obey** (SRC-REQ-5, MON-SRC-3)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
            - *Do*: on HEAT Virtual, *Obeys the mode* off; on *Adaptative HEAT*, press *heat*.
-           - *Expect*: Adaptative HEAT shows *heat*; HEAT Virtual: *Mode* stays *off*. After 10 s, *Monitoring sources* goes to *Problem* (out of sync).
+           - *Expect*: Adaptative HEAT shows *heat*; HEAT Virtual: *Mode* stays *off*. After 10 s, *Monitoring sources* goes to *Problem*: **Problems** shows `source_out_of_sync: climate.heat_virtual_mono`.
         2. **Next try** (SRC-REQ-6)
            - *From*: after 1 (*Monitoring sources* *Problem*).
            - *Do*: on HEAT Virtual, *Obeys the mode* on.
-           - *Expect*: at the next try (30 s at most), HEAT Virtual: *Mode* *heat*. *Monitoring sources* back to *OK*.
+           - *Expect*: at the next try (30 s at most), HEAT Virtual: *Mode* *heat*. *Monitoring sources* back to *OK*, **Problems**: none.
         3. **Mode lost** (SRC-UNUS-2, ENT-HVAC-5)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
            - *Do*: on HEAT Virtual, *Offers heat* off; wait 20 s (removal confirmation).
@@ -555,11 +555,11 @@ views:
         2. **Setting not applied** (SRC-SET-9, SRC-SET-10, MON-SRC-4)
            - *From*: **Start** (Adaptative COOL *off*, target 20, fan *auto*, swing *off*; COOL Virtual *off*).
            - *Do*: press *cool*, wait 12 s; on COOL Virtual, *Applies settings* off; on *Adaptative COOL*, press + once.
-           - *Expect*: Adaptative COOL keeps 21; COOL Virtual: *Target* stays 20. After 30 s (the shortest delay for a setting), *Monitoring sources* goes to *Problem* (setting not applied).
+           - *Expect*: Adaptative COOL keeps 21; COOL Virtual: *Target* stays 20. After 30 s (the shortest delay for a setting), *Monitoring sources* goes to *Problem*: **Problems** shows `setting_not_applied: climate.cool_virtual_mono temperature`.
         3. **Setting applied on the device** (MON-SRC-4)
            - *From*: after 2 (*Monitoring sources* *Problem*).
            - *Do*: on COOL Virtual, *Target* 21.
-           - *Expect*: *Monitoring sources* back to *OK*.
+           - *Expect*: *Monitoring sources* back to *OK*, **Problems**: none.
 
         </small>
 - title: DEHUM
@@ -1525,10 +1525,10 @@ views:
         3. **Sensor without value** (ENT-EXT-5, MON-TEMP-4, ENT-REF-2)
            - *From*: after 2 (room 21.3).
            - *Do*: *Room sensor available* off; on *Adaptative TRV*, press *heat*.
-           - *Expect*: *External temperature* no longer changes. Adaptative TRV shows the *Temperature* measured by TRV Virtual. After 15 s, *Monitoring temperatures* goes to *Problem*.
+           - *Expect*: *External temperature* no longer changes. Adaptative TRV shows the *Temperature* measured by TRV Virtual. After 15 s, *Monitoring temperatures* goes to *Problem*: **Problems** shows `sensor_without_value: sensor.room_sensor_mono`.
         4. **Sensor back** (ENT-EXT-1, MON-TEMP-4)
            - *From*: after 3 (*heat*; room sensor unavailable).
            - *Do*: *Room sensor available* on.
-           - *Expect*: *External temperature* is written at once. *Monitoring temperatures* back to *OK*.
+           - *Expect*: *External temperature* is written at once. *Monitoring temperatures* back to *OK*, **Problems**: none.
 
         </small>

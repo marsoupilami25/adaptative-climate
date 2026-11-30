@@ -683,7 +683,7 @@ views:
         ## Phase
 
         **Who is who**
-        - **Adaptative BI**: the card under test, on Adaptative BI (`climate.adaptative_bi`, the entity of *Tests bi-source*). Its *heat_cool* runs phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. The phase follows the *Room temperature*, with a hysteresis of 1 °C.
+        - **Adaptative BI**: the card under test, on Adaptative BI (`climate.adaptative_bi`, the entity of *Tests bi-source*). Its *heat_cool* runs phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. The phase follows the *Room temperature*: it switches once a target is passed (`phase_anticipation` 0).
         - **Reference**: the thermostat card of Home Assistant, same entity.
         - **Room temperature**: the room sensor of Adaptative BI.
 
@@ -695,18 +695,18 @@ views:
            - *Expect*: phase `heat` (20 is closer to 19). The low handle (19) is inverted: its center orange, its ring white. The high handle (24) looks as on *Reference*.
         2. **Phase cool** (CARD-PHASE-1, CARD-PHASE-2)
            - *From*: after 1 (*heat_cool*, range 19–24, phase `heat`; *Room temperature* 20).
-           - *Do*: *Room temperature* 25.5.
-           - *Expect*: phase `cool` (above 24 + 1). The high handle is inverted, its center blue. The low handle looks as on *Reference*.
+           - *Do*: *Room temperature* 24.5.
+           - *Expect*: phase `cool` (above 24). The high handle is inverted, its center blue. The low handle looks as on *Reference*.
         3. **Device in phase cool** (CARD-DEV-1)
-           - *From*: after 2 (*heat_cool*, range 19–24, phase `cool`; *Room temperature* 25.5).
+           - *From*: after 2 (*heat_cool*, range 19–24, phase `cool`; *Room temperature* 24.5).
            - *Do*: nothing.
            - *Expect*: under the dial, the icon of *heat_cool*, then *AIRCON Virtual (bi)*.
         4. **Device in phase heat** (CARD-DEV-1)
-           - *From*: after 3 (*heat_cool*, range 19–24, phase `cool`; *Room temperature* 25.5).
-           - *Do*: *Room temperature* 17.5.
-           - *Expect*: phase `heat` (below 19 − 1). The line shows *RADIATOR Virtual (bi)*.
+           - *From*: after 3 (*heat_cool*, range 19–24, phase `cool`; *Room temperature* 24.5).
+           - *Do*: *Room temperature* 18.5.
+           - *Expect*: phase `heat` (below 19). The line shows *RADIATOR Virtual (bi)*.
         5. **No device** (CARD-LOOK-2)
-           - *From*: after 4 (*heat_cool*, range 19–24, phase `heat`; *Room temperature* 17.5).
+           - *From*: after 4 (*heat_cool*, range 19–24, phase `heat`; *Room temperature* 18.5).
            - *Do*: on *Adaptative BI*, press *off*.
            - *Expect*: the device line shows the *off* icon and *No active device*, at the same height: the dial and the mode bar do not move.
 

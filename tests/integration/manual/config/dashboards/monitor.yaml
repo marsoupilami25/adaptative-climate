@@ -261,23 +261,23 @@ views:
         1. **Source never seen** (MON-SRC-5)
            - *From*: Home Assistant stopped.
            - *Do*: start Home Assistant; at once, listen to the events; wait 15 s.
-           - *Expect*: Adaptative GHOST, *off*: its *Monitoring sources* goes to *Problem*; a `started` event.
+           - *Expect*: Adaptative GHOST, *off*: its *Monitoring sources* goes to *Problem*, and its list **Problems** shows `source_not_discovered: climate.ghost_monitor`; a `started` event.
         2. **Source out of sync** (MON-SRC-3, SRC-REQ-5)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: on RADIATOR Virtual, *Obeys the mode* off; on *Adaptative MONITOR*, press *heat*.
-           - *Expect*: after 10 s, *Monitoring sources* goes to *Problem*, with no extra delay.
+           - *Expect*: after 10 s, *Monitoring sources* goes to *Problem*, with no extra delay: **Problems** shows `source_out_of_sync: climate.radiator_virtual_monitor`.
         3. **Back in sync** (SRC-REQ-6)
            - *From*: after 2 (*Problem*).
            - *Do*: on RADIATOR Virtual, *Obeys the mode* on.
-           - *Expect*: at the next try, RADIATOR Virtual goes to *heat*. *Monitoring sources* back to *OK*; an `ended` event.
+           - *Expect*: at the next try, RADIATOR Virtual goes to *heat*. *Monitoring sources* back to *OK*, **Problems**: none; an `ended` event.
         4. **Setting not applied** (MON-SRC-4)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: press *heat*, wait 12 s; on RADIATOR Virtual, *Applies settings* off; on *Adaptative MONITOR*, press + once.
-           - *Expect*: after 30 s (the shortest delay for a setting), *Monitoring sources* goes to *Problem*.
+           - *Expect*: after 30 s (the shortest delay for a setting), *Monitoring sources* goes to *Problem*: **Problems** shows `setting_not_applied: climate.radiator_virtual_monitor temperature`.
         5. **Setting applied on the device** (MON-SRC-4)
            - *From*: after 4 (*Problem*; Adaptative MONITOR one step above RADIATOR Virtual).
            - *Do*: on RADIATOR Virtual, *Target* to the value of Adaptative MONITOR.
-           - *Expect*: *Monitoring sources* back to *OK*.
+           - *Expect*: *Monitoring sources* back to *OK*, **Problems**: none.
 
         </small>
 - title: Monitoring 2
@@ -313,23 +313,23 @@ views:
         1. **Source unusable** (MON-SRC-1)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: press *heat*; on RADIATOR Virtual, *Available* off.
-           - *Expect*: Adaptative MONITOR goes to *Unknown*: it waits for its source. After 15 s, *Monitoring sources* goes to *Problem*.
+           - *Expect*: Adaptative MONITOR goes to *Unknown*: it waits for its source. After 15 s, *Monitoring sources* goes to *Problem*: **Problems** shows `source_unusable: climate.radiator_virtual_monitor`.
         2. **Source back** (MON-SRC-1)
            - *From*: after 1 (waiting; *Problem*).
            - *Do*: on RADIATOR Virtual, *Available* on.
-           - *Expect*: Adaptative MONITOR back to *heat*. *Monitoring sources* back to *OK*.
+           - *Expect*: Adaptative MONITOR back to *heat*. *Monitoring sources* back to *OK*, **Problems**: none.
         3. **Not reported in off** (MON-SRC-2)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: on AIRCON Virtual, *Available* off; wait 15 s. Keep RADIATOR Virtual available: with both sources away, Adaptative MONITOR would have no source left and be unavailable (ENT-STATE-6).
-           - *Expect*: *cool* is in *Unavailable modes*, but *Monitoring sources* stays *OK*: in *off*, nothing is asked of AIRCON Virtual.
+           - *Expect*: *cool* is in *Unavailable modes*, but *Monitoring sources* stays *OK* and **Problems** shows none: in *off*, nothing is asked of AIRCON Virtual.
         4. **Sensor without value** (MON-TEMP-4)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: *Room sensor available* off.
-           - *Expect*: after 15 s, *Monitoring temperatures* goes to *Problem*.
+           - *Expect*: after 15 s, *Monitoring temperatures* goes to *Problem*: **Problems** shows `sensor_without_value: sensor.room_sensor_monitor`.
         5. **Sensor back** (MON-TEMP-4)
            - *From*: after 4 (*Problem*).
            - *Do*: *Room sensor available* on.
-           - *Expect*: *Monitoring temperatures* back to *OK*.
+           - *Expect*: *Monitoring temperatures* back to *OK*, **Problems**: none.
 
         </small>
 - title: Monitoring 3
@@ -365,26 +365,26 @@ views:
         1. **Gap sensor–source** (MON-TEMP-1, MON-TEMP-3)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: *Offset* of RADIATOR Virtual 2.5, of AIRCON Virtual 1 (they measure 22.5 and 21).
-           - *Expect*: after 15 s, *Monitoring temperatures* goes to *Problem*, for RADIATOR Virtual only: 2.5 from the room sensor; the two sources are 1.5 apart.
+           - *Expect*: after 15 s, *Monitoring temperatures* goes to *Problem*; **Problems** shows only `gap_sensor_source: climate.radiator_virtual_monitor`: RADIATOR Virtual is 2.5 from the room sensor, AIRCON Virtual 1, and the two sources are 1.5 apart.
         2. **Gap gone** (MON-TEMP-1)
            - *From*: after 1 (*Problem*).
            - *Do*: *Offset* of RADIATOR Virtual 1.
-           - *Expect*: *Monitoring temperatures* back to *OK*.
+           - *Expect*: *Monitoring temperatures* back to *OK*, **Problems**: none.
         3. **Gap between sources** (MON-TEMP-1)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: *Offset* of RADIATOR Virtual −2, of AIRCON Virtual 2 (they measure 18 and 22).
-           - *Expect*: after 15 s, a problem between the two sources only: each one is 2 from the room sensor, not more.
+           - *Expect*: after 15 s, *Monitoring temperatures* goes to *Problem*; **Problems** shows only `gap_sources` with both sources: each one is 2 from the room sensor, not more.
         4. **A delay per problem** (MON-SENS-3)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: *Room sensor available* off; 10 s later, *Offset* of RADIATOR Virtual −2 and of AIRCON Virtual 2.
-           - *Expect*: both problems (sensor without value, gap between sources) are reported, 10 s apart.
+           - *Expect*: **Problems** shows `sensor_without_value: sensor.room_sensor_monitor`, then, 10 s later, `gap_sources` with both sources: each problem has its own delay.
         5. **Problem before a restart** (MON-TEMP-1)
            - *From*: **Start** (Adaptative MONITOR *off*; both sensors *OK*; offsets 0, room 20).
            - *Do*: *Offset* of RADIATOR Virtual 3.
-           - *Expect*: after 15 s, *Monitoring temperatures* goes to *Problem*.
+           - *Expect*: after 15 s, *Monitoring temperatures* goes to *Problem*. RADIATOR Virtual measures 23, 3 from the room sensor and from AIRCON Virtual: **Problems** shows `gap_sensor_source: climate.radiator_virtual_monitor` and `gap_sources` with both sources.
         6. **After a restart** (END-2, MON-SEND-3, MON-LIFE-1)
            - *From*: after 5 (*Problem*; offset 3).
            - *Do*: restart Home Assistant (the offset is kept).
-           - *Expect*: *Monitoring temperatures* *OK*, then *Problem* 15 s later.
+           - *Expect*: *Monitoring temperatures* *OK* and **Problems** none, then *Problem* 15 s later, with the same two lines.
 
         </small>

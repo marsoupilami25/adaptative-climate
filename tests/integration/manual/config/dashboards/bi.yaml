@@ -203,7 +203,7 @@ views:
         ## Adaptative BI — phase
 
         **Who is who**
-        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase: entering *heat_cool*, the target closest to it (ENT-WANT-1); then a switch only beyond a target plus 1 °C (hysteresis, ENT-WANT-3).
+        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase, `phase_anticipation` 0: entering *heat_cool*, the side of a target it is beyond; between the targets, the phase a source already runs, else the target closest to it (ENT-WANT-1); then a switch once a target is passed (ENT-WANT-3).
         - **RADIATOR Virtual**: *heat*, 5–30 °C; it also offers *fan_only*, which Adaptative BI does not serve. **AIRCON Virtual**: *cool*, 16–30 °C by steps of 1. Each measures the room plus its *Offset*. In *heat*, a source is *heating* while it measures less than its target; in *cool*, *cooling* while it measures more.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative BI: its *Reference temperature*. *Room sensor available* off: the reference is the mean of the two sources.
 
@@ -216,22 +216,22 @@ views:
         1. **Entering heat_cool** (ENT-WANT-1, ENT-TYPE-3)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
            - *Do*: on *Adaptative BI*, press *heat_cool*.
-           - *Expect*: *Phase* `heat` (20 is closer to 19): RADIATOR Virtual *heat* at 19, AIRCON Virtual stays *off*. *Action* `idle` (20 is above 19).
-        2. **Hysteresis: no switch** (ENT-WANT-3)
+           - *Expect*: *Phase* `heat` (between the targets, no source runs: 20 is closer to 19): RADIATOR Virtual *heat* at 19, AIRCON Virtual stays *off*. *Action* `idle` (20 is above 19).
+        2. **At the high target: no switch** (ENT-WANT-3)
            - *From*: after 1 (*heat_cool*, 19–24, *Phase* `heat`; room 20).
-           - *Do*: *Room temperature* 25.
-           - *Expect*: nothing changes: 25 is not above 24 + 1.
+           - *Do*: *Room temperature* 24.
+           - *Expect*: nothing changes: 24 is not above 24.
         3. **Switch to cool** (ENT-WANT-3, ENT-PHASE-3)
-           - *From*: after 2 (*Phase* `heat`; room 25).
-           - *Do*: *Room temperature* 25.5.
+           - *From*: after 2 (*Phase* `heat`; room 24).
+           - *Do*: *Room temperature* 24.5.
            - *Expect*: *Phase* `cool`: AIRCON Virtual *cool* at 24, RADIATOR Virtual *off*. *Action* `cooling`.
-        4. **Hysteresis back: no switch** (ENT-WANT-3)
-           - *From*: after 3 (*Phase* `cool`; room 25.5).
-           - *Do*: *Room temperature* 18.
-           - *Expect*: nothing changes: 18 is not below 19 − 1.
+        4. **At the low target: no switch** (ENT-WANT-3)
+           - *From*: after 3 (*Phase* `cool`; room 24.5).
+           - *Do*: *Room temperature* 19.
+           - *Expect*: nothing changes: 19 is not below 19.
         5. **Switch to heat** (ENT-WANT-3)
-           - *From*: after 4 (*Phase* `cool`; room 18).
-           - *Do*: *Room temperature* 17.5.
+           - *From*: after 4 (*Phase* `cool`; room 19).
+           - *Do*: *Room temperature* 18.5.
            - *Expect*: *Phase* `heat`: RADIATOR Virtual *heat* at 19, AIRCON Virtual *off*. *Action* `heating`.
 
         </small>
@@ -252,7 +252,7 @@ views:
         ## Adaptative BI — targets changed, restart
 
         **Who is who**
-        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase: entering *heat_cool*, the target closest to it (ENT-WANT-1); then a switch only beyond a target plus 1 °C (hysteresis, ENT-WANT-3).
+        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase, `phase_anticipation` 0: entering *heat_cool*, the side of a target it is beyond; between the targets, the phase a source already runs, else the target closest to it (ENT-WANT-1); then a switch once a target is passed (ENT-WANT-3).
         - **RADIATOR Virtual**: *heat*, 5–30 °C; it also offers *fan_only*, which Adaptative BI does not serve. **AIRCON Virtual**: *cool*, 16–30 °C by steps of 1. Each measures the room plus its *Offset*. In *heat*, a source is *heating* while it measures less than its target; in *cool*, *cooling* while it measures more.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative BI: its *Reference temperature*. *Room sensor available* off: the reference is the mean of the two sources.
 
@@ -266,18 +266,18 @@ views:
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
            - *Do*: press *heat_cool*; *Room temperature* 22.
            - *Expect*: *Phase* `heat` (entered at 20); 22 changes nothing.
-        2. **Targets changed: no hysteresis** (ENT-PHASE-2, §5.5)
+        2. **Targets changed: checked at once** (ENT-PHASE-2, §5.5)
            - *From*: after 1 (*heat_cool*, 19–24, *Phase* `heat`; room 22).
            - *Do*: on *Adaptative BI*, lower high to 20.
-           - *Expect*: low goes to 18 (the gap). *Phase* `cool` at once: 22 is above 20, no hysteresis. RADIATOR Virtual only gets *off* (its *Target* does not go to 18); AIRCON Virtual *cool* at 20. *Action* `cooling`.
+           - *Expect*: low goes to 18 (the gap). *Phase* `cool` at once: 22 is above the new high target 20. RADIATOR Virtual only gets *off* (its *Target* does not go to 18); AIRCON Virtual *cool* at 20. *Action* `cooling`.
         3. **Before a restart** (ENT-WANT-1)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
            - *Do*: press *heat_cool*; *Room temperature* 22.
-           - *Expect*: *Phase* `heat`: 22 is not above 24 + 1.
-        4. **After a restart, the phase is chosen again** (ENT-WANT-1, ENT-PHASE-1)
+           - *Expect*: *Phase* `heat`: 22 is not above 24.
+        4. **After a restart, the phase is kept** (ENT-WANT-1, ENT-PHASE-1)
            - *From*: after 3 (*heat_cool*, 19–24, *Phase* `heat`; room 22).
            - *Do*: restart Home Assistant.
-           - *Expect*: *Phase* `cool`: 22 is closer to 24, and entering has no hysteresis.
+           - *Expect*: *Phase* `heat`: 22 is between the targets and RADIATOR Virtual still runs *heat*, though 24 is closer. AIRCON Virtual stays *off*.
 
         </small>
 - title: BI 3
@@ -297,7 +297,7 @@ views:
         ## Adaptative BI — without the room sensor
 
         **Who is who**
-        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase: entering *heat_cool*, the target closest to it (ENT-WANT-1); then a switch only beyond a target plus 1 °C (hysteresis, ENT-WANT-3).
+        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase, `phase_anticipation` 0: entering *heat_cool*, the side of a target it is beyond; between the targets, the phase a source already runs, else the target closest to it (ENT-WANT-1); then a switch once a target is passed (ENT-WANT-3).
         - **RADIATOR Virtual**: *heat*, 5–30 °C; it also offers *fan_only*, which Adaptative BI does not serve. **AIRCON Virtual**: *cool*, 16–30 °C by steps of 1. Each measures the room plus its *Offset*. In *heat*, a source is *heating* while it measures less than its target; in *cool*, *cooling* while it measures more.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative BI: its *Reference temperature*. *Room sensor available* off: the reference is the mean of the two sources.
 
@@ -307,30 +307,30 @@ views:
 
         Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
-        1. **Sensor without value** (ENT-REF-6, MON-TEMP-4)
-           - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
-           - *Do*: *Room sensor available* off.
-           - *Expect*: after 15 s, *Monitoring temperatures* goes to *Problem* (`sensor_without_value`). *Reference temperature* 20, the mean of the two sources.
-        2. **Mean of the sources** (ENT-REF-6, MON-TEMP-1)
-           - *From*: after 1 (room sensor away; both offsets 0).
+        1. **The room sensor first** (ENT-REF-1, MON-TEMP-1)
+           - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20, both *Offsets* 0).
            - *Do*: *Offset* of AIRCON Virtual 2 (it measures 22).
-           - *Expect*: *Reference temperature* 21, the mean of 20 and 22. The sources are 2 apart: no other problem.
+           - *Expect*: *Reference temperature* stays 20: the room sensor, not the sources (20 and 22). AIRCON Virtual is 2 from the room sensor and from RADIATOR Virtual, not above `monitoring_gap` 2: no problem.
+        2. **Mean of the sources** (ENT-REF-6, MON-TEMP-4)
+           - *From*: after 1 (room 20; RADIATOR Virtual 20, AIRCON Virtual 22).
+           - *Do*: *Room sensor available* off.
+           - *Expect*: *Reference temperature* 21, the mean of 20 and 22. After 15 s, *Monitoring temperatures* goes to *Problem*, and the list **Problems** (under *Adaptative BI monitoring*) shows `sensor_without_value: sensor.room_sensor_bi`. *Room temperature* still moves the reference, through the sources: each measures the room plus its *Offset*.
         3. **Phase on the mean** (ENT-WANT-1, ENT-WANT-2)
            - *From*: after 2 (reference 21).
            - *Do*: press *heat_cool*.
-           - *Expect*: *Phase* `heat` (21 is closer to 19).
+           - *Expect*: *Phase* `heat` (between the targets, no source runs: 21 is closer to 19).
         4. **Phase on the lowest source** (ENT-WANT-2, MON-TEMP-1)
            - *From*: after 3 (*heat_cool*, *Phase* `heat`; RADIATOR Virtual 20, AIRCON Virtual 22).
            - *Do*: *Offset* of AIRCON Virtual 7 (it measures 27).
-           - *Expect*: the phase does not change: to switch, the lowest of the two, RADIATOR Virtual at 20, must be above 25. The sources are 7 apart: after 15 s, a second problem, `gap_sources`.
+           - *Expect*: the phase does not change: to switch, the lowest of the two, RADIATOR Virtual at 20, must be above 24. The sources are 7 apart: after 15 s, **Problems** shows a second line, `gap_sources` with both sources; *Monitoring temperatures* stays *Problem*.
         5. **Both sources above** (ENT-WANT-2, MON-TEMP-1)
            - *From*: after 4 (*Phase* `heat`; RADIATOR Virtual 20, AIRCON Virtual 27).
            - *Do*: *Offset* of RADIATOR Virtual 5.5 (it measures 25.5).
-           - *Expect*: *Phase* `cool`, *Action* `cooling`. The sources are 1.5 apart: `gap_sources` ends.
+           - *Expect*: *Phase* `cool`, *Action* `cooling`. The sources are 1.5 apart: the line `gap_sources` leaves **Problems**.
         6. **Sensor back** (MON-TEMP-4)
            - *From*: after 5.
            - *Do*: both *Offsets* 0; *Room sensor available* on.
-           - *Expect*: *Monitoring temperatures* back to *OK*.
+           - *Expect*: *Monitoring temperatures* back to *OK*; **Problems**: none.
 
         </small>
 - title: BI 4
@@ -350,7 +350,7 @@ views:
         ## Adaptative BI — takeover, foreign modes
 
         **Who is who**
-        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase: entering *heat_cool*, the target closest to it (ENT-WANT-1); then a switch only beyond a target plus 1 °C (hysteresis, ENT-WANT-3).
+        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase, `phase_anticipation` 0: entering *heat_cool*, the side of a target it is beyond; between the targets, the phase a source already runs, else the target closest to it (ENT-WANT-1); then a switch once a target is passed (ENT-WANT-3).
         - **RADIATOR Virtual**: *heat*, 5–30 °C; it also offers *fan_only*, which Adaptative BI does not serve. **AIRCON Virtual**: *cool*, 16–30 °C by steps of 1. Each measures the room plus its *Offset*. In *heat*, a source is *heating* while it measures less than its target; in *cool*, *cooling* while it measures more.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative BI: its *Reference temperature*. *Room sensor available* off: the reference is the mean of the two sources.
 
@@ -395,7 +395,7 @@ views:
         ## Adaptative BI — sources away
 
         **Who is who**
-        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase: entering *heat_cool*, the target closest to it (ENT-WANT-1); then a switch only beyond a target plus 1 °C (hysteresis, ENT-WANT-3).
+        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase, `phase_anticipation` 0: entering *heat_cool*, the side of a target it is beyond; between the targets, the phase a source already runs, else the target closest to it (ENT-WANT-1); then a switch once a target is passed (ENT-WANT-3).
         - **RADIATOR Virtual**: *heat*, 5–30 °C; it also offers *fan_only*, which Adaptative BI does not serve. **AIRCON Virtual**: *cool*, 16–30 °C by steps of 1. Each measures the room plus its *Offset*. In *heat*, a source is *heating* while it measures less than its target; in *cool*, *cooling* while it measures more.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative BI: its *Reference temperature*. *Room sensor available* off: the reference is the mean of the two sources.
 
@@ -408,19 +408,19 @@ views:
         1. **Phase source away** (ENT-PHASE-5, MON-SRC-1)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
            - *Do*: press *heat_cool* (*Phase* `heat`); on AIRCON Virtual, *Available* off; wait 15 s.
-           - *Expect*: nothing reported: AIRCON Virtual serves the other phase. *Monitoring sources* stays *OK*.
+           - *Expect*: nothing reported: AIRCON Virtual serves the other phase. *Monitoring sources* stays *OK*, **Problems**: none.
         2. **The phase of the source away** (ENT-PHASE-5, MON-SRC-1)
            - *From*: after 1 (*Phase* `heat`; AIRCON Virtual away).
            - *Do*: *Room temperature* 26.
-           - *Expect*: *Phase* `cool`; RADIATOR Virtual *off*. After 15 s, *Monitoring sources* goes to *Problem* (AIRCON Virtual). The device line: *AIRCON Virtual* and the sync alert, in red.
+           - *Expect*: *Phase* `cool`; RADIATOR Virtual *off*. After 15 s, *Monitoring sources* goes to *Problem*: **Problems** shows `source_unusable: climate.aircon_virtual_bi`. The device line: *AIRCON Virtual* and the sync alert, in red.
         3. **Phase source back** (ENT-PHASE-5)
            - *From*: after 2 (*Phase* `cool`; AIRCON Virtual away).
            - *Do*: on AIRCON Virtual, *Available* on.
-           - *Expect*: AIRCON Virtual goes to *cool*. *Monitoring sources* back to *OK*.
+           - *Expect*: AIRCON Virtual goes to *cool*. *Monitoring sources* back to *OK*, **Problems**: none.
         4. **No source left** (ENT-STATE-6, MON-SRC-2)
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
            - *Do*: press *heat_cool*; *Available* off on AIRCON Virtual, then on RADIATOR Virtual.
-           - *Expect*: Adaptative BI is unavailable: the dial says so, the mode bar is greyed out. *Monitoring sources* stays *OK*: the unavailable entity says it.
+           - *Expect*: Adaptative BI is unavailable: the dial says so, the mode bar is greyed out. *Monitoring sources* stays *OK* and **Problems** shows none: the unavailable entity says it.
         5. **A source back** (ENT-STATE-6)
            - *From*: after 4 (both sources away).
            - *Do*: on RADIATOR Virtual, *Available* on.
@@ -444,7 +444,7 @@ views:
         ## Adaptative BI — targets
 
         **Who is who**
-        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase: entering *heat_cool*, the target closest to it (ENT-WANT-1); then a switch only beyond a target plus 1 °C (hysteresis, ENT-WANT-3).
+        - **Adaptative BI**: the entity under test, `min_gap` 2. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. Its *Reference temperature* chooses the phase, `phase_anticipation` 0: entering *heat_cool*, the side of a target it is beyond; between the targets, the phase a source already runs, else the target closest to it (ENT-WANT-1); then a switch once a target is passed (ENT-WANT-3).
         - **RADIATOR Virtual**: *heat*, 5–30 °C; it also offers *fan_only*, which Adaptative BI does not serve. **AIRCON Virtual**: *cool*, 16–30 °C by steps of 1. Each measures the room plus its *Offset*. In *heat*, a source is *heating* while it measures less than its target; in *cool*, *cooling* while it measures more.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative BI: its *Reference temperature*. *Room sensor available* off: the reference is the mean of the two sources.
 
@@ -467,7 +467,7 @@ views:
            - *Do*: raise low to 22.
            - *Expect*: high goes to 24: 22–24.
         4. **heat sets the shared target** (ENT-FEAT-4)
-           - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
+           - *From*: **Start**, done again: 3 left the range at 22–24 (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
            - *Do*: press *heat*; set the target to 21.
            - *Expect*: RADIATOR Virtual: *Target* 21.
         5. **cool shares it** (ENT-FEAT-4)
@@ -477,6 +477,6 @@ views:
         6. **heat_cool keeps its range** (ENT-FEAT-4)
            - *From*: after 5 (*cool*, 21).
            - *Do*: press *heat_cool*.
-           - *Expect*: the range 19–24 comes back.
+           - *Expect*: the range 19–24 comes back. *Phase* `cool`: 20 is between the targets and AIRCON Virtual already runs *cool* (ENT-WANT-1).
 
         </small>
