@@ -163,7 +163,7 @@ class StorageManagement:
     def _restore(self) -> None:
         source = self._source
         if not source.has_stored_state:
-            source.save()  # state := OFF, save
+            source.save()  # state ← OFF, save
         snapshot = source.port.snapshot()
         source.prev_snapshot = None
         source.snapshot = snapshot

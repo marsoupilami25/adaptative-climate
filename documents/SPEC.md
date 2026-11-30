@@ -208,7 +208,7 @@ functions of the actor still get it ([EXEC-1](#exec-1)). Events are named as in
   same way (`AC.wanted`, [§1.3.3.2.2](#13322-wanted-phase));
 - **elementary action** on the data of the machine where it is written,
   without prefix: `start T`, `cancel T`, `restart T` (a timer `T` of that
-  machine), `x := v`, `store x`, `save` (write the stored data), `log`
+  machine), `x ← v`, `store x`, `save` (write the stored data), `log`
   (at warning level unless said otherwise).
 
 ## 1. Overall behavior
@@ -640,7 +640,7 @@ Stored data of a source, saved across restarts:
 flowchart TD
     S["HA=>S_start"] --> T{valid stored state?}
     T -- yes --> A{valid stored hvac_modes?}
-    T -- no --> O[state := OFF, save] --> A
+    T -- no --> O[state ← OFF, save] --> A
     A -- yes --> R["restore the stored data: discovered"]
     R --> U{source entity usable?}
     U -- yes --> RU["read the source entity as on a change (SRC-DATA-6)"]
@@ -1065,13 +1065,13 @@ stateDiagram-v2
     C --> W : Smrc_confirm_timeout [r not shown] / start retry timer
     C --> I : Smrc_confirm_timeout [r = m shown] / Smrc=>Ssrm_confirmed(m)
     C --> I : Smrc_confirm_timeout [r = off shown]
-    C --> C : Sstm=>Smrc_send(r2) / S=>SE_set_hvac_mode(r2), r := r2, restart confirm timer
+    C --> C : Sstm=>Smrc_send(r2) / S=>SE_set_hvac_mode(r2), r ← r2, restart confirm timer
     C --> I : SE=>S_unavailable, SE=>S_unknown, Sdsm=>Sx_served_mode_lost / cancel confirm timer
     W --> C : Smrc_retry_timeout / S=>SE_set_hvac_mode(r), start confirm timer
     W --> I : SE=>S_on(m) [r = m shown] / cancel retry timer, Smrc=>Ssrm_confirmed(m)
     W --> I : SE=>S_off [r = off] / cancel retry timer
     W --> I : SE=>S_off, SE=>S_on(m) [r not shown] / cancel retry timer
-    W --> C : Sstm=>Smrc_send(r2) / cancel retry timer, S=>SE_set_hvac_mode(r2), r := r2, start confirm timer
+    W --> C : Sstm=>Smrc_send(r2) / cancel retry timer, S=>SE_set_hvac_mode(r2), r ← r2, start confirm timer
     W --> I : SE=>S_unavailable, SE=>S_unknown, Sdsm=>Sx_served_mode_lost / cancel retry timer
 ```
 
@@ -1091,7 +1091,7 @@ stateDiagram-v2
   the confirmation goes on until its timeout ([SRC-REQ-5](#src-req-5)).
 - **SRC-REQ-4**<a id="src-req-4"></a> A new send (new request) during the confirmation or the
   retry wait replaces the previous one: the state confirmed becomes the
-  new one (`r := r2`), and a new confirmation starts. It is always sent,
+  new one (`r ← r2`), and a new confirmation starts. It is always sent,
   even if the source entity already shows the new state ([SRC-STATE-2](#src-state-2)).
 - **SRC-REQ-5**<a id="src-req-5"></a> At the end of the confirm timer, the state shown by the
   source entity is checked:
@@ -1165,7 +1165,7 @@ computed by the entity: range, step, [ENT-HUM-10](#ent-hum-10)), `fan_mode`, `sw
 stateDiagram-v2
     direction LR
     state "HOLD<br/>AC=>S_settings(s) / store s<br/>SE=>S_attributes / ignored<br/>Ssrm_resync_timeout / restart resync timer<br/>Ssrm_send_retry_timeout / nothing" as H
-    state "SETTLE<br/>settle timer: settle_timer<br/>entry / start settle timer, other_shown := false, Ssrm.send, Ssrm.report<br/>AC=>S_settings(s) / store s, Ssrm.send<br/>SE=>S_attributes / other_shown := true if a kept setting shows another value, Ssrm.report<br/>Ssrm_resync_timeout / Ssrm.send, restart resync timer<br/>Ssrm_send_retry_timeout / Ssrm.send" as S
+    state "SETTLE<br/>settle timer: settle_timer<br/>entry / start settle timer, other_shown ← false, Ssrm.send, Ssrm.report<br/>AC=>S_settings(s) / store s, Ssrm.send<br/>SE=>S_attributes / other_shown ← true if a kept setting shows another value, Ssrm.report<br/>Ssrm_resync_timeout / Ssrm.send, restart resync timer<br/>Ssrm_send_retry_timeout / Ssrm.send" as S
     state "ACTIVE<br/>AC=>S_settings(s) / store s, Ssrm.send<br/>SE=>S_attributes [settings changed] / store the changes, S=>AC_settings(the changes)<br/>Ssrm_resync_timeout / Ssrm.send, restart resync timer<br/>Ssrm_send_retry_timeout / Ssrm.send" as A
 
     [*] --> H : HA=>S_start / start resync timer
@@ -1173,12 +1173,12 @@ stateDiagram-v2
     S --> A : Ssrm_settle_timeout [other_shown] / Ssrm.send
     S --> A : Ssrm_settle_timeout [not other_shown]
     H --> A : Sstm=>Ssrm_restored(m)
-    H --> A : Sstm=>Ssrm_takeover(m) / kept := shown, cancel send retry timer, S=>AC_settings(shown)
-    S --> A : Sstm=>Ssrm_takeover(m) / cancel settle timer, kept := shown, cancel send retry timer, S=>AC_settings(shown)
-    A --> A : Sstm=>Ssrm_takeover(m) / kept := shown, cancel send retry timer, S=>AC_settings(shown)
-    H --> H : Sstm=>Ssrm_mode_changed(x), Sstm=>Ssrm_takeover(off) / kept := none, cancel send retry timer
-    S --> H : Sstm=>Ssrm_mode_changed(x), Sstm=>Ssrm_takeover(off) / cancel settle timer, kept := none, cancel send retry timer
-    A --> H : Sstm=>Ssrm_mode_changed(x), Sstm=>Ssrm_takeover(off) / kept := none, cancel send retry timer
+    H --> A : Sstm=>Ssrm_takeover(m) / kept ← shown, cancel send retry timer, S=>AC_settings(shown)
+    S --> A : Sstm=>Ssrm_takeover(m) / cancel settle timer, kept ← shown, cancel send retry timer, S=>AC_settings(shown)
+    A --> A : Sstm=>Ssrm_takeover(m) / kept ← shown, cancel send retry timer, S=>AC_settings(shown)
+    H --> H : Sstm=>Ssrm_mode_changed(x), Sstm=>Ssrm_takeover(off) / kept ← none, cancel send retry timer
+    S --> H : Sstm=>Ssrm_mode_changed(x), Sstm=>Ssrm_takeover(off) / cancel settle timer, kept ← none, cancel send retry timer
+    A --> H : Sstm=>Ssrm_mode_changed(x), Sstm=>Ssrm_takeover(off) / kept ← none, cancel send retry timer
     H --> H : Sstm=>Ssrm_unusable / cancel send retry timer
     S --> H : Sstm=>Ssrm_unusable / cancel settle timer, cancel send retry timer
     A --> H : Sstm=>Ssrm_unusable / cancel send retry timer
@@ -1200,8 +1200,8 @@ stateDiagram-v2
 | Name | Meaning |
 |---|---|
 | `kept` | The settings kept for the current mode of the source, stored with its state ([SRC-SET-1](#src-set-1)). |
-| `kept := none` | All the kept settings are withdrawn. |
-| `kept := shown` | The settings the source entity shows now replace the kept ones. |
+| `kept ← none` | All the kept settings are withdrawn. |
+| `kept ← shown` | The settings the source entity shows now replace the kept ones. |
 | `store s` | The settings of `s` replace the kept settings they concern; the others stay. |
 | `shown` | The settings the source entity shows now. |
 | `Ssrm.send` | Composite activity: `S=>SE_set_*` of each kept setting the source entity does not show (compared as in [SRC-SET-4](#src-set-4)), one call per setting; fan/swing written as the source entity spells them, and not sent if not offered ([SRC-SET-4](#src-set-4)); low and high together ([SRC-SET-2](#src-set-2)). |
@@ -1408,7 +1408,7 @@ Between the functions of the entity (abbreviations: [§1.1.2](#112-events-and-da
 | Event | From → To | Meaning |
 |---|---|---|
 | `ACcam=>ACsem_capabilities_changed(m)` | capabilities management → settings management | The capabilities of the mode `m` changed ([ENT-CAP-7](#ent-cap-7)): the kept targets are brought back in line ([ENT-TGT-4](#ent-tgt-4)), the fan/swing memory is checked ([ENT-FANV-3](#ent-fanv-3)), the settings expected from the active source are computed again. |
-| `ACsem=>ACmom_targets_changed` | settings management → mode management | The temperature targets changed (user, takeover, or brought back in line on a change of capabilities), now kept: the phase of a bi-source `heat_cool` is checked without hysteresis ([ENT-PHASE-2](#ent-phase-2)). |
+| `ACsem=>ACmom_targets_changed` | settings management → mode management | The temperature targets changed (user, takeover, or brought back in line on a change of capabilities), now kept: the phase of a bi-source `heat_cool` is checked again, the targets move the switch thresholds ([ENT-PHASE-2](#ent-phase-2), [ENT-WANT-4](#ent-want-4)). |
 | `ACstm=>ACmom_entered` | state management → mode management | The entity enters `ON(heat_cool)` bi-source, whatever the origin (user, restart, back from `WAITING(heat_cool)` or `NO_SOURCE`): the phase is chosen again ([ENT-PHASE-1](#ent-phase-1), [ENT-WANT-1](#ent-want-1)). |
 | `ACstm=>ACmom_left` | state management → mode management | The mode of the entity is no longer `heat_cool` (another mode, or `off`): the phase is forgotten ([ENT-PHASE-1](#ent-phase-1)). `WAITING(heat_cool)` and `NO_SOURCE` keep it. |
 
@@ -1513,7 +1513,7 @@ stateDiagram-v2
         ON --> ON : S=>AC_on(m2) from S [served] / AC.follow(S)
         ON --> WAIT : S=>AC_unusable from one source of the mode [mono-source, or no phase source available]
 
-        WAIT --> ON : S=>AC_usable, S=>AC_off from a source of the mode (bi-source: either phase source)
+        WAIT --> ON : S=>AC_usable, S=>AC_off from a source of the mode (bi-source, either phase source)
         WAIT --> ON : U=>AC_set_mode(m2) [source of m2 available] / AC.apply(m2)
         WAIT --> ON : S=>AC_on(m2) from S [served] / AC.follow(S)
         WAIT --> OFF : U=>AC_set_mode(off) / AC.apply(off)
@@ -1808,21 +1808,18 @@ stateDiagram-v2
     state "WAITING_PHASE(p)" as W
     state entering <<choice>>
     [*] --> N
-    N --> entering : ACstm=>ACmom_entered / p := AC.wanted(entering), save
-    P --> entering : ACstm=>ACmom_entered / p := AC.wanted(entering), save
-    W --> entering : ACstm=>ACmom_entered / p := AC.wanted(entering), save
+    N --> entering : ACstm=>ACmom_entered / p ← AC.wanted(entering), save
+    P --> entering : ACstm=>ACmom_entered / p ← AC.wanted(entering), save
+    W --> entering : ACstm=>ACmom_entered / p ← AC.wanted(entering), save
     entering --> P : [source of p available] / AC.apply(p)
     entering --> W : [source of p UNUSABLE] / AC.apply(p)
-    P --> P : T=>AC_temperature, S=>AC_temperature, S=>AC_off (new reading) [AC.wanted = p', source of p' available] / p := p', save, AC.apply(p)
-    P --> P : ACsem=>ACmom_targets_changed [AC.wanted without hysteresis = p', source of p' available] / p := p', save, AC.apply(p)
-    P --> W : T=>AC_temperature, S=>AC_temperature, S=>AC_off (new reading) [AC.wanted = p', source of p' UNUSABLE] / p := p', save, AC.apply(p)
-    P --> W : ACsem=>ACmom_targets_changed [AC.wanted without hysteresis = p', source of p' UNUSABLE] / p := p', save, AC.apply(p)
+    P --> P : T=>AC_temperature, S=>AC_temperature, S=>AC_off (new reading), ACsem=>ACmom_targets_changed [AC.wanted = p', source of p' available] / p ← p', save, AC.apply(p)
+    P --> W : T=>AC_temperature, S=>AC_temperature, S=>AC_off (new reading), ACsem=>ACmom_targets_changed [AC.wanted = p', source of p' UNUSABLE] / p ← p', save, AC.apply(p)
     P --> W : S=>AC_unusable from the source of p
     W --> P : S=>AC_usable from the source of p
-    W --> P : T=>AC_temperature, S=>AC_temperature, S=>AC_off (new reading) [AC.wanted = p', source of p' available] / p := p', save, AC.apply(p)
-    W --> P : ACsem=>ACmom_targets_changed [AC.wanted without hysteresis = p', source of p' available] / p := p', save, AC.apply(p)
-    P --> N : ACstm=>ACmom_left / p := none, save
-    W --> N : ACstm=>ACmom_left / p := none, save
+    W --> P : T=>AC_temperature, S=>AC_temperature, S=>AC_off (new reading), ACsem=>ACmom_targets_changed [AC.wanted = p', source of p' available] / p ← p', save, AC.apply(p)
+    P --> N : ACstm=>ACmom_left / p ← none, save
+    W --> N : ACstm=>ACmom_left / p ← none, save
 ```
 
 Leaving: no phase source available → `WAITING(heat_cool)` ([ENT-PHASE-6](#ent-phase-6)),
@@ -1843,7 +1840,8 @@ The events of the diagram marked "(new reading)" are defined in
     request, restart, back from `WAITING(heat_cool)` or `NO_SOURCE`)
     chooses the phase again (`ACstm=>ACmom_entered`, `AC.wanted(entering)`,
     [ENT-WANT-1](#ent-want-1)); the stored
-    phase is only used there when there is no reference temperature.
+    phase is only used there when no threshold decides and no phase
+    source runs its phase.
 - **ENT-PHASE-2**<a id="ent-phase-2"></a> The phase is checked (`AC.wanted`, below):
   - on every **new reading**, an event that can change the wanted phase:
     - a new value of the reference, local high or local low temperature
@@ -1864,12 +1862,10 @@ The events of the diagram marked "(new reading)" are defined in
     - taken from a source (takeover, [ENT-TGT-9](#ent-tgt-9));
     - brought back in line on a change of the capabilities ([ENT-TGT-4](#ent-tgt-4)).
 
-  A change of the temperature targets ignores the hysteresis
-  (`phase_hysteresis` = 0): the phase follows at once. It is rare (a
-  user request, a change on a device, a change of its
-  capabilities), so it cannot cause short cycles. Without it, the phase
-  would wait for the next reading, which may not come while the
-  temperature is stable.
+  Both are judged the same way: the temperature targets set the switch
+  thresholds ([ENT-WANT-4](#ent-want-4)). A change of the targets is checked at once:
+  otherwise the phase would wait for the next reading, which may not
+  come while the temperature is stable.
 - **ENT-PHASE-3**<a id="ent-phase-3"></a> A phase switch is an `AC.apply(p)` of the new phase
   (above). The entity does not wait nor judge anything meanwhile: each
   source confirms its own request ([§1.2.4](#124-mode-request-confirmation)): the new phase source its mode
@@ -1904,9 +1900,9 @@ Phase choice (`AC.wanted`). It uses three temperatures:
 
 - the **reference temperature** ([§1.3.5.1](#1351-reference-temperature));
 - the **local high temperature**: the temperature that must be above the
-  high target to switch to `cool`;
+  cool threshold to switch to `cool`;
 - the **local low temperature**: the temperature that must be below the
-  low target to switch to `heat`.
+  heat threshold to switch to `heat`.
 
 | Temperatures known ([§1.3.5.1](#1351-reference-temperature)) | Local high temperature | Local low temperature |
 |---|---|---|
@@ -1915,42 +1911,53 @@ Phase choice (`AC.wanted`). It uses three temperatures:
 | no valid sensor, one source reading | that one | that one |
 | none | none | none |
 
-Hysteresis `h`:
+And two **switch thresholds**, set by the temperature targets and the
+**anticipation** ([ENT-WANT-4](#ent-want-4)):
 
-- on a new reading: `h` = `phase_hysteresis` ([§3.1.3](#313-temperature-readings), [ENT-WANT-3](#ent-want-3));
-- on a change of the temperature targets (user, takeover, capabilities): `h` = 0 ("wanted without
-  hysteresis", [ENT-PHASE-2](#ent-phase-2)).
+- the **heat threshold**: the low target plus the anticipation;
+- the **cool threshold**: the high target minus the anticipation.
 
 ```mermaid
 flowchart TD
     D{entering heat_cool?}
-    D -- yes --> F{reference temperature known?}
-    F -- yes --> G[phase of the target closest to the reference temperature,<br/>HEAT on a tie]
-    F -- no --> I[phase whose source already runs it,<br/>else the stored phase, else HEAT]
-    G --> U{source of that phase UNDISCOVERED?}
+    D -- yes --> F{"reference temperature known<br/>and low target not above the high target?"}
+    F -- yes --> T{reference temperature}
+    T -- above the cool threshold --> EC[COOL]
+    T -- below the heat threshold --> EH[HEAT]
+    T -- between the thresholds --> I
+    F -- no --> I[phase whose source already runs it,<br/>else the stored phase,<br/>else the phase of the target closest to the reference temperature, HEAT on a tie,<br/>else HEAT]
+    EC --> U{source of that phase UNDISCOVERED?}
+    EH --> U
     I --> U
     U -- yes --> O[the other phase]
     U -- no --> KEEP0[that phase]
     D -- no --> L{low target above the high target?}
     L -- yes --> KEEP[phase kept]
     L -- no --> P{current phase}
-    P -- HEAT --> B{"local high temperature known<br/>and above high target + h?"}
+    P -- HEAT --> B{"local high temperature known<br/>and above the cool threshold?"}
     B -- yes --> SC{cool source UNDISCOVERED?}
     SC -- no --> K[COOL]
     SC -- yes --> H
     B -- no --> H[HEAT: kept]
-    P -- COOL --> C{"local low temperature known<br/>and below low target − h?"}
+    P -- COOL --> C{"local low temperature known<br/>and below the heat threshold?"}
     C -- yes --> SH{heat source UNDISCOVERED?}
     SH -- no --> H2[HEAT]
     SH -- yes --> K2
     C -- no --> K2[COOL: kept]
 ```
 
-- **ENT-WANT-1**<a id="ent-want-1"></a> Entering `heat_cool`: the phase is the one of the temperature target
-  closest to the reference temperature; `heat` when both are as close
-  (targets 19 / 24, reference 21.5). Without reference temperature:
-  the phase whose source already runs it, else the stored phase
-  ([ENT-PHASE-1](#ent-phase-1)), else `heat`.
+- **ENT-WANT-1**<a id="ent-want-1"></a> Entering `heat_cool`, the phase is chosen with the same
+  thresholds as a switch ([ENT-WANT-3](#ent-want-3)):
+  - the reference temperature above the cool threshold: `cool`; below
+    the heat threshold: `heat`;
+  - otherwise (the reference temperature between the thresholds, no
+    reference temperature, or the low target above the high one, after
+    a takeover): the phase whose source already runs it, else the stored
+    phase ([ENT-PHASE-1](#ent-phase-1)), else the phase of the temperature target
+    closest to the reference temperature, `heat` when both are as close
+    (targets 19 / 24, reference 21.5), else `heat`. Between the
+    thresholds neither source has work to do: the phase in place is
+    kept.
   - "Runs it" is read in `state@S`: `ON` in the source mode of its
     phase (`heat` for the heat source, `cool` for the cool source); for
     an `UNUSABLE` source, its stored state, the one it imposes when it
@@ -1969,33 +1976,55 @@ flowchart TD
     the entity out of that phase until its source is discovered.
   - This applies to every entry: user request, restart, back from
     `WAITING(heat_cool)` or `NO_SOURCE`.
-  - The hysteresis is not used when entering. So after a restart, the
-    phase can differ from the one before. Example: targets 19 / 24, phase
-    `heat`, reference temperature 22: after a restart, the closest target
-    is 24, so the phase is `cool`.
+  - So a restart does not change the phase while the reference
+    temperature stays between the thresholds. Example: targets 19 / 24,
+    `phase_anticipation` 0, phase `heat`, reference temperature 22: after
+    a restart, the heat source still runs `heat`, so the phase stays
+    `heat`. Entering from `off` at 22, no phase source runs its phase
+    and no phase is stored ([ENT-PHASE-1](#ent-phase-1)): 24 is the closest target, so
+    the phase is `cool`.
 - **ENT-WANT-2**<a id="ent-want-2"></a> Local high and low temperatures: see the table above.
-- **ENT-WANT-3**<a id="ent-want-3"></a> Switching phase (after entering):
+- **ENT-WANT-3**<a id="ent-want-3"></a> Switching phase (after entering), the same on a new
+  reading and on a change of the temperature targets ([ENT-PHASE-2](#ent-phase-2)):
   - in phase `heat`, the phase switches to `cool` when the local high
-    temperature is above the high target plus `h`;
+    temperature is above the cool threshold;
   - in phase `cool`, the phase switches to `heat` when the local low
-    temperature is below the low target minus `h`;
+    temperature is below the heat threshold;
   - a source of the new phase `UNDISCOVERED` keeps the current phase
     ([ENT-PHASE-7](#ent-phase-7)); a source `UNUSABLE` does not: the phase switches, and
     waits for its source (`WAITING_PHASE`);
-  - otherwise the phase is kept. This covers: a temperature in between,
-    an unknown local temperature, and the low target above the high one
-    (after a takeover).
+  - otherwise the phase is kept. This covers: a temperature between the
+    thresholds, an unknown local temperature, and the low target above
+    the high one (after a takeover).
+- **ENT-WANT-4**<a id="ent-want-4"></a> Switch thresholds: the heat threshold is the low target
+  plus the anticipation, the cool threshold the high target minus it.
+  - The anticipation is `phase_anticipation` ([§3.1.3](#313-temperature-readings)), at most half
+    of the gap between the targets minus `min_gap` ([§3.1.6](#316-temperature-limits-and-gap)), and never
+    below 0. So the two thresholds stay at least `min_gap` apart, or as
+    far apart as the targets when these are closer ([ENT-TGT-5](#ent-tgt-5)).
+  - With 0 (the default), the thresholds are the targets: the phase
+    switches as soon as a target is passed.
+  - Examples, targets 19 / 24, `min_gap` 1: anticipation 1, thresholds
+    20 / 23; anticipation 3, brought down to 2, thresholds 21 / 22.
+  - The thresholds follow the targets: a change of the targets moves
+    them ([ENT-PHASE-2](#ent-phase-2)).
+
 > **Note — why the lowest and the highest:** each source reads near its
 > own device, so the two may disagree. Switching to `cool` only when even
-> the lowest one is above the high target (and to `heat` only when even
-> the highest one is below the low target) means the two sources agree.
+> the lowest one is above the cool threshold (and to `heat` only when even
+> the highest one is below the heat threshold) means the two sources agree.
 > When they contradict each other, the phase is kept: no oscillation.
 
-> **Note — why the hysteresis:** with close temperature targets, or a temperature
-> near a temperature target, the phase would switch back and forth (short cycles).
-> This wears the compressors and wastes energy. A change of the temperature targets
-> (user, takeover, capabilities) is not concerned: it is rare, and the phase
-> follows at once (`h` = 0).
+> **Note — why an anticipation, and its bound:** once the phase has
+> switched, switching back needs the temperature to cross the whole band
+> between the two thresholds. This band, at least `min_gap` wide, is what
+> prevents short cycles, which wear the compressors and waste energy.
+> Between the thresholds neither source has work to do: with an
+> anticipation, the source of the other phase is put in place there,
+> while the temperature moves toward its target, and it starts on its
+> own when the target is reached. The bound keeps the band open: with
+> the two thresholds at the same point, the phase would switch back and
+> forth.
 
 #### 1.3.4 Capabilities management
 
@@ -3037,9 +3066,10 @@ change, [END-1](#end-1)):
     `resume`, [ENT-INIT-1](#ent-init-1));
   - no last used mode, or a mode no longer configured → none: as if no
     mode was ever used ([ENT-STATE-2](#ent-state-2), [ENT-INIT-4](#ent-init-4));
-  - no phase → none: it is only used when entering `heat_cool` without
-    reference temperature ([ENT-WANT-1](#ent-want-1)), which then takes `heat` if no
-    phase source runs its phase;
+  - no phase → none: it is only used when entering `heat_cool` when no
+    threshold decides and no phase source runs its phase ([ENT-WANT-1](#ent-want-1)),
+    which then takes the closest target, or `heat` without reference
+    temperature;
   - a temperature target missing → taken from the sources when the
     entity enters `OPER` ([ENT-TGT-10](#ent-tgt-10)); the targets restored are kept;
   - no target humidity → taken as a first value ([ENT-HUM-13](#ent-hum-13));
@@ -3162,7 +3192,7 @@ What the configuration changes elsewhere:
 
 - **CFG-UNIT-1**<a id="cfg-unit-1"></a> The temperature options are in the unit of Home
   Assistant: a *temperature* is a value on the scale, a *temperature
-  gap* is a difference (offset, hysteresis, gap). The tables give their
+  gap* is a difference (offset, anticipation, gap). The tables give their
   bounds and defaults in °C, with the °F value in parentheses: the gap
   times 1.8, rounded to the whole °F (as the step, [§1.3.4.4](#1344-step)).
 
@@ -3227,7 +3257,7 @@ What the configuration changes elsewhere:
 #### 3.1.3 Temperature readings
 
 The temperature sensor, the offsets and the external sensors of the
-sources, and the hysteresis of the phase switch.
+sources, and the anticipation of the phase switch.
 
 | Option | Required | Type | Default | Effect |
 |---|---|---|---|---|
@@ -3244,7 +3274,7 @@ sources, and the hysteresis of the phase switch.
 | `auto_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `auto` mode ([§1.3.5.2](#1352-external-sensors)). Needs `temperature_sensor` ([CFG-SENS-2](#cfg-sens-2)). |
 | `dry_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `dry` mode ([§1.3.5.2](#1352-external-sensors)). Needs `temperature_sensor` ([CFG-SENS-2](#cfg-sens-2)). |
 | `fan_only_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `fan_only` mode ([§1.3.5.2](#1352-external-sensors)). Needs `temperature_sensor` ([CFG-SENS-2](#cfg-sens-2)). |
-| `phase_hysteresis` | no | temperature gap, ≥ 0 | 1 °C (2 °F) | Bi-source mode: margin beyond a temperature target before the phase switches ([ENT-WANT-3](#ent-want-3)), to avoid short cycles. 0: switch as soon as the temperature target is passed. |
+| `phase_anticipation` | no | temperature gap, ≥ 0 | 0 | Bi-source mode: how far inside the temperature targets the phase switches ([ENT-WANT-4](#ent-want-4)), so that the source of the other phase is in place before the temperature reaches its target. At most half of the gap between the targets minus `min_gap`. 0: switch as soon as a temperature target is passed. |
 
 - **CFG-SENS-1**<a id="cfg-sens-1"></a> Offset (`<mode>_offset`): how much warmer than the
   reference temperature the source of that mode reads (negative:
@@ -3674,7 +3704,7 @@ stateDiagram-v2
     direction LR
     state "Seen" as S
     state "Reported" as R
-    [*] --> S : X=>M_up(p) / since := now, start delay timer
+    [*] --> S : X=>M_up(p) / since ← now, start delay timer
     S --> [*] : X=>M_down(p) / cancel delay timer (forgotten)
     S --> R : M_delay_timeout / log a warning, event started
     R --> [*] : X=>M_down(p) / log at info level, event ended
@@ -3731,7 +3761,7 @@ sequenceDiagram
     AC-)Sstm: AC=>S_request(cool)
     Note over Sstm: OFF → ON(cool)<br/>entry: the source entity shows off
     Sstm-)Ssrm: Sstm=>Ssrm_mode_changed(cool)
-    Note over Ssrm: kept := none<br/>HOLD → HOLD
+    Note over Ssrm: kept ← none<br/>HOLD → HOLD
     Sstm-)Smrc: Sstm=>Smrc_send(cool)
     Note over Smrc: IDLE → CONFIRMING(cool)
     Smrc-)SE: S=>SE_set_hvac_mode(cool)
@@ -3794,7 +3824,7 @@ sequenceDiagram
         Note over Ssrm: a mode change is not judged here: nothing
     end
     Sstm-)Ssrm: Sstm=>Ssrm_takeover(dry)
-    Note over Ssrm: kept := shown (22 / auto), sends S=>AC_settings<br/>ACTIVE → ACTIVE
+    Note over Ssrm: kept ← shown (22 / auto), sends S=>AC_settings<br/>ACTIVE → ACTIVE
     Sstm-)AC: S=>AC_on(dry)
     Note over AC: served: ON(cool) → ON(dry), reads action@S<br/>AC.follow(S): no other source to turn off
     Ssrm-)AC: S=>AC_settings(temperature 22, fan auto)
@@ -3838,7 +3868,7 @@ sequenceDiagram
     Note over Ssrm: SETTLE, kept: 24 / low / swing off<br/>sent: 24 / low
     Note over SE: the device applies 24 / low<br/>and puts back its own swing: vertical
     SE-)Ssrm: SE=>S_attributes (24, low, swing vertical)
-    Note over Ssrm: SETTLE: swing vertical ignored<br/>other_shown := true
+    Note over Ssrm: SETTLE: swing vertical ignored<br/>other_shown ← true
     Ssrm-)Ssrm: Ssrm_settle_timeout
     Note over Ssrm: SETTLE → ACTIVE<br/>other_shown: Ssrm.send sends the kept swing off again
     Ssrm-)SE: S=>SE_set_swing_mode(off)
@@ -3942,7 +3972,7 @@ sequenceDiagram
     U-)ACsem: U=>AC_set_settings(low 17, high 20)
     Note over ACsem: keeps 17 / 20<br/>sends ACsem=>ACmom_targets_changed
     ACsem-)ACmom: ACsem=>ACmom_targets_changed
-    Note over ACmom: reads the reference (22) and the targets (17 / 20)<br/>22 above high 20, without hysteresis<br/>PHASE(heat) → PHASE(cool), AC.apply(cool)
+    Note over ACmom: reads the reference (22) and the targets (17 / 20)<br/>22 above the cool threshold 20 (phase_anticipation 0)<br/>PHASE(heat) → PHASE(cool), AC.apply(cool)
     Note over AC: queues empty: sends what changed<br/>C: cool and its settings, R: off
     AC-)C: AC=>S_request(cool)
     Note over C: OFF → ON(cool), CONFIRMING(cool)<br/>S=>SE_set_hvac_mode(cool) to the AC unit
