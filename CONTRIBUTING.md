@@ -9,7 +9,8 @@ requests are welcome.
   [Discussions, Q&A](https://github.com/marsoupilami25/adaptative-climate/discussions/categories/q-a).
 - **An idea** to talk over first:
   [Discussions, Ideas](https://github.com/marsoupilami25/adaptative-climate/discussions/categories/ideas).
-- **A bug** or **a feature request**: [an issue](https://github.com/marsoupilami25/adaptative-climate/issues/new/choose),
+- **A bug**, **a feature request**, or **a task** (documentation, CI,
+  cleanup): [an issue](https://github.com/marsoupilami25/adaptative-climate/issues/new/choose),
   with its form.
 - **A security vulnerability**: privately, see [SECURITY.md](SECURITY.md).
 
