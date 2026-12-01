@@ -434,6 +434,7 @@ Assistant, as on the thermostat card: it may change with a new version.
 - **A security vulnerability**: privately, see [SECURITY.md](SECURITY.md).
 - **A contribution**: welcome! The workflow is in
   [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Talk about it**: [the thread on the Home Assistant forum](https://community.home-assistant.io/t/adaptative-climate-one-thermostat-per-room-whatever-devices-heat-cool-or-dry-it/1037558).
 
 ## Documentation
 
