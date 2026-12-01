@@ -32,9 +32,9 @@
 - name: needs-triage
   color: "ededed"
   description: New, not yet looked at
-- name: question
+- name: needs-info
   color: "d876e3"
-  description: Further information is requested
+  description: Waiting for an answer of the author
 - name: duplicate
   color: "cfd3d7"
   description: This issue or pull request already exists

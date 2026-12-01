@@ -2,6 +2,7 @@
   "domain": "adaptative_climate",
   "name": "Adaptative Climate",
   "after_dependencies": ["climate", "sensor", "number", "input_number", "frontend"],
+  "categories": ["climate", "helpers"],
   "codeowners": ["@marsoupilami25"],
   "config_flow": true,
   "dependencies": ["http", "repairs"],

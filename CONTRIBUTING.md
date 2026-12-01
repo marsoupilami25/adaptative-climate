@@ -42,9 +42,11 @@ Every change goes the same way, the maintainer's included:
 |---|---|---|
 | Type: exactly one on a pull request | `bug`, `enhancement`, `documentation`, `tech`, `breaking-change` | the section of the release notes |
 | Scope: optional | `integration`, `card` | filter issues and pull requests |
-| State | `needs-triage`, `question`, `duplicate`, `wontfix`, `good first issue`, `help wanted`, `ignore-for-release` | triage; `ignore-for-release` leaves a pull request out of the notes |
+| State | `needs-triage`, `needs-info`, `duplicate`, `wontfix`, `good first issue`, `help wanted`, `ignore-for-release` | triage; `ignore-for-release` leaves a pull request out of the notes |
 
-New issues get `needs-triage`, removed once looked at. The labels are kept in
+New issues get `needs-triage`, removed once looked at. `needs-info`: waiting
+for an answer of the author. A question opened as an issue is converted to a
+discussion. `good first issue` and `help wanted`: contributions welcome. The labels are kept in
 [.github/labels.yml](.github/labels.yml): change them there.
 
 ## Write the change
