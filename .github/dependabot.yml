@@ -36,6 +36,10 @@ updates:
     labels: [tech, ignore-for-release]
     allow:
       - dependency-type: development
+    ignore:
+      # typescript-eslint 8 supports TypeScript < 6.1 only (#11).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]
