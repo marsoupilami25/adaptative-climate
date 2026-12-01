@@ -17,12 +17,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"></a>
 </p>
 
-> [!WARNING]
-> **Work in progress: not usable yet.** Adaptative Climate is under
-> development. Its behavior and its configuration still change, with no
-> migration from one version to the next. Do not install it on a Home
-> Assistant you rely on.
-
 Adaptative Climate combines your `climate` entities (radiator, heat pump,
 air conditioner, dehumidifier…) into a single thermostat. Each mode runs on
 its own device: pick a mode, the right device starts and the others stop.
@@ -33,84 +27,50 @@ card, installed with it, shows what the thermostat does.
 
 ### Integration
 
-- **One thermostat, several devices**: heat, cool, heat/cool, auto, dry
-  and fan only, each on its own device. Only one runs at a time.
-- **Heat/cool from two devices**: a heater and an AC make one heat/cool
-  mode. It heats below the low target and cools above the high one;
-  between the two, the device in use keeps its turn, also after a restart.
-  An anticipation can start the other device a bit before its target.
-- **Targets kept by the thermostat**: one target, or a low and a high
-  one, sent to each device as it accepts them (its limits, its steps).
-- **Room temperature sensor**: one reference for the room, also written
-  to devices with an external temperature input (TRV…).
-- **A correction per device**: for a device that reads warmer or colder
-  than the room.
-- **Fan and swing remembered per mode**, or shared between the modes you
-  choose.
-- **Humidity**: one target humidity for every mode, sent to the device
-  that runs when it accepts one. The current humidity is the mean of the
-  devices, the one of a device you choose, or a room humidity sensor.
-- **The remote control wins**: a change made on a device (remote, app)
-  is adopted, not overridden.
-- **Robust**: what a device offers is remembered while it is unavailable
-  and across restarts, and lost commands are sent again.
-- **Problems detected**: a device that does not respond or does not obey,
-  temperatures that disagree. Two sensors show them, and an event lets you
-  get notified.
+- **One thermostat, several devices**: heat, cool, heat/cool, auto, dry and
+  fan only, each on its own device; one runs at a time.
+- **Heat/cool from two devices**: a heater and an AC make one heat/cool mode
+  ([how it switches](#heatcool-on-two-devices)).
+- **Targets, fan and swing follow you** from one device to the other, within
+  the limits of each one.
+- **Room sensors**: the room temperature and humidity as the reference; the
+  temperature is also written to devices with an external input (TRV…).
+- **A correction per device** that reads warmer or colder than the room.
+- **A target humidity**, the same in every mode.
+- **The remote control wins**: a change made on a device is adopted.
+- **Robust**: devices unavailable, restarts, lost commands.
+- **Problems detected**: a device that does not obey, temperatures that
+  disagree; sensors and an event to get notified.
 
 ### Dashboard card
 
-The thermostat card of Home Assistant, with what Adaptative Climate knows:
-
-- **The dial you know**: title, current temperature, targets, − and +
-  buttons, ⋮ for the details, as on the thermostat card.
-- **Heating or cooling, at a glance**: in heat/cool with a heater and an
-  AC, the dial shows which target is in use. The marker of the low target
-  fills with orange while the heater runs, the marker of the high target
-  with blue while the AC runs.
-- **The device that runs**, named under the dial (*No active device* when
-  none), with a status icon when it needs attention:
-  - red: the device is unavailable;
-  - amber: another device runs a mode the thermostat does not manage.
-
-  Its tooltip, or a press on a touch screen, says why.
-- **A mode bar**: the current mode filled with its color; the tooltip of
-  a button gives the device of its mode. A mode whose device is unavailable
-  is greyed out: a press explains why, instead of asking for the mode.
-- **Preset, fan and swing lists**, as a dropdown or a bar of icons. Each
-  list shows once the thermostat has that setting, greyed out in a mode
-  that does not offer it. The values get the icons of Home Assistant, even
-  when a device names them its own way (*Quiet*, *Turbo*, *Level 2*…).
-- **Humidity**: the current humidity in the dial, after the current
-  temperature, and the target humidity as a slider with its value or
-  − / + buttons, the same in every mode.
-- **Problems in the header**: one indicator per problem sensor, green
-  or red; or a single dot; or only the problems. A press opens the sensor.
-- **Any size**: in a small card, the lists share rows so the dial keeps
-  its size; with room, each list takes a full row.
-- **A visual editor** for every option, and a YAML that gives the same.
-- **In a tile card too**: the device line, the mode bar and the problem
-  sensors are also features of the cards of Home Assistant
-  ([below](#in-a-tile-card)).
-- **Styled with UIX**, as the cards of Home Assistant
-  ([below](#style-it-with-uix)).
-- **Inside [Expander Card](https://github.com/MelleD/lovelace-expander-card)**,
-  as the cards of Home Assistant.
-- **English and French**; modes and values in the language of Home
-  Assistant.
+- **The thermostat dial of Home Assistant**: in heat/cool, the target in use
+  fills with orange (heating) or blue (cooling).
+- **The device that runs**, under the dial, with an alert when a device is
+  unavailable or runs a mode the thermostat does not manage.
+- **A mode bar**: a mode whose device is unavailable is greyed out.
+- **Preset, fan and swing**, as a dropdown or a bar of icons.
+- **Humidity**: the current one in the dial, the target as a slider or
+  − / + buttons.
+- **Problem indicators** in the header.
+- **Any size**, and **a visual editor** for every option.
+- **Works with** the tile card, UIX and Expander Card.
+- **English and French.**
 
 ## Installation
 
-### HACS
+### Marketplace (HACS)
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=marsoupilami25&repository=adaptative-climate&category=integration)
 
-1. In HACS, open ⋮ → **Custom repositories** and add
-   `https://github.com/marsoupilami25/adaptative-climate` as an
-   **Integration**.
+1. Add the repository `https://github.com/marsoupilami25/adaptative-climate`:
+   - Home Assistant 2026.11 and later: **Settings → Marketplace → Add from
+     link**;
+   - before 2026.11, in HACS: ⋮ → **Custom repositories**, as an
+     **Integration**.
 2. Download **Adaptative Climate**, then restart Home Assistant.
 
-HACS installs the latest [release](https://github.com/marsoupilami25/adaptative-climate/releases):
+It installs the latest [release](https://github.com/marsoupilami25/adaptative-climate/releases):
 the integration and its card. Nothing else to install for the card.
 
 ### Manual
@@ -122,7 +82,10 @@ folder, then restart Home Assistant. A copy of the repository is not enough:
 the card is built for each release only.
 
 > [!NOTE]
-> Requires Home Assistant 2026.6 or later.
+> Requires Home Assistant 2026.6 or later. Versions follow
+> [semantic versioning](https://semver.org/): an update keeps your
+> configuration working, except a major version, whose release notes say
+> what to change.
 
 ## Integration
 
@@ -143,6 +106,51 @@ Then you only use the thermostat of the living room. Pick *Heat*: the
 radiator starts, the AC stops. Set 21 °C: the radiator gets 21 °C. Your
 devices keep working as before: a change made with the remote of the AC is
 followed by the thermostat.
+
+### Heat/cool on two devices
+
+With a heating device and a cooling one, heat/cool runs one of them at a
+time: the **phase**, `heat` or `cool` (attribute `phase` of the thermostat).
+
+**Two thresholds** decide when it switches:
+
+- the **heat threshold**: the low target plus `phase_anticipation`;
+- the **cool threshold**: the high target minus `phase_anticipation`.
+
+With the default anticipation of 0, the thresholds are the targets.
+
+**While heating**, it switches to cooling when the room goes above the cool
+threshold. **While cooling**, it switches to heating when the room goes below
+the heat threshold. **Between the thresholds**, the device in use keeps its
+turn: no back and forth around a target.
+
+Example, targets 19 / 24 °C, `phase_anticipation` 1 °C: thresholds 20 / 23 °C.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    Heating --> Cooling : room above 23 °C
+    Cooling --> Heating : room below 20 °C
+    note left of Heating : from 20 to 23 °C, the phase in use is kept
+```
+
+The anticipation starts the other device before its target is reached. It is
+at most half of the gap between the targets minus `min_gap`, so the
+thresholds stay at least `min_gap` apart.
+
+**The room temperature** is the `temperature_sensor`. Without it, the
+readings of the two devices are used: it switches to cooling only when both
+read above the cool threshold, to heating only when both read below the heat
+threshold.
+
+**When heat/cool starts** (you pick it, Home Assistant restarts, a device
+comes back): above the cool threshold, cooling; below the heat threshold,
+heating. Between them: the device already running keeps its turn, else the
+last phase, else the phase of the target closest to the room temperature.
+
+A change of the targets is checked at once, without waiting for the next
+temperature. A phase whose device is unavailable still starts: the device gets
+it when it comes back.
 
 ### What you get
 
@@ -416,6 +424,16 @@ for the `$` of UIX ([DOM navigation](https://uix.lf.technology/concepts/dom/)):
 A step of a path stops at the first match: `ac-features $ ac-list-feature $`
 is the first list. The inside of the dial and of the mode bar comes from Home
 Assistant, as on the thermostat card: it may change with a new version.
+
+## Support and contributing
+
+- **A question**, or an idea to talk over:
+  [Discussions](https://github.com/marsoupilami25/adaptative-climate/discussions).
+- **A bug** or **a feature request**:
+  [an issue](https://github.com/marsoupilami25/adaptative-climate/issues/new/choose).
+- **A security vulnerability**: privately, see [SECURITY.md](SECURITY.md).
+- **A contribution**: welcome! The workflow is in
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 
