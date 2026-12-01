@@ -1,0 +1,115 @@
+name: Bug report
+description: Adaptative Climate or its card does not work as described
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report it. A question about the setup
+        goes to [Discussions](https://github.com/marsoupilami25/adaptative-climate/discussions/categories/q-a).
+        Please check first that it is not [already reported](https://github.com/marsoupilami25/adaptative-climate/issues?q=is%3Aissue).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - The integration (thermostat, sources, sensors)
+        - The dashboard card
+        - Both, or not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you got, and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      placeholder: |
+        1. The thermostat is in heat on the radiator...
+        2. Set the mode to cool from the card...
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Adaptative Climate version
+      description: Settings > Devices & services > Adaptative Climate, or the Marketplace.
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: ha-version
+    attributes:
+      label: Home Assistant version
+      description: Settings > About.
+      placeholder: 2026.11.3
+    validations:
+      required: true
+
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How is it set up?
+      options:
+        - In the UI (Settings > Devices & services)
+        - In YAML
+    validations:
+      required: true
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration
+      description: |
+        Your YAML, or the options set in the UI. Say for each source which
+        kind of device it is (radiator, heat pump, air conditioner...) and
+        which modes it serves.
+      render: yaml
+    validations:
+      required: true
+
+  - type: textarea
+    id: attributes
+    attributes:
+      label: Attributes of the thermostat
+      description: |
+        Developer tools > States, the `climate` entity of Adaptative Climate:
+        copy its attributes, when the problem shows.
+      render: yaml
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Turn on the debug logs (Settings > Devices & services > Adaptative
+        Climate > Enable debug logging, or in YAML below), reproduce, and paste
+        the lines of `custom_components.adaptative_climate`.
+        ```yaml
+        logger:
+          logs:
+            custom_components.adaptative_climate: debug
+        ```
+      render: text
+
+  - type: textarea
+    id: card
+    attributes:
+      label: Card (if the card is involved)
+      description: The YAML of the card, the browser, and a screenshot.
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?

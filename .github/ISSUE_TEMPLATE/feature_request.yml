@@ -1,0 +1,47 @@
+name: Feature request
+description: A new feature or an improvement
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check first that it is not [already asked](https://github.com/marsoupilami25/adaptative-climate/issues?q=is%3Aissue).
+        To discuss an idea before asking for it, use [Discussions](https://github.com/marsoupilami25/adaptative-climate/discussions/categories/ideas).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where?
+      options:
+        - The integration (thermostat, sources, sensors)
+        - The dashboard card
+        - Both, or not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The need, in your home, with your devices. Not yet the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like?
+      description: How Adaptative Climate or its card would do it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today?
+      description: Workarounds (automations, other integrations...), and why they are not enough.
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?

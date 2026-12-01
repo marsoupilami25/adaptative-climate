@@ -1,10 +1,13 @@
-// npm run release -- <major|minor|patch|X.Y.Z>
+// npm run release -- <major|minor|patch|X.Y.Z> [--no-tag]
 //
 // A new version everywhere (ARCHITECTURE.md ARCH-14): frontend/package.json,
 // frontend/package-lock.json and custom_components/adaptative_climate/manifest.json.
 // Then the commit "vX.Y.Z" and the annotated tag vX.Y.Z, as `npm version` does
 // at the root of a repository. Push both with `git push --follow-tags`: the tag
 // starts the release workflow (.github/workflows/release.yml).
+//
+// --no-tag: the commit only, on the branch of a pull request (dev/README.md,
+// Release). The tag is made on main once the pull request is merged.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -21,9 +24,11 @@ function fail(message) {
   process.exit(1);
 }
 
-const bump = process.argv[2] ?? "";
-if (!/^(major|minor|patch|\d+\.\d+\.\d+)$/.test(bump)) {
-  fail("Usage: npm run release -- <major|minor|patch|X.Y.Z>");
+const args = process.argv.slice(2);
+const noTag = args.includes("--no-tag");
+const [bump = "", ...rest] = args.filter((arg) => arg !== "--no-tag");
+if (rest.length || !/^(major|minor|patch|\d+\.\d+\.\d+)$/.test(bump)) {
+  fail("Usage: npm run release -- <major|minor|patch|X.Y.Z> [--no-tag]");
 }
 
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
@@ -46,5 +51,9 @@ writeFileSync(manifestPath, manifest.replace(/("version"\s*:\s*")[^"]*(")/, `$1$
 
 git("add", "frontend/package.json", "frontend/package-lock.json", "custom_components/adaptative_climate/manifest.json");
 git("commit", "-m", `v${next}`);
-git("tag", "-a", `v${next}`, "-m", `v${next}`);
-console.log(`v${next}: committed and tagged. Push both: git push --follow-tags`);
+if (noTag) {
+  console.log(`v${next}: committed, not tagged. Push the branch; once merged, tag main: git tag -a v${next} -m v${next}`);
+} else {
+  git("tag", "-a", `v${next}`, "-m", `v${next}`);
+  console.log(`v${next}: committed and tagged. Push both: git push --follow-tags`);
+}

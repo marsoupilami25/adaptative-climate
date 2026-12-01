@@ -1,0 +1,41 @@
+# Monthly version updates, one grouped pull request per ecosystem
+# (CONTRIBUTING.md). Left out, bumped by hand with the versions of Home
+# Assistant (dev/README.md):
+# - pytest-homeassistant: it is the Home Assistant of the tests;
+# - tests/integration/compat: pinned to Home Assistant 2026.6.0, the minimum;
+# - the npm `dependencies` of the card: aligned with the copy of the Home
+#   Assistant frontend (frontend/ha-source.json, scripts/update-ha.sh).
+# Dependabot alerts cover every dependency all the same.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [tech, ignore-for-release]
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [tech, ignore-for-release]
+    ignore:
+      - dependency-name: pytest-homeassistant
+    groups:
+      pip:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+    labels: [tech, ignore-for-release]
+    allow:
+      - dependency-type: development
+    groups:
+      npm:
+        patterns: ["*"]
