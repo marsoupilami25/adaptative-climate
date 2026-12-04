@@ -27,7 +27,7 @@ WAITING_PHASE = "WAITING_PHASE"
 
 
 class ModeManagement:
-    """ACmom: the phase of the bi-source heat_cool (§1.3.3.2)."""
+    """ACmom: the phase of the bi-source heat_cool (§1.3.3.4)."""
 
     def __init__(self, entity: ACEntity) -> None:
         """Initialize the mode management, in NO_PHASE."""
@@ -37,7 +37,7 @@ class ModeManagement:
         self._undiscovered: set[str] = set()
 
     def handle(self, event: Event) -> None:
-        """Transitions of §1.3.3.2.1."""
+        """Transitions of §1.3.3.4.1."""
         entity = self._entity
         if not entity.entry.bi_source:
             return
@@ -118,7 +118,7 @@ class ModeManagement:
         self._set_phase(wanted)
         self._entity.stm.apply_phase(wanted)
 
-    # --- AC.wanted (§1.3.3.2.2) ---------------------------------------------------------
+    # --- AC.wanted (§1.3.3.4.2) ---------------------------------------------------------
 
     def _thresholds(self) -> tuple[float, float] | None:
         """ENT-WANT-4: (heat threshold, cool threshold); None without targets, or low above high."""

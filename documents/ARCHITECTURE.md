@@ -453,7 +453,7 @@ flowchart LR
   of the spec (`ACstm`, `ACmom`, `ACcam`, `ACsem`), so that a step is
   deterministic.
 - `AC.apply(m)`, `AC.apply(off)`, `AC.follow(S)` ([§1.3.2.1](SPEC.md#1321-state-machine) of the spec) and
-  `AC.apply(p)` ([§1.3.3.2.1](SPEC.md#13321-phase-management) of the spec) only change `expected(S)` ([ENT-SEND-1](SPEC.md#ent-send-1)). The
+  `AC.apply(p)` ([§1.3.3.4.1](SPEC.md#13341-phase-management) of the spec) only change `expected(S)` ([ENT-SEND-1](SPEC.md#ent-send-1)). The
   hook sends the difference with `sent(S)`, request first, then one
   `AC=>S_settings` ([ENT-SEND-3](SPEC.md#ent-send-3)), and nothing to an `UNDISCOVERED` source.
 - The writes to the external sensor entities are the one exception: sent

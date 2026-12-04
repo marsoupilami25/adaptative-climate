@@ -51,10 +51,12 @@ Conventions:
       - [1.3.2.5 WAITING(m) state](#1325-waitingm-state)
       - [1.3.2.6 NO_SOURCE state](#1326-no_source-state)
     - [1.3.3 Mode management](#133-mode-management)
-      - [1.3.3.1 Mono-source and bi-source modes](#1331-mono-source-and-bi-source-modes)
-      - [1.3.3.2 Bi-source mode: phase management](#1332-bi-source-mode-phase-management)
-        - [1.3.3.2.1 Phase management](#13321-phase-management)
-        - [1.3.3.2.2 Wanted phase](#13322-wanted-phase)
+      - [1.3.3.1 Mode algorithms](#1331-mode-algorithms)
+      - [1.3.3.2 Mono-source mode](#1332-mono-source-mode)
+      - [1.3.3.3 Mono-source mode with rest (outside cut)](#1333-mono-source-mode-with-rest-outside-cut)
+      - [1.3.3.4 Bi-source mode: phase management](#1334-bi-source-mode-phase-management)
+        - [1.3.3.4.1 Phase management](#13341-phase-management)
+        - [1.3.3.4.2 Wanted phase](#13342-wanted-phase)
     - [1.3.4 Capabilities management](#134-capabilities-management)
       - [1.3.4.1 Principle](#1341-principle)
       - [1.3.4.2 Modes listed](#1342-modes-listed)
@@ -68,6 +70,7 @@ Conventions:
       - [1.3.5.3 Temperature targets](#1353-temperature-targets)
       - [1.3.5.4 Fan and swing values](#1354-fan-and-swing-values)
       - [1.3.5.5 Humidity](#1355-humidity)
+      - [1.3.5.6 Outside temperature](#1356-outside-temperature)
     - [1.3.6 Stored data](#136-stored-data)
 - [2. Entities and attributes](#2-entities-and-attributes)
   - [2.1 Entities created](#21-entities-created)
@@ -135,16 +138,19 @@ per notion. The rules are in the sections cited.
 | Term | Meaning |
 |---|---|
 | **Mode order** | The order of the HVAC modes in Home Assistant (`HVACMode`): `off`, `heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`. The **first configured mode** is the first mode configured in that order (`off` excepted). |
-| **Mono-source**, **bi-source** | A mode is mono-source with one source of its own, or bi-source with two, one per phase: `heat_cool` without `heat_cool_entity`, with `heat_entity` and `cool_entity` ([§1.3.3.1](#1331-mono-source-and-bi-source-modes)). Set by the configuration only ([CFG-MODE-3](#cfg-mode-3), [ENT-TYPE-1](#ent-type-1)). |
-| **Phase** | A half of a bi-source `heat_cool`: `heat` or `cool`, one running at a time ([§1.3.3.2](#1332-bi-source-mode-phase-management)). The **phase source** of `heat` is the **heat source** (`heat_entity`), the one of `cool` the **cool source** (`cool_entity`); both can be the same source entity. The **current phase** `p` is the one the mode management has chosen, `p'` the other one. In a phase, its source is handled as in the mode of the same name ([ENT-TGT-8](#ent-tgt-8)). |
+| **Mono-source**, **bi-source** | A mode is mono-source with one source of its own, or bi-source with two, one per phase: `heat_cool` without `heat_cool_entity`, with `heat_entity` and `cool_entity` ([§1.3.3.1](#1331-mode-algorithms)). Set by the configuration only ([CFG-MODE-3](#cfg-mode-3), [ENT-TYPE-1](#ent-type-1)). |
+| **Phase** | A half of a bi-source `heat_cool`: `heat` or `cool`, one running at a time ([§1.3.3.4](#1334-bi-source-mode-phase-management)). The **phase source** of `heat` is the **heat source** (`heat_entity`), the one of `cool` the **cool source** (`cool_entity`); both can be the same source entity. The **current phase** `p` is the one the mode management has chosen, `p'` the other one. In a phase, its source is handled as in the mode of the same name ([ENT-TGT-8](#ent-tgt-8)). |
 | **Source of `m`** | The source configured for the mode `m` of the entity. For a bi-source `heat_cool`, its two phase sources: "source of `m` available" then means one of them ([ENT-STATE-7](#ent-state-7)). |
 | **Current mode** | The mode `m` of the entity in `ON(m)` and `WAITING(m)`. |
 | **Active source** | The source of the current mode; for a bi-source `heat_cool`, the source of the current phase. None in `OFF`. |
+| **Running source** | The active source in `ON(x)`. |
+| **Resting source** | The active source in `OFF`, put at rest by the mode management (`AC.rest`, [ENT-TYPE-6](#ent-type-6)). |
+| **Foreign source** | A source in `ON(x)` that is not the active source. A source turned on in a mode it serves is not one: it becomes the active source (takeover, [ENT-STATE-5](#ent-state-5)). |
 | **Stored mode** | The mode of the entity (`off` or `m`) in its stored data ([ENT-STATE-1](#ent-state-1)): the choice `resume` goes back to it. |
 | **Last used mode** | The mode of the last `ON(m)` of the entity, stored ([ENT-STATE-2](#ent-state-2)). Its source is the **last used source** ([ENT-REF-2](#ent-ref-2)). |
-| **Source mode** | The HVAC mode sent to a source: the mode, or the phase of a bi-source `heat_cool` ([§1.3.3.1](#1331-mono-source-and-bi-source-modes)). |
+| **Source mode** | The HVAC mode sent to a source: the mode, or the phase of a bi-source `heat_cool` ([§1.3.3.1](#1331-mode-algorithms)). |
 | **Served modes** | The modes of the entity a source entity is configured for, known by the entity. The source gets its **served source modes** (the source mode of each) at its creation, only to judge whether it is `UNUSABLE` ([§1.2.3.5](#1235-unusable-state)). |
-| **Served**, **foreign** | A mode a source entity runs is **served** when it is one of its served modes, **foreign** otherwise: set on the device, or `heat_cool` on a phase source of a bi-source `heat_cool`, which has no source of its own ([ENT-TYPE-5](#ent-type-5)). It depends on the configuration only, not on the current mode: `S=>AC_on(x)` is served when `S` is the source of `x`. What the entity does with a foreign mode: [ENT-STATE-5](#ent-state-5). |
+| **Served**, **foreign** (mode) | A mode a source entity runs is **served** when it is one of its served modes, **foreign** otherwise: set on the device, or `heat_cool` on a phase source of a bi-source `heat_cool`, which has no source of its own ([ENT-TYPE-5](#ent-type-5)). It depends on the configuration only, not on the current mode: `S=>AC_on(x)` is served when `S` is the source of `x`. What the entity does with a foreign mode: [ENT-STATE-5](#ent-state-5). |
 
 **Settings and temperatures**
 
@@ -204,8 +210,8 @@ functions of the actor still get it ([EXEC-1](#exec-1)). Events are named as in
 - sending an event: its name (`S=>AC_off`, `AC=>S_request(r)`...);
 - **composite activity** `X.name`, defined once by its owner `X` and
   reused: `AC.apply(m)`, `AC.apply(off)`, `AC.follow(S)` ([§1.3.2.1](#1321-state-machine)),
-  `AC.apply(p)` ([§1.3.3.2.1](#13321-phase-management)); a computation of the owner is written the
-  same way (`AC.wanted`, [§1.3.3.2.2](#13322-wanted-phase));
+  `AC.apply(p)` ([§1.3.3.4.1](#13341-phase-management)), `AC.run`, `AC.rest` ([ENT-TYPE-6](#ent-type-6)); a computation of the owner is written the
+  same way (`AC.wanted`, [§1.3.3.4.2](#13342-wanted-phase));
 - **elementary action** on the data of the machine where it is written,
   without prefix: `start T`, `cancel T`, `restart T` (a timer `T` of that
   machine), `x ← v`, `store x`, `save` (write the stored data), `log`
@@ -272,7 +278,7 @@ Two kinds of exchanges:
 
 - **Event** `X=>Y_name`: sent by `X` to `Y`, it triggers something in `Y`
   (a transition, a reaction). `X` and `Y`: `HA` Home Assistant, `U`
-  user, `T` temperature sensor, `H` humidity sensor, `AC` AC entity, `S` source, `SE` source
+  user, `T` temperature sensor, `O` outside temperature sensor, `H` humidity sensor, `AC` AC entity, `S` source, `SE` source
   entity, `XS` external sensor entity, `M` monitoring. Example:
   `AC=>S_request(r)`. An event sent to `S` or `AC` reaches all its
   functions ([EXEC-1](#exec-1)).
@@ -326,6 +332,7 @@ Between the user and the AC entity:
 |---|---|---|
 | `U=>AC_set_mode(m)` | user → AC entity | A user request for the mode `m` (`off` included): card, `set_hvac_mode`, `turn_on` (last used mode), `turn_off` ([ENT-STATE-4](#ent-state-4), [ENT-STATE-8](#ent-state-8)). |
 | `U=>AC_set_settings(s)` | user → AC entity | A user request for the settings `s`: temperature targets (`set_temperature`), target humidity (`set_humidity`), fan, swing, horizontal swing ([ENT-SET-1](#ent-set-1)). |
+| `U=>AC_set_outside_control(c)` | user → AC entity | The outside control switch turned on or off ([ENT-CUT-4](#ent-cut-4)). |
 
 Between the temperature sensor and the AC entity:
 
@@ -338,6 +345,18 @@ Data the temperature sensor makes readable to the AC entity:
 | Data | Content |
 |---|---|
 | `temperature@T` | The value of the temperature sensor now, converted to the unit of Home Assistant (a sensor without unit is read in that unit); `None` when it is not valid (`unavailable`, `unknown`, not a number, infinite, a unit that is not a temperature, [CFG-SENS-6](#cfg-sens-6)). A change is reported by `T=>AC_temperature(t)`. |
+
+Between the outside temperature sensor and the AC entity:
+
+| Event | From → To | Meaning |
+|---|---|---|
+| `O=>AC_temperature(t)` | outside temperature sensor → AC entity | The value of the outside temperature sensor changed: `t` is the new value (`temperature@O`), or `None` when it is no longer valid ([ENT-CUT-1](#ent-cut-1), [ENT-CUT-5](#ent-cut-5)). |
+
+Data the outside temperature sensor makes readable to the AC entity:
+
+| Data | Content |
+|---|---|
+| `temperature@O` | As `temperature@T`, for `outside_temperature_sensor`. A change is reported by `O=>AC_temperature(t)`. |
 
 Between the humidity sensor and the AC entity:
 
@@ -1388,8 +1407,9 @@ queue is given to every function of the entity ([EXEC-1](#exec-1)).
 | Event | From → To | Meaning |
 |---|---|---|
 | `HA=>AC_start`, `HA=>AC_unload` | Home Assistant → AC entity | See [§1.1.2](#112-events-and-data). |
-| `U=>AC_set_mode(m)`, `U=>AC_set_settings(s)` | user → AC entity | See [§1.1.2](#112-events-and-data). |
+| `U=>AC_set_mode(m)`, `U=>AC_set_settings(s)`, `U=>AC_set_outside_control(c)` | user → AC entity | See [§1.1.2](#112-events-and-data). |
 | `T=>AC_temperature(t)` | temperature sensor → AC entity | See [§1.1.2](#112-events-and-data). |
+| `O=>AC_temperature(t)` | outside temperature sensor → AC entity | See [§1.1.2](#112-events-and-data). |
 | `H=>AC_humidity(h)` | humidity sensor → AC entity | See [§1.1.2](#112-events-and-data). |
 | `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`, `S=>AC_settings(s)`, `S=>AC_temperature(t)`, `S=>AC_humidity(h)`, `S=>AC_capabilities`, `S=>AC_action(a)` | source → AC entity | See [§1.1.2](#112-events-and-data). Each one comes from one source. |
 | `AC=>S_request(r)`, `AC=>S_settings(s)` | AC entity → source | See [§1.1.2](#112-events-and-data). Sent when the queues are empty ([ENT-SEND-3](#ent-send-3)). |
@@ -1409,12 +1429,13 @@ Between the functions of the entity (abbreviations: [§1.1.2](#112-events-and-da
 |---|---|---|
 | `ACcam=>ACsem_capabilities_changed(m)` | capabilities management → settings management | The capabilities of the mode `m` changed ([ENT-CAP-7](#ent-cap-7)): the kept targets are brought back in line ([ENT-TGT-4](#ent-tgt-4)), the fan/swing memory is checked ([ENT-FANV-3](#ent-fanv-3)), the settings expected from the active source are computed again. |
 | `ACsem=>ACmom_targets_changed` | settings management → mode management | The temperature targets changed (user, takeover, or brought back in line on a change of capabilities), now kept: the phase of a bi-source `heat_cool` is checked again, the targets move the switch thresholds ([ENT-PHASE-2](#ent-phase-2), [ENT-WANT-4](#ent-want-4)). |
-| `ACstm=>ACmom_entered` | state management → mode management | The entity enters `ON(heat_cool)` bi-source, whatever the origin (user, restart, back from `WAITING(heat_cool)` or `NO_SOURCE`): the phase is chosen again ([ENT-PHASE-1](#ent-phase-1), [ENT-WANT-1](#ent-want-1)). |
-| `ACstm=>ACmom_left` | state management → mode management | The mode of the entity is no longer `heat_cool` (another mode, or `off`): the phase is forgotten ([ENT-PHASE-1](#ent-phase-1)). `WAITING(heat_cool)` and `NO_SOURCE` keep it. |
+| `ACstm=>ACmom_entered` | state management → mode management | The entity enters `ON(m)`, whatever the origin (user, takeover, restart, back from `WAITING(m)` or `NO_SOURCE`): the algorithm of `m` starts again ([ENT-TYPE-6](#ent-type-6)). Bi-source: the phase is chosen again ([ENT-PHASE-1](#ent-phase-1), [ENT-WANT-1](#ent-want-1)). |
+| `ACstm=>ACmom_left` | state management → mode management | The mode of the entity is no longer `m` (another mode, or `off`). `WAITING(m)` and `NO_SOURCE` keep it. Bi-source: the phase is forgotten ([ENT-PHASE-1](#ent-phase-1)). |
 
 Data read ([§1.1.2](#112-events-and-data)): from a source, `state@S`, `capabilities@S`,
 `temperature@S`, `humidity@S`, `action@S`, `settings@S`; from the
-temperature sensor, `temperature@T`; from the humidity sensor, `humidity@H`; from an external sensor entity, `attributes@XS`. The
+temperature sensor, `temperature@T`; from the outside temperature
+sensor, `temperature@O`; from the humidity sensor, `humidity@H`; from an external sensor entity, `attributes@XS`. The
 guards and activities that name the state of a
 source (`OFF`, `ON(x)`, `UNUSABLE`, `UNDISCOVERED`, available) read it in
 `state@S`.
@@ -1430,7 +1451,7 @@ Activities on the transitions:
 
 | Activity | What the entity expects (ENT-SEND) |
 |---|---|
-| `AC.apply(m)` | The source of `m` is expected in `m`, with the settings of `m` ([§1.3.5](#135-settings-management)). For a bi-source `heat_cool`, the two phase sources are left to the mode management (`AC.apply(p)`, [§1.3.3.2.1](#13321-phase-management)).<br> Every other source not `UNDISCOVERED` (`UNUSABLE` included) is expected `off`. |
+| `AC.apply(m)` | The source of `m` is left to the algorithm of `m` (`AC.run` or `AC.rest`, [ENT-TYPE-6](#ent-type-6)); for a bi-source `heat_cool`, its two phase sources (`AC.apply(p)`, [§1.3.3.4.1](#13341-phase-management)).<br> Every other source not `UNDISCOVERED` (`UNUSABLE` included) is expected `off`. |
 | `AC.apply(off)` | Every source not `UNDISCOVERED` (`UNUSABLE` included) is expected `off`. |
 | `AC.follow(S)` | Takeover by `S` in a **served** mode only. What `S` reported is adopted ([ENT-SEND-2](#ent-send-2)). Every other source not `UNDISCOVERED` (`UNUSABLE` included) is expected `off`. |
 
@@ -1543,7 +1564,8 @@ stateDiagram-v2
   available (`OFF` or `ON`). `off` is always accepted. Otherwise it is
   refused with an error.
   - A user request for the current mode does nothing: nothing sent, no
-    error. This holds in `ON(m)` and `WAITING(m)` for `m` (in
+    error. Except at rest, where it forces the active source to run
+    ([ENT-CUT-3](#ent-cut-3)). This holds in `ON(m)` and `WAITING(m)` for `m` (in
     `WAITING(m)`, the source is not available, but the entity is already
     in `m` and waits for it), and in `OFF` for `off`. An automation that repeats the mode (a schedule setting
     `heat` every morning) does not turn off a tolerated foreign source
@@ -1574,13 +1596,11 @@ stateDiagram-v2
   `WAITING(m)`) and `NO_SOURCE`. Entering `OPER` goes through the choice
   `resume`. `no source available` leaves `OPER` for `NO_SOURCE`, whatever
   the sub-state, and wins over the other transitions.
-- **ENT-STATE-7**<a id="ent-state-7"></a> Bi-source mode (`heat_cool` with the heat and cool
-  sources): its phase is managed by the mode management, in parallel
-  ([§1.3.3.2](#1332-bi-source-mode-phase-management)). On every entry of `ON(heat_cool)` the state management
+- **ENT-STATE-7**<a id="ent-state-7"></a> The algorithm of the mode runs in the mode management, in
+  parallel ([ENT-TYPE-6](#ent-type-6)). On every entry of `ON(m)` the state management
   sends `ACstm=>ACmom_entered`, and `ACstm=>ACmom_left` when its mode is
-  no longer `heat_cool`; "source of
-  `m` available" means at least one of the two sources available
-  ([ENT-TYPE-4](#ent-type-4)).
+  no longer `m`. Bi-source mode: "source of `m` available" means at
+  least one of the two sources available ([ENT-TYPE-4](#ent-type-4)).
 - **ENT-STATE-8**<a id="ent-state-8"></a> `turn_on` only acts in `OFF`:
   - in `OFF`, it asks for the last used mode ([ENT-STATE-2](#ent-state-2));
   - in `ON(m)` and `WAITING(m)`, it does nothing: no request, no error
@@ -1643,8 +1663,8 @@ tolerated until the entity next sends requests ([ENT-STATE-5](#ent-state-5)).
 
 ##### 1.3.2.4 ON(m) state
 
-The source of `m` runs `m` (bi-source: the source of the current phase
-runs it, [§1.3.3.2](#1332-bi-source-mode-phase-management)); every other source is asked to be off, with the same
+The active source runs or rests, as the algorithm of `m` decides
+([ENT-TYPE-6](#ent-type-6)); every other source is asked to be off, with the same
 exceptions as in `OFF` ([§1.3.2.3](#1323-off-state)).
 
 - **ENT-ON-1**<a id="ent-on-1"></a> Shows: the entity is not `unavailable`; `hvac_mode` `m`;
@@ -1662,7 +1682,8 @@ exceptions as in `OFF` ([§1.3.2.3](#1323-off-state)).
     previous mode);
   - `None` when the source entity has none, or is not usable
     (`WAITING_PHASE(p)`). The Home Assistant card then shows the mode
-    instead of the action.
+    instead of the action;
+  - `idle` while the active source rests ([ENT-TYPE-6](#ent-type-6)).
 
 ##### 1.3.2.5 WAITING(m) state
 
@@ -1706,32 +1727,20 @@ No source is available: every source is `UNUSABLE` or `UNDISCOVERED`.
 
 #### 1.3.3 Mode management
 
-##### 1.3.3.1 Mono-source and bi-source modes
+##### 1.3.3.1 Mode algorithms
 
-The sources of the modes are configured in [§3.1.2](#312-modes) ([CFG-MODE-1](#cfg-mode-1) to
-[CFG-MODE-5](#cfg-mode-5)). From that configuration,
-each mode is mono-source or bi-source. The following table describes the possible options from the configuration:
+In `ON(m)`, the mode management runs the algorithm of `m`. It decides
+what the active source does ([ENT-TYPE-6](#ent-type-6)). The configuration ([§3.1.2](#312-modes),
+[CFG-MODE-1](#cfg-mode-1) to [CFG-MODE-5](#cfg-mode-5), [§3.1.3](#313-temperature-readings)) sets the type and the algorithm
+of each mode:
 
-| Mode | Configuration | Type | Sources |
-|---|---|---|---|
-| `heat`, `cool`, `auto`, `dry`, `fan_only` | `<mode>_entity` set | mono-source | its source |
-| `heat_cool` | `heat_cool_entity` set | mono-source | its source |
-| `heat_cool` | no `heat_cool_entity`, `heat_entity` and `cool_entity` set | **bi-source** | the heat source (phase `heat`) and the cool source (phase `cool`) |
-| any | no source | not listed | — |
-
-When `heat_cool` is bi-source (no `heat_cool_entity`, [CFG-MODE-3](#cfg-mode-3)), it uses the heat
-and cool sources, one per phase:
-
-```mermaid
-flowchart LR
-    H[heat] --> R["heat source<br/>(heat_entity)"]
-    C[cool] --> AC["cool source<br/>(cool_entity)"]
-    HC["heat_cool (bi-source)"] -. phase heat .-> R
-    HC -. phase cool .-> AC
-```
-
-Otherwise (`heat_cool_entity` declared), `heat_cool` is mono-source and
-uses its own source, like the other modes.
+| Mode | Configuration | Type | Sources | Algorithm |
+|---|---|---|---|---|
+| `heat`, `cool` | `<mode>_entity`, `outside_temperature_sensor` and `outside_gap` set | mono-source | its source | mono-source with rest ([§1.3.3.3](#1333-mono-source-mode-with-rest-outside-cut)) |
+| `heat`, `cool` (otherwise), `auto`, `dry`, `fan_only` | `<mode>_entity` set | mono-source | its source | mono-source ([§1.3.3.2](#1332-mono-source-mode)) |
+| `heat_cool` | `heat_cool_entity` set | mono-source | its source | mono-source ([§1.3.3.2](#1332-mono-source-mode)) |
+| `heat_cool` | no `heat_cool_entity`, `heat_entity` and `cool_entity` set | **bi-source** | the heat source (phase `heat`) and the cool source (phase `cool`) | bi-source ([§1.3.3.4](#1334-bi-source-mode-phase-management)) |
+| any | no source | not listed | — | — |
 
 - **ENT-TYPE-1**<a id="ent-type-1"></a> Whether a mode is mono-source or bi-source is set by the
   **configuration only** ([CFG-MODE-3](#cfg-mode-3)): it never changes while running, only
@@ -1740,7 +1749,7 @@ uses its own source, like the other modes.
 - **ENT-TYPE-2**<a id="ent-type-2"></a> Mono-source mode `m`: the source mode is `m`; the active
   source is the source of `m`.
 - **ENT-TYPE-3**<a id="ent-type-3"></a> Bi-source mode: two sources, one per **phase** (`heat`,
-  `cool`); one runs at a time ([§1.3.3.2](#1332-bi-source-mode-phase-management)). The source mode is the phase; the
+  `cool`); one runs at a time ([§1.3.3.4](#1334-bi-source-mode-phase-management)). The source mode is the phase; the
   active source is the source of the phase. Both sources can be the same
   entity (a heat pump switches its own mode).
 - **ENT-TYPE-4**<a id="ent-type-4"></a> A bi-source mode is available as long as at least one of
@@ -1765,9 +1774,151 @@ uses its own source, like the other modes.
   `heat` in phase `heat`) changes nothing on the source entity: no event,
   the entity stays `heat_cool`.
 
-##### 1.3.3.2 Bi-source mode: phase management
+- **ENT-TYPE-6**<a id="ent-type-6"></a> **Run and rest.** The state management leaves the active
+  source to the algorithm of `m` (`AC.apply(m)`, [§1.3.2.1](#1321-state-machine)). The algorithm
+  makes it run or rest, from the entry of `ON(m)`
+  (`ACstm=>ACmom_entered`), and switches it between the two later:
+  - **Run** (`AC.run`): the active source is expected in its source mode,
+    with the settings of that mode ([§1.3.5](#135-settings-management)).
+  - **Rest** (`AC.rest`): the active source is expected `off`. The entity
+    stays in `ON(m)`, and shows `hvac_action` `idle` ([ENT-ON-2](#ent-on-2)).
 
-###### 1.3.3.2.1 Phase management
+  The other sources stay as expected. At rest, the settings of `m` stay
+  shown and can be changed. They are sent with the next `AC.run`.
+
+  > **Why `idle`:** the entity regulates in `m`, but has nothing to do.
+  > It is the action of a Home Assistant thermostat in its mode with its
+  > heater off. `off` is for `hvac_mode` `off`.
+
+##### 1.3.3.2 Mono-source mode
+
+- **ENT-MONO-1**<a id="ent-mono-1"></a> The active source always runs: on `ACstm=>ACmom_entered`,
+  `AC.run` ([ENT-TYPE-6](#ent-type-6)).
+
+##### 1.3.3.3 Mono-source mode with rest (outside cut)
+
+With `outside_temperature_sensor` ([§1.3.5.6](#1356-outside-temperature)), the mode management
+puts the active source of `heat` or `cool` at rest when the outside
+temperature is enough. Its states are sub-states of `ON(m)`:
+
+- `RUN`: the active source runs;
+- `CUT`: the active source rests;
+- `FORCED`: the active source runs, forced ([ENT-CUT-3](#ent-cut-3)).
+
+Guards:
+
+- **cut**: the outside control is on ([ENT-CUT-4](#ent-cut-4)), and the outside
+  temperature is past the cut threshold of `m` ([ENT-CUT-2](#ent-cut-2));
+- **return**: the outside control is off, or the outside temperature has
+  no value ([ENT-CUT-5](#ent-cut-5)), or it is past the return threshold
+  ([ENT-CUT-2](#ent-cut-2));
+- **forced**: the stored flag `forced` ([§1.3.6](#136-stored-data)) is true.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "other mode, or OFF" as OUT
+    state "WAITING(m), NO_SOURCE" as WAIT
+    state "ON(m)" as ON {
+        state "RUN" as R
+        state "CUT" as C
+        state "FORCED" as F
+        state entering <<choice>>
+        [*] --> entering
+        entering --> F : [forced, not return] / AC.run
+        entering --> F : [cut, entered by a takeover] / AC.run, forced ← true, save
+        entering --> C : [cut, otherwise] / AC.rest
+        entering --> R : [otherwise] / AC.run, forced ← false, save
+        R --> C : O=>AC_temperature, ACsem=>ACmom_targets_changed, U=>AC_set_outside_control [cut] / AC.rest
+        C --> R : O=>AC_temperature, ACsem=>ACmom_targets_changed, U=>AC_set_outside_control [return] / AC.run
+        C --> F : U=>AC_set_mode(m), S=>AC_on(m) from the active source / AC.run, forced ← true, save
+        F --> R : O=>AC_temperature, ACsem=>ACmom_targets_changed, U=>AC_set_outside_control [return] / forced ← false, save
+    }
+    OUT --> ON : ACstm=>ACmom_entered
+    WAIT --> ON : ACstm=>ACmom_entered
+    ON --> OUT : ACstm=>ACmom_left / forced ← false, save
+    ON --> WAIT : forced kept
+```
+
+At the entry, `[cut, otherwise]` finds `forced` already false: a
+`forced` true goes to `FORCED`, since **cut** excludes **return**.
+
+- **ENT-CUT-1**<a id="ent-cut-1"></a> **Outside cut.** In `ON(m)`, when the outside temperature
+  passes the cut threshold of `m` ([ENT-CUT-2](#ent-cut-2)), the entity puts
+  the active source at rest ([ENT-TYPE-6](#ent-type-6)). It makes it run again
+  when the outside temperature passes the return threshold. While cut,
+  the entity shows `outside_cut` `true` ([§2.2](#22-attributes-of-the-ac-entity)).
+
+- **ENT-CUT-2**<a id="ent-cut-2"></a> **Thresholds.**
+  - `heat`: cut when the outside temperature is at or above the target
+    plus `outside_gap`;
+  - `cool`: cut when the outside temperature is at or below the target
+    minus `outside_gap`;
+  - the source is turned back on once the outside temperature has moved
+    back by `outside_hysteresis` past the cut threshold.
+
+  Examples, `outside_gap` 3, `outside_hysteresis` 1: `heat` target 20,
+  cut at 23, back on at 22; `cool` target 25, cut at 22, back on at 23.
+
+  > **Why:** past the threshold, the outside temperature alone brings the
+  > room toward its target. The threshold follows the target. Only `heat`
+  > and `cool` use this algorithm ([§1.3.3.1](#1331-mode-algorithms)): with a target range (`heat_cool`, `auto`), the device
+  > switches between heating and cooling itself; `auto` with one target
+  > has no known direction; `dry` and `fan_only` do not aim at a
+  > temperature. The bi-source `heat_cool` has its own rules ([§1.3.3.4](#1334-bi-source-mode-phase-management)).
+
+- **ENT-CUT-3**<a id="ent-cut-3"></a> **Forcing once.** While cut, a user request for the
+  current mode (`U=>AC_set_mode(m)`) makes the source run again. The
+  forcing ends:
+  - on **return** (above), also after a change of the target: the next
+    cut applies again;
+  - when the mode of the entity changes: another mode, or `off`
+    (`ACstm=>ACmom_left`).
+
+  It is kept at a restart, and through `WAITING(m)` and `NO_SOURCE`.
+
+  > **Why kept at a restart:** the user asked for the source to run. A
+  > restart is not a new choice.
+
+- **ENT-CUT-4**<a id="ent-cut-4"></a> **Outside control switch.** `switch.<name>_outside_control`
+  ([§2.1](#21-entities-created)) turns the outside control on or off. Off, no
+  source is ever cut. Its state is stored across restarts. It is on by
+  default.
+- **ENT-CUT-5**<a id="ent-cut-5"></a> **No outside temperature.** While the outside temperature
+  has no value ([ENT-OUT-1](#ent-out-1)), no source is cut: a cut source is turned
+  back on.
+
+  > **Why:** without a value, nothing shows that the source is useless.
+  > Comfort comes first.
+
+- **ENT-CUT-6**<a id="ent-cut-6"></a> **Takeover.** A source turned on from its device is forced
+  ([ENT-CUT-3](#ent-cut-3)) when it would be cut:
+  - in `CUT`, the resting source turned back on in `m`;
+  - a source turned on in another mode `x` (a takeover, [ENT-STATE-5](#ent-state-5))
+    while the outside temperature is past the cut threshold of `x`: the
+    entity enters `ON(x)` in `FORCED`.
+
+  > **Why:** the user who turns a device on wants it to run. Cut a few
+  > seconds later, it would look broken: on the device, nothing shows
+  > why.
+
+> **OPEN-8** — AC card ([CARD_SPEC](CARD_SPEC.md)): what it shows while cut, and the
+> forcing (a click on the current mode). Written after this spec.
+
+##### 1.3.3.4 Bi-source mode: phase management
+
+When `heat_cool` is bi-source (no `heat_cool_entity`, [CFG-MODE-3](#cfg-mode-3)), it uses the heat
+and cool sources, one per phase:
+
+```mermaid
+flowchart LR
+    H[heat] --> R["heat source<br/>(heat_entity)"]
+    C[cool] --> AC["cool source<br/>(cool_entity)"]
+    HC["heat_cool (bi-source)"] -. phase heat .-> R
+    HC -. phase cool .-> AC
+```
+
+###### 1.3.3.4.1 Phase management
 
 When `heat_cool` is bi-source, the phase is managed by the mode
 management (`ACmom`), in its own state machine, in parallel with the state
@@ -1784,7 +1935,8 @@ management ([§1.3.2](#132-state-management)). Its states are written with the c
 `p'` is the other phase (`cool` when `p` is `heat`, and the reverse).
 
 The entity chooses the phase from the reference temperature and the temperature targets
-(see `AC.wanted` below). The state management tells the mode management
+(see `AC.wanted` below). This machine only takes `ACstm=>ACmom_entered`
+and `ACstm=>ACmom_left` for the bi-source `heat_cool`. The state management tells the mode management
 when the entity enters `ON(heat_cool)` (`ACstm=>ACmom_entered`) and when
 its mode is no longer `heat_cool` (`ACstm=>ACmom_left`); the settings
 management tells it when the temperature targets have changed: by the
@@ -1795,7 +1947,7 @@ Entering a phase `p` is written `AC.apply(p)`. Like the other activities
 of the entity, it says what the entity expects from the sources, sent as
 in ENT-SEND ([§1.3.2.1](#1321-state-machine)):
 
-- the source of `p` is expected in `p`, with the settings of that phase;
+- the source of `p` runs (`AC.run`, [ENT-TYPE-6](#ent-type-6));
 - every other source not `UNDISCOVERED` ([ENT-SEND-3](#ent-send-3)) is expected `off`,
   the source of the other phase included. Except when both phases use the
   same entity (a heat pump): it is just expected in the other mode.
@@ -1845,7 +1997,7 @@ The events of the diagram marked "(new reading)" are defined in
 - **ENT-PHASE-2**<a id="ent-phase-2"></a> The phase is checked (`AC.wanted`, below):
   - on every **new reading**, an event that can change the wanted phase:
     - a new value of the reference, local high or local low temperature
-      ([§1.3.3.2.2](#13322-wanted-phase)): `T=>AC_temperature`, or `S=>AC_temperature` from the
+      ([§1.3.3.4.2](#13342-wanted-phase)): `T=>AC_temperature`, or `S=>AC_temperature` from the
       heat or cool source;
     - the discovery of a phase source: `S=>AC_off` from a phase source
       that was `UNDISCOVERED` ([SRC-STATE-8](#src-state-8)). The switch it blocked
@@ -1894,7 +2046,7 @@ The events of the diagram marked "(new reading)" are defined in
   block the switch: the entity goes to `WAITING_PHASE(p')`, and the source
   gets the request when it comes back ([SRC-STATE-4](#src-state-4)).
 
-###### 1.3.3.2.2 Wanted phase
+###### 1.3.3.4.2 Wanted phase
 
 Phase choice (`AC.wanted`). It uses three temperatures:
 
@@ -2026,6 +2178,9 @@ flowchart TD
 > the two thresholds at the same point, the phase would switch back and
 > forth.
 
+> **OPEN-6** — Bi-source `heat_cool`: phase chosen from the outside
+> temperature, and both phases stopped ([§1.3.3.4](#1334-bi-source-mode-phase-management)).
+
 #### 1.3.4 Capabilities management
 
 Capabilities of the modes and temperatures ([§1.3.4.1](#1341-principle) to [§1.3.4.5](#1345-range)), then of fan and swing ([§1.3.4.6](#1346-fan-and-swing)).
@@ -2155,7 +2310,7 @@ a mode, or later):
 ##### 1.3.4.2 Modes listed
 
 - **ENT-HVAC-1**<a id="ent-hvac-1"></a> The entity lists `off` and every configured mode
-  ([§1.3.3.1](#1331-mono-source-and-bi-source-modes)), in its `hvac_modes`.
+  ([§1.3.3.1](#1331-mode-algorithms)), in its `hvac_modes`.
   - `heat_cool` is listed when it is configured, mono-source or
     bi-source.
   - The modes are listed in mode order ([§0](#0-glossary)).
@@ -2270,7 +2425,7 @@ number of sources ([ENT-FEAT-4](#ent-feat-4)).
   - At the discovery, the case may differ from the provisional one: the
     mode then shows the targets of its real case (logged, [ENT-CAP-6](#ent-cap-6)).
   - A bi-source `heat_cool` always shows low and high: they choose the
-    phase ([§1.3.3.2.2](#13322-wanted-phase)). The source of a phase whose mode is not
+    phase ([§1.3.3.4.2](#13342-wanted-phase)). The source of a phase whose mode is not
     discovered yet gets only the mode ([ENT-CAP-5](#ent-cap-5)).
 
 ##### 1.3.4.4 Step
@@ -2515,7 +2670,7 @@ flowchart TD
   - to switch phase, the entity uses the local high and low temperatures
     instead (the lowest and the highest of the two, [ENT-WANT-2](#ent-want-2)), so that
     two sources that disagree do not make the phase oscillate
-    ([§1.3.3.2.2](#13322-wanted-phase)).
+    ([§1.3.3.4.2](#13342-wanted-phase)).
 - **ENT-REF-7**<a id="ent-ref-7"></a> The reference temperature is computed from the data
   (`temperature@T`, `temperature@S`), read at each computation. It is
   computed again on every event that can change it:
@@ -3046,6 +3201,15 @@ there is no offset and no external sensor.
   > **Why:** there is one value for all modes. The humidity control stays
   > usable, and does not change from one mode to another.
 
+##### 1.3.5.6 Outside temperature
+
+The entity reads an outside temperature. The mode management uses it
+([§1.3.3.3](#1333-mono-source-mode-with-rest-outside-cut)).
+
+- **ENT-OUT-1**<a id="ent-out-1"></a> With `outside_temperature_sensor` ([§3.1.3](#313-temperature-readings)), the
+  outside temperature is `temperature@O` ([§1.1.2](#112-events-and-data)). The entity shows
+  it in `outside_temperature` ([§2.2](#22-attributes-of-the-ac-entity)).
+
 #### 1.3.6 Stored data
 
 Stored data of the entity, saved across restarts (`save`, at each
@@ -3058,6 +3222,8 @@ change, [END-1](#end-1)):
 | Phase | The current phase of a bi-source `heat_cool`, only while the stored mode is `heat_cool`. | [ENT-PHASE-1](#ent-phase-1) |
 | Temperature targets | low, high and T, as kept. | [ENT-TGT-1](#ent-tgt-1), [ENT-TGT-2](#ent-tgt-2) |
 | Target humidity | As kept. | [ENT-HUM-8](#ent-hum-8) |
+| Outside control | The state of the outside control switch. | [ENT-CUT-4](#ent-cut-4) |
+| Forced | Whether the active source of the stored mode is forced (`forced`). | [ENT-CUT-3](#ent-cut-3) |
 | Fan/swing memory | The remembered values of each memory (of a mode, of `sync_modes`, of `bi_source_sync`), for the configured modes only. | [ENT-FANV-1](#ent-fanv-1), [ENT-FANV-2](#ent-fanv-2) |
 
 - **ENT-DATA-1**<a id="ent-data-1"></a> At `HA=>AC_start`, the stored data is read and restored.
@@ -3073,6 +3239,8 @@ change, [END-1](#end-1)):
   - a temperature target missing → taken from the sources when the
     entity enters `OPER` ([ENT-TGT-10](#ent-tgt-10)); the targets restored are kept;
   - no target humidity → taken as a first value ([ENT-HUM-13](#ent-hum-13));
+  - no outside control → on ([ENT-CUT-4](#ent-cut-4));
+  - no `forced` → false;
   - no remembered value in a memory → empty memory ([ENT-FANV-5](#ent-fanv-5)); the
     memory of a mode no longer configured is dropped ([ENT-FANV-1](#ent-fanv-1)).
 - **ENT-DATA-2**<a id="ent-data-2"></a> A stored value that is not valid (corrupted, or not of
@@ -3086,8 +3254,9 @@ change, [END-1](#end-1)):
 
 ### 2.1 Entities created
 
-Each config entry creates one AC entity and two monitoring binary
-sensors, never `unavailable` while the entry is loaded ([MON-SENS-4](#mon-sens-4)).
+Each config entry creates one AC entity, two monitoring binary
+sensors (never `unavailable` while the entry is loaded, [MON-SENS-4](#mon-sens-4)),
+and with `outside_temperature_sensor` a switch.
 Their names come from the
 `name` of the entry ([§3.1.1](#311-general)).
 
@@ -3097,8 +3266,10 @@ flowchart LR
         C[climate.living_room<br/>AC entity]
         S["binary_sensor.living_room_monitoring_sources<br/>device class problem"]
         T["binary_sensor.living_room_monitoring_temperatures<br/>device class problem"]
+        W["switch.living_room_outside_control<br/>with outside_temperature_sensor"]
     end
     C --> S & T
+    W --> C
 ```
 
 | Entity | Role | Detail |
@@ -3106,6 +3277,7 @@ flowchart LR
 | `climate.<name>` | The AC entity. | [§1.3](#13-entity-behavior), [§2.2](#22-attributes-of-the-ac-entity) |
 | `binary_sensor.<name>_monitoring_sources` | On while the source devices do not respond or do not obey (device class problem). | [§4.2](#42-sources-monitoring_sources) |
 | `binary_sensor.<name>_monitoring_temperatures` | On while the temperature readings are not consistent (device class problem). | [§4.3](#43-temperatures-monitoring_temperatures) |
+| `switch.<name>_outside_control` | The outside control, on or off. Only with `outside_temperature_sensor`. | [ENT-CUT-4](#ent-cut-4) |
 
 ### 2.2 Attributes of the AC entity
 
@@ -3130,7 +3302,7 @@ Extra attributes:
 | Attribute | Content | Detail |
 |---|---|---|
 | `active_entity_id` | The active source, or `None`. | [§0](#0-glossary) |
-| `phase` | The current phase of a bi-source `heat_cool` (`heat` or `cool`, also in `WAITING(heat_cool)` entered from `ON(heat_cool)`, where it is kept), else `None`. After a restart that resumes in `WAITING(heat_cool)`, no phase is chosen yet (`NO_PHASE`): `None` until a phase source comes back. It tells the phase also when both phases use the same source entity. | [§1.3.3.2.1](#13321-phase-management) |
+| `phase` | The current phase of a bi-source `heat_cool` (`heat` or `cool`, also in `WAITING(heat_cool)` entered from `ON(heat_cool)`, where it is kept), else `None`. After a restart that resumes in `WAITING(heat_cool)`, no phase is chosen yet (`NO_PHASE`): `None` until a phase source comes back. It tells the phase also when both phases use the same source entity. | [§1.3.3.4.1](#13341-phase-management) |
 | `mode_entity_ids` | `{mode: source entity}` of each mode with its own source entity (`<mode>_entity`), as configured. A bi-source `heat_cool` has none, so it is not listed: its phases use the sources listed for `heat` and `cool`. | [§3.1.2](#312-modes) |
 | `unavailable_modes` | The modes listed but not available. | [ENT-HVAC-4](#ent-hvac-4) |
 | `foreign_modes` | `{source: mode}` of the sources running a mode they do not serve. | [ENT-STATE-5](#ent-state-5) |
@@ -3138,6 +3310,8 @@ Extra attributes:
 | `saved_settings` | The fan and swing values remembered for each mode (not recorded in the history). | [ENT-FANV-1](#ent-fanv-1) |
 | `target_gaps` | The temperature targets shown otherwise than they are kept. | [ENT-TGT-13](#ent-tgt-13) |
 | `min_gap` | The smallest gap between the low and high targets, as configured ([§3.1.6](#316-temperature-limits-and-gap)). | [ENT-TGT-5](#ent-tgt-5) |
+| `outside_temperature` | The outside temperature, or `None`. Only with `outside_temperature_sensor`. | [ENT-OUT-1](#ent-out-1) |
+| `outside_cut` | `true` while the source is cut by the outside temperature. Only with `outside_temperature_sensor`. | [ENT-CUT-1](#ent-cut-1) |
 
 Home Assistant shows the names of the extra attributes in the language of
 the user, English or French, and the values of `phase` and
@@ -3237,7 +3411,7 @@ What the configuration changes elsewhere:
   **bi-source** `heat_cool` mode, unless `heat_cool_entity` is also
   declared: `heat_cool` is then mono-source, with that source. A mode
   without source entity is not configured, and not listed ([ENT-HVAC-1](#ent-hvac-1)).
-  The modes and their sources: [§1.3.3.1](#1331-mono-source-and-bi-source-modes), [ENT-TYPE-1](#ent-type-1).
+  The modes and their sources: [§1.3.3.1](#1331-mode-algorithms), [ENT-TYPE-1](#ent-type-1).
 - **CFG-MODE-4**<a id="cfg-mode-4"></a> At least one mode has a source entity: a configuration
   without any is refused.
 - **CFG-MODE-5**<a id="cfg-mode-5"></a> When an entry is created or its configuration changed
@@ -3257,7 +3431,8 @@ What the configuration changes elsewhere:
 #### 3.1.3 Temperature readings
 
 The temperature sensor, the offsets and the external sensors of the
-sources, and the anticipation of the phase switch.
+sources, the anticipation of the phase switch, and the outside
+temperature.
 
 | Option | Required | Type | Default | Effect |
 |---|---|---|---|---|
@@ -3275,6 +3450,9 @@ sources, and the anticipation of the phase switch.
 | `dry_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `dry` mode ([§1.3.5.2](#1352-external-sensors)). Needs `temperature_sensor` ([CFG-SENS-2](#cfg-sens-2)). |
 | `fan_only_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `fan_only` mode ([§1.3.5.2](#1352-external-sensors)). Needs `temperature_sensor` ([CFG-SENS-2](#cfg-sens-2)). |
 | `phase_anticipation` | no | temperature gap, ≥ 0 | 0 | Bi-source mode: how far inside the temperature targets the phase switches ([ENT-WANT-4](#ent-want-4)), so that the source of the other phase is in place before the temperature reaches its target. At most half of the gap between the targets minus `min_gap`. 0: switch as soon as a temperature target is passed. |
+| `outside_temperature_sensor` | no | `sensor.*`, a temperature | none | Outside temperature ([ENT-OUT-1](#ent-out-1)), checked as `temperature_sensor` ([CFG-SENS-6](#cfg-sens-6)). |
+| `outside_gap` | no | temperature gap, ≥ 0 | none | Cut of `heat` and `cool` ([ENT-CUT-2](#ent-cut-2)). None: never cut. |
+| `outside_hysteresis` | no | temperature gap, > 0 | 1 °C (2 °F) | Gap between the cut and the return thresholds ([ENT-CUT-2](#ent-cut-2)). |
 
 - **CFG-SENS-1**<a id="cfg-sens-1"></a> Offset (`<mode>_offset`): how much warmer than the
   reference temperature the source of that mode reads (negative:
@@ -3371,7 +3549,7 @@ Every configurable duration is in seconds, and named `<what>_timer`
 | Option | Required | Type / range | Default | Effect |
 |---|---|---|---|---|
 | `monitoring_gap` | no | temperature gap, > 0 | 2 °C (4 °F) | Largest gap between two temperature readings before it is a problem ([MON-TEMP-1](#mon-temp-1)). |
-| `monitoring_delay_timer` | no | seconds, ≥ 0 | 900 | How long a problem lasts before the monitoring reports it ([MON-SRC-1](#mon-src-1), [MON-SRC-4](#mon-src-4), [MON-SRC-5](#mon-src-5), [MON-TEMP-1](#mon-temp-1), [MON-TEMP-4](#mon-temp-4); 30 s at least for a setting not applied). 0: at once. |
+| `monitoring_delay_timer` | no | seconds, ≥ 0 | 900 | How long a problem lasts before the monitoring reports it ([MON-SRC-1](#mon-src-1), [MON-SRC-4](#mon-src-4), [MON-SRC-5](#mon-src-5), [MON-TEMP-1](#mon-temp-1), [MON-TEMP-4](#mon-temp-4), [MON-TEMP-6](#mon-temp-6); 30 s at least for a setting not applied). 0: at once. |
 
 #### 3.1.6 Temperature limits and gap
 
@@ -3549,7 +3727,7 @@ has to do when one turns on:
 | Binary sensor | Device class | Groups | What to do |
 |---|---|---|---|
 | `binary_sensor.<name>_monitoring_sources` | problem | The source devices do not respond or do not obey: source unusable, source not discovered, source out of sync, setting not applied ([§4.2](#42-sources-monitoring_sources)). | Check the device: connection, integration, state. |
-| `binary_sensor.<name>_monitoring_temperatures` | problem | The temperature readings are not consistent: gaps between the sensor and the sources, or between sources; sensor without valid value ([§4.3](#43-temperatures-monitoring_temperatures)). | Set the offsets, move or repair the sensor. |
+| `binary_sensor.<name>_monitoring_temperatures` | problem | The temperature readings are not consistent: gaps between the sensor and the sources, or between sources; sensor or outside sensor without valid value ([§4.3](#43-temperatures-monitoring_temperatures)). | Set the offsets, move or repair the sensor. |
 
 - **MON-SENS-1**<a id="mon-sens-1"></a> A sensor is on while at least one of its problems is
   reported ([§4.4](#44-problem-lifecycle-logs-and-events)).
@@ -3638,6 +3816,7 @@ has to do when one turns on:
 | Gap between the sensor and a source (per reading, [MON-TEMP-1](#mon-temp-1)) | entity ([MON-TEMP-5](#mon-temp-5)) | the temperature sensor and a source reading differ by more than `monitoring_gap`, for `monitoring_delay_timer` ([§3.1.5](#315-monitoring)) | the gap is back below `monitoring_gap` |
 | Gap between two sources (per pair of readings, [MON-TEMP-1](#mon-temp-1)) | entity ([MON-TEMP-5](#mon-temp-5)) | two readings of different source entities differ by more than `monitoring_gap`, for `monitoring_delay_timer` | the gap is back below `monitoring_gap` |
 | Sensor without valid value ([MON-TEMP-4](#mon-temp-4)) | entity ([MON-TEMP-5](#mon-temp-5)) | `temperature_sensor` is configured and has no valid value (`unavailable`, `unknown`, not a number) for `monitoring_delay_timer` | the sensor has a valid value again |
+| Outside sensor without valid value ([MON-TEMP-6](#mon-temp-6)) | entity ([MON-TEMP-5](#mon-temp-5)) | `outside_temperature_sensor` is configured and has no valid value for `monitoring_delay_timer` | the sensor has a valid value again |
 
 - **MON-TEMP-1**<a id="mon-temp-1"></a> Temperature gaps: a source that does not read the
   reference temperature keeps the room away from the temperature target.
@@ -3665,6 +3844,10 @@ has to do when one turns on:
   from `HA=>AC_start`; a change is seen at the end of the step of the event
   that brings it (`T=>AC_temperature`, `S=>AC_temperature`, a source that
   becomes available or `UNUSABLE`).
+- **MON-TEMP-6**<a id="mon-temp-6"></a> Outside sensor without valid value: reported as
+  [MON-TEMP-4](#mon-temp-4), for `outside_temperature_sensor`. Meanwhile, no source is
+  cut ([ENT-CUT-5](#ent-cut-5)). The outside temperature is never compared with
+  the readings ([MON-TEMP-1](#mon-temp-1)).
 
 ### 4.4 Problem lifecycle, logs and events
 

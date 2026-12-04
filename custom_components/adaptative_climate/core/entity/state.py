@@ -253,7 +253,7 @@ class EntityStateManagement:
         entity.sending.expect_others_off([source_id])
 
     def apply_phase(self, phase: str) -> None:
-        """AC.apply(p): the source of p in p with the settings of the phase (§1.3.3.2.1)."""
+        """AC.apply(p): the source of p in p with the settings of the phase (§1.3.3.4.1)."""
         entity = self._entity
         entity.sem.fan.not_shared.clear()
         source_id = entity.entry.phase_source(phase)
