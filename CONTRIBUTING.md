@@ -57,7 +57,10 @@ discussion. `good first issue` and `help wanted`: contributions welcome. The lab
   [CARD_SPEC.md](documents/CARD_SPEC.md),
   [CARD_ARCHITECTURE.md](documents/CARD_ARCHITECTURE.md)) describe what the
   code does. A change of behavior updates them in the same pull request;
-  list the rules it adds or changes in the description.
+  list the rules it adds or changes in the description. How to write them:
+  [SPEC_STANDARD.md](documents/SPEC_STANDARD.md) and
+  [ARCHITECTURE_STANDARD.md](documents/ARCHITECTURE_STANDARD.md), also to
+  give to your AI agent.
 - **Tests.** Each rule of the spec has its tests: see
   [documents/TESTS.md](documents/TESTS.md) and
   [documents/CARD_TESTS.md](documents/CARD_TESTS.md). A change of behavior
