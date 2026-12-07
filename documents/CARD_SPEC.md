@@ -173,7 +173,7 @@ target.
   ```
 
   > **Why:** the outside temperature explains why a device rests
-  > ([ENT-CUT-1](SPEC.md#ent-cut-1)). Next to the room temperature, the
+  > ([ENT-MONO-2](SPEC.md#ent-mono-2), [ENT-PHASE-8](SPEC.md#ent-phase-8)). Next to the room temperature, the
   > user compares them at a glance.
 
 ## 3. Phase
@@ -206,8 +206,8 @@ its color, its center white.
   looks as on the thermostat card.
 - **CARD-PHASE-3**<a id="card-phase-3"></a> When `phase` is `None`, no handle
   is inverted.
-- **CARD-PHASE-4**<a id="card-phase-4"></a> At rest (`outside_cut` is
-  `true`, [ENT-CUT-1](SPEC.md#ent-cut-1)), no handle is inverted.
+- **CARD-PHASE-4**<a id="card-phase-4"></a> At rest (`outside_rest` is
+  `true`, [ENT-PHASE-8](SPEC.md#ent-phase-8)), no handle is inverted.
 
   > **Why:** no device runs.
 
@@ -245,7 +245,7 @@ rest         │          * Radiator living room §          │  § in secondar
   |---|---|---|
   | The source entity of the active source is `unavailable`. | sync alert (`mdi:sync-alert`), as for the sources in the monitoring ([CARD-MON-3](#card-mon-3)) | error (`--error-color`, red) |
   | A device runs a [foreign](SPEC.md#0-glossary) mode (`foreign_modes`). | remote control (`mdi:remote`) | warning (`--warning-color`, amber) |
-  | The active source rests, cut by the outside temperature (`outside_cut`, [ENT-CUT-1](SPEC.md#ent-cut-1)). | pause (`mdi:pause-circle-outline`) | secondary text (`--secondary-text-color`, grey) |
+  | The active source rests because of the outside temperature (`outside_rest`, [ENT-MONO-2](SPEC.md#ent-mono-2), [ENT-PHASE-8](SPEC.md#ent-phase-8)). | pause (`mdi:pause-circle-outline`) | secondary text (`--secondary-text-color`, grey) |
 
   > **Why:** red when the current mode cannot run, amber when a device runs
   > outside the integration, grey when nothing is wrong ([ENT-STATE-5](SPEC.md#1321-state-machine)).
@@ -320,9 +320,9 @@ at rest
   the mode and its device (`mode_entity_ids`). For a bi-source `heat_cool`,
   it gives both phase devices.
 - **CARD-MODE-6**<a id="card-mode-6"></a> Pressing the button of the current
-  mode does nothing, except at rest (`outside_cut` is `true`): it asks for
+  mode does nothing, except at rest (`outside_rest` is `true`): it asks for
   the mode again, which forces the device to run
-  ([ENT-CUT-2](SPEC.md#ent-cut-2)).
+  ([ENT-MONO-3](SPEC.md#ent-mono-3), [ENT-PHASE-9](SPEC.md#ent-phase-9)).
 
   > **Why:** the cards of Home Assistant send nothing for the current
   > mode. The mode bar is the way to force from a dashboard, in the card and
