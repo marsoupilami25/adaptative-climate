@@ -8,8 +8,8 @@ The rules come from [ARCHITECTURE.md](ARCHITECTURE.md) and
 [CARD_ARCHITECTURE.md](CARD_ARCHITECTURE.md), and so do the examples.
 
 Items are named `A-<n>`. The style rules of the spec apply here too:
-[SPEC_STANDARD.md §4](SPEC_STANDARD.md#4-style) and
-[§5](SPEC_STANDARD.md#5-diagrams-and-mock-ups).
+[SPEC_STANDARD.md §5](SPEC_STANDARD.md#5-style) and
+[§6](SPEC_STANDARD.md#6-diagrams-and-mock-ups).
 
 ## Table of contents
 
@@ -153,11 +153,11 @@ Propose them first when they fit. They are not imposed.
   fixed in the code without asking. When the code needs a decision the
   document lacks, stop and propose it, with its Why.
 - **A-29** One question at a time, with a recommended answer and its reason
-  in a few words ([S-45](SPEC_STANDARD.md#82-spec-in-a-plan)).
+  in a few words ([S-54](SPEC_STANDARD.md#92-spec-in-a-plan)).
 - **A-30** When a component or a module changes, the source tree and the
   traceability table change in the same edit.
 - **A-31** A change of a stored format is designed in the spec first
-  ([S-53](SPEC_STANDARD.md#84-compatibility)).
+  ([S-64](SPEC_STANDARD.md#94-compatibility)).
 
 ## 7. Template
 
