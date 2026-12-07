@@ -177,6 +177,7 @@ Patches, in the order they apply:
 | `primary-state-text` | `state-control-circular-slider-style` | The state shown without a target is smaller, centered, inside the circle. | [CARD-DIAL-2](CARD_SPEC.md#card-dial-2) |
 | `compat-number-buttons` | `ha-control-number-buttons` | The labels of its − and + buttons come after Home Assistant 2026.6. There, `localize` gives "" for them: the signs are used. The keys are listed in `compat_fallbacks`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
 | `current-humidity` | `ha-state-control-climate-temperature` | At the end of the secondary line: a drop icon and `current_humidity`, when the entity has one; not with `show_current_as_primary` and two targets. | [CARD-DIAL-3, 4](CARD_SPEC.md#card-dial-3) |
+| `outside-temperature` | `ha-state-control-climate-temperature` | A property `outsideTemperature`, set by the card. When set, at the end of the secondary line: a cloud icon and the value; not in the case of the humidity above. | [CARD-DIAL-5](CARD_SPEC.md#card-dial-5) |
 
 **Shims** (written by us, never overwritten by the update script):
 
@@ -197,12 +198,12 @@ All in `src/ac/`.
 
 | Component | Element | Role | Rules |
 |---|---|---|---|
-| Card | `adaptative-climate-card` | The shell: `ha-card`, header, dial, features. Checks the configuration. Grid size, start configuration. | [§1](CARD_SPEC.md#1-general), [§2](CARD_SPEC.md#2-layout-and-look), [§7](CARD_SPEC.md#7-missing-data), [CARD-CONF-1 to 3, 6, 7](CARD_SPEC.md#8-configuration) |
-| Phase | (in the card) | Turns `phase` into the `emphasis` of the dial. | [§3](CARD_SPEC.md#3-phase) |
+| Card | `adaptative-climate-card` | The shell: `ha-card`, header, dial, features. Checks the configuration. Grid size, start configuration. Gives `outside_temperature` to the dial when `show_outside_temperature` is on. | [§1](CARD_SPEC.md#1-general), [§2](CARD_SPEC.md#2-layout-and-look), [§7](CARD_SPEC.md#7-missing-data), [CARD-CONF-1 to 3, 6, 7](CARD_SPEC.md#8-configuration) |
+| Phase | (in the card) | Turns `phase` into the `emphasis` of the dial; none at rest (`outside_rest`). | [§3](CARD_SPEC.md#3-phase) |
 | Monitoring | `ac-monitoring-indicators` | Finds the two monitoring sensors, shows their indicators in the header. | [§6](CARD_SPEC.md#6-monitoring) |
 | Features | `ac-features` | Shows the features in order, groups and packs the lists ([§6](#6-layout-of-the-features)). | [CARD-LOOK-1, 2, 4 to 7](CARD_SPEC.md#2-layout-and-look) |
-| Device line | `ac-device-feature` | Mode icon, device name, status icon, its text on hover and press. | [§4](CARD_SPEC.md#4-device-line) |
-| Mode bar | `ac-hvac-modes-feature` | On `ac-ha-control-select`. Tooltips, greyed modes. | [§5.1](CARD_SPEC.md#51-mode-bar) |
+| Device line | `ac-device-feature` | Mode icon, device name, status icon (at rest included, from `outside_rest`), its text on hover and press. | [§4](CARD_SPEC.md#4-device-line) |
+| Mode bar | `ac-hvac-modes-feature` | On `ac-ha-control-select`. Tooltips, greyed modes, forcing and pale fill at rest ([CARD-ARCH-22](#card-arch-22)). | [§5.1](CARD_SPEC.md#51-mode-bar) |
 | Lists | `ac-list-feature` | Preset, fan, swing, horizontal swing. `dropdown` or `icons` style. | [§5.2](CARD_SPEC.md#52-lists) |
 | Target humidity | `ac-humidity-feature` | On `ac-ha-control-slider` or `ac-ha-control-number-buttons`, set as the feature `target-humidity` of Home Assistant sets them ([CARD-ARCH-17](#card-arch-17)). Calls `climate.set_humidity`. | [§5.3](CARD_SPEC.md#53-target-humidity) |
 | Dropdown | `ac-dropdown` | Our own list: button, menu, keyboard, `listbox` / `option` roles. | [CARD-LIST-2, 3](CARD_SPEC.md#52-lists) |
@@ -329,6 +330,18 @@ Decisions on the components:
   > cannot list its modes. `ha-form` is loaded: the editor of the card of
   > Home Assistant uses it ([CARD-ARCH-9](#card-arch-9) is not needed).
 
+- **CARD-ARCH-22**<a id="card-arch-22"></a> At rest, the mode bar makes the
+  pale fill from outside the copy (level a, [CARD-ARCH-3](#card-arch-3)). It
+  sets `--control-select-selected-opacity` on `ac-ha-control-select`. It
+  gives the icon of the current mode already built (`icon`, not `path`),
+  with the color of the mode on it ([CARD-MODE-8](CARD_SPEC.md#card-mode-8)).
+  To force ([CARD-MODE-6](CARD_SPEC.md#card-mode-6)), it uses the
+  `value-changed` the copy already sends for the selected option.
+
+  > **Why:** only the selected option uses the variable. The copy makes the
+  > icon of the selected option white: an icon with its own color keeps it.
+  > No patch to maintain.
+
 ## 6. Layout of the features
 
 The card measures itself, as the thermostat card does for its dial.
@@ -411,7 +424,7 @@ It fails on anything missing.
 | Spec | Components |
 |---|---|
 | [§1 General](CARD_SPEC.md#1-general) | Card |
-| [§2 Layout and look](CARD_SPEC.md#2-layout-and-look) | Card, Features, the copy (current humidity: patch `current-humidity`), Editor (UIX: [CARD-ARCH-15](#card-arch-15); Expander Card: [CARD-ARCH-16](#card-arch-16)) |
+| [§2 Layout and look](CARD_SPEC.md#2-layout-and-look) | Card, Features, the copy (current humidity: patch `current-humidity`; outside temperature: patch `outside-temperature`), Editor (UIX: [CARD-ARCH-15](#card-arch-15); Expander Card: [CARD-ARCH-16](#card-arch-16)) |
 | [§3 Phase](CARD_SPEC.md#3-phase) | Card (phase), patches `emphasis-*` |
 | [§4 Device line](CARD_SPEC.md#4-device-line) | Device line |
 | [§5.1 Mode bar](CARD_SPEC.md#51-mode-bar) | Mode bar, `ac-ha-control-select` |

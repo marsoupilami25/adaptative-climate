@@ -357,13 +357,14 @@ Between the outside temperature sensor and the AC entity:
 | Event | From → To | Meaning |
 |---|---|---|
 | `O=>AC_temperature(t)` | outside temperature sensor → AC entity | The value of the outside temperature sensor changed: `t` is the new value (`temperature@O`), or `None` when it is no longer valid ([ENT-OUT-4](#ent-out-4)). |
+| `AC=>O_get_forecast` | AC entity → outside temperature sensor | For a weather entity: asks for its hourly forecast, with the action `weather.get_forecasts` (type `hourly`) ([ENT-OUT-2](#ent-out-2)). |
+| `O=>AC_forecast(f)` | outside temperature sensor → AC entity | The answer to `AC=>O_get_forecast`: `f` is the hourly forecast, a list of times with a temperature, converted as `temperature@O`; empty when the action fails. |
 
 Data the outside temperature sensor makes readable to the AC entity:
 
 | Data | Content |
 |---|---|
 | `temperature@O` | As `temperature@T`, for `outside_temperature_sensor`. For a weather entity, its attribute `temperature`, in its `temperature_unit`. A change is reported by `O=>AC_temperature(t)`. |
-| `forecast@O` | For a weather entity: its hourly forecast, a list of times with a temperature, converted as `temperature@O`. Read with the action `weather.get_forecasts` (type `hourly`); empty when the action fails. |
 
 Between the humidity sensor and the AC entity:
 
@@ -1416,12 +1417,13 @@ queue is given to every function of the entity ([EXEC-1](#exec-1)).
 | `HA=>AC_start`, `HA=>AC_unload` | Home Assistant → AC entity | See [§1.1.2](#112-events-and-data). |
 | `U=>AC_set_mode(m)`, `U=>AC_set_settings(s)`, `U=>AC_set_outside_control(c)` | user → AC entity | See [§1.1.2](#112-events-and-data). |
 | `T=>AC_temperature(t)` | temperature sensor → AC entity | See [§1.1.2](#112-events-and-data). |
-| `O=>AC_temperature(t)` | outside temperature sensor → AC entity | See [§1.1.2](#112-events-and-data). |
+| `O=>AC_temperature(t)`, `O=>AC_forecast(f)` | outside temperature sensor → AC entity | See [§1.1.2](#112-events-and-data). |
 | `H=>AC_humidity(h)` | humidity sensor → AC entity | See [§1.1.2](#112-events-and-data). |
 | `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`, `S=>AC_settings(s)`, `S=>AC_temperature(t)`, `S=>AC_humidity(h)`, `S=>AC_capabilities`, `S=>AC_action(a)` | source → AC entity | See [§1.1.2](#112-events-and-data). Each one comes from one source. |
 | `AC=>S_request(r)`, `AC=>S_settings(s)` | AC entity → source | See [§1.1.2](#112-events-and-data). Sent when the queues are empty ([ENT-SEND-3](#ent-send-3)). |
 | `AC=>M_up(p)`, `AC=>M_down(p)` | AC entity → monitoring | See [§1.1.2](#112-events-and-data). Sent when the queues are empty ([MON-SEND-1](#mon-send-1)). |
 | `AC=>XS_set_value(v)` | AC entity → external sensor entity | See [§1.1.2](#112-events-and-data). Sent at once ([ENT-EXT-1](#ent-ext-1)). |
+| `AC=>O_get_forecast` | AC entity → outside temperature sensor | See [§1.1.2](#112-events-and-data). Sent at once ([ENT-OUT-2](#ent-out-2)). |
 | `XS=>AC_usable`, `XS=>AC_call_failed` | external sensor entity → AC entity | See [§1.1.2](#112-events-and-data). Each one comes from one external sensor entity. |
 
 Timers of the entity:
@@ -1429,7 +1431,7 @@ Timers of the entity:
 | Event | Timer of | Meaning |
 |---|---|---|
 | `ACsem_resend_timeout` | settings management | End of `external_sensor_resend_timer` ([ENT-EXT-4](#ent-ext-4)). |
-| `ACmom_forecast_timeout` | mode management | End of the forecast timer, every 30 min ([ENT-OUT-2](#ent-out-2)). |
+| `ACsem_forecast_timeout` | settings management | End of the forecast timer, every 30 min ([ENT-OUT-2](#ent-out-2)). |
 
 Between the functions of the entity (abbreviations: [§1.1.2](#112-events-and-data)):
 
@@ -3349,7 +3351,7 @@ their sources at rest.
     or `temperature@O` with `outside_forecast` 0.
 
   It is computed at the start (`HA=>AC_start`), then again on every event
-  that can change it: `O=>AC_temperature`, `ACmom_forecast_timeout`. The
+  that can change it: `O=>AC_temperature`, `O=>AC_forecast`. The
   entity shows it in `outside_temperature` ([§2.2](#22-attributes-of-the-ac-entity)).
 
   > **Why:** no filtering. A sensor that needs one (in the sun, noisy) is
@@ -3357,20 +3359,22 @@ their sources at rest.
   > `outside_temperature_sensor`.
 
 - **ENT-OUT-2**<a id="ent-out-2"></a> **Forecast.** The forecast `outside_forecast` ahead is the
-  temperature of `forecast@O` at that time, interpolated between the two
-  points around it. Example: at 7:30 with `outside_forecast` 2 h, points
-  9:00 at 12 °C and 10:00 at 16 °C: 14 °C.
-  - `forecast@O` is read, and the forecast computed again, at the start
+  temperature of the last forecast received (`O=>AC_forecast(f)`) at that
+  time, interpolated between the two points around it. Example: at 7:30
+  with `outside_forecast` 2 h, points 9:00 at 12 °C and 10:00 at 16 °C:
+  14 °C.
+  - The entity asks for the forecast (`AC=>O_get_forecast`) at the start
     (`HA=>AC_start`), on every `O=>AC_temperature`, and every 30 min from
-    the start (`ACmom_forecast_timeout`).
-  - Without a point on each side of that time (forecast empty or too
-    short), the outside temperature is `temperature@O`.
+    the start (`ACsem_forecast_timeout`).
+  - Without a point on each side of that time (no forecast received yet,
+    forecast empty or too short), the outside temperature is
+    `temperature@O`.
 
   > **Why:** the building is slow: heating now serves the comfort of the
   > next hours. A source can rest before the outside warms up. If the
   > forecast is wrong, the room leaves its zone and the source runs again.
   >
-  > The forecast is read on `O=>AC_temperature`: a weather entity loaded
+  > The forecast is asked on `O=>AC_temperature`: a weather entity loaded
   > after the start gives its forecast with its first value, without
   > waiting for the timer. A provider updates its temperature and its
   > forecast together.
