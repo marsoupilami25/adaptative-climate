@@ -108,6 +108,7 @@ Conventions:
   - [5.6 Restart, source entity already loaded](#56-restart-source-entity-already-loaded)
   - [5.7 Restart, source entity loaded later](#57-restart-source-entity-loaded-later)
   - [5.8 One update changes a capability and a target](#58-one-update-changes-a-capability-and-a-target)
+  - [5.9 Mono-source `heat`: rest, then the device turned back on](#59-mono-source-heat-rest-then-the-device-turned-back-on)
 
 ## 0. Glossary
 
@@ -337,7 +338,7 @@ Between the user and the AC entity:
 |---|---|---|
 | `U=>AC_set_mode(m)` | user → AC entity | A user request for the mode `m` (`off` included): card, `set_hvac_mode`, `turn_on` (last used mode), `turn_off` ([ENT-STATE-4](#ent-state-4), [ENT-STATE-8](#ent-state-8)). |
 | `U=>AC_set_settings(s)` | user → AC entity | A user request for the settings `s`: temperature targets (`set_temperature`), target humidity (`set_humidity`), fan, swing, horizontal swing ([ENT-SET-1](#ent-set-1)). |
-| `U=>AC_set_outside_control(c)` | user → AC entity | The outside control switch turned on or off ([ENT-OUT-2](#ent-out-2)). |
+| `U=>AC_set_outside_control(c)` | user → AC entity | The outside control switch turned on or off ([ENT-OUT-3](#ent-out-3)). |
 
 Between the temperature sensor and the AC entity:
 
@@ -355,13 +356,14 @@ Between the outside temperature sensor and the AC entity:
 
 | Event | From → To | Meaning |
 |---|---|---|
-| `O=>AC_temperature(t)` | outside temperature sensor → AC entity | The value of the outside temperature sensor changed: `t` is the new value (`temperature@O`), or `None` when it is no longer valid ([ENT-OUT-3](#ent-out-3)). |
+| `O=>AC_temperature(t)` | outside temperature sensor → AC entity | The value of the outside temperature sensor changed: `t` is the new value (`temperature@O`), or `None` when it is no longer valid ([ENT-OUT-4](#ent-out-4)). |
 
 Data the outside temperature sensor makes readable to the AC entity:
 
 | Data | Content |
 |---|---|
 | `temperature@O` | As `temperature@T`, for `outside_temperature_sensor`. For a weather entity, its attribute `temperature`, in its `temperature_unit`. A change is reported by `O=>AC_temperature(t)`. |
+| `forecast@O` | For a weather entity: its hourly forecast, a list of times with a temperature, converted as `temperature@O`. Read with the action `weather.get_forecasts` (type `hourly`); empty when the action fails. |
 
 Between the humidity sensor and the AC entity:
 
@@ -1427,6 +1429,7 @@ Timers of the entity:
 | Event | Timer of | Meaning |
 |---|---|---|
 | `ACsem_resend_timeout` | settings management | End of `external_sensor_resend_timer` ([ENT-EXT-4](#ent-ext-4)). |
+| `ACmom_forecast_timeout` | mode management | End of the forecast timer, every 30 min ([ENT-OUT-2](#ent-out-2)). |
 
 Between the functions of the entity (abbreviations: [§1.1.2](#112-events-and-data)):
 
@@ -1434,7 +1437,7 @@ Between the functions of the entity (abbreviations: [§1.1.2](#112-events-and-da
 |---|---|---|
 | `ACcam=>ACsem_capabilities_changed(m)` | capabilities management → settings management | The capabilities of the mode `m` changed ([ENT-CAP-7](#ent-cap-7)): the kept targets are brought back in line ([ENT-TGT-4](#ent-tgt-4)), the fan/swing memory is checked ([ENT-FANV-3](#ent-fanv-3)), the settings expected from the active source are computed again. |
 | `ACsem=>ACmom_targets_changed` | settings management → mode management | The temperature targets changed: set by the user, taken from a source (takeover), or brought back in line on a change of capabilities. Sent once the new targets are kept. The mode management checks again what depends on them: the rest of a mono-source mode ([§1.3.3.2](#1332-mono-source-mode)) and the phase of a bi-source `heat_cool` ([ENT-PHASE-2](#ent-phase-2)). |
-| `ACstm=>ACmom_entered` | state management → mode management | Sent on each entry of `ON(m)`: the algorithm of `m` starts ([ENT-TYPE-7](#ent-type-7)). |
+| `ACstm=>ACmom_entered(takeover)` | state management → mode management | Sent on each entry of `ON(m)`: the algorithm of `m` starts ([ENT-TYPE-7](#ent-type-7)). `takeover` is true when `ON(m)` is entered on a takeover (`S=>AC_on`, [ENT-STATE-5](#ent-state-5)). |
 | `ACstm=>ACmom_left` | state management → mode management | Sent on each exit of `ON(m)`: the algorithm of `m` stops ([ENT-TYPE-7](#ent-type-7)). |
 
 Data read ([§1.1.2](#112-events-and-data)): from a source, `state@S`, `capabilities@S`,
@@ -1578,7 +1581,11 @@ stateDiagram-v2
     ([ENT-WANT-6](#ent-want-6)), nor gets an error while the source is away.
 - **ENT-STATE-5**<a id="ent-state-5"></a> A source mode change:
   - `S=>AC_on(x)` **served**: takeover, the entity goes to `ON(x)` and
-    turns the other sources off (`AC.follow`);
+    turns the other sources off (`AC.follow`). `x` can be the current
+    mode: a resting source turned back on from its device. The entity
+    then leaves `ON(x)` and enters it again ([ENT-MONO-4](#ent-mono-4)). The transition
+    `ON --> ON : S=>AC_on(m2) from S [served]` of the diagram covers it,
+    with `m2` = `m`;
   - `S=>AC_on(x)` **foreign** from the currently active source (it left
     its mode for a foreign one): the entity goes `OFF`; nothing is sent
     to any source (the source keeps running);
@@ -1795,11 +1802,12 @@ algorithm:
 - **ENT-TYPE-7**<a id="ent-type-7"></a> **Sub-machine of `ON(m)`.** The algorithm of `m` is a
   sub-machine of `ON(m)` ([§1.3.2.1](#1321-state-machine)). It starts at each entry of `ON(m)`,
   from its initial state (`[*]` in its diagram), and stops at each exit:
-  another mode, `off`, `WAITING(m)`, `NO_SOURCE`. Outside `ON(m)` it does
+  another mode, `off`, `WAITING(m)`, `NO_SOURCE`, or a takeover, even in
+  `m` ([ENT-STATE-5](#ent-state-5)). Outside `ON(m)` it does
   not run, and asks nothing of the sources.
   - It runs in the mode management. The state management drives it from
-    its own transitions: it sends `ACstm=>ACmom_entered` on each entry of
-    `ON(m)`, and `ACstm=>ACmom_left` on each exit.
+    its own transitions: it sends `ACstm=>ACmom_entered(takeover)` on each
+    entry of `ON(m)`, and `ACstm=>ACmom_left` on each exit.
   - Its stored data (phase, `forced`, [§1.3.6](#136-stored-data)) belongs to the stored
     mode. It is kept while the stored mode stays `m` (`WAITING(m)`,
     `NO_SOURCE`, restart), and cleared when the stored mode changes.
@@ -1874,23 +1882,24 @@ A sub-machine of `ON(m)` ([ENT-TYPE-7](#ent-type-7)). Its states:
 
 Guards:
 
-- **rest**: the outside temperature is usable ([ENT-OUT-3](#ent-out-3)) and in the rest
+- **rest**: the outside temperature is usable ([ENT-OUT-4](#ent-out-4)) and in the rest
   zone, and the reference temperature is in the room zone;
 - **return**: the outside temperature is not usable, or one of the two
   is out of its zone by `rest_hysteresis` or more;
-- **forced** (at the entry): the stored flag `forced` ([§1.3.6](#136-stored-data)) is true
-  and **return** does not hold; or **rest** holds and the entry comes
-  from the device ([ENT-MONO-4](#ent-mono-4)).
+- **forced** (at the entry), one of:
+  - the stored flag `forced` ([§1.3.6](#136-stored-data)) is true, and **return** is false;
+  - the entry is a takeover (`takeover` of `ACstm=>ACmom_entered`,
+    [§1.3.1](#131-events)), and **rest** is true: the user has just turned the device
+    on ([ENT-MONO-4](#ent-mono-4)).
 
 Events of the diagram:
 
 - **check**: an event that can change **rest** or **return**:
-  `O=>AC_temperature`, a change of the reference temperature
-  ([ENT-REF-7](#ent-ref-7)), `ACsem=>ACmom_targets_changed`,
+  a change of the outside temperature ([ENT-OUT-1](#ent-out-1)) or of the reference
+  temperature ([ENT-REF-7](#ent-ref-7)), `ACsem=>ACmom_targets_changed`,
   `U=>AC_set_outside_control`;
-- **force**: a request for the current mode (`U=>AC_set_mode(m)`), or the
-  active source turned on in `m` from its device (`S=>AC_on(m)`)
-  ([ENT-MONO-3](#ent-mono-3), [ENT-MONO-4](#ent-mono-4)).
+- **force**: a request for the current mode (`U=>AC_set_mode(m)`,
+  [ENT-MONO-3](#ent-mono-3)).
 
 ```mermaid
 stateDiagram-v2
@@ -1944,10 +1953,11 @@ In `[rest, not forced]`, the flag `forced` is already false.
   > restart is not a new choice.
 
 - **ENT-MONO-4**<a id="ent-mono-4"></a> **Forcing from the device.** A source turned on from its
-  device is forced ([ENT-MONO-3](#ent-mono-3)) when it would rest:
-  - in `REST`, the resting source turned back on in `m`;
-  - a source turned on in another mode `x` (a takeover, [ENT-STATE-5](#ent-state-5))
-    while **rest** holds for `x`: the entity enters `ON(x)` in `FORCED`.
+  device in a mode `x` is a takeover: the entity enters `ON(x)`
+  ([ENT-STATE-5](#ent-state-5)). When **rest** is true for `x`, it enters it in `FORCED`. The
+  forcing ends as in [ENT-MONO-3](#ent-mono-3). It is the same for the resting source
+  turned back on in `m`: the entity leaves `ON(m)` and enters it again
+  ([§5.9](#59-mono-source-heat-rest-then-the-device-turned-back-on)).
 
   > **Why:** the user who turns a device on wants it to run. Put at rest
   > a few seconds later, it would look broken: on the device, nothing
@@ -2062,8 +2072,8 @@ phase source is changed from its device: a takeover ([ENT-PHASE-4](#ent-phase-4)
     - set by the user ([ENT-TGT-7](#ent-tgt-7));
     - taken from a source (takeover, [ENT-TGT-9](#ent-tgt-9));
     - brought back in line on a change of the capabilities ([ENT-TGT-4](#ent-tgt-4));
-  - on every change of the outside ([ENT-WANT-5](#ent-want-5)): `O=>AC_temperature`,
-    `U=>AC_set_outside_control`.
+  - on every change of the outside ([ENT-WANT-5](#ent-want-5)): its temperature
+    ([ENT-OUT-1](#ent-out-1)), `U=>AC_set_outside_control`.
 
   Readings and targets are judged the same way: the temperature targets set the heat
   and cool thresholds ([ENT-WANT-2](#ent-want-2)). A change of the targets is checked at once:
@@ -2104,7 +2114,7 @@ phase source is changed from its device: a takeover ([ENT-PHASE-4](#ent-phase-4)
   ends:
   - when the room passes a threshold ([ENT-WANT-4](#ent-want-4)), or the outside is out
     of the rest zone by `rest_hysteresis` or more ([ENT-WANT-5](#ent-want-5));
-  - when the outside is no longer usable ([ENT-OUT-3](#ent-out-3));
+  - when the outside is no longer usable ([ENT-OUT-4](#ent-out-4));
   - when the stored mode changes ([ENT-TYPE-7](#ent-type-7)). A restart keeps it.
 
   A phase source turned on from its device is a takeover to the
@@ -2269,7 +2279,7 @@ flowchart TD
   `heat`. Not while the low target is above the high one (after a
   takeover).
 - **ENT-WANT-5**<a id="ent-want-5"></a> **The outside.** When the outside temperature is usable
-  ([ENT-OUT-3](#ent-out-3)), and the room is inside the room zone by `rest_hysteresis`
+  ([ENT-OUT-4](#ent-out-4)), and the room is inside the room zone by `rest_hysteresis`
   or more, the outside answers:
   - `rest` in the rest zone;
   - `heat` below the rest zone by `rest_hysteresis` or more, `cool` above
@@ -2285,7 +2295,7 @@ flowchart TD
   > zone, the outside alone keeps the room between its targets.
 
 - **ENT-WANT-6**<a id="ent-want-6"></a> **Otherwise.** The answer is kept. `rest` is kept only
-  while the outside is usable ([ENT-OUT-3](#ent-out-3)): otherwise `p` runs again.
+  while the outside is usable ([ENT-OUT-4](#ent-out-4)): otherwise `p` runs again.
 
   At the entry, there is nothing to keep. The phase is the first of:
   1. the phase its source runs: the source is `ON` in it, or will be from
@@ -3333,23 +3343,49 @@ The entity reads an outside temperature. The mono-source mode
 their sources at rest.
 
 - **ENT-OUT-1**<a id="ent-out-1"></a> With `outside_temperature_sensor` ([§3.1.3](#313-temperature-readings)), the
-  outside temperature is `temperature@O` ([§1.1.2](#112-events-and-data)). The entity shows
-  it in `outside_temperature` ([§2.2](#22-attributes-of-the-ac-entity)).
+  outside temperature is:
+  - for a sensor, `temperature@O` ([§1.1.2](#112-events-and-data));
+  - for a weather entity, its forecast `outside_forecast` ahead ([ENT-OUT-2](#ent-out-2)),
+    or `temperature@O` with `outside_forecast` 0.
 
-- **ENT-OUT-2**<a id="ent-out-2"></a> **Outside control switch.** `switch.<name>_outside_control`
+  It is computed at the start (`HA=>AC_start`), then again on every event
+  that can change it: `O=>AC_temperature`, `ACmom_forecast_timeout`. The
+  entity shows it in `outside_temperature` ([§2.2](#22-attributes-of-the-ac-entity)).
+
+  > **Why:** no filtering. A sensor that needs one (in the sun, noisy) is
+  > smoothed by a *Statistics* helper of Home Assistant, chosen as
+  > `outside_temperature_sensor`.
+
+- **ENT-OUT-2**<a id="ent-out-2"></a> **Forecast.** The forecast `outside_forecast` ahead is the
+  temperature of `forecast@O` at that time, interpolated between the two
+  points around it. Example: at 7:30 with `outside_forecast` 2 h, points
+  9:00 at 12 °C and 10:00 at 16 °C: 14 °C.
+  - `forecast@O` is read, and the forecast computed again, at the start
+    (`HA=>AC_start`), on every `O=>AC_temperature`, and every 30 min from
+    the start (`ACmom_forecast_timeout`).
+  - Without a point on each side of that time (forecast empty or too
+    short), the outside temperature is `temperature@O`.
+
+  > **Why:** the building is slow: heating now serves the comfort of the
+  > next hours. A source can rest before the outside warms up. If the
+  > forecast is wrong, the room leaves its zone and the source runs again.
+  >
+  > The forecast is read on `O=>AC_temperature`: a weather entity loaded
+  > after the start gives its forecast with its first value, without
+  > waiting for the timer. A provider updates its temperature and its
+  > forecast together.
+
+- **ENT-OUT-3**<a id="ent-out-3"></a> **Outside control switch.** `switch.<name>_outside_control`
   ([§2.1](#21-entities-created)) turns the outside control on or off. Its state is
   stored across restarts. It is on by default.
-- **ENT-OUT-3**<a id="ent-out-3"></a> **Usable.** The outside temperature is usable with
+- **ENT-OUT-4**<a id="ent-out-4"></a> **Usable.** The outside temperature is usable with
   `outside_temperature_sensor` set, `rest_management` and the outside
-  control on ([ENT-OUT-2](#ent-out-2)), and a value for the outside and the reference
+  control on ([ENT-OUT-3](#ent-out-3)), and a value for the outside and the reference
   temperatures ([ENT-REF-3](#ent-ref-3)). Not usable, no source rests on it: a resting
   source runs again.
 
   > **Why:** without a value, nothing shows that the source is useless.
   > Comfort comes first.
-
-> **OPEN-16** — Filtering the outside temperature (a sensor in the sun,
-> noise): to be seen later.
 
 #### 1.3.6 Stored data
 
@@ -3363,7 +3399,7 @@ change, [END-1](#end-1)):
 | Phase | The current phase of a bi-source `heat_cool`, only while the stored mode is `heat_cool`. | [ENT-PHASE-1](#ent-phase-1) |
 | Temperature targets | low, high and T, as kept. | [ENT-TGT-1](#ent-tgt-1), [ENT-TGT-2](#ent-tgt-2) |
 | Target humidity | As kept. | [ENT-HUM-8](#ent-hum-8) |
-| Outside control | The state of the outside control switch. | [ENT-OUT-2](#ent-out-2) |
+| Outside control | The state of the outside control switch. | [ENT-OUT-3](#ent-out-3) |
 | Forced | Whether the active source of the stored mode is forced (`forced`), only while the stored mode is that mode. | [ENT-MONO-3](#ent-mono-3), [ENT-PHASE-9](#ent-phase-9), [ENT-TYPE-7](#ent-type-7) |
 | Fan/swing memory | The remembered values of each memory (of a mode, of `sync_modes`, of `bi_source_sync`), for the configured modes only. | [ENT-FANV-1](#ent-fanv-1), [ENT-FANV-2](#ent-fanv-2) |
 
@@ -3381,7 +3417,7 @@ change, [END-1](#end-1)):
   - a temperature target missing → taken from the sources when the
     entity enters `OPER` ([ENT-TGT-10](#ent-tgt-10)); the targets restored are kept;
   - no target humidity → taken as a first value ([ENT-HUM-13](#ent-hum-13));
-  - no outside control → on ([ENT-OUT-2](#ent-out-2));
+  - no outside control → on ([ENT-OUT-3](#ent-out-3));
   - no `forced` → false;
   - no remembered value in a memory → empty memory ([ENT-FANV-5](#ent-fanv-5)); the
     memory of a mode no longer configured is dropped ([ENT-FANV-1](#ent-fanv-1)).
@@ -3419,7 +3455,7 @@ flowchart LR
 | `climate.<name>` | The AC entity. | [§1.3](#13-entity-behavior), [§2.2](#22-attributes-of-the-ac-entity) |
 | `binary_sensor.<name>_monitoring_sources` | On while the source devices do not respond or do not obey (device class problem). | [§4.2](#42-sources-monitoring_sources) |
 | `binary_sensor.<name>_monitoring_temperatures` | On while the temperature readings are not consistent (device class problem). | [§4.3](#43-temperatures-monitoring_temperatures) |
-| `switch.<name>_outside_control` | The outside control, on or off. Only with `outside_temperature_sensor` and `rest_management` on. | [ENT-OUT-2](#ent-out-2) |
+| `switch.<name>_outside_control` | The outside control, on or off. Only with `outside_temperature_sensor` and `rest_management` on. | [ENT-OUT-3](#ent-out-3) |
 
 ### 2.2 Attributes of the AC entity
 
@@ -3593,7 +3629,8 @@ temperature.
 | `fan_only_external_sensor` | no | `number.*` / `input_number.*` | none | External temperature input of the source of the `fan_only` mode ([§1.3.5.2](#1352-external-sensors)). Needs `temperature_sensor` ([CFG-SENS-2](#cfg-sens-2)). |
 | `phase_anticipation` | no | temperature gap, ≥ 0 | 0 | Bi-source mode: how far inside the temperature targets the phase switches ([ENT-WANT-2](#ent-want-2)), so that the source of the other phase is in place before the temperature reaches its target. At most half of the gap between the targets minus `min_gap`. 0: switch as soon as a temperature target is passed. |
 | `outside_temperature_sensor` | no | `sensor.*`, a temperature ([CFG-SENS-6](#cfg-sens-6)), or `weather.*` | none | Outside temperature ([ENT-OUT-1](#ent-out-1)). |
-| `rest_management` | no | boolean | on | With `outside_temperature_sensor`: the rest of the sources from the outside temperature, in the mono-source mode ([§1.3.3.2](#1332-mono-source-mode)) and the bi-source mode ([ENT-WANT-5](#ent-want-5)), and the switch ([ENT-OUT-2](#ent-out-2)). Off: never at rest. |
+| `outside_forecast` | no | hours, 0 to 24 | 0 | How far ahead the outside temperature is read in the hourly forecast of the weather entity ([ENT-OUT-2](#ent-out-2)). 0: its current temperature. Above 0, needs a weather entity with an hourly forecast ([CFG-SENS-7](#cfg-sens-7)). |
+| `rest_management` | no | boolean | on | With `outside_temperature_sensor`: the rest of the sources from the outside temperature, in the mono-source mode ([§1.3.3.2](#1332-mono-source-mode)) and the bi-source mode ([ENT-WANT-5](#ent-want-5)), and the switch ([ENT-OUT-3](#ent-out-3)). Off: never at rest. |
 | `outside_gap` | no | temperature gap, ≥ 0 | 1 °C (2 °F) | Rest zone of `heat` and `cool` ([ENT-MONO-1](#ent-mono-1)), and of the bi-source `heat_cool` ([ENT-WANT-3](#ent-want-3)). |
 | `room_gap` | no | temperature gap, ≥ 0 | 1.5 °C (3 °F) | Room zone of `heat` and `cool`: the margin left to the device past the target ([ENT-MONO-1](#ent-mono-1)). Keep it above `rest_hysteresis`: the source then runs again before the room gets back to its target. In the bi-source `heat_cool`, the heat and cool thresholds play this role ([ENT-WANT-3](#ent-want-3)). |
 | `rest_hysteresis` | no | temperature gap, > 0 | 1 °C (2 °F) | How far out of a zone a temperature must be to change the decision ([§1.3.3.2](#1332-mono-source-mode), [ENT-WANT-5](#ent-want-5)). |
@@ -3660,11 +3697,18 @@ temperature.
   - While running, a value with a unit that is not a temperature is not
     valid (`temperature@T` or `temperature@O` `None`, [ENT-REF-1](#ent-ref-1)): the sensor
     is reported as without valid value ([MON-TEMP-4](#mon-temp-4), [MON-TEMP-6](#mon-temp-6)).
+- **CFG-SENS-7**<a id="cfg-sens-7"></a> `outside_forecast` above 0 needs a weather entity as
+  `outside_temperature_sensor`, with an hourly forecast. A configuration
+  with a sensor, or with a weather entity that shows no hourly forecast
+  when the configuration is checked, is refused: `outside_forecast`
+  would have no effect.
 
 #### 3.1.4 Timers and durations
 
 Every configurable duration is in seconds, and named `<what>_timer`
 (the one of the monitoring, `monitoring_delay_timer`, is in [§3.1.5](#315-monitoring)).
+`outside_forecast` is not one: a time ahead in the forecast, in hours
+([§3.1.3](#313-temperature-readings)).
 
 | Option | Required | Type / range | Default | Effect |
 |---|---|---|---|---|
@@ -3803,6 +3847,8 @@ adaptative_climate:
     ([CFG-NAME-1](#cfg-name-1), [CFG-YAML-2](#cfg-yaml-2));
   - `temperature_sensor` or `outside_temperature_sensor` shows a unit
     that is not a temperature ([CFG-SENS-6](#cfg-sens-6));
+  - `outside_forecast` is above 0 without a weather entity with an
+    hourly forecast ([CFG-SENS-7](#cfg-sens-7));
   - a source entity is an AC entity ([CFG-MODE-2](#cfg-mode-2));
   - no mode has a source entity ([CFG-MODE-4](#cfg-mode-4));
   - a source entity shows its `hvac_modes`, and a source mode it serves
@@ -3994,7 +4040,7 @@ has to do when one turns on:
   becomes available or `UNUSABLE`).
 - **MON-TEMP-6**<a id="mon-temp-6"></a> Outside sensor without valid value: reported as
   [MON-TEMP-4](#mon-temp-4), for `outside_temperature_sensor`. Meanwhile, no source
-  rests on it ([ENT-OUT-3](#ent-out-3)). The outside temperature is never compared with
+  rests on it ([ENT-OUT-4](#ent-out-4)). The outside temperature is never compared with
   the readings ([MON-TEMP-1](#mon-temp-1)).
 
 ### 4.4 Problem lifecycle, logs and events
@@ -4470,3 +4516,58 @@ sequenceDiagram
   seeing the takeover at 25 (message 4), and the source would apply 26
   after reporting 25: each one would end with the value of the other,
   and nothing would detect it.
+
+### 5.9 Mono-source `heat`: rest, then the device turned back on
+
+A radiator `R` (`heat_entity`) and an outside temperature sensor `O`. The
+entity is `ON(heat)`, its mode management in `RUN`. Target 20,
+`room_gap` 1.5, `outside_gap` 3, `rest_hysteresis` 0.5 (example of
+[§1.3.3.2.1](#13321-concepts)). Reference temperature 22, outside 22. The functions of
+the source are not drawn, nor the settings it reports on the takeover
+([§5.2](#52-takeover-on-the-device)).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant O as O<br/>outside sensor
+    box AC entity
+        participant ACstm as ACstm<br/>states
+        participant ACmom as ACmom<br/>modes
+        participant AC as AC<br/>sending (ENT-SEND)
+    end
+    participant R as Source R<br/>radiator (heat)
+    participant SE as Radiator entity
+
+    Note over ACmom: ON(heat): RUN, reference 22, outside 22
+    O-)ACmom: O=>AC_temperature(23.5)
+    Note over ACmom: outside 23.5 in the rest zone (23 and above)<br/>reference 22 in the room zone (21.5 and above)<br/>RUN → REST, AC.rest: R is to be turned off
+    Note over AC: the event is handled: sends it to R
+    AC-)R: AC=>S_request(off)
+    Note over R: ON(heat) → OFF, settings withdrawn<br/>S=>SE_set_hvac_mode(off) to the radiator<br/>no S=>AC_off: the entity asked for it
+    Note over SE: 10 min later, remote: heat
+    SE-)R: SE=>S_on(heat)
+    Note over R: [followed]: OFF → ON(heat)<br/>sends S=>AC_on(heat)
+    R-)ACstm: S=>AC_on(heat)
+    Note over ACstm: served, from the active source: takeover<br/>leaves ON(heat) and enters it again, AC.follow(R)<br/>sends ACstm=>ACmom_left, ACstm=>ACmom_entered(takeover)
+    ACstm-)ACmom: ACstm=>ACmom_left
+    Note over ACmom: the algorithm stops
+    ACstm-)ACmom: ACstm=>ACmom_entered(takeover)
+    Note over ACmom: entry: a takeover, and rest is true<br/>FORCED, AC.run: R is to run heat<br/>forced ← true, save
+    Note over AC: the events are handled<br/>R already runs heat: nothing to send
+```
+
+- **Message 1: one check of both zones.** The outside and the room are
+  judged together (guard **rest**, [§1.3.3.2.2](#13322-algorithm)).
+- **Messages 1 and 2: decide, then send.** `AC.rest` is a decision of
+  the mode management, not a message. The entity sends it to `R` once it
+  has handled the event (message 2, [ENT-SEND-3](#ent-send-3)).
+- **Message 2: no echo.** The source does not report a change asked by
+  the entity (`S=>AC_off`, [§1.1.2](#112-events-and-data)). The entity stays `ON(heat)`. It
+  shows `hvac_action` `idle` and `outside_rest` `true` ([ENT-TYPE-6](#ent-type-6),
+  [ENT-MONO-2](#ent-mono-2)).
+- **Messages 4 to 6: a takeover in the same mode.** `ON(heat)` is left
+  and entered again ([ENT-STATE-5](#ent-state-5)), so the algorithm starts again from its
+  entry. There, **rest** is still true, but the entry is a takeover:
+  `FORCED` ([ENT-MONO-4](#ent-mono-4)). Otherwise the radiator would be turned
+  off again at once. The forcing ends when the outside or the room leaves
+  its zone by `rest_hysteresis` ([ENT-MONO-3](#ent-mono-3)).
