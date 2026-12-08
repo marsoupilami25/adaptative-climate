@@ -1,5 +1,6 @@
 // The mode bar, feature `ac-hvac-modes` (CARD_SPEC.md §5.1), on the copied
-// ha-control-select (D3.1 c).
+// ha-control-select (D3.1 c). At rest, the pale fill and the forcing are made
+// from outside the copy (CARD-ARCH-22).
 
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators";
@@ -13,6 +14,14 @@ import type { HomeAssistant } from "../ha/types";
 import type { HvacModesFeatureConfig } from "./config";
 import type { AcClimateEntity } from "./entity";
 import { localize } from "./localize";
+
+// The opacity of the pale fill at rest: as the background of the bar (CARD-MODE-8)
+const REST_OPACITY = "0.2";
+
+/** At rest: the active source of the current mode rests (CARD-MODE-6 to 8). */
+function atRest(stateObj: AcClimateEntity): boolean {
+  return stateObj.attributes.outside_rest === true;
+}
 
 /** The modes of the bar: those of the option, else those of the entity, in their order (CARD-MODE-2). */
 export function barModes(
@@ -83,10 +92,21 @@ export class AcHvacModesFeature extends LitElement {
       this.hass.formatEntityState(this.stateObj, mode),
       ...this._devices(mode),
     ].join(" · ");
+    const rest = mode === this.stateObj.state && atRest(this.stateObj);
     return {
       value: mode,
-      label,
-      path: climateHvacModeIcon(mode),
+      // At rest, the tooltip says how to run (CARD-MODE-7)
+      label: rest ? localize(this.hass, "mode.rest", { label }) : label,
+      // At rest, the icon keeps the color of the mode: built here, since the
+      // copy makes the icon of the selected option white (CARD-MODE-8)
+      ...(rest
+        ? {
+            icon: html`<ha-svg-icon
+              style=${styleMap({ color: stateColorCss(this.stateObj) })}
+              .path=${climateHvacModeIcon(mode)}
+            ></ha-svg-icon>`,
+          }
+        : { path: climateHvacModeIcon(mode) }),
       // Greyed out, still pressable: the integration answers (CARD-MODE-4)
       dimmed: (this.stateObj.attributes.unavailable_modes ?? []).includes(mode),
     };
@@ -96,8 +116,8 @@ export class AcHvacModesFeature extends LitElement {
     ev: CustomEvent<{ value: string }>
   ): Promise<void> {
     const mode = ev.detail.value;
-    if (mode === this.stateObj.state) {
-      return;
+    if (mode === this.stateObj.state && !atRest(this.stateObj)) {
+      return; // at rest, asked again: the device runs (CARD-MODE-6)
     }
     if ((this.stateObj.attributes.unavailable_modes ?? []).includes(mode)) {
       // The entity tells it would refuse it: say why, ask nothing (CARD-MODE-4)
@@ -133,7 +153,13 @@ export class AcHvacModesFeature extends LitElement {
         .value=${live(this._currentMode)}
         hide-option-label
         .label=${this.hass.formatEntityAttributeName(this.stateObj, "hvac_modes")}
-        style=${styleMap({ "--control-select-color": stateColorCss(this.stateObj) })}
+        style=${styleMap({
+          "--control-select-color": stateColorCss(this.stateObj),
+          // The pale fill of the current mode at rest (CARD-MODE-8)
+          "--control-select-selected-opacity": atRest(this.stateObj)
+            ? REST_OPACITY
+            : undefined,
+        })}
         .disabled=${this.stateObj.state === "unavailable"}
         @value-changed=${this._valueChanged}
       ></ac-ha-control-select>

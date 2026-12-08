@@ -3,7 +3,9 @@
 from collections.abc import Mapping
 from typing import Any
 
+from homeassistant.components.weather import WeatherEntityFeature
 from homeassistant.const import (
+    ATTR_SUPPORTED_FEATURES,
     ATTR_UNIT_OF_MEASUREMENT,
     PERCENTAGE,
     STATE_UNAVAILABLE,
@@ -25,9 +27,12 @@ from .schema import (
     CONF_MIN_HUMIDITY,
     CONF_MIN_TEMP,
     CONF_NAME,
+    CONF_OUTSIDE_FORECAST,
+    CONF_OUTSIDE_TEMPERATURE_SENSOR,
     CONF_REQUEST_CONFIRMATION_TIMER,
     CONF_REQUEST_RETRY_TIMER,
     CONF_TEMPERATURE_SENSOR,
+    FORECAST_LIMITS,
     GAPS,
     HUMIDITY_LIMITS,
     MEAN,
@@ -89,6 +94,12 @@ def _check_ranges(values: Mapping[str, Any], unit: str) -> list[Error]:
             and not HUMIDITY_LIMITS[0] <= float(value) <= HUMIDITY_LIMITS[1]
         ):
             errors.append(("out_of_range", key))
+    if (
+        not FORECAST_LIMITS[0]
+        <= float(values[CONF_OUTSIDE_FORECAST])
+        <= FORECAST_LIMITS[1]
+    ):
+        errors.append(("out_of_range", CONF_OUTSIDE_FORECAST))
     for key, (_, minimum, excluded) in GAPS.items():
         value = float(values[key])
         if minimum is not None:
@@ -141,14 +152,19 @@ def _check_modes(hass: HomeAssistant, values: Mapping[str, Any]) -> list[Error]:
 def _check_sensors(
     hass: HomeAssistant, values: Mapping[str, Any], unit: str
 ) -> list[Error]:
-    """CFG-SENS-2, CFG-SENS-4, CFG-SENS-6."""
+    """CFG-SENS-2, CFG-SENS-4, CFG-SENS-6, CFG-SENS-7."""
     errors: list[Error] = []
     sensor = values.get(CONF_TEMPERATURE_SENSOR)
-    if sensor:
-        state = hass.states.get(sensor)
+    outside = values.get(CONF_OUTSIDE_TEMPERATURE_SENSOR)
+    for entity_id in (sensor, outside):
+        if not entity_id or entity_id.startswith("weather."):
+            continue
+        state = hass.states.get(entity_id)
         sensor_unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if state else None
         if sensor_unit is not None and sensor_unit not in TEMPERATURE_UNITS:
-            errors.append(("sensor_not_temperature", f"{sensor}: {sensor_unit}"))
+            errors.append(("sensor_not_temperature", f"{entity_id}: {sensor_unit}"))
+    if float(values[CONF_OUTSIDE_FORECAST]) > 0 and not _hourly_forecast(hass, outside):
+        errors.append(("forecast_without_weather", outside or ""))  # CFG-SENS-7
     sources = mode_sources(values)
     for mode in MODES:
         if mode not in sources:
@@ -170,6 +186,17 @@ def _check_sensors(
                     ("source_inconsistent", f"{entity_id}: {', '.join(modes)}")
                 )
     return errors
+
+
+def _hourly_forecast(hass: HomeAssistant, entity_id: str | None) -> bool:
+    """CFG-SENS-7: a weather entity that does not show it has no hourly forecast."""
+    if not entity_id or not entity_id.startswith("weather."):
+        return False
+    state = hass.states.get(entity_id)
+    if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        return True  # not shown when checked: accepted
+    features = state.attributes.get(ATTR_SUPPORTED_FEATURES) or 0
+    return bool(features & WeatherEntityFeature.FORECAST_HOURLY)
 
 
 def _check_humidity(hass: HomeAssistant, values: Mapping[str, Any]) -> list[Error]:

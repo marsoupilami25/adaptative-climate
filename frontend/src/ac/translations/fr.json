@@ -15,6 +15,7 @@
   "device": {
     "unavailable": "{device} indisponible",
     "foreign": "{device} est en {mode} · non géré",
+    "rest": "{device} au repos · extérieur {temperature}",
     "none": "Aucun appareil actif"
   },
   "list": {
@@ -22,13 +23,15 @@
   },
   "mode": {
     "not_available": "{mode} : {devices} indisponible",
-    "not_available_unknown": "{mode} : son appareil est indisponible"
+    "not_available_unknown": "{mode} : son appareil est indisponible",
+    "rest": "{label} · au repos · appuyer pour démarrer"
   },
   "editor": {
     "entity": "Entité",
     "name": "Nom",
     "monitoring": "Surveillance",
     "show_current_as_primary": "Température actuelle en grand",
+    "show_outside_temperature": "Température extérieure",
     "monitoring_always": "Toujours",
     "monitoring_compact": "Compacte (un point)",
     "monitoring_errors": "Seulement les problèmes",

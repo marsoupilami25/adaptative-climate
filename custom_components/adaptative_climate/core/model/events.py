@@ -15,9 +15,18 @@ HA_UNLOAD = "HA=>X_unload"
 # User -> AC entity
 U_SET_MODE = "U=>AC_set_mode"  # value: mode, or None for turn_on (ENT-STATE-8)
 U_SET_SETTINGS = "U=>AC_set_settings"  # value: dict of settings (+ hvac_mode)
+U_SET_OUTSIDE_CONTROL = (
+    "U=>AC_set_outside_control"  # value: on (True) or off (ENT-OUT-3)
+)
 
 # Temperature sensor -> AC entity
 T_TEMPERATURE = "T=>AC_temperature"  # value: temperature@T or None
+
+# Outside temperature sensor <-> AC entity (ENT-OUT-1, ENT-OUT-2)
+O_TEMPERATURE = "O=>AC_temperature"  # value: temperature@O or None
+#: value: the hourly forecast, a list of (ISO time, temperature), empty when the action fails
+O_FORECAST = "O=>AC_forecast"
+AC_GET_FORECAST = "AC=>O_get_forecast"
 
 # Humidity sensor -> AC entity
 H_HUMIDITY = "H=>AC_humidity"  # value: humidity@H or None
@@ -80,7 +89,7 @@ SMRC_CONFIRMED = "Smrc=>Ssrm_confirmed"  # value: m
 # Between the functions of the AC entity
 ACCAM_CAPABILITIES_CHANGED = "ACcam=>ACsem_capabilities_changed"
 ACSEM_TARGETS_CHANGED = "ACsem=>ACmom_targets_changed"
-ACSTM_ENTERED = "ACstm=>ACmom_entered"
+ACSTM_ENTERED = "ACstm=>ACmom_entered"  # value: takeover (ENT-TYPE-7)
 ACSTM_LEFT = "ACstm=>ACmom_left"
 
 

@@ -15,6 +15,7 @@
   "device": {
     "unavailable": "{device} unavailable",
     "foreign": "{device} runs {mode} · not managed",
+    "rest": "{device} at rest · outside {temperature}",
     "none": "No active device"
   },
   "list": {
@@ -22,13 +23,15 @@
   },
   "mode": {
     "not_available": "{mode}: {devices} unavailable",
-    "not_available_unknown": "{mode}: its device is unavailable"
+    "not_available_unknown": "{mode}: its device is unavailable",
+    "rest": "{label} · at rest · press to run"
   },
   "editor": {
     "entity": "Entity",
     "name": "Name",
     "monitoring": "Monitoring",
     "show_current_as_primary": "Current temperature in large",
+    "show_outside_temperature": "Outside temperature",
     "monitoring_always": "Always",
     "monitoring_compact": "Compact (a dot)",
     "monitoring_errors": "Only the problems",

@@ -52,6 +52,10 @@ class Sending:
             else:
                 self.expected[source_id] = Expectation(OFF, {})
 
+    def expect(self, source_id: str, state: str, settings: dict[str, Any]) -> None:
+        """One source expected in `state` with its settings; the others as they are."""
+        self.expected[source_id] = Expectation(state, dict(settings))
+
     def expect_others_off(self, keep: list[str]) -> None:
         """Every source not in `keep` (and not UNDISCOVERED) expected off."""
         for source_id in self._entity.sources:

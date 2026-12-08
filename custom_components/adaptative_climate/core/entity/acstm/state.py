@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from ..model.events import (
+from ...model.events import (
     ACSTM_ENTERED,
     ACSTM_LEFT,
     S_OFF,
@@ -14,10 +14,10 @@ from ..model.events import (
     U_SET_SETTINGS,
     Event,
 )
-from ..model.values import HEAT_COOL, OFF
+from ...model.values import OFF
 
 if TYPE_CHECKING:
-    from .entity import ACEntity
+    from ..entity import ACEntity
 
 INIT = "INIT"
 NO_SOURCE = "NO_SOURCE"
@@ -174,23 +174,25 @@ class EntityStateManagement:
 
     def _to_no_source(self) -> None:
         """No source available: the stored mode is kept for the return (ENT-NOSRC-2)."""
+        self._leave_on()
         self.state = NO_SOURCE
 
     # --- Entering the sub-states ------------------------------------------------------
 
-    def _leaving_heat_cool(self, mode: str | None) -> None:
-        entity = self._entity
-        if (
-            entity.entry.bi_source
-            and mode != HEAT_COOL
-            and entity.mom.state != "NO_PHASE"
-        ):
-            entity.post(Event(ACSTM_LEFT))
+    def _leave_on(self) -> None:
+        """Each exit of ON(m) stops the algorithm of m (ENT-TYPE-7)."""
+        if self.state == STATE_ON:
+            self._entity.post(Event(ACSTM_LEFT))
 
     def _store_mode(self, mode: str) -> None:
         stored = self._entity.stored
         changed = stored.mode != mode
         stored.mode = mode
+        if changed:
+            # The stored data of the algorithm belongs to the stored mode (ENT-TYPE-7)
+            stored.phase = None
+            stored.forced = False
+            self._entity.mom.phase = None
         if mode != OFF and self.state == STATE_ON:
             changed |= stored.last_used != mode
             stored.last_used = mode
@@ -198,7 +200,7 @@ class EntityStateManagement:
             self._entity.save()
 
     def _enter_off(self, apply: bool) -> None:
-        self._leaving_heat_cool(OFF)
+        self._leave_on()
         self.state = STATE_OFF
         self.mode = None
         self._store_mode(OFF)
@@ -208,8 +210,7 @@ class EntityStateManagement:
     def _enter_on(
         self, mode: str, activity: str | None, source: str | None = None
     ) -> None:
-        entity = self._entity
-        self._leaving_heat_cool(mode)
+        self._leave_on()  # also a takeover in the current mode (ENT-STATE-5)
         self.state = STATE_ON
         self.mode = mode
         self._store_mode(mode)
@@ -217,11 +218,11 @@ class EntityStateManagement:
             self.apply_mode(mode)
         elif activity == "follow" and source is not None:
             self.follow(source)
-        if entity.entry.is_bi(mode):
-            entity.post(Event(ACSTM_ENTERED))
+        # The algorithm of m starts; `takeover` on S=>AC_on (ENT-TYPE-7)
+        self._entity.post(Event(ACSTM_ENTERED, value=activity == "follow"))
 
     def _enter_waiting(self, mode: str, apply: bool) -> None:
-        self._leaving_heat_cool(mode)
+        self._leave_on()
         self.state = WAITING
         self.mode = mode
         self._store_mode(mode)
@@ -231,7 +232,13 @@ class EntityStateManagement:
     # --- Activities (§1.3.2.1) ----------------------------------------------------------
 
     def apply_mode(self, mode: str) -> None:
-        """AC.apply(m): the source of m in m with the settings of m; the others off."""
+        """AC.apply(m): the others off; the source of m is left to the algorithm of m.
+
+        Mono-source: the source of m is expected in m with the settings of m; the
+        algorithm then makes it run or rest (ENT-TYPE-6). In WAITING(m), the source
+        gets this request when it comes back (SRC-STATE-4). Bi-source: the
+        algorithm applies the phase (AC.apply(p), §1.3.3.3).
+        """
         entity = self._entity
         entity.sem.fan.not_shared.clear()
         if entity.entry.is_bi(mode):
@@ -251,11 +258,3 @@ class EntityStateManagement:
         entity = self._entity
         entity.sem.fan.not_shared.clear()
         entity.sending.expect_others_off([source_id])
-
-    def apply_phase(self, phase: str) -> None:
-        """AC.apply(p): the source of p in p with the settings of the phase (§1.3.3.3)."""
-        entity = self._entity
-        entity.sem.fan.not_shared.clear()
-        source_id = entity.entry.phase_source(phase)
-        settings = entity.sem.settings_for(source_id, phase, phase, True)
-        entity.sending.expect_only(source_id, phase, settings)

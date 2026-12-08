@@ -1,4 +1,4 @@
-"""Reference temperature (spec §1.3.5.1) and local temperatures (§1.3.3.3).
+"""Reference temperature (spec §1.3.5.1) and local temperatures (ENT-WANT-1).
 
 Computed from the data (`temperature@T`, `temperature@S`), read at each
 computation (ENT-REF-7).
@@ -6,10 +6,10 @@ computation (ENT-REF-7).
 
 from typing import TYPE_CHECKING
 
-from ..model.values import COOL, HEAT, clean
+from ...model.values import COOL, HEAT, clean
 
 if TYPE_CHECKING:
-    from .entity import ACEntity
+    from ..entity import ACEntity
 
 
 def reading(entity: ACEntity, source_id: str) -> float | None:
@@ -63,7 +63,7 @@ def reference(entity: ACEntity) -> float | None:
 
 
 def local_temperatures(entity: ACEntity) -> tuple[float | None, float | None]:
-    """(local low, local high) temperatures of the bi-source mode (ENT-WANT-2)."""
+    """(local low, local high) temperatures of the bi-source mode (ENT-WANT-1)."""
     value = sensor(entity)
     if value is not None:
         return value, value

@@ -1,9 +1,17 @@
-"""Temperature sensor, humidity sensor and external sensor ports (ARCHITECTURE §6)."""
+"""Temperature, outside temperature, humidity and external sensor ports (ARCHITECTURE §6)."""
 
 import logging
 import math
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
+from homeassistant.components.weather import (
+    ATTR_FORECAST_TEMP,
+    ATTR_FORECAST_TIME,
+    ATTR_WEATHER_TEMPERATURE,
+    ATTR_WEATHER_TEMPERATURE_UNIT,
+    DOMAIN as WEATHER,
+    SERVICE_GET_FORECASTS,
+)
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_UNIT_OF_MEASUREMENT,
@@ -15,7 +23,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, State
 from homeassistant.util.unit_conversion import TemperatureConverter
 
-from ...core.model.events import XS_CALL_FAILED, Event
+from ...core.model.events import O_FORECAST, XS_CALL_FAILED, Event
 from ...core.model.ports import ExternalSensorAttributes
 from ...core.model.values import as_number
 
@@ -66,6 +74,73 @@ class TemperatureSensorAdapter:
     def temperature(self) -> float | None:
         """temperature@T."""
         return read_temperature(self._hass, self._hass.states.get(self.entity_id))
+
+
+def _convert(hass: HomeAssistant, value: Any, unit: Any) -> float | None:
+    """A temperature in `unit` (the unit of Home Assistant when None), converted to it."""
+    number = as_number(value)
+    if number is None or not math.isfinite(number):
+        return None
+    target = hass.config.units.temperature_unit
+    if unit is None:
+        return number
+    if unit not in TEMPERATURE_UNITS:
+        return None
+    return round(TemperatureConverter.convert(number, unit, target), 2)
+
+
+def read_outside(hass: HomeAssistant, state: State | None) -> float | None:
+    """temperature@O: as temperature@T, or the `temperature` of a weather entity (§1.1.2)."""
+    if state is None or state.domain != WEATHER:
+        return read_temperature(hass, state)
+    if not usable(state):
+        return None
+    return _convert(
+        hass,
+        state.attributes.get(ATTR_WEATHER_TEMPERATURE),
+        state.attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT),
+    )
+
+
+class OutsideSensorAdapter:
+    """The outside temperature sensor: a sensor or a weather entity."""
+
+    def __init__(self, host: EntryHost, entity_id: str) -> None:
+        """Initialize the adapter of the outside temperature sensor `entity_id`."""
+        self._host = host
+        self.entity_id = entity_id
+
+    def temperature(self) -> float | None:
+        """temperature@O."""
+        return read_outside(self._host.hass, self._host.hass.states.get(self.entity_id))
+
+    def get_forecast(self) -> None:
+        """AC=>O_get_forecast: launched after the stimulus; the answer is O=>AC_forecast."""
+        self._host.launch(self._get_forecast())
+
+    async def _get_forecast(self) -> None:
+        hass = self._host.hass
+        points: list[tuple[str, float]] = []
+        try:
+            response = await hass.services.async_call(
+                WEATHER,
+                SERVICE_GET_FORECASTS,
+                {ATTR_ENTITY_ID: self.entity_id, "type": "hourly"},
+                blocking=True,
+                return_response=True,
+            )
+            state = hass.states.get(self.entity_id)
+            unit = (
+                state.attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT) if state else None
+            )
+            for item in response[self.entity_id]["forecast"]:
+                value = _convert(hass, item.get(ATTR_FORECAST_TEMP), unit)
+                if value is not None:
+                    points.append((str(item.get(ATTR_FORECAST_TIME)), value))
+        except Exception as err:  # noqa: BLE001 - any error gives an empty forecast
+            _LOGGER.debug("%s get_forecasts failed: %s", self.entity_id, err)
+            points = []
+        self._host.submit("AC", Event(O_FORECAST, "O", points))
 
 
 def read_humidity(state: State | None) -> float | None:

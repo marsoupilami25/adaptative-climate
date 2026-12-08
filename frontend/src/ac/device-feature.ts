@@ -1,6 +1,6 @@
 // The device line, feature `ac-device` (CARD_SPEC.md §4).
 
-import { mdiRemote, mdiSyncAlert } from "@mdi/js";
+import { mdiPauseCircleOutline, mdiRemote, mdiSyncAlert } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
@@ -11,13 +11,14 @@ import type { HomeAssistant } from "../ha/types";
 import type { AcClimateEntity } from "./entity";
 import { localize } from "./localize";
 
-type Status = "unavailable" | "foreign";
+type Status = "unavailable" | "foreign" | "rest";
 
 // The status icon and its color (CARD-DEV-3)
 const STATUS_ICONS: Record<Status, string> = {
   // the same as the sources problem of the monitoring (CARD-MON-3)
   unavailable: mdiSyncAlert,
   foreign: mdiRemote,
+  rest: mdiPauseCircleOutline,
 };
 
 @customElement("ac-device-feature")
@@ -61,6 +62,24 @@ export class AcDeviceFeature extends LitElement {
         localize(this.hass, "device.foreign", {
           device: this._name(entityId),
           mode: source ? this.hass.formatEntityState(source, mode) : mode,
+        })
+      );
+    }
+    const outside = this.stateObj.attributes.outside_temperature;
+    if (active && this.stateObj.attributes.outside_rest) {
+      status ??= "rest";
+      lines.push(
+        localize(this.hass, "device.rest", {
+          device: this._name(active),
+          // formatted as a temperature of the entity, with its unit
+          temperature:
+            outside == null
+              ? ""
+              : this.hass.formatEntityAttributeValue(
+                  this.stateObj,
+                  "current_temperature",
+                  outside
+                ),
         })
       );
     }
@@ -148,6 +167,9 @@ export class AcDeviceFeature extends LitElement {
     }
     .foreign .status {
       color: var(--warning-color);
+    }
+    .rest .status {
+      color: var(--secondary-text-color);
     }
     .status {
       display: flex;

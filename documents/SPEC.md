@@ -2114,8 +2114,8 @@ phase source is changed from its device: a takeover ([ENT-PHASE-4](#ent-phase-4)
   `heat_cool` makes `p` run, and sets `forced` ([§1.3.6](#136-stored-data)). While
   forced, `AC.wanted` never answers `rest`: `p` instead. The forcing
   ends:
-  - when the room passes a threshold ([ENT-WANT-4](#ent-want-4)), or the outside is out
-    of the rest zone by `rest_hysteresis` or more ([ENT-WANT-5](#ent-want-5));
+  - when the room passes a threshold ([ENT-WANT-4](#ent-want-4)), or the outside
+    answers `heat` or `cool` ([ENT-WANT-5](#ent-want-5));
   - when the outside is no longer usable ([ENT-OUT-4](#ent-out-4));
   - when the stored mode changes ([ENT-TYPE-7](#ent-type-7)). A restart keeps it.
 
