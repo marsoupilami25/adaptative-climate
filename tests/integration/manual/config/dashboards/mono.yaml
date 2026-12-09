@@ -1,6 +1,6 @@
 # Case mono: one entity per mode, each with its own virtual source.
 # YAML dashboard: after editing this file, refresh the page in the browser.
-title: Tests mono-mode
+title: AC-I01 Mono-mode
 views:
 - title: HEAT 1
   path: heat

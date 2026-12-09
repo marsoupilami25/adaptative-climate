@@ -12,15 +12,19 @@ PART = "entity"
 
 @dataclass
 class EntityStored:
-    """Mode, last used mode, phase, temperature targets, target humidity, fan/swing memory."""
+    """The stored data of the entity (spec §1.3.6)."""
 
     mode: str = OFF
     last_used: str | None = None
     phase: str | None = None
+    #: The active source of the stored mode is forced (ENT-MONO-3, ENT-PHASE-9).
+    forced: bool = False
     targets: dict[str, float | None] = field(
         default_factory=lambda: dict.fromkeys(TARGETS)
     )
     humidity: float | None = None
+    #: The state of the outside control switch (ENT-OUT-3).
+    outside_control: bool = True
     memory: dict[str, dict[str, str]] = field(default_factory=dict)
     fingerprint: str = ""
 
@@ -30,8 +34,10 @@ class EntityStored:
             "mode": self.mode,
             "last_used": self.last_used,
             "phase": self.phase,
+            "forced": self.forced,
             "targets": dict(self.targets),
             "humidity": self.humidity,
+            "outside_control": self.outside_control,
             "memory": {key: dict(values) for key, values in self.memory.items()},
             "fingerprint": self.fingerprint,
         }
@@ -53,11 +59,17 @@ def restore(
     phase = data.get("phase")
     if phase in PHASES and stored.mode == "heat_cool" and entry.bi_source:
         stored.phase = phase
+    forced = data.get("forced")
+    if isinstance(forced, bool) and stored.mode != OFF:
+        stored.forced = forced
     targets = data.get("targets")
     if isinstance(targets, Mapping):
         for name in TARGETS:
             stored.targets[name] = as_number(targets.get(name))
     stored.humidity = as_number(data.get("humidity"))  # ENT-DATA-1, ENT-DATA-2
+    outside_control = data.get("outside_control")
+    if isinstance(outside_control, bool):
+        stored.outside_control = outside_control
     memory = data.get("memory")
     if isinstance(memory, Mapping):
         for key, values in memory.items():
@@ -70,7 +82,8 @@ def restore(
             }
             if kept:
                 stored.memory[key] = kept
-    # Configuration changed (ENT-INIT-4): stored mode off, phase forgotten.
+    # Configuration changed (ENT-INIT-4): stored mode off, phase and forcing forgotten
+    # (ENT-TYPE-7).
     previous = data.get("fingerprint")
     changed = (
         isinstance(previous, str) and bool(previous) and previous != entry.fingerprint
@@ -78,4 +91,5 @@ def restore(
     if changed:
         stored.mode = OFF
         stored.phase = None
+        stored.forced = False
     return stored, changed

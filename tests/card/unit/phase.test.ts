@@ -12,6 +12,21 @@ describe("CARD-PHASE-1: the handle of the current phase", () => {
   });
 });
 
+describe("CARD-PHASE-4: at rest", () => {
+  it("no handle is inverted", () => {
+    expect(
+      phaseEmphasis(
+        acEntity("heat_cool", { phase: "heat", outside_rest: true })
+      )
+    ).toBeUndefined();
+    expect(
+      phaseEmphasis(
+        acEntity("heat_cool", { phase: "cool", outside_rest: false })
+      )
+    ).toBe("high");
+  });
+});
+
 describe("CARD-PHASE-3: without phase", () => {
   it("no handle is inverted", () => {
     expect(

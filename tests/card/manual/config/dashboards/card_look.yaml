@@ -1,0 +1,257 @@
+# The manual tests of the card (documents/CARD_TESTS.md), dashboard AC-C02 Look:
+# the look: next to the thermostat card, themes and languages, layouts. On the entities of the manual tests of the integration.
+# YAML dashboard: after editing this file, refresh the page in the browser.
+#
+# Each view fits on one screen: a few scenarios, its own Start. Each scenario:
+# From (the state it starts from: Start, or after a scenario of the view),
+# Do (the operations), Expect (what to see).
+title: AC-C02 Look
+views:
+
+# --- Look -------------------------------------------------------------------------
+- title: Look
+  path: look
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: Adaptative MULTI
+      features: &look_features
+      - type: ac-device
+      - type: ac-hvac-modes
+  - type: grid
+    cards:
+    - type: thermostat
+      entity: climate.adaptative_multi
+      name: Reference
+      features: &look_reference
+      - type: climate-hvac-modes
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Look
+
+        **Who is who**
+        - **Adaptative MULTI**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *AC-I04 Multi-sources*: one source per mode).
+        - **Reference**: the thermostat card of Home Assistant, same entity.
+
+        **Start**: press **Reset the sources (multi)**; on *Adaptative MULTI*, press *off*.
+
+        1. **Each mode as on the thermostat card** (CARD-DIAL-1, CARD-LOOK-3, CARD-MODE-1, CARD-MODE-3)
+           - *From*: **Start** (Adaptative MULTI *off*).
+           - *Do*: on *Adaptative MULTI*, press each mode in turn: *heat*, *cool*, *heat_cool*, *auto*, *dry*, *fan_only*, *off*.
+           - *Expect*, for each mode: the same color of the arc, text of the state, numbers and icons of the modes on both cards. On *Adaptative MULTI*, the button of the current mode filled with its color.
+        2. **Order of the parts** (CARD-LOOK-1)
+           - *From*: **Start** (Adaptative MULTI *off*).
+           - *Do*: nothing.
+           - *Expect*: on *Adaptative MULTI*, from top to bottom: the title, the dial, the device line (*No active device* in *off*), the mode bar.
+        3. **Buttons of the dial** (CARD-DIAL-1)
+           - *From*: **Start** (Adaptative MULTI *off*).
+           - *Do*: on *Adaptative MULTI*, press *heat*, then +, then ⋮.
+           - *Expect*: + raises the target by one step, on both cards. ⋮ opens the details of Adaptative MULTI, as on *Reference*.
+        4. **Mode without target** (CARD-DIAL-2)
+           - *From*: **Start** (Adaptative MULTI *off*).
+           - *Do*: on *Adaptative MULTI*, press *fan_only*.
+           - *Expect*: in the center of *Adaptative MULTI*, "Fan only" is smaller than on *Reference*, centered, inside the circle.
+
+        </small>
+
+# --- Theme and language -----------------------------------------------------------
+- title: Theme and language
+  path: theme
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: Adaptative MULTI
+      features: *look_features
+  - type: grid
+    cards:
+    - type: thermostat
+      entity: climate.adaptative_multi
+      name: Reference
+      features: *look_reference
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Theme and language
+
+        **Who is who**
+        - **Adaptative MULTI**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *AC-I04 Multi-sources*).
+        - **Reference**: the thermostat card of Home Assistant, same entity.
+
+        **Start**: press **Reset the sources (multi)**; on *Adaptative MULTI*, press *heat*; in your profile (*Settings > Profile*), *Language* English and *Theme* Auto.
+
+        1. **Light theme** (CARD-LOOK-3)
+           - *From*: **Start** (Adaptative MULTI *heat*; English, theme *Auto*).
+           - *Do*: in your profile, *Theme*: *Light*.
+           - *Expect*: both cards light, with the same background, texts and icons; the same orange for *heat*.
+        2. **Dark theme** (CARD-LOOK-3)
+           - *From*: after 1 (theme *Light*).
+           - *Do*: in your profile, *Theme*: *Dark*.
+           - *Expect*: both cards dark, with the same background, texts and icons; the same orange for *heat*.
+        3. **French** (CARD-LANG-1, CARD-LANG-3)
+           - *From*: **Start** (Adaptative MULTI *heat*; English, theme *Auto*).
+           - *Do*: in your profile, *Language*: *Français*. On *Adaptative MULTI*, hover *heat*, then the two indicators at the top left.
+           - *Expect*: the tooltip of *heat*: "Chauffage · HEAT Virtual (multi)". Those of the indicators: "Aucun problème détecté sur les appareils", "Aucun problème détecté sur les températures". The state and the modes in French, as on *Reference*.
+        4. **French, mode without target** (CARD-DIAL-2)
+           - *From*: after 3 (French; Adaptative MULTI *heat*).
+           - *Do*: on *Adaptative MULTI*, press *fan_only*.
+           - *Expect*: "Ventilation uniquement" stays inside the circle of *Adaptative MULTI*. On *Reference*, it fills the dial.
+        5. **A language the card does not have** (CARD-LANG-2, CARD-LANG-3)
+           - *From*: **Start** (Adaptative MULTI *heat*; English, theme *Auto*).
+           - *Do*: in your profile, *Language*: *Deutsch*. On *Adaptative MULTI*, hover *heat*, then the indicators at the top left.
+           - *Expect*: the tooltip of *heat* in German, from Home Assistant: "Heizen · HEAT Virtual (multi)". Those of the indicators in English: "No issue detected on devices", "No issue detected on temperatures".
+
+        </small>
+
+# --- Layout (sections) --------------------------------------------------------------
+- title: Layout
+  path: layout
+  type: sections
+  max_columns: 4
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: Default size
+      features: &all_features
+      - type: ac-device
+      - type: ac-hvac-modes
+      - type: ac-fan-modes
+      - type: ac-swing-modes
+      - type: ac-swing-horizontal-modes
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: Taller
+      features: *all_features
+      grid_options:
+        rows: 12
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: Narrow
+      features: *all_features
+      grid_options:
+        columns: 6
+  - type: grid
+    cards:
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Layout
+
+        **Who is who**: the card under test on Adaptative MULTI (`climate.adaptative_multi`), every feature but the presets. *Default size*: no size set. *Taller*: 12 rows high. *Narrow*: 6 columns wide.
+
+        **Start**: press **Reset the sources (multi)**; on *Default size*, press *heat*.
+
+        1. **Order of the parts** (CARD-LOOK-1)
+           - *From*: **Start** (Adaptative MULTI *heat*).
+           - *Do*: nothing.
+           - *Expect*: on each card, from top to bottom: title, dial, device line, mode bar, fan, swing, horizontal swing.
+        2. **Lists by size** (CARD-LOOK-4, CARD-LOOK-5, CARD-LOOK-6, CARD-LOOK-7)
+           - *From*: **Start** (Adaptative MULTI *heat*).
+           - *Do*: nothing.
+           - *Expect*:
+             - *Default size*: the fan alone on a row, then both swings side by side;
+             - *Taller*: each list on its own row, the dial as large as on *Default size*;
+             - *Narrow*: each list on its own row.
+        3. **Name too long** (CARD-DEV-2)
+           - *From*: **Start** (Adaptative MULTI *heat*).
+           - *Do*: narrow the window until *Narrow* is at its smallest.
+           - *Expect*: the device line stays on one line; a name that does not fit ends with "…".
+        4. **No device** (CARD-LOOK-2)
+           - *From*: **Start** (Adaptative MULTI *heat*).
+           - *Do*: on *Default size*, press *off*.
+           - *Expect*: the device line shows the *off* icon and *No active device*, at the same height: the dial does not move.
+
+        </small>
+
+# --- Layout (masonry) ---------------------------------------------------------------
+- title: Masonry
+  path: masonry
+  cards:
+  - type: custom:adaptative-climate-card
+    entity: climate.adaptative_multi
+    name: Masonry
+    features:
+    - type: ac-device
+    - type: ac-hvac-modes
+    - type: ac-fan-modes
+    - type: ac-swing-modes
+    - type: ac-swing-horizontal-modes
+  - type: thermostat
+    entity: climate.adaptative_multi
+    name: Reference
+    features:
+    - type: climate-hvac-modes
+    - type: climate-fan-modes
+    - type: climate-swing-modes
+    - type: climate-swing-horizontal-modes
+  - type: button
+    entity: script.reset_sources_multi
+    name: Reset the sources (multi)
+    icon: mdi:restore
+    tap_action:
+      action: toggle
+  - type: markdown
+    text_only: true
+    content: |-
+      <small>
+
+      ## Masonry
+
+      **Who is who**
+      - **Masonry**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *AC-I04 Multi-sources*), in a masonry view: its height is automatic.
+      - **Reference**: the thermostat card of Home Assistant, same entity, with its features.
+
+      **Start**: press **Reset the sources (multi)**; on *Masonry*, press *heat*.
+
+      1. **Automatic height** (CARD-LOOK-6)
+         - *From*: **Start** (Adaptative MULTI *heat*).
+         - *Do*: nothing.
+         - *Expect*: on *Masonry*, the fan alone on a row, then both swings side by side. The dial as large as on *Reference*.
+      2. **Too narrow for two** (CARD-LOOK-7)
+         - *From*: **Start** (Adaptative MULTI *heat*).
+         - *Do*: narrow the window of the browser to the width of a phone.
+         - *Expect*: on *Masonry*, each list on its own row.
+
+      </small>

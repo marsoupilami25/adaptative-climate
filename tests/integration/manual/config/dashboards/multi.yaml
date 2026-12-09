@@ -1,6 +1,6 @@
 # Case multi.
 # YAML dashboard: after editing this file, refresh the page in the browser.
-title: Tests multi-sources
+title: AC-I04 Multi-sources
 views:
 - title: MULTI 1
   path: pilotage
@@ -84,7 +84,7 @@ views:
         ## Adaptative MULTI — modes
 
         **Who is who**
-        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-4). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
+        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-2). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
         - **The sources**, on the view *Sources*: HEAT, COOL, DRY, FAN_ONLY and AUTO Virtual. Each measures the room plus its *Offset*. Ranges: HEAT 5–30, COOL 16–32, DRY 18–30, AUTO 10–30. Fans, written differently on purpose: HEAT *Auto, Low, Medium, High, Turbo*; COOL *auto, low, medium, high*; DRY *AUTO, LOW, HIGH*.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative MULTI: its *Reference temperature*. *Room sensor available* off: the reference is what the active source measures.
 
@@ -132,7 +132,7 @@ views:
         ## Adaptative MULTI — mode unavailable, waiting
 
         **Who is who**
-        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-4). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
+        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-2). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
         - **The sources**, on the view *Sources*: HEAT, COOL, DRY, FAN_ONLY and AUTO Virtual. Each measures the room plus its *Offset*. Ranges: HEAT 5–30, COOL 16–32, DRY 18–30, AUTO 10–30. Fans, written differently on purpose: HEAT *Auto, Low, Medium, High, Turbo*; COOL *auto, low, medium, high*; DRY *AUTO, LOW, HIGH*.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative MULTI: its *Reference temperature*. *Room sensor available* off: the reference is what the active source measures.
 
@@ -180,7 +180,7 @@ views:
         ## Adaptative MULTI — ranges and targets
 
         **Who is who**
-        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-4). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
+        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-2). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
         - **The sources**, on the view *Sources*: HEAT, COOL, DRY, FAN_ONLY and AUTO Virtual. Each measures the room plus its *Offset*. Ranges: HEAT 5–30, COOL 16–32, DRY 18–30, AUTO 10–30. Fans, written differently on purpose: HEAT *Auto, Low, Medium, High, Turbo*; COOL *auto, low, medium, high*; DRY *AUTO, LOW, HIGH*.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative MULTI: its *Reference temperature*. *Room sensor available* off: the reference is what the active source measures.
 
@@ -228,7 +228,7 @@ views:
         ## Adaptative MULTI — fan memory
 
         **Who is who**
-        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-4). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
+        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-2). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
         - **The sources**, on the view *Sources*: HEAT, COOL, DRY, FAN_ONLY and AUTO Virtual. Each measures the room plus its *Offset*. Ranges: HEAT 5–30, COOL 16–32, DRY 18–30, AUTO 10–30. Fans, written differently on purpose: HEAT *Auto, Low, Medium, High, Turbo*; COOL *auto, low, medium, high*; DRY *AUTO, LOW, HIGH*.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative MULTI: its *Reference temperature*. *Room sensor available* off: the reference is what the active source measures.
 
@@ -280,7 +280,7 @@ views:
         ## Adaptative MULTI — fan in off, restart
 
         **Who is who**
-        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-4). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
+        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-2). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
         - **The sources**, on the view *Sources*: HEAT, COOL, DRY, FAN_ONLY and AUTO Virtual. Each measures the room plus its *Offset*. Ranges: HEAT 5–30, COOL 16–32, DRY 18–30, AUTO 10–30. Fans, written differently on purpose: HEAT *Auto, Low, Medium, High, Turbo*; COOL *auto, low, medium, high*; DRY *AUTO, LOW, HIGH*.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative MULTI: its *Reference temperature*. *Room sensor available* off: the reference is what the active source measures.
 
@@ -316,7 +316,7 @@ views:
         ## Adaptative MULTI — room sensor
 
         **Who is who**
-        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-4). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
+        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-2). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
         - **The sources**, on the view *Sources*: HEAT, COOL, DRY, FAN_ONLY and AUTO Virtual. Each measures the room plus its *Offset*. Ranges: HEAT 5–30, COOL 16–32, DRY 18–30, AUTO 10–30. Fans, written differently on purpose: HEAT *Auto, Low, Medium, High, Turbo*; COOL *auto, low, medium, high*; DRY *AUTO, LOW, HIGH*.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative MULTI: its *Reference temperature*. *Room sensor available* off: the reference is what the active source measures.
 
@@ -360,7 +360,7 @@ views:
         ## Adaptative MULTI — heat_cool, anticipation
 
         **Who is who**
-        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-4). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
+        - **Adaptative MULTI**: the entity under test, one source per mode. *heat_cool* has no source of its own: phase `heat` on HEAT Virtual, phase `cool` on COOL Virtual, chosen on its *Reference temperature*, `phase_anticipation` 1: it switches 1 °C inside the targets (ENT-WANT-2). Synchronized modes (`sync_modes`): *heat*, *cool* and *dry* share one fan/swing memory; *fan_only* and *auto* each have their own.
         - **The sources**, on the view *Sources*: HEAT, COOL, DRY, FAN_ONLY and AUTO Virtual. Each measures the room plus its *Offset*. Ranges: HEAT 5–30, COOL 16–32, DRY 18–30, AUTO 10–30. Fans, written differently on purpose: HEAT *Auto, Low, Medium, High, Turbo*; COOL *auto, low, medium, high*; DRY *AUTO, LOW, HIGH*.
         - **Room sensor**: the room thermometer, `temperature_sensor` of Adaptative MULTI: its *Reference temperature*. *Room sensor available* off: the reference is what the active source measures.
 
@@ -370,23 +370,23 @@ views:
 
         Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
-        1. **heat_cool on two sources** (ENT-TYPE-3, ENT-WANT-1)
+        1. **heat_cool on two sources** (ENT-TYPE-3, ENT-WANT-6)
            - *From*: **Start** (Adaptative MULTI *off*; target 20, *heat_cool* range 19–24, shared fan *Auto*; room 20).
            - *Do*: *Room temperature* 21; press *heat_cool*.
            - *Expect*: *Phase* `heat`: 21 is between the thresholds 20 and 23, no source runs, and 21 is closer to 19. HEAT Virtual *heat* at 19.
-        2. **At the cool threshold: no switch** (ENT-WANT-3, ENT-WANT-4)
+        2. **At the cool threshold: no switch** (ENT-WANT-2, ENT-WANT-4)
            - *From*: after 1 (*heat_cool*, 19–24, *Phase* `heat`; room 21).
            - *Do*: *Room temperature* 23.
            - *Expect*: nothing changes: 23 is not above the cool threshold, 24 − 1 = 23.
-        3. **Phase cool before the high target** (ENT-WANT-3, ENT-WANT-4)
+        3. **Phase cool before the high target** (ENT-WANT-2, ENT-WANT-4)
            - *From*: after 2 (*Phase* `heat`; room 23).
            - *Do*: *Room temperature* 23.5.
            - *Expect*: *Phase* `cool`, though 23.5 is below 24: COOL Virtual *cool* at 24, HEAT Virtual *off*. *Action* `idle`: COOL Virtual is ready, and cools once it measures more than 24.
-        4. **Anticipation brought down** (ENT-WANT-4)
+        4. **Anticipation brought down** (ENT-WANT-2)
            - *From*: after 3 (*heat_cool*, 19–24, *Phase* `cool`; room 23.5).
            - *Do*: on *Adaptative MULTI*, lower high to 21; *Room temperature* 19.7.
            - *Expect*: *Phase* stays `cool`, COOL Virtual *cool* at 21. With 19–21, the anticipation is brought down to (21 − 19 − 1) / 2 = 0.5: the heat threshold is 19.5, and 19.7 is above it. With the full anticipation 1, the threshold would be 20, and 19.7 would switch.
-        5. **Phase heat** (ENT-WANT-3, ENT-WANT-4)
+        5. **Phase heat** (ENT-WANT-2, ENT-WANT-4)
            - *From*: after 4 (*heat_cool*, 19–21, *Phase* `cool`; room 19.7).
            - *Do*: *Room temperature* 19.3.
            - *Expect*: *Phase* `heat`: 19.3 is below the heat threshold 19.5, though still above the low target 19. HEAT Virtual *heat* at 19, COOL Virtual *off*. *Action* `idle`: HEAT Virtual measures 19.3, above its target.

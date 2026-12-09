@@ -47,6 +47,15 @@ class EntryConfig:
     #: External sensor entities, each one kept once (ENT-EXT-1).
     external_sensors: tuple[str, ...] = ()
     phase_anticipation: float = 0.0
+    #: Outside temperature (§3.1.3): the sensor, whether it is a weather entity, the
+    #: forecast ahead in hours, and the rest options (ENT-OUT-1, ENT-MONO-1, ENT-WANT-3).
+    outside_temperature_sensor: str | None = None
+    outside_is_weather: bool = False
+    outside_forecast: float = 0.0
+    rest_management: bool = True
+    outside_gap: float = 1.0
+    room_gap: float = 1.5
+    rest_hysteresis: float = 1.0
     removal_confirmation_timer: float = 60
     request_confirmation_timer: float = 30
     settle_timer: float = 12
@@ -76,6 +85,11 @@ class EntryConfig:
     def __post_init__(self) -> None:
         """Index the sources by entity id."""
         self.source_by_id.update({s.entity_id: s for s in self.sources})
+
+    @property
+    def rest_enabled(self) -> bool:
+        """The rest from the outside temperature is configured (ENT-OUT-4, §2.1)."""
+        return self.outside_temperature_sensor is not None and self.rest_management
 
     # --- Modes and sources (spec §1.3.3.1) ------------------------------------
 

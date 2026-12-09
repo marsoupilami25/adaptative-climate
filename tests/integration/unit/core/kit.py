@@ -7,6 +7,7 @@ user requests, time) and reads the fakes (calls, store, logs, issues).
 """
 
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from custom_components.adaptative_climate.config.options.builder import build
@@ -33,14 +34,22 @@ from custom_components.adaptative_climate.core.source.source import Source
 ENTRY_ID = "entry"
 
 
+#: The time of the clock at the start of a test.
+ORIGIN = datetime(2026, 1, 15, 6, 0, tzinfo=UTC)
+
+
 class Clock:
-    """Seconds since the start of the test."""
+    """Seconds since the start of the test; `now()` in ISO format, as the clock port."""
 
     def __init__(self) -> None:
         self.now_s = 0.0
 
+    def at(self, hours: float) -> datetime:
+        """`hours` after now."""
+        return ORIGIN + timedelta(seconds=self.now_s, hours=hours)
+
     def now(self) -> str:
-        return f"t+{self.now_s:.0f}s"
+        return self.at(0).isoformat()
 
 
 class FakeTimers:
@@ -143,6 +152,20 @@ class FakeSensor:
 
 
 @dataclass
+class FakeOutside:
+    """The outside temperature sensor; `asked` counts AC=>O_get_forecast."""
+
+    value: float | None = 10.0
+    asked: int = 0
+
+    def temperature(self) -> float | None:
+        return self.value
+
+    def get_forecast(self) -> None:
+        self.asked += 1
+
+
+@dataclass
 class FakeExternal:
     attrs: ExternalSensorAttributes | None = field(
         default_factory=lambda: ExternalSensorAttributes("°C", 0.5, 5.0, 35.0)
@@ -192,6 +215,7 @@ class Core:
         snapshots: dict[str, Snapshot | None] | None = None,
         stored: dict[str, Any] | None = None,
         sensor: float | None = None,
+        outside: float | None = None,
         unit: str = "°C",
     ) -> None:
         self.clock = Clock()
@@ -219,6 +243,9 @@ class Core:
         }
         self.sensor = FakeSensor(sensor) if self.model.temperature_sensor else None
         self.externals = {eid: FakeExternal() for eid in self.model.external_sensors}
+        self.outside = (
+            FakeOutside(outside) if self.model.outside_temperature_sensor else None
+        )
         self.entity = ACEntity(
             self.model,
             self.sources,
@@ -228,6 +255,8 @@ class Core:
             self.store,
             self.repairs,
             self.notify,
+            outside_port=self.outside,
+            clock=self.clock,
         )
         self.monitoring = Monitoring(
             self.model,

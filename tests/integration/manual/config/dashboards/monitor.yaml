@@ -1,6 +1,6 @@
 # Case monitor: the monitoring sensors and events.
 # YAML dashboard: after editing this file, refresh the page in the browser.
-title: Tests monitoring
+title: AC-I06 Monitoring
 views:
 - title: Monitoring 1
   path: pilotage

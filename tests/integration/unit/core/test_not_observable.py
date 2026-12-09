@@ -154,6 +154,66 @@ def test_ent_data_2_loss_on_one_side_changes_nothing_on_the_other() -> None:
     assert caps is not None and (caps.min_temp, caps.max_temp) == (10.0, 30.0)
 
 
+# --- ENT-DATA-2: the forcing and the outside control (ENT-MONO-3, ENT-OUT-3) ------------------------
+
+OUTSIDE_CONFIG = {
+    "heat_entity": HEATER,
+    "temperature_sensor": "sensor.room",
+    "outside_temperature_sensor": "sensor.outside",
+    "room_gap": 1.5,
+    "outside_gap": 3,
+    "rest_hysteresis": 0.5,
+}
+
+
+def outside_core(stored: dict[str, Any] | None, heater_now: Snapshot) -> Core:
+    """Target 20, room 22, outside 23.5: the radiator rests unless forced."""
+    core = Core(
+        OUTSIDE_CONFIG,
+        stored=stored,
+        snapshots={HEATER: heater_now},
+        sensor=22.0,
+        outside=23.5,
+    )
+    core.start()
+    return core
+
+
+def stored_forced() -> dict[str, Any]:
+    """The stored data of heat forced at rest."""
+    core = outside_core(None, heater())
+    core.user(U_SET_MODE, "heat")
+    assert core.entity.view().attributes["outside_rest"] is True
+    core.user(U_SET_MODE, "heat")  # forced (ENT-MONO-3)
+    core.change(HEATER, heater("heat"))
+    core.advance(20)
+    return copy.deepcopy(core.store.parts)
+
+
+def test_ent_data_2_forced_restored() -> None:
+    """The reference: forced, the radiator keeps running."""
+    core = outside_core(stored_forced(), heater("heat"))
+    assert core.entity.view().attributes["outside_rest"] is False
+    assert core.entities[HEATER].modes_asked() == []
+
+
+@pytest.mark.parametrize("bad", ["yes", 1, None])
+def test_ent_data_2_invalid_forced_is_false(bad: Any) -> None:
+    stored = stored_forced()
+    stored["entity"]["forced"] = bad
+    core = outside_core(stored, heater("heat"))
+    assert core.entity.view().attributes["outside_rest"] is True
+    assert core.entities[HEATER].modes_asked() == ["off"]
+
+
+@pytest.mark.parametrize("bad", ["off", 0, None])
+def test_ent_data_2_invalid_outside_control_is_on(bad: Any) -> None:
+    stored = stored_forced()
+    stored["entity"]["outside_control"] = bad
+    core = outside_core(stored, heater("heat"))
+    assert core.entity.stored.outside_control is True
+
+
 # --- ENT-INIT-2 ------------------------------------------------------------------------------
 
 

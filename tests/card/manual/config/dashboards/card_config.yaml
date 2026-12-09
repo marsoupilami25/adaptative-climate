@@ -1,0 +1,223 @@
+# The manual tests of the card (documents/CARD_TESTS.md), dashboard AC-C01 Config:
+# the configuration: the errors, every option, the editor. On the entities of the manual tests of the integration.
+# YAML dashboard: after editing this file, refresh the page in the browser.
+#
+# Each view fits on one screen: a few scenarios, its own Start. Each scenario:
+# From (the state it starts from: Start, or after a scenario of the view),
+# Do (the operations), Expect (what to see).
+title: AC-C01 Config
+views:
+
+# --- Configuration ------------------------------------------------------------------
+- title: Configuration
+  path: configuration
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Not an AC entity
+    - type: custom:adaptative-climate-card
+      entity: climate.radiator_virtual_bi
+      grid_options:
+        columns: 6
+    - type: custom:adaptative-climate-card
+      entity: sensor.room_sensor_bi
+      grid_options:
+        columns: 6
+    - type: heading
+      heading: Missing entity
+    - type: custom:adaptative-climate-card
+      entity: climate.nowhere
+    - type: heading
+      heading: Wrong option
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_bi
+      monitoring: sometimes
+    - type: heading
+      heading: Wrong feature
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_bi
+      features:
+      - type: ac-dial
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_bi
+      name: Living room
+      show_current_as_primary: true
+      monitoring: compact
+      features:
+      - type: ac-device
+      - type: ac-hvac-modes
+        hvac_modes: [cool, heat, 'off', dry]
+      - type: ac-fan-modes
+        style: icons
+    - type: thermostat
+      entity: climate.adaptative_bi
+      name: Reference
+      show_current_as_primary: true
+      features:
+      - type: climate-hvac-modes
+        hvac_modes: [cool, heat, 'off']
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Configuration
+
+        **Who is who**
+        - Under the headings: cards configured wrong on purpose. A configuration the card refuses gets the error card of Home Assistant: on a dashboard, it only says *Configuration error*; the detail shows in the preview of an editor (view *Editor and YAML*).
+        - **Living room**: the card on Adaptative BI (`climate.adaptative_bi`, the entity of *AC-I03 Bi-source*), with every option set.
+        - **Reference**: the thermostat card of Home Assistant, same entity, same options.
+
+        **Start**: on *Living room*, press *off*.
+
+        1. **Errors** (CARD-GEN-1, CARD-GEN-2, CARD-CONF-6)
+           - *From*: **Start** (Adaptative BI *off*).
+           - *Do*: nothing.
+           - *Expect*:
+             - *Not an AC entity*: the first card says "climate.radiator_virtual_bi is not an Adaptative Climate entity"; the second (`sensor.room_sensor_bi`, not a climate entity) is the error card: *Configuration error*;
+             - *Missing entity*: "Entity not available: climate.nowhere";
+             - *Wrong option*, *Wrong feature*: the error card: *Configuration error*.
+        2. **Options** (CARD-CONF-1, CARD-CONF-2, CARD-MODE-2, CARD-MON-1)
+           - *From*: **Start** (Adaptative BI *off*).
+           - *Do*: nothing.
+           - *Expect*, on *Living room*:
+             - the title *Living room*;
+             - the current temperature in large, the target under it, as on *Reference*;
+             - one dot at the top left, for the monitoring;
+             - the modes *cool*, *heat*, *off*, in that order; no *dry* (Adaptative BI does not have it);
+             - the fan greyed out (*off* has no fan).
+        3. **Fan as icons** (CARD-CONF-2)
+           - *From*: **Start** (Adaptative BI *off*).
+           - *Do*: on *Living room*, press *cool*.
+           - *Expect*: the fan is a bar of 3 icons: auto, low, high.
+
+        </small>
+
+# --- Editor -----------------------------------------------------------------------
+- title: Editor
+  path: editor
+  type: sections
+  max_columns: 1
+  sections:
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Editor
+
+        **Who is who**
+        - **Card editor**: a dashboard you create once, to test the editor (a YAML dashboard cannot be edited): *Settings > Dashboards > Add dashboard > New dashboard from scratch*, title *Card editor*.
+
+        **Start**: on *Card editor*, delete the cards left by a previous run.
+
+        1. **Add card** (CARD-CONF-3)
+           - *From*: **Start** (*Card editor* empty).
+           - *Do*: on *Card editor*, edit the dashboard, *Add card*, search "Adaptative", choose *Adaptative Climate*.
+           - *Expect*: *Adaptative Climate* is in the list. Its editor opens; the preview shows the card on the first AC entity, with no feature.
+        2. **The options** (CARD-CONF-4)
+           - *From*: after 1 (the editor of the new card open).
+           - *Do*: *Entity*: Adaptative BI; *Name*: "Living room"; *Current temperature in large* on; *Monitoring*: *Compact (a dot)*.
+           - *Expect*: *Entity* proposes only AC entities. The preview follows each change.
+        3. **The features proposed** (CARD-CONF-4)
+           - *From*: after 2 (Adaptative BI, *Living room*, *Compact*, no feature).
+           - *Do*: open *Add a feature*.
+           - *Expect*: *Device line*, *Modes*, *Presets*, *Fan*, *Swing*, *Horizontal swing*, in that order.
+        4. **Each feature once** (CARD-CONF-4)
+           - *From*: after 3 (*Add a feature* open).
+           - *Do*: add the six features, one after the other.
+           - *Expect*: each feature added leaves the list of *Add a feature*. The preview shows them in that order (no presets list: Adaptative BI has none).
+        5. **Order and options of the features** (CARD-CONF-4)
+           - *From*: after 4 (the six features added).
+           - *Do*: move *Fan* up once; remove *Presets*; in *Modes*, *Modes shown*: *heat* and *off*; in *Swing*, *Style*: *Icons*.
+           - *Expect*: the preview follows each change: the fan above the mode bar; the mode bar *heat*, *off*.
+
+        </small>
+
+# --- Editor and YAML --------------------------------------------------------------
+- title: Editor and YAML
+  path: yaml
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_bi
+      name: Living room
+      show_current_as_primary: true
+      monitoring: compact
+      features:
+      - type: ac-device
+      - type: ac-hvac-modes
+        hvac_modes: [cool, heat, 'off', dry]
+      - type: ac-fan-modes
+        style: icons
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        The YAML of *Living room*, to paste:
+
+        ```yaml
+        type: custom:adaptative-climate-card
+        entity: climate.adaptative_bi
+        name: Living room
+        show_current_as_primary: true
+        monitoring: compact
+        features:
+          - type: ac-device
+          - type: ac-hvac-modes
+            hvac_modes: [cool, heat, "off", dry]
+          - type: ac-fan-modes
+            style: icons
+        ```
+
+        </small>
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Editor and YAML
+
+        **Who is who**
+        - **Living room**: the card configured by the YAML under it.
+        - **Card editor**: the dashboard of the view *Editor*.
+
+        **Start**: on *Card editor*, edit the dashboard, *Add card*, choose *Adaptative Climate*: its editor opens.
+
+        1. **YAML to editor** (CARD-CONF-5)
+           - *From*: **Start** (the editor of a new card open).
+           - *Do*: *Show code editor*; replace the YAML with the one under *Living room*; *Show visual editor*.
+           - *Expect*: the editor shows *Living room*, current temperature in large, *Compact*, and the features *Device line*, *Modes*, *Fan* (*Icons*). In *Modes*, *cool*, *heat* and *off* selected, in that order; no *dry*: the editor proposes only the modes of Adaptative BI. The preview looks as *Living room*.
+        2. **Editor to YAML** (CARD-CONF-5)
+           - *From*: after 1 (the editor shows the YAML pasted).
+           - *Do*: in *Fan*, *Style*: *List*; *Show code editor*.
+           - *Expect*: the YAML pasted, `dry` included, with one change only: the `style` of `ac-fan-modes` (`dropdown`, or no `style`: the default).
+        3. **Saved** (CARD-CONF-5)
+           - *From*: after 2 (the code editor shows the YAML, the fan as a list).
+           - *Do*: *Save*.
+           - *Expect*: the card looks as *Living room*, with the fan as a list.
+        4. **Saved YAML** (CARD-CONF-5)
+           - *From*: after 3 (the card saved).
+           - *Do*: edit the card, *Show code editor*.
+           - *Expect*: the YAML of 2.
+        5. **A wrong value** (CARD-CONF-6)
+           - *From*: after 4 (the code editor of the saved card open).
+           - *Do*: in the code editor, change `monitoring: compact` to `monitoring: sometimes`.
+           - *Expect*: the preview shows the error card, *Configuration error*, with under it a message that names `monitoring`.
+
+        </small>

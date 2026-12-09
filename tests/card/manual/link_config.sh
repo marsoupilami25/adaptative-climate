@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Link the manual tests of the card into a Home Assistant config folder: its
-# package (which declares the dashboard "Tests card") and its dashboard. The
+# package (which declares the dashboards "AC-C01" to "AC-C06") and its dashboards. The
 # data are the entities of the manual tests of the integration: run
 # tests/integration/manual/link_config.sh first, then this script.
 #
@@ -31,7 +31,17 @@ link() {
 }
 
 link "$config/packages/card_tests.yaml" "$target/packages/card_tests.yaml"
-link "$config/dashboards/card_tests.yaml" "$target/dashboards/card_tests.yaml"
+for file in "$config"/dashboards/*.yaml; do
+  link "$file" "$target/dashboards/$(basename "$file")"
+done
+# The links to dashboards of the card that no longer exist (card_tests.yaml,
+# before it was split).
+for file in "$target"/dashboards/*.yaml; do
+  if [ -L "$file" ] && [ ! -e "$file" ] && [[ "$(readlink "$file")" == "$config/dashboards/"* ]]; then
+    rm "$file"
+    echo "Removed $file (its target is gone)"
+  fi
+done
 
 # Expander Card (MelleD/lovelace-expander-card), for the views Expander and
 # Expander 2 (CARD-LOOK-9): downloaded once here into www/, loaded by the

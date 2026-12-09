@@ -23,11 +23,17 @@ from .schema import (
     CONF_MONITORING_DELAY_TIMER,
     CONF_MONITORING_GAP,
     CONF_NAME,
+    CONF_OUTSIDE_FORECAST,
+    CONF_OUTSIDE_GAP,
+    CONF_OUTSIDE_TEMPERATURE_SENSOR,
     CONF_PHASE_ANTICIPATION,
     CONF_REMOVAL_CONFIRMATION_TIMER,
     CONF_REQUEST_CONFIRMATION_TIMER,
     CONF_REQUEST_RETRY_TIMER,
+    CONF_REST_HYSTERESIS,
+    CONF_REST_MANAGEMENT,
     CONF_RESYNC_TIMER,
+    CONF_ROOM_GAP,
     CONF_SETTLE_TIMER,
     CONF_SYNC_MODES,
     CONF_TEMPERATURE_SENSOR,
@@ -128,6 +134,7 @@ def build(entry_id: str, data: Mapping[str, Any], unit: str) -> EntryConfig:
     else:
         default_min, default_max, default_step = 7.0, 35.0, 0.5
     sensor = values.get(CONF_TEMPERATURE_SENSOR)
+    outside = values.get(CONF_OUTSIDE_TEMPERATURE_SENSOR) or None
     reference = values.get(CONF_HUMIDITY_REFERENCE) or MEAN
     return EntryConfig(
         entry_id=entry_id,
@@ -140,6 +147,13 @@ def build(entry_id: str, data: Mapping[str, Any], unit: str) -> EntryConfig:
         temperature_sensor=sensor or None,
         external_sensors=tuple(externals) if sensor else (),
         phase_anticipation=float(values[CONF_PHASE_ANTICIPATION]),
+        outside_temperature_sensor=outside,
+        outside_is_weather=bool(outside) and outside.startswith("weather."),
+        outside_forecast=float(values[CONF_OUTSIDE_FORECAST]),
+        rest_management=bool(values[CONF_REST_MANAGEMENT]),
+        outside_gap=float(values[CONF_OUTSIDE_GAP]),
+        room_gap=float(values[CONF_ROOM_GAP]),
+        rest_hysteresis=float(values[CONF_REST_HYSTERESIS]),
         removal_confirmation_timer=float(values[CONF_REMOVAL_CONFIRMATION_TIMER]),
         request_confirmation_timer=float(values[CONF_REQUEST_CONFIRMATION_TIMER]),
         settle_timer=float(values[CONF_SETTLE_TIMER]),

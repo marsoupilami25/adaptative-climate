@@ -4,7 +4,14 @@ import {
   mdiSyncAlert,
   mdiThermometerCheck,
 } from "../../../frontend/node_modules/@mdi/js/mdi.js";
-import { acEntity, AC, fakeHass, SOURCES, TEMPERATURES } from "../fakes";
+import {
+  acEntity,
+  AC,
+  fakeHass,
+  HEATER,
+  SOURCES,
+  TEMPERATURES,
+} from "../fakes";
 import {
   all,
   mountHaFeature,
@@ -142,9 +149,19 @@ describe("CARD-HAF-5 to 7: the monitoring in a row", () => {
       getComputedStyle(one(temperatures, "ha-svg-icon")).color,
     ]).toEqual([ERROR, SUCCESS]);
     expect([sources.title, temperatures.title]).toEqual([
-      "The devices do not respond or do not obey",
-      "The temperatures agree",
+      "Device(s) issue(s)",
+      "No issue detected on temperatures",
     ]);
+  });
+  it("CARD-HAF-5, CARD-MON-6: the tooltip gives the problems of the sensor", async () => {
+    const { feature } = await mountHaFeature(
+      fakeHass(acEntity(), {
+        sources: "on",
+        problems: { sources: [{ type: "source_unusable", source: HEATER }] },
+      }),
+      MONITORING
+    );
+    expect(buttons(feature)[0].title).toBe("Radiator unavailable");
   });
   it("CARD-HAF-5: a name shows only in full; one that does not fit leaves the icon alone", async () => {
     // Whether the name of each button shows in full, in a row `width` px wide

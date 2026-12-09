@@ -1,0 +1,314 @@
+# The manual tests of the card (documents/CARD_TESTS.md), dashboard AC-C06 UIX & Expander:
+# the card styled by UIX and inside Expander Card. On the entities of the manual tests of the integration.
+# YAML dashboard: after editing this file, refresh the page in the browser.
+#
+# Each view fits on one screen: a few scenarios, its own Start. Each scenario:
+# From (the state it starts from: Start, or after a scenario of the view),
+# Do (the operations), Expect (what to see).
+title: AC-C06 UIX & Expander
+views:
+
+# --- UIX --------------------------------------------------------------------------
+- title: UIX
+  path: uix
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: Adaptative MULTI
+      features:
+      - type: ac-device
+      - type: ac-hvac-modes
+      uix:
+        style:
+          .: &uix_card |
+            {% set mode = states(config.entity) | replace('heat_cool', 'heat-cool') %}
+            ha-card {
+              --state-climate-heat-color: purple;
+            {% if mode in ['heat', 'cool', 'heat-cool', 'auto', 'dry', 'fan_only'] %}
+              border: 2px solid var(--state-climate-{{ mode }}-color);
+              background: color-mix(in srgb, var(--state-climate-{{ mode }}-color) 15%, var(--card-background-color));
+            {% endif %}
+            }
+            .title { font-weight: bold; }
+          "ac-features $ ac-hvac-modes-feature $ ac-ha-control-select $": &uix_selected |
+            /* Not an outline: the color of the selected button is a layer above it (::before) */
+            .option.selected::after {
+              content: "";
+              position: absolute;
+              inset: 4px;
+              border: 2px dashed var(--primary-text-color);
+              border-radius: 8px;
+            }
+  - type: grid
+    cards:
+    - type: thermostat
+      entity: climate.adaptative_multi
+      name: Reference
+      features:
+      - type: climate-hvac-modes
+      uix:
+        style:
+          .: *uix_card
+          "hui-card-features $ hui-card-feature $ hui-climate-hvac-modes-card-feature $ ha-control-select $": *uix_selected
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## UIX
+
+        **Who is who**
+        - **Adaptative MULTI**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *AC-I04 Multi-sources*), styled with UIX: the border and background of its mode, *heat* in purple, the title in bold, the button of the current mode framed by dashes.
+        - **Reference**: the thermostat card of Home Assistant, same entity, same style: the paths of the thermostat card in the README of the integration (*Style it with UIX*).
+
+        **Start**: press **Reset the sources (multi)**; on *Adaptative MULTI*, press *off*.
+
+        1. **Colored by its mode** (CARD-LOOK-8)
+           - *From*: **Start** (Adaptative MULTI *off*).
+           - *Do*: on *Adaptative MULTI*, press *cool*, then *dry*, then *off*.
+           - *Expect*, on both cards: in *cool*, a blue border and a light blue background; in *dry*, orange; in *off*, no border, the usual background.
+        2. **A color of Home Assistant changed** (CARD-LOOK-8)
+           - *From*: **Start** (Adaptative MULTI *off*).
+           - *Do*: on *Adaptative MULTI*, press *heat*.
+           - *Expect*, on both cards: the border, the arc and the *heat* button purple, not orange; the background light purple.
+        3. **Inside the card** (CARD-LOOK-8)
+           - *From*: after 2 (Adaptative MULTI *heat*).
+           - *Do*: nothing.
+           - *Expect*, on both cards: the title in bold. On the mode bar, the *heat* button framed by a line of dashes (– – –), in the color of the text, just inside its edge; the other buttons without frame.
+
+        </small>
+
+# --- UIX 2 ------------------------------------------------------------------------
+- title: UIX 2
+  path: uix-2
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: vertical-stack
+      cards:
+      - type: markdown
+        content: A vertical stack holds this text and the card under it.
+      - type: custom:adaptative-climate-card
+        entity: climate.adaptative_multi
+        name: Adaptative MULTI (stack)
+        features:
+        - type: ac-hvac-modes
+        uix:
+          style: |
+            .title { font-weight: bold; }
+            ha-card { --state-climate-heat-color: crimson; }
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        The YAML to paste in the editor (the simple example of the README):
+
+        ```yaml
+        type: custom:adaptative-climate-card
+        entity: climate.adaptative_multi
+        features:
+          - type: ac-hvac-modes
+        uix:
+          style: |
+            .title { font-weight: bold; }
+            ha-card { --state-climate-heat-color: crimson; }
+        ```
+
+        </small>
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## UIX 2
+
+        **Who is who**
+        - **Adaptative MULTI (stack)**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`), inside a vertical stack, styled with UIX: the title in bold, *heat* in crimson.
+        - **Card editor**: the dashboard of the view *Editor* (*AC-C01 Config*).
+
+        **Start**: press **Reset the sources (multi)**; on *Adaptative MULTI (stack)*, press *heat*. On *Card editor*, edit the dashboard, *Add card*, choose *Adaptative Climate*: its editor opens.
+
+        1. **Inside another card** (CARD-LOOK-8)
+           - *From*: **Start** (Adaptative MULTI *heat*).
+           - *Do*: nothing.
+           - *Expect*: on *Adaptative MULTI (stack)*, the title in bold; the arc and the *heat* button crimson, not orange.
+        2. **A style in the YAML** (CARD-LOOK-8)
+           - *From*: **Start** (Adaptative MULTI *heat*; the editor of a new card open).
+           - *Do*: *Show code editor*; replace the YAML with the one to paste.
+           - *Expect*: the preview: the title in bold, the arc and the *heat* button crimson. A brush icon (UIX) in the button *Show visual editor*.
+        3. **The editor keeps it** (CARD-LOOK-8, CARD-CONF-5)
+           - *From*: after 2 (the code editor shows the YAML pasted).
+           - *Do*: *Show visual editor*; *Name*: "UIX"; *Show code editor*.
+           - *Expect*: the YAML pasted, with `name: UIX` added and the `uix` key unchanged. The preview: the title *UIX* in bold.
+        4. **Saved** (CARD-LOOK-8, CARD-CONF-5)
+           - *From*: after 3 (the code editor shows the YAML with `name: UIX`).
+           - *Do*: *Save*.
+           - *Expect*: on *Card editor*, the card *UIX* with its title in bold, the arc and the *heat* button crimson.
+
+        </small>
+
+# --- Expander ---------------------------------------------------------------------
+# Expander Card (MelleD/lovelace-expander-card): downloaded by
+# tests/card/manual/link_config.sh, loaded by the package card_tests.yaml.
+- title: Expander
+  path: expander
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:expander-card
+      title: Adaptative MULTI (expander)
+      cards:
+      - type: custom:adaptative-climate-card
+        entity: climate.adaptative_multi
+        name: Adaptative MULTI
+        features:
+        - type: ac-device
+        - type: ac-hvac-modes
+  - type: grid
+    cards:
+    - type: custom:expander-card
+      title: Reference (expander)
+      cards:
+      - type: thermostat
+        entity: climate.adaptative_multi
+        name: Reference
+        features:
+        - type: climate-hvac-modes
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Expander
+
+        **Who is who**
+        - **Adaptative MULTI (expander)**: an [Expander Card](https://github.com/MelleD/lovelace-expander-card), closed at load. It holds the card under test, **Adaptative MULTI**, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *AC-I04 Multi-sources*), with the device line and the mode bar.
+        - **Reference (expander)**: an Expander Card, closed at load. It holds **Reference**, the thermostat card of Home Assistant, same entity.
+        - Expander Card is installed by `tests/card/manual/link_config.sh` (tests/card/README.md).
+
+        **Start**: refresh the page (both expanders closed); press **Reset the sources (multi)**; open *Reference (expander)*, press *off* on *Reference*, close it.
+
+        1. **Opened** (CARD-LOOK-9, CARD-CONF-7)
+           - *From*: **Start** (Adaptative MULTI *off*; both expanders closed).
+           - *Do*: open *Adaptative MULTI (expander)*, then *Reference (expander)*.
+           - *Expect*: no configuration error. *Adaptative MULTI* in *off*, its dial as large as on *Reference*; under it, the device line (*No active device*) and the mode bar, *off* selected.
+        2. **A change while closed** (CARD-LOOK-9)
+           - *From*: after 1 (Adaptative MULTI *off*; both expanders open).
+           - *Do*: close *Adaptative MULTI (expander)*; on *Reference*, press *heat*; open *Adaptative MULTI (expander)*.
+           - *Expect*: *Adaptative MULTI* in *heat* at once: the arc orange, the same target as on *Reference*, *heat* selected on the mode bar, the device line *HEAT Virtual (multi)*. The dial keeps its size.
+
+        </small>
+
+# --- Expander 2 -------------------------------------------------------------------
+- title: Expander 2
+  path: expander-2
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:expander-card
+      title: Adaptative MULTI (opened at load)
+      expanded: true
+      cards:
+      - type: custom:adaptative-climate-card
+        entity: climate.adaptative_multi
+        name: Adaptative MULTI
+        features:
+        - type: ac-device
+        - type: ac-hvac-modes
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        The YAML to paste in the editor of an *Expander Card* (scenario 2): the expander, with the card under test inside.
+
+        ```yaml
+        type: custom:expander-card
+        title: Expander (pasted)
+        cards:
+          - type: custom:adaptative-climate-card
+            entity: climate.adaptative_multi
+            name: Adaptative MULTI (pasted)
+            features:
+              - type: ac-hvac-modes
+        ```
+
+        </small>
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Expander 2
+
+        **Who is who**
+        - **Adaptative MULTI (opened at load)**: an Expander Card, open at load (`expanded: true`). It holds the card under test, **Adaptative MULTI**, on Adaptative MULTI (`climate.adaptative_multi`).
+        - **Card editor**: the dashboard of the view *Editor* (*AC-C01 Config*).
+
+        **Start**: press **Reset the sources (multi)**; on *Adaptative MULTI*, press *off*. On *Card editor*, delete the cards left by a previous run.
+
+        1. **Opened at load** (CARD-LOOK-9)
+           - *From*: **Start** (Adaptative MULTI *off*).
+           - *Do*: refresh the page.
+           - *Expect*: *Adaptative MULTI (opened at load)* open, with *Adaptative MULTI* in it at once: no configuration error, the dial as wide as the column, *off* selected on the mode bar.
+        2. **Pasted in the editor** (CARD-CONF-7)
+           - *From*: **Start** (Adaptative MULTI *off*; *Card editor* empty).
+           - *Do*: on *Card editor*, edit the dashboard, *Add card*, search "Expander", choose *Expander Card* (not *Adaptative Climate*: the card under test goes inside the expander, through the YAML). *Show code editor*; replace the whole YAML of the expander with the one to paste, which starts with `type: custom:expander-card`.
+           - *Expect*: the preview shows the expander *Expander (pasted)*, closed, with no configuration error.
+        3. **Opened in the preview** (CARD-LOOK-9, CARD-CONF-7)
+           - *From*: after 2 (the preview shows *Expander (pasted)* closed).
+           - *Do*: in the preview, open *Expander (pasted)*.
+           - *Expect*: *Adaptative MULTI (pasted)* in it, in *off*: the dial at its size, the mode bar, no configuration error.
+        4. **Saved** (CARD-LOOK-9, CARD-CONF-7)
+           - *From*: after 3 (the preview shows *Expander (pasted)* open).
+           - *Do*: *Save*; on *Card editor*, open *Expander (pasted)*.
+           - *Expect*: *Adaptative MULTI (pasted)* in *off*, the dial at its size, no configuration error.
+
+        </small>

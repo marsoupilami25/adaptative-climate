@@ -56,7 +56,7 @@ class SourceState:
         return self.state == UNUSABLE
 
     def runs(self, mode: str) -> bool:
-        """Runs `mode`: ON(mode), or its stored state when UNUSABLE (ENT-WANT-1)."""
+        """Runs `mode`: ON(mode), or its stored state when UNUSABLE (ENT-WANT-6)."""
         if self.state == STATE_ON:
             return self.mode == mode
         if self.state == UNUSABLE:

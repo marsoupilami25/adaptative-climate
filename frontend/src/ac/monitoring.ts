@@ -33,15 +33,97 @@ export function indicatorIcon(indicator: Indicator): string {
   return indicator.on ? ICONS[indicator.kind].on : ICONS[indicator.kind].off;
 }
 
-/** The state of the sensor of an indicator, in words. */
+// The problem types the card can tell (MON-SENS-2, CARD-MON-6)
+const PROBLEM_TYPES = new Set([
+  "source_unusable",
+  "source_not_discovered",
+  "source_out_of_sync",
+  "setting_not_applied",
+  "gap_sensor_source",
+  "gap_sources",
+  "sensor_without_value",
+]);
+
+type Problem = Record<string, unknown>;
+
+/** An entity by its name in Home Assistant, else its id. */
+function entityName(hass: HomeAssistant, entityId: unknown): string {
+  const id = String(entityId);
+  const stateObj = hass.states[id];
+  return stateObj ? hass.formatEntityName(stateObj) : id;
+}
+
+/** A value of an attribute of an entity, as Home Assistant shows it. */
+function attributeValue(
+  hass: HomeAssistant,
+  entityId: unknown,
+  attribute: string,
+  value: unknown
+): string {
+  if (value == null) {
+    return "—";
+  }
+  const stateObj = hass.states[String(entityId)];
+  return stateObj
+    ? hass.formatEntityAttributeValue(stateObj, attribute, value)
+    : String(value);
+}
+
+/** The values a problem fills in its line (CARD-MON-6). */
+function problemValues(
+  hass: HomeAssistant,
+  problem: Problem
+): Record<string, string> {
+  const source = problem.source;
+  const sources = Array.isArray(problem.sources) ? problem.sources : [];
+  // The gap in the unit of the temperatures of the sources
+  const gapOf = sources[0] ?? source;
+  const setting = String(problem.setting ?? "");
+  const sourceObj = hass.states[String(source)];
+  return {
+    source: entityName(hass, source),
+    sensor: entityName(hass, problem.sensor),
+    first: entityName(hass, sources[0]),
+    second: entityName(hass, sources[1]),
+    requested: sourceObj
+      ? hass.formatEntityState(sourceObj, String(problem.requested))
+      : String(problem.requested),
+    setting: sourceObj
+      ? hass.formatEntityAttributeName(sourceObj, setting)
+      : setting,
+    sent: attributeValue(hass, source, setting, problem.sent),
+    shown: attributeValue(hass, source, setting, problem.shown),
+    gap: attributeValue(hass, gapOf, "current_temperature", problem.gap),
+  };
+}
+
+/**
+ * The tooltip of an indicator: each problem of its sensor on its own line, or
+ * the state of the sensor in words (CARD-MON-6).
+ */
 export function indicatorText(
   hass: HomeAssistant,
   indicator: Indicator
 ): string {
-  return localize(
+  const general = localize(
     hass,
     `monitoring.${indicator.kind}_${indicator.on ? "on" : "off"}`
   );
+  const problems = hass.states[indicator.entityId]?.attributes.problems;
+  if (!indicator.on || !Array.isArray(problems) || !problems.length) {
+    return general;
+  }
+  // A type the card does not know gives the line of its sensor, once
+  const lines = problems.map((problem: Problem) =>
+    PROBLEM_TYPES.has(String(problem?.type))
+      ? localize(
+          hass,
+          `monitoring.problem.${String(problem.type)}`,
+          problemValues(hass, problem)
+        )
+      : general
+  );
+  return [...new Set(lines)].join("\n");
 }
 
 /** The monitoring sensors of the entry, sources first, with their state. */

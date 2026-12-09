@@ -16,6 +16,7 @@ spec = pytest.mark.spec
 HEATER = "climate.heater"
 PUMP = "climate.heat_pump"
 ROOM = "sensor.room"
+OUTSIDE = "sensor.outside"
 
 
 def heater(bench: Bench, **values: object) -> None:
@@ -55,14 +56,21 @@ async def test_entities_of_an_entry_are_named_after_it(bench: Bench) -> None:
 async def test_entity_ids_do_not_follow_the_language(bench: Bench) -> None:
     """Home Assistant in French: the names shown are translated, not the entity ids (§2.1)."""
     heater(bench)
+    bench.sensor(OUTSIDE, 10.0)
     await bench.start()
     bench.hass.config.language = "fr"
-    result = await bench.create_entry(name="Living room", heat_entity=HEATER)
+    result = await bench.create_entry(
+        name="Living room", heat_entity=HEATER, outside_temperature_sensor=OUTSIDE
+    )
     assert result["type"] == "create_entry"
     ac = bench.ac("Living room")
     assert ac.exists
-    for sensor in (ac.monitoring_sources, ac.monitoring_temperatures):
-        assert sensor.exists, sensor.entity_id
+    for entity in (
+        ac.monitoring_sources,
+        ac.monitoring_temperatures,
+        ac.outside_control,
+    ):
+        assert entity.exists, entity.entity_id
 
 
 async def test_each_entry_has_its_own_entities(bench: Bench) -> None:
@@ -124,6 +132,8 @@ EXTRA_ATTRIBUTES = (
     "saved_settings",
     "target_gaps",
     "min_gap",
+    "outside_temperature",
+    "outside_rest",
 )
 
 
@@ -131,7 +141,14 @@ EXTRA_ATTRIBUTES = (
 async def test_extra_attributes_are_translated(bench: Bench, language: str) -> None:
     """The names of the extra attributes, and the values of phase and unavailable_modes (§2.2)."""
     heater(bench)
-    await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
+    bench.sensor(OUTSIDE, 10.0)
+    await bench.start(
+        [
+            yaml_entry(
+                "Living room", heat_entity=HEATER, outside_temperature_sensor=OUTSIDE
+            )
+        ]
+    )
     ac = bench.ac("Living room")
     assert (
         ac.attr("friendly_name") == "Living room"
@@ -158,6 +175,10 @@ async def test_extra_attributes_are_translated(bench: Bench, language: str) -> N
         for name in names:
             assert name in sensor.attributes, name
             assert texts.get(f"{sensors}.{key}.state_attributes.{name}.name"), name
+    key = (
+        er.async_get(bench.hass).async_get(ac.outside_control.entity_id).translation_key
+    )
+    assert texts.get(f"component.adaptative_climate.entity.switch.{key}.name")
 
 
 @spec("ENT-ON-1")

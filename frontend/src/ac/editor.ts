@@ -74,6 +74,7 @@ export class AdaptativeClimateCardEditor extends LitElement {
         },
       },
       { name: "show_current_as_primary", selector: { boolean: {} } },
+      { name: "show_outside_temperature", selector: { boolean: {} } },
     ];
   }
 
@@ -107,6 +108,7 @@ export class AdaptativeClimateCardEditor extends LitElement {
     const data = {
       monitoring: "always",
       show_current_as_primary: false,
+      show_outside_temperature: true,
       ...this._config,
     };
     return html`

@@ -82,12 +82,14 @@ describe("CARD-CONF-4: the editor sets every option", () => {
       "name",
       "monitoring",
       "show_current_as_primary",
+      "show_outside_temperature",
     ]);
     expect(form.schema.map((item) => form.computeLabel(item))).toEqual([
       "Entity",
       "Name",
       "Monitoring",
       "Current temperature in large",
+      "Outside temperature",
     ]);
     expect(form.schema[0]).toMatchObject({
       required: true,
@@ -108,6 +110,7 @@ describe("CARD-CONF-4: the editor sets every option", () => {
       entity: AC,
       monitoring: "always",
       show_current_as_primary: false,
+      show_outside_temperature: true,
     });
   });
 });
@@ -125,6 +128,7 @@ describe("CARD-CONF-5: the editor and the YAML give the same configuration", () 
       entity: AC,
       monitoring: "compact",
       show_current_as_primary: false,
+      show_outside_temperature: true,
     });
     expect(checkConfig(config)).toEqual(config);
   });

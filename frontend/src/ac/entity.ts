@@ -9,6 +9,8 @@ export interface AcAttributes {
   mode_entity_ids?: Record<string, string>;
   unavailable_modes?: string[];
   foreign_modes?: Record<string, string>;
+  outside_temperature?: number | null;
+  outside_rest?: boolean;
 }
 
 export type AcClimateEntity = ClimateEntity & {

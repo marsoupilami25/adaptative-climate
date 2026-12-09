@@ -1,4 +1,4 @@
-"""core/entity/targets: the gap applied again on the values sent (ENT-TGT-8, ENT-FEAT-4).
+"""core/entity/acsem/targets: the gap applied again on the values sent (ENT-TGT-8, ENT-FEAT-4).
 
 In the phase `cool` of a bi-source heat_cool, a source with low/high keeps high, the
 target of the phase: the low target moves first. It only differs from the general rule
@@ -6,7 +6,7 @@ target of the phase: the low target moves first. It only differs from the genera
 sending: called directly here.
 """
 
-from custom_components.adaptative_climate.core.entity import targets
+from custom_components.adaptative_climate.core.entity.acsem import targets
 from custom_components.adaptative_climate.core.model.values import HIGH, LOW
 from tests.integration.unit.core.kit import Core, climate
 

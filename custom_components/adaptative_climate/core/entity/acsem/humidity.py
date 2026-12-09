@@ -8,10 +8,10 @@ all its modes. The feature, the range and the step come from ACcam
 import math
 from typing import TYPE_CHECKING, Any
 
-from ..model.values import HUMIDITY, clamp, clean, round_to_step
+from ...model.values import HUMIDITY, clamp, clean, round_to_step
 
 if TYPE_CHECKING:
-    from .entity import ACEntity
+    from ..entity import ACEntity
 
 EPSILON = 1e-6
 

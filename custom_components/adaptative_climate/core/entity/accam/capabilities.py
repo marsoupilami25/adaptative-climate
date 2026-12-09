@@ -7,8 +7,8 @@ step, ranges, temperature targets used by each mode, fan/swing options.
 
 from typing import TYPE_CHECKING, Any
 
-from ..model.events import ACCAM_CAPABILITIES_CHANGED, HA_START, S_CAPABILITIES, Event
-from ..model.values import (
+from ...model.events import ACCAM_CAPABILITIES_CHANGED, HA_START, S_CAPABILITIES, Event
+from ...model.values import (
     CAP_LISTS,
     CAP_NUMBERS,
     CASE_LOW_HIGH,
@@ -41,7 +41,7 @@ from ..model.values import (
 )
 
 if TYPE_CHECKING:
-    from .entity import ACEntity
+    from ..entity import ACEntity
 
 Range = tuple[float, float]
 

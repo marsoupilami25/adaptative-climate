@@ -50,8 +50,22 @@ declare global {
 export function phaseEmphasis(
   stateObj: AcClimateEntity
 ): "low" | "high" | undefined {
+  if (stateObj.attributes.outside_rest) {
+    return undefined; // no device runs (CARD-PHASE-4)
+  }
   const phase = stateObj.attributes.phase;
   return phase === "heat" ? "low" : phase === "cool" ? "high" : undefined;
+}
+
+/** The outside temperature on the dial, unless the option hides it (CARD-DIAL-5). */
+export function outsideTemperature(
+  stateObj: AcClimateEntity,
+  config: AdaptativeClimateCardConfig
+): number | undefined {
+  const value = stateObj.attributes.outside_temperature;
+  return config.show_outside_temperature === false || value == null
+    ? undefined
+    : value;
 }
 
 @customElement(CARD_TYPE)
@@ -187,6 +201,7 @@ export class AdaptativeClimateCard extends LitElement {
             .showCurrentAsPrimary=${this._config.show_current_as_primary ?? false}
             show-secondary
             .emphasis=${phaseEmphasis(stateObj)}
+            .outsideTemperature=${outsideTemperature(stateObj, this._config)}
             .stateObj=${stateObj}
           ></ac-ha-state-control-climate-temperature>
         </div>

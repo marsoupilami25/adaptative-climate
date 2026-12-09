@@ -11,7 +11,7 @@ from ...const import DOMAIN
 from ..adapters.store import entry_store, forget_store
 from .host import EntryHost
 
-PLATFORMS = [Platform.CLIMATE, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.CLIMATE, Platform.BINARY_SENSOR, Platform.SWITCH]
 
 type AdaptativeClimateConfigEntry = ConfigEntry[EntryHost]
 

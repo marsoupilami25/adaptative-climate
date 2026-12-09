@@ -76,7 +76,8 @@
     "control-select-dimmed",
     "primary-state-text",
     "compat-number-buttons",
-    "current-humidity"
+    "current-humidity",
+    "outside-temperature"
   ],
   "compat_fallbacks": {
     "ui.components.climate-control.lower_temperature_down": "compat-labels",

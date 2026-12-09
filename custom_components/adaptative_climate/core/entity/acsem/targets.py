@@ -6,7 +6,7 @@ when a target is sent to a source (ENT-TGT-1, ENT-TGT-8).
 
 from typing import TYPE_CHECKING, Any
 
-from ..model.values import (
+from ...model.values import (
     CASE_LOW_HIGH,
     CASE_SINGLE,
     CELSIUS,
@@ -26,7 +26,7 @@ from ..model.values import (
 )
 
 if TYPE_CHECKING:
-    from .entity import ACEntity
+    from ..entity import ACEntity
 
 EPSILON = 1e-6
 
