@@ -1,0 +1,398 @@
+# The manual tests of the card (documents/CARD_TESTS.md), dashboard AC-C03 State:
+# what the card shows of the entity: phases, modes, device line, rest. On the entities of the manual tests of the integration.
+# YAML dashboard: after editing this file, refresh the page in the browser.
+#
+# Each view fits on one screen: a few scenarios, its own Start. Each scenario:
+# From (the state it starts from: Start, or after a scenario of the view),
+# Do (the operations), Expect (what to see).
+title: AC-C03 State
+views:
+
+# --- Phase ------------------------------------------------------------------------
+- title: Phase
+  path: phase
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_bi
+      name: Adaptative BI
+      features: &bi_features
+      - type: ac-device
+      - type: ac-hvac-modes
+  - type: grid
+    cards:
+    - type: thermostat
+      entity: climate.adaptative_bi
+      name: Reference
+      features: &bi_reference
+      - type: climate-hvac-modes
+    - type: entities
+      entities:
+      - entity: input_number.room_temperature_bi
+        name: Room temperature
+    - type: button
+      entity: script.reset_sources_bi
+      name: Reset the sources (bi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Phase
+
+        **Who is who**
+        - **Adaptative BI**: the card under test, on Adaptative BI (`climate.adaptative_bi`, the entity of *AC-I03 Bi-source*). Its *heat_cool* runs phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual. The phase follows the *Room temperature*: it switches once a target is passed (`phase_anticipation` 0).
+        - **Reference**: the thermostat card of Home Assistant, same entity.
+        - **Room temperature**: the room sensor of Adaptative BI.
+
+        **Start**: press **Reset the sources (bi)** (*Room temperature* 20). On *Adaptative BI*, press *heat_cool*, set low to 19 and high to 24 on the dial (raise high first if needed), then press *off*: Adaptative BI keeps 19–24 for *heat_cool*.
+
+        1. **Phase heat** (CARD-PHASE-1, CARD-PHASE-2)
+           - *From*: **Start** (Adaptative BI *off*; its *heat_cool* range 19–24; *Room temperature* 20).
+           - *Do*: on *Adaptative BI*, press *heat_cool*.
+           - *Expect*: phase `heat` (20 is closer to 19). The low handle (19) is inverted: its center orange, its ring white. The high handle (24) looks as on *Reference*.
+        2. **Phase cool** (CARD-PHASE-1, CARD-PHASE-2)
+           - *From*: after 1 (*heat_cool*, range 19–24, phase `heat`; *Room temperature* 20).
+           - *Do*: *Room temperature* 24.5.
+           - *Expect*: phase `cool` (above 24). The high handle is inverted, its center blue. The low handle looks as on *Reference*.
+        3. **Device in phase cool** (CARD-DEV-1)
+           - *From*: after 2 (*heat_cool*, range 19–24, phase `cool`; *Room temperature* 24.5).
+           - *Do*: nothing.
+           - *Expect*: under the dial, the icon of *heat_cool*, then *AIRCON Virtual (bi)*.
+        4. **Device in phase heat** (CARD-DEV-1)
+           - *From*: after 3 (*heat_cool*, range 19–24, phase `cool`; *Room temperature* 24.5).
+           - *Do*: *Room temperature* 18.5.
+           - *Expect*: phase `heat` (below 19). The line shows *RADIATOR Virtual (bi)*.
+        5. **No device** (CARD-LOOK-2)
+           - *From*: after 4 (*heat_cool*, range 19–24, phase `heat`; *Room temperature* 18.5).
+           - *Do*: on *Adaptative BI*, press *off*.
+           - *Expect*: the device line shows the *off* icon and *No active device*, at the same height: the dial and the mode bar do not move.
+
+        </small>
+
+# --- Modes ------------------------------------------------------------------------
+- title: Modes
+  path: modes
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_bi
+      name: Adaptative BI
+      features: *bi_features
+  - type: grid
+    cards:
+    - type: thermostat
+      entity: climate.adaptative_bi
+      name: Reference
+      features: *bi_reference
+    - type: entities
+      state_color: true
+      entities:
+      - entity: input_boolean.available_radiator_bi
+        name: RADIATOR available
+      - entity: input_boolean.available_aircon_bi
+        name: AIRCON available
+    - type: button
+      entity: script.reset_sources_bi
+      name: Reset the sources (bi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Modes
+
+        **Who is who**
+        - **Adaptative BI**: the card under test, on Adaptative BI (`climate.adaptative_bi`, the entity of *AC-I03 Bi-source*). *heat* runs on RADIATOR Virtual, *cool* on AIRCON Virtual, *heat_cool* on both.
+        - **Reference**: the thermostat card of Home Assistant, same entity.
+        - **RADIATOR available**, **AIRCON available**: off, the source is `unavailable`.
+
+        **Start**: press **Reset the sources (bi)**; on *Adaptative BI*, press *off*.
+
+        1. **Tooltips of the modes** (CARD-MODE-5)
+           - *From*: **Start** (Adaptative BI *off*; both sources available).
+           - *Do*: on *Adaptative BI*, hover *heat*, *cool*, then *heat_cool*.
+           - *Expect*: "Heat · RADIATOR Virtual (bi)", "Cool · AIRCON Virtual (bi)", "Heat/Cool · RADIATOR Virtual (bi) · AIRCON Virtual (bi)".
+        2. **Mode not available** (CARD-MODE-4)
+           - *From*: **Start** (Adaptative BI *off*; both sources available).
+           - *Do*: *RADIATOR available* off.
+           - *Expect*: on *Adaptative BI*, *heat* is greyed out. *heat_cool* is not: AIRCON Virtual is enough for it.
+        3. **Pressing a mode not available** (CARD-MODE-4, CARD-GEN-5)
+           - *From*: after 2 (Adaptative BI *off*; RADIATOR Virtual unavailable).
+           - *Do*: on *Adaptative BI*, press *heat*.
+           - *Expect*: a bubble says "Heat: RADIATOR Virtual (bi) unavailable", then goes away. Adaptative BI stays *off*. No new error in *Settings > System > Logs*.
+        4. **Entity unavailable** (CARD-MISS-1)
+           - *From*: **Start** (Adaptative BI *off*; both sources available).
+           - *Do*: on *Adaptative BI*, press *heat_cool*. *AIRCON available* off, then *RADIATOR available* off.
+           - *Expect*: Adaptative BI is `unavailable`. Its dial looks as on *Reference* ("Unavailable"), its mode bar is greyed out, its device line empty. The two indicators still show at the top left.
+
+        </small>
+
+# --- Device line ------------------------------------------------------------------
+- title: Device line
+  path: device
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_bi
+      name: Adaptative BI
+      features: *bi_features
+  - type: grid
+    cards:
+    - type: entities
+      state_color: true
+      entities:
+      - entity: input_select.mode_radiator_bi
+        name: Mode RADIATOR
+      - entity: input_boolean.available_radiator_bi
+        name: RADIATOR available
+      - entity: input_boolean.available_aircon_bi
+        name: AIRCON available
+    - type: button
+      entity: script.reset_sources_bi
+      name: Reset the sources (bi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Device line
+
+        **Who is who**
+        - **Adaptative BI**: the card under test, on Adaptative BI (`climate.adaptative_bi`, the entity of *AC-I03 Bi-source*). *heat* runs on RADIATOR Virtual, *cool* on AIRCON Virtual. RADIATOR Virtual can also run *fan_only*, a mode Adaptative BI does not manage.
+        - **Mode RADIATOR**: the remote of RADIATOR Virtual.
+        - **RADIATOR available**, **AIRCON available**: off, the source is `unavailable`.
+
+        **Start**: press **Reset the sources (bi)**; on *Adaptative BI*, press *off*.
+
+        1. **Active device unavailable** (CARD-DEV-3, CARD-DEV-5)
+           - *From*: **Start** (Adaptative BI *off*; both sources *off* and available).
+           - *Do*: on *Adaptative BI*, press *heat*; wait 12 s. *RADIATOR available* off.
+           - *Expect*: Adaptative BI waits for its source. The device line shows *RADIATOR Virtual (bi)* and the sync alert icon, in red. The tooltip of the icon: "RADIATOR Virtual (bi) unavailable".
+        2. **The reason on a touch screen** (CARD-DEV-6)
+           - *From*: after 1 (Adaptative BI waiting in *heat*; RADIATOR Virtual unavailable).
+           - *Do*: press the sync alert icon; then press the text that shows.
+           - *Expect*: the first press shows "RADIATOR Virtual (bi) unavailable" under the line; the second hides it.
+        3. **Foreign mode** (CARD-DEV-3, CARD-DEV-5)
+           - *From*: **Start** (Adaptative BI *off*; both sources *off* and available).
+           - *Do*: on *Adaptative BI*, press *cool*; wait 12 s. *Mode RADIATOR*: *fan_only*.
+           - *Expect*: Adaptative BI stays in *cool*. The device line shows *AIRCON Virtual (bi)* in its usual color, then the remote icon in amber (the name stays neutral: the foreign mode runs on another device). The tooltip of the icon: "RADIATOR Virtual (bi) runs Fan only · not managed".
+        4. **Both reasons** (CARD-DEV-4, CARD-DEV-5)
+           - *From*: after 3 (Adaptative BI *cool*; RADIATOR Virtual in *fan_only*).
+           - *Do*: *AIRCON available* off.
+           - *Expect*: the name and the icon turn red; the icon becomes the sync alert. Its tooltip, on two lines: "AIRCON Virtual (bi) unavailable", "RADIATOR Virtual (bi) runs Fan only · not managed".
+        5. **No active device** (CARD-DEV-7)
+           - *From*: **Start** (Adaptative BI *off*; both sources *off* and available).
+           - *Do*: *Mode RADIATOR*: *fan_only*.
+           - *Expect*: Adaptative BI stays *off*. The device line shows the *off* icon and *No active device*, in its usual color, then the remote icon in amber, with the tooltip of 3.
+
+        </small>
+
+# --- Rest ------------------------------------------------------------------------
+- title: Rest
+  path: rest
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_outside
+      name: Adaptative OUTSIDE
+      features:
+      - type: ac-device
+      - type: ac-hvac-modes
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_outside
+      name: Without outside
+      show_outside_temperature: false
+      grid_options:
+        columns: 6
+  - type: grid
+    cards:
+    - type: thermostat
+      entity: climate.adaptative_outside
+      name: Reference
+      features:
+      - type: climate-hvac-modes
+    - type: entities
+      state_color: true
+      entities:
+      - entity: input_number.room_temperature_outside
+        name: Room temperature
+      - entity: input_number.room_humidity_outside
+        name: Room humidity
+      - entity: input_number.outside_temperature_outside
+        name: Outside temperature
+      - entity: switch.adaptative_outside_outside_control
+        name: Outside control
+      - entity: input_select.mode_radiator_outside
+        name: Mode RADIATOR
+    - type: button
+      entity: script.reset_sources_outside
+      name: Reset the sources (outside)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Rest
+
+        **Who is who**
+        - **Adaptative OUTSIDE**: the card under test, on Adaptative OUTSIDE (`climate.adaptative_outside`, the entity of *AC-I05 Outside*). *heat* runs on RADIATOR Virtual, *cool* on AIRCON Virtual, *heat_cool* on both. In *heat* at 20, RADIATOR Virtual rests with the outside at 22 and above and the room at 21.5 and above.
+        - **Without outside**: the same card with `show_outside_temperature: false`.
+        - **Reference**: the thermostat card of Home Assistant, same entity.
+        - **Room temperature**, **Room humidity**, **Outside temperature**: the sensors of Adaptative OUTSIDE. **Outside control**: its switch. **Mode RADIATOR**: the remote of RADIATOR Virtual.
+
+        **Start**: press **Reset the sources (outside)** (*Room temperature* 22, *Room humidity* 45, *Outside temperature* 20). After a rest, the reset can leave Adaptative OUTSIDE in its mode: its sources were already *off*, so turning them *off* is no takeover. The steps below set the mode anyway. Turn *Outside control* on. On *Adaptative OUTSIDE*, press *heat*, set the target to 20: RADIATOR Virtual runs *heat*.
+
+        1. **The outside on the dial** (CARD-DIAL-5, CARD-CONF-1)
+           - *From*: **Start** (*heat* 20; room 22, outside 20).
+           - *Do*: nothing.
+           - *Expect*: on *Adaptative OUTSIDE*, a cloud and 20 °C just above the state; under the target, the room temperature and "💧 45 %". On *Without outside*, no cloud; the state, the target and the line under it at the same place.
+        2. **At rest on the device line** (CARD-DEV-3, CARD-DEV-5, CARD-DEV-6)
+           - *From*: **Start** (*heat* 20; room 22, outside 20).
+           - *Do*: *Outside temperature* 22. On *Adaptative OUTSIDE*, hover the pause icon at the end of the device line (not the name), then press it.
+           - *Expect*: RADIATOR Virtual rests. The device line shows *RADIATOR Virtual (outside)* in its usual color, then a pause icon in grey. The tooltip of the icon: "RADIATOR Virtual (outside) at rest · outside 22 °C". The press shows the same text under the line; a second press hides it.
+        3. **The mode bar at rest** (CARD-MODE-7, CARD-MODE-8)
+           - *From*: after 2 (*heat*, at rest; outside 22).
+           - *Do*: hover *heat* on *Adaptative OUTSIDE*.
+           - *Expect*: *heat* has a pale orange fill, its icon orange. Its tooltip: "Heat · RADIATOR Virtual (outside) · at rest · press to run". On *Reference*, *heat* is filled as usual.
+        4. **Press to run** (CARD-MODE-6)
+           - *From*: after 3 (*heat*, at rest).
+           - *Do*: press *heat* on *Adaptative OUTSIDE*.
+           - *Expect*: *Mode RADIATOR* goes to *heat*. The pause icon goes; *heat* is filled again.
+        5. **The current mode, running** (CARD-MODE-6)
+           - *From*: after 4 (*heat*, forced; RADIATOR Virtual *heat*).
+           - *Do*: press *heat* again.
+           - *Expect*: nothing changes.
+        6. **No handle inverted at rest** (CARD-PHASE-4)
+           - *From*: **Start** (*heat* 20; room 22, outside 20).
+           - *Do*: *Room temperature* 21.5, *Outside temperature* 21.5; on *Adaptative OUTSIDE*, press *heat_cool*, set 19–24 (raise high first if needed).
+           - *Expect*: both devices rest, the pause icon shows. Neither handle is inverted: both look as on *Reference*.
+
+        </small>
+
+# --- Rest 2: room, humidity and outside on the dial ----------------------------------
+- title: Rest 2
+  path: rest-2
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_outside
+      name: Wide
+      features:
+      - type: ac-hvac-modes
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_outside
+      name: Narrow
+      grid_options:
+        columns: 6
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_outside
+      name: Current as primary
+      show_current_as_primary: true
+      grid_options:
+        columns: 6
+  - type: grid
+    cards:
+    - type: thermostat
+      entity: climate.adaptative_outside
+      name: Reference
+    - type: entities
+      state_color: true
+      entities:
+      - entity: input_number.room_temperature_outside
+        name: Room temperature
+      - entity: input_number.room_humidity_outside
+        name: Room humidity
+      - entity: input_number.outside_temperature_outside
+        name: Outside temperature
+      - entity: input_boolean.room_humidity_sensor_available_outside
+        name: Room humidity sensor available
+      - entity: input_boolean.outside_sensor_available_outside
+        name: Outside sensor available
+      - entity: switch.adaptative_outside_outside_control
+        name: Outside control
+    - type: button
+      entity: script.reset_sources_outside
+      name: Reset the sources (outside)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Rest 2: room, humidity and outside on the dial
+
+        **Who is who**
+        - **Wide**: the card under test, on Adaptative OUTSIDE (`climate.adaptative_outside`, the entity of *AC-I05 Outside*), the full width of its section, with its mode bar. In *heat* at 20, RADIATOR Virtual rests with the outside at 22 and above and the room at 21.5 and above.
+        - **Narrow**: the same card at its smallest width (6 columns).
+        - **Current as primary**: the same card with `show_current_as_primary: true`, 6 columns.
+        - **Reference**: the thermostat card of Home Assistant, same entity.
+        - **Room temperature**, **Room humidity**, **Outside temperature**: the sensors of Adaptative OUTSIDE. **… available**: their availability. **Outside control**: its switch.
+
+        **Start**: press **Reset the sources (outside)** (*Room temperature* 22, *Room humidity* 45, *Outside temperature* 20). After a rest, the reset can leave Adaptative OUTSIDE in its mode: its sources were already *off*, so turning them *off* is no takeover. The steps below set the mode anyway. Turn *Outside control* on. On *Wide*, press *heat*, set the target to 20.
+
+        1. **Room, humidity and outside** (CARD-DIAL-3, CARD-DIAL-5)
+           - *From*: **Start** (*heat* 20; room 22, humidity 45, outside 20).
+           - *Do*: nothing.
+           - *Expect*: on *Wide*, a cloud and 20 °C just above the state; under the target, a thermometer and 22 °C, then "💧 45 %". The state, the target and the line under it at the same height as on *Reference*, which has no cloud and no humidity. On *Narrow*, the same, the cloud line smaller, under the ring without touching it.
+        2. **Long values** (CARD-DIAL-6)
+           - *From*: after 1.
+           - *Do*: *Room temperature* 22.5, *Room humidity* 100, *Outside temperature* -12.5.
+           - *Expect*: on *Wide*, *Narrow* and *Current as primary*, 22.5 °C, "💧 100 %" and the cloud with -12.5 °C, each line whole, inside the ring without touching it, off the +/− buttons. A line gets smaller only if it does not fit.
+        3. **At rest** (CARD-DIAL-5, CARD-MODE-8)
+           - *From*: after 2.
+           - *Do*: *Room temperature* 22, *Room humidity* 45, *Outside temperature* 22.
+           - *Expect*: RADIATOR Virtual rests: on *Wide*, *heat* gets its pale fill. The cloud and 22 °C above the state, 22 °C and "💧 45 %" under the target.
+        4. **Current as primary** (CARD-DIAL-3, CARD-DIAL-5)
+           - *From*: after 3 (*heat* 20, at rest; room 22, humidity 45, outside 22).
+           - *Do*: nothing.
+           - *Expect*: on *Current as primary*, the cloud and 22 °C above the state, 22 °C in large; under it, a thermostat icon and 20 °C, then "💧 45 %".
+        5. **Two targets** (CARD-DIAL-4, CARD-DIAL-5)
+           - *From*: after 4.
+           - *Do*: on *Wide*, press *heat_cool*, set 19–24 (raise high first if needed).
+           - *Expect*: on *Wide* and *Narrow*, the two targets in large, the cloud line above the state, 22 °C and "💧 45 %" under the targets. On *Current as primary*, the cloud line above the state; under 22 °C, the two targets only, without the humidity.
+        6. **A value missing** (CARD-DIAL-3, CARD-DIAL-5, CARD-MON-6)
+           - *From*: after 5 (*heat_cool* 19–24).
+           - *Do*: turn *Room humidity sensor available* off; then turn it on, and *Outside sensor available* off. Wait 15 s, hover the red thermometer of *Wide*.
+           - *Expect*: on *Wide* and *Narrow*, first the room temperature alone under the targets, without "·", the cloud line still there. Then the humidity is back and the cloud line goes: the state, the targets and the line under them do not move. The thermometer turns red, its tooltip "Outside sensor (outside) unavailable".
+
+        </small>

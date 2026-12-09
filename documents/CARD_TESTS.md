@@ -27,7 +27,7 @@ The tests of the card are apart from those of the integration
 | Unit | `tests/card/unit` | the logic of the card, without an element | Vitest, with happy-dom |
 | Component | `tests/card/component` | the elements of the card, in a page | Vitest in browser mode, Chromium headless (Playwright) |
 | Compatibility | `frontend/scripts/compat-scan.py` | what the card needs from the frontend exists in Home Assistant 2026.6 | Python, standard library |
-| Manual | `tests/card/manual` | the configuration and the look, in a real Home Assistant | a person, on the dashboard *Tests card* |
+| Manual | `tests/card/manual` | the configuration and the look, in a real Home Assistant | a person, on the dashboards *AC-C01* to *AC-C06* |
 
 The automatic tests live outside `frontend/`. The configuration of Vitest
 (`frontend/vitest.config.ts`) finds them there, and gives them the
@@ -78,28 +78,30 @@ It runs at each update of the copy, and in the CI.
 
 ## 5. Manual tests
 
-The dashboard *Tests card* holds the scenarios. Each scenario cites the
-rules it shows. Its views:
+The dashboards *AC-C01* to *AC-C06* hold the scenarios, by theme. Each
+scenario cites the rules it shows. Their views:
 
-| View | Shows |
-|---|---|
-| Configuration | the errors, every option |
-| Editor | "Add card", the visual editor |
-| Editor and YAML | the YAML and the editor give the same configuration; a wrong value in the preview |
-| Look | the card next to the thermostat card, in every mode |
-| Theme and language | light and dark; English, French and another language |
-| UIX, UIX 2 | a UIX style, next to the thermostat card with the same; inside a stack; kept by the editor |
-| Expander, Expander 2 | inside Expander Card: closed at load, then opened; a change while closed; opened at load; pasted in the editor |
-| Phase | the phases of a bi-source `heat_cool` |
-| Modes | the tooltips, the modes not available, the entity `unavailable` |
-| Device line | the device unavailable, a foreign mode |
-| Dropdown, Icons | the lists in each style, greyed or not |
-| Humidity | the current humidity in the dial; the target humidity in both styles, next to the thermostat card; in a group; never greyed by the mode |
-| Layout | a sections view, at three sizes |
-| Masonry | a masonry view: the height is automatic |
-| Monitoring, Monitoring details | the four values of `monitoring`; what a press opens |
-| Tile | the HA features in the tile card and the thermostat card: their rows, a device unavailable, a bubble under the last row, what a press opens |
-| Tile 2 | an HA feature with a wrong value; a foreign mode in a tile; the HA features in the editor of Home Assistant |
+| Dashboard | View | Shows |
+|---|---|---|
+| AC-C01 Config | Configuration | the errors, every option |
+| | Editor | "Add card", the visual editor |
+| | Editor and YAML | the YAML and the editor give the same configuration; a wrong value in the preview |
+| AC-C02 Look | Look | the card next to the thermostat card, in every mode |
+| | Theme and language | light and dark; English, French and another language |
+| | Layout | a sections view, at three sizes |
+| | Masonry | a masonry view: the height is automatic |
+| AC-C03 State | Phase | the phases of a bi-source `heat_cool` |
+| | Modes | the tooltips, the modes not available, the entity `unavailable` |
+| | Device line | the device unavailable, a foreign mode |
+| | Rest | the outside temperature on the dial; a source at rest on the device line and in the mode bar; press to run |
+| | Rest 2 | the room temperature, the humidity and the outside temperature together on the dial, at two widths, with long values, with two targets, one missing |
+| AC-C04 Lists | Dropdown, Icons | the lists in each style, greyed or not |
+| | Humidity | the current humidity in the dial; the target humidity in both styles, next to the thermostat card; in a group; never greyed by the mode |
+| AC-C05 Monitoring & tile | Monitoring, Monitoring details | the four values of `monitoring`; what a press opens |
+| | Tile | the HA features in the tile card and the thermostat card: their rows, a device unavailable, a bubble under the last row, what a press opens |
+| | Tile 2 | an HA feature with a wrong value; a foreign mode in a tile; the HA features in the editor of Home Assistant |
+| AC-C06 UIX & Expander | UIX, UIX 2 | a UIX style, next to the thermostat card with the same; inside a stack; kept by the editor |
+| | Expander, Expander 2 | inside Expander Card: closed at load, then opened; a change while closed; opened at load; pasted in the editor |
 
 Each view fits on one screen. Each scenario gives its starting state
 (**Start** of the view, or after another scenario), the operations, and
@@ -108,7 +110,7 @@ what to expect.
 The data are the entities of the manual tests of the integration: its AC
 entities, its virtual sources and their helpers. The card adds no entity.
 
-The dashboard is declared by a package, `tests/card/manual/config/packages/card_tests.yaml`.
+The dashboards are declared by a package, `tests/card/manual/config/packages/card_tests.yaml`.
 Home Assistant merges it into the `lovelace` configuration of the integration.
 The `packages/` and `dashboards/` folders of the dev config hold one link
 per file: the integration and the card each link their own files.

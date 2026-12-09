@@ -13,6 +13,12 @@ from ...core.model.values import MODES
 CONF_NAME = "name"
 CONF_TEMPERATURE_SENSOR = "temperature_sensor"
 CONF_PHASE_ANTICIPATION = "phase_anticipation"
+CONF_OUTSIDE_TEMPERATURE_SENSOR = "outside_temperature_sensor"
+CONF_OUTSIDE_FORECAST = "outside_forecast"
+CONF_REST_MANAGEMENT = "rest_management"
+CONF_OUTSIDE_GAP = "outside_gap"
+CONF_ROOM_GAP = "room_gap"
+CONF_REST_HYSTERESIS = "rest_hysteresis"
 CONF_REMOVAL_CONFIRMATION_TIMER = "removal_confirmation_timer"
 CONF_REQUEST_CONFIRMATION_TIMER = "request_confirmation_timer"
 CONF_SETTLE_TIMER = "settle_timer"
@@ -36,6 +42,8 @@ MEAN = "mean"
 HUMIDITY_REFERENCES = (MEAN, *MODES)
 #: Range of min_humidity / max_humidity, in % (§3.1.8).
 HUMIDITY_LIMITS = (0.0, 100.0)
+#: Range of outside_forecast, in hours (§3.1.3).
+FORECAST_LIMITS = (0.0, 24.0)
 
 
 def entity_key(mode: str) -> str:
@@ -77,12 +85,17 @@ TIMERS: dict[str, tuple[float, float, bool]] = {
     CONF_MONITORING_DELAY_TIMER: (900, 0, False),
 }
 
-#: Temperature gaps, (°C, °F): default, minimum, minimum excluded, maximum.
+#: Temperature gaps, (°C, °F): default, minimum, minimum excluded.
 GAPS: dict[str, tuple[tuple[float, float], tuple[float, float] | None, bool]] = {
     CONF_PHASE_ANTICIPATION: ((0, 0), (0, 0), False),
+    CONF_OUTSIDE_GAP: ((1, 2), (0, 0), False),
+    CONF_ROOM_GAP: ((1.5, 3), (0, 0), False),
+    CONF_REST_HYSTERESIS: ((1, 2), (0, 0), True),
     CONF_MONITORING_GAP: ((2, 4), (0, 0), True),
     CONF_MIN_GAP: ((1, 2), (1, 2), False),
 }
+#: The gaps of the rest (§3.1.3), in the form.
+REST_GAPS = (CONF_OUTSIDE_GAP, CONF_ROOM_GAP, CONF_REST_HYSTERESIS)
 OFFSET_LIMIT = (10, 18)
 
 SECTIONS: dict[str, tuple[str, ...]] = {
@@ -92,6 +105,10 @@ SECTIONS: dict[str, tuple[str, ...]] = {
         *OFFSET_KEYS,
         *EXTERNAL_KEYS,
         CONF_PHASE_ANTICIPATION,
+        CONF_OUTSIDE_TEMPERATURE_SENSOR,
+        CONF_OUTSIDE_FORECAST,
+        CONF_REST_MANAGEMENT,
+        *REST_GAPS,
     ),
     "timers": TIMER_KEYS,
     "monitoring": (CONF_MONITORING_GAP, CONF_MONITORING_DELAY_TIMER),
@@ -120,6 +137,8 @@ def defaults(unit: str) -> dict[str, Any]:
     result[CONF_SYNC_MODES] = []
     result[CONF_BI_SOURCE_SYNC] = False
     result[CONF_HUMIDITY_REFERENCE] = MEAN
+    result[CONF_OUTSIDE_FORECAST] = 0.0
+    result[CONF_REST_MANAGEMENT] = True
     return result
 
 
@@ -135,6 +154,11 @@ YAML_ENTRY_SCHEMA = vol.Schema(
             vol.Optional(key): cv.entity_domain(["number", "input_number"])
             for key in EXTERNAL_KEYS
         },
+        vol.Optional(CONF_OUTSIDE_TEMPERATURE_SENSOR): cv.entity_domain(
+            ["sensor", "weather"]
+        ),
+        vol.Optional(CONF_OUTSIDE_FORECAST): vol.Coerce(float),
+        vol.Optional(CONF_REST_MANAGEMENT): cv.boolean,
         **{vol.Optional(key): vol.Coerce(float) for key in (*GAPS, *TIMERS)},
         vol.Optional(CONF_MIN_TEMP): vol.Coerce(float),
         vol.Optional(CONF_MAX_TEMP): vol.Coerce(float),
@@ -197,6 +221,21 @@ def form_schema(unit: str, values: Mapping[str, Any], with_name: bool) -> vol.Sc
     readings.update({_field(key, values): external for key in EXTERNAL_KEYS})
     readings[_field(CONF_PHASE_ANTICIPATION, values, base[CONF_PHASE_ANTICIPATION])] = (
         _number(unit, 0, 2 * limit, temp_step)
+    )
+    readings[_field(CONF_OUTSIDE_TEMPERATURE_SENSOR, values)] = selector.EntitySelector(
+        selector.EntitySelectorConfig(domain=["sensor", "weather"])
+    )
+    readings[_field(CONF_OUTSIDE_FORECAST, values, base[CONF_OUTSIDE_FORECAST])] = (
+        _number("h", *FORECAST_LIMITS, 1)
+    )
+    readings[_field(CONF_REST_MANAGEMENT, values, base[CONF_REST_MANAGEMENT])] = (
+        selector.BooleanSelector()
+    )
+    readings.update(
+        {
+            _field(key, values, base[key]): _number(unit, 0, 2 * limit, temp_step)
+            for key in REST_GAPS
+        }
     )
     timers = {_field(key, values, base[key]): seconds for key in TIMER_KEYS}
     monitoring = {

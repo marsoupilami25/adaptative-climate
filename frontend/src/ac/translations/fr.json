@@ -4,17 +4,27 @@
     "not_ac": "{entity} n'est pas une entité Adaptative Climate"
   },
   "monitoring": {
-    "sources_on": "Les appareils ne répondent pas ou n'obéissent pas",
-    "sources_off": "Les appareils répondent et obéissent",
-    "temperatures_on": "Les températures ne concordent pas",
-    "temperatures_off": "Les températures concordent",
+    "sources_on": "Problème(s) d'appareil(s)",
+    "sources_off": "Aucun problème détecté sur les appareils",
+    "temperatures_on": "Problème(s) de température(s)",
+    "temperatures_off": "Aucun problème détecté sur les températures",
     "sources_name": "Appareils",
     "temperatures_name": "Températures",
-    "none": "Aucun problème"
+    "none": "Aucun problème détecté",
+    "problem": {
+      "source_unusable": "{source} indisponible",
+      "source_not_discovered": "{source} introuvable",
+      "source_out_of_sync": "{source} ne passe pas en {requested}",
+      "setting_not_applied": "{source} : {setting} {sent} non appliqué, affiche {shown}",
+      "gap_sensor_source": "{sensor} et {source} diffèrent de {gap}",
+      "gap_sources": "{first} et {second} diffèrent de {gap}",
+      "sensor_without_value": "{sensor} indisponible"
+    }
   },
   "device": {
     "unavailable": "{device} indisponible",
     "foreign": "{device} est en {mode} · non géré",
+    "rest": "{device} au repos · extérieur {temperature}",
     "none": "Aucun appareil actif"
   },
   "list": {
@@ -22,13 +32,15 @@
   },
   "mode": {
     "not_available": "{mode} : {devices} indisponible",
-    "not_available_unknown": "{mode} : son appareil est indisponible"
+    "not_available_unknown": "{mode} : son appareil est indisponible",
+    "rest": "{label} · au repos · appuyer pour démarrer"
   },
   "editor": {
     "entity": "Entité",
     "name": "Nom",
     "monitoring": "Surveillance",
     "show_current_as_primary": "Température actuelle en grand",
+    "show_outside_temperature": "Température extérieure",
     "monitoring_always": "Toujours",
     "monitoring_compact": "Compacte (un point)",
     "monitoring_errors": "Seulement les problèmes",

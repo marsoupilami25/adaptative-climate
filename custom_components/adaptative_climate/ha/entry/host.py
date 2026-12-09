@@ -18,7 +18,13 @@ from homeassistant.helpers.storage import Store
 
 from ...core.entity.entity import ACEntity
 from ...core.model.entry_config import EntryConfig
-from ...core.model.events import H_HUMIDITY, T_TEMPERATURE, XS_USABLE, Event
+from ...core.model.events import (
+    H_HUMIDITY,
+    O_TEMPERATURE,
+    T_TEMPERATURE,
+    XS_USABLE,
+    Event,
+)
 from ...core.model.problems import SENSOR_SOURCES, SENSOR_TEMPERATURES
 from ...core.monitoring.monitoring import Monitoring
 from ...core.runtime.runtime import Runtime
@@ -29,8 +35,10 @@ from ..adapters.repairs import RepairsAdapter
 from ..adapters.sensors import (
     ExternalSensorAdapter,
     HumiditySensorAdapter,
+    OutsideSensorAdapter,
     TemperatureSensorAdapter,
     read_humidity,
+    read_outside,
     read_temperature,
     usable,
 )
@@ -70,6 +78,7 @@ class EntryHost:
         self._unsubscribe: list[Callable[[], None]] = []
         self._last_temperature: float | None = None
         self._last_humidity: float | None = None
+        self._last_outside: float | None = None
         self.views: list[View] = []
         self.sensor_entity_ids: dict[str, str | None] = {
             SENSOR_SOURCES: None,
@@ -97,6 +106,12 @@ class EntryHost:
             if model.humidity_sensor
             else None
         )
+        self.outside_sensor = (
+            OutsideSensorAdapter(self, model.outside_temperature_sensor)
+            if model.outside_temperature_sensor
+            else None
+        )
+        clock = ClockAdapter()
         self.entity = ACEntity(
             model,
             self.sources,
@@ -107,9 +122,11 @@ class EntryHost:
             self.repairs,
             self.notify,
             self.humidity_sensor,
+            self.outside_sensor,
+            clock,
         )
         self.monitoring = Monitoring(
-            model, self.timers, self.notify, ClockAdapter(), self.sensor_entity_ids.get
+            model, self.timers, self.notify, clock, self.sensor_entity_ids.get
         )
         # Start order: the entity before its sources (EXEC-4)
         self.runtime.add_actor(self.entity)
@@ -139,6 +156,13 @@ class EntryHost:
             self._unsubscribe.append(
                 async_track_state_change_event(
                     hass, [self.humidity_sensor.entity_id], self._humidity_changed
+                )
+            )
+        if self.outside_sensor is not None:
+            self._last_outside = self.outside_sensor.temperature()
+            self._unsubscribe.append(
+                async_track_state_change_event(
+                    hass, [self.outside_sensor.entity_id], self._outside_changed
                 )
             )
         if self.model.external_sensors:
@@ -198,6 +222,14 @@ class EntryHost:
             return
         self._last_humidity = value
         self.submit(self.entity.actor_id, Event(H_HUMIDITY, "H", value))
+
+    @callback
+    def _outside_changed(self, event: HassEvent[EventStateChangedData]) -> None:
+        value = read_outside(self.hass, event.data["new_state"])
+        if value == self._last_outside:
+            return
+        self._last_outside = value
+        self.submit(self.entity.actor_id, Event(O_TEMPERATURE, "O", value))
 
     @callback
     def _external_changed(self, event: HassEvent[EventStateChangedData]) -> None:

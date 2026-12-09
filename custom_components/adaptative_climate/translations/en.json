@@ -22,7 +22,7 @@
           },
           "readings": {
             "name": "Temperature readings",
-            "description": "Reference sensor, offsets and external sensors of the sources, phase anticipation.",
+            "description": "Reference sensor, offsets and external sensors of the sources, phase anticipation, outside temperature and rest.",
             "data": {
               "temperature_sensor": "Temperature sensor",
               "heat_offset": "Heat offset",
@@ -37,7 +37,13 @@
               "auto_external_sensor": "Auto external sensor",
               "dry_external_sensor": "Dry external sensor",
               "fan_only_external_sensor": "Fan only external sensor",
-              "phase_anticipation": "Phase anticipation"
+              "phase_anticipation": "Phase anticipation",
+              "outside_temperature_sensor": "Outside temperature sensor",
+              "outside_forecast": "Outside forecast ahead",
+              "rest_management": "Rest management",
+              "outside_gap": "Outside gap",
+              "room_gap": "Room gap",
+              "rest_hysteresis": "Rest hysteresis"
             }
           },
           "timers": {
@@ -97,7 +103,8 @@
       "no_mode": "At least one mode needs a source entity.",
       "source_is_ac_entity": "{detail} is an Adaptative Climate entity: it cannot be a source.",
       "mode_not_offered": "A source entity does not offer a mode it serves: {detail}.",
-      "sensor_not_temperature": "The temperature sensor does not give a temperature: {detail}.",
+      "sensor_not_temperature": "A temperature sensor does not give a temperature: {detail}.",
+      "forecast_without_weather": "A forecast ahead needs a weather entity with an hourly forecast as outside temperature sensor: {detail}.",
       "external_without_sensor": "The external sensor of {detail} needs a temperature sensor.",
       "external_with_offset": "The offset of {detail} must be 0 with an external sensor.",
       "source_inconsistent": "The modes of a source entity must have the same offset and external sensor: {detail}.",
@@ -132,7 +139,7 @@
           },
           "readings": {
             "name": "Temperature readings",
-            "description": "Reference sensor, offsets and external sensors of the sources, phase anticipation.",
+            "description": "Reference sensor, offsets and external sensors of the sources, phase anticipation, outside temperature and rest.",
             "data": {
               "temperature_sensor": "Temperature sensor",
               "heat_offset": "Heat offset",
@@ -147,7 +154,13 @@
               "auto_external_sensor": "Auto external sensor",
               "dry_external_sensor": "Dry external sensor",
               "fan_only_external_sensor": "Fan only external sensor",
-              "phase_anticipation": "Phase anticipation"
+              "phase_anticipation": "Phase anticipation",
+              "outside_temperature_sensor": "Outside temperature sensor",
+              "outside_forecast": "Outside forecast ahead",
+              "rest_management": "Rest management",
+              "outside_gap": "Outside gap",
+              "room_gap": "Room gap",
+              "rest_hysteresis": "Rest hysteresis"
             }
           },
           "timers": {
@@ -207,7 +220,8 @@
       "no_mode": "At least one mode needs a source entity.",
       "source_is_ac_entity": "{detail} is an Adaptative Climate entity: it cannot be a source.",
       "mode_not_offered": "A source entity does not offer a mode it serves: {detail}.",
-      "sensor_not_temperature": "The temperature sensor does not give a temperature: {detail}.",
+      "sensor_not_temperature": "A temperature sensor does not give a temperature: {detail}.",
+      "forecast_without_weather": "A forecast ahead needs a weather entity with an hourly forecast as outside temperature sensor: {detail}.",
       "external_without_sensor": "The external sensor of {detail} needs a temperature sensor.",
       "external_with_offset": "The offset of {detail} must be 0 with an external sensor.",
       "source_inconsistent": "The modes of a source entity must have the same offset and external sensor: {detail}.",
@@ -284,6 +298,12 @@
           },
           "min_gap": {
             "name": "Minimum gap between low and high"
+          },
+          "outside_temperature": {
+            "name": "Outside temperature"
+          },
+          "outside_rest": {
+            "name": "Rest from the outside"
           }
         }
       }
@@ -307,6 +327,11 @@
             "name": "Largest gap between readings"
           }
         }
+      }
+    },
+    "switch": {
+      "outside_control": {
+        "name": "Outside control"
       }
     }
   },

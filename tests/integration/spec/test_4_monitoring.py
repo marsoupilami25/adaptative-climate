@@ -331,6 +331,19 @@ async def test_mon_temp_4_sensor_without_valid_value(bench: Bench) -> None:
     assert temperatures(bench).state == "off"
 
 
+@spec("MON-TEMP-6", "MON-TEMP-5")
+async def test_mon_temp_6_outside_sensor_without_valid_value(bench: Bench) -> None:
+    outside = bench.sensor("sensor.outside", "unavailable")
+    await start(bench, room=21.0, outside_temperature_sensor="sensor.outside")
+    await bench.advance(DELAY - 1)
+    assert temperatures(bench).state == "off"
+    await bench.advance(2)
+    assert reports(temperatures(bench), "sensor.outside")
+    await outside.set(30.0)  # far from the readings: never compared (MON-TEMP-1)
+    await bench.advance(DELAY + 1)
+    assert temperatures(bench).state == "off"
+
+
 # --- MON-SEND, MON-LIFE: lifecycle, logs, events ------------------------------------------------------------
 
 

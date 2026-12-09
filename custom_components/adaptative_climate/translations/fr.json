@@ -22,7 +22,7 @@
           },
           "readings": {
             "name": "Relevés de température",
-            "description": "Capteur de référence, décalages et capteurs externes des sources, anticipation de phase.",
+            "description": "Capteur de référence, décalages et capteurs externes des sources, anticipation de phase, température extérieure et repos.",
             "data": {
               "temperature_sensor": "Capteur de température",
               "heat_offset": "Décalage Chauffage",
@@ -37,7 +37,13 @@
               "auto_external_sensor": "Capteur externe Auto",
               "dry_external_sensor": "Capteur externe Déshumidification",
               "fan_only_external_sensor": "Capteur externe Ventilation",
-              "phase_anticipation": "Anticipation de phase"
+              "phase_anticipation": "Anticipation de phase",
+              "outside_temperature_sensor": "Capteur de température extérieure",
+              "outside_forecast": "Avance de la prévision extérieure",
+              "rest_management": "Gestion du repos",
+              "outside_gap": "Écart extérieur",
+              "room_gap": "Écart de la pièce",
+              "rest_hysteresis": "Hystérésis du repos"
             }
           },
           "timers": {
@@ -97,7 +103,8 @@
       "no_mode": "Au moins un mode doit avoir une entité source.",
       "source_is_ac_entity": "{detail} est une entité Adaptative Climate : elle ne peut pas être une source.",
       "mode_not_offered": "Une entité source n'offre pas un mode qu'elle sert : {detail}.",
-      "sensor_not_temperature": "Le capteur de température ne donne pas une température : {detail}.",
+      "sensor_not_temperature": "Un capteur de température ne donne pas une température : {detail}.",
+      "forecast_without_weather": "Une prévision à l'avance demande une entité météo avec une prévision horaire comme capteur de température extérieure : {detail}.",
       "external_without_sensor": "Le capteur externe de {detail} demande un capteur de température.",
       "external_with_offset": "Le décalage de {detail} doit être 0 avec un capteur externe.",
       "source_inconsistent": "Les modes d'une entité source doivent avoir le même décalage et le même capteur externe : {detail}.",
@@ -132,7 +139,7 @@
           },
           "readings": {
             "name": "Relevés de température",
-            "description": "Capteur de référence, décalages et capteurs externes des sources, anticipation de phase.",
+            "description": "Capteur de référence, décalages et capteurs externes des sources, anticipation de phase, température extérieure et repos.",
             "data": {
               "temperature_sensor": "Capteur de température",
               "heat_offset": "Décalage Chauffage",
@@ -147,7 +154,13 @@
               "auto_external_sensor": "Capteur externe Auto",
               "dry_external_sensor": "Capteur externe Déshumidification",
               "fan_only_external_sensor": "Capteur externe Ventilation",
-              "phase_anticipation": "Anticipation de phase"
+              "phase_anticipation": "Anticipation de phase",
+              "outside_temperature_sensor": "Capteur de température extérieure",
+              "outside_forecast": "Avance de la prévision extérieure",
+              "rest_management": "Gestion du repos",
+              "outside_gap": "Écart extérieur",
+              "room_gap": "Écart de la pièce",
+              "rest_hysteresis": "Hystérésis du repos"
             }
           },
           "timers": {
@@ -207,7 +220,8 @@
       "no_mode": "Au moins un mode doit avoir une entité source.",
       "source_is_ac_entity": "{detail} est une entité Adaptative Climate : elle ne peut pas être une source.",
       "mode_not_offered": "Une entité source n'offre pas un mode qu'elle sert : {detail}.",
-      "sensor_not_temperature": "Le capteur de température ne donne pas une température : {detail}.",
+      "sensor_not_temperature": "Un capteur de température ne donne pas une température : {detail}.",
+      "forecast_without_weather": "Une prévision à l'avance demande une entité météo avec une prévision horaire comme capteur de température extérieure : {detail}.",
       "external_without_sensor": "Le capteur externe de {detail} demande un capteur de température.",
       "external_with_offset": "Le décalage de {detail} doit être 0 avec un capteur externe.",
       "source_inconsistent": "Les modes d'une entité source doivent avoir le même décalage et le même capteur externe : {detail}.",
@@ -284,6 +298,12 @@
           },
           "min_gap": {
             "name": "Écart minimal entre basse et haute"
+          },
+          "outside_temperature": {
+            "name": "Température extérieure"
+          },
+          "outside_rest": {
+            "name": "Repos par l'extérieur"
           }
         }
       }
@@ -307,6 +327,11 @@
             "name": "Écart maximal entre relevés"
           }
         }
+      }
+    },
+    "switch": {
+      "outside_control": {
+        "name": "Contrôle extérieur"
       }
     }
   },

@@ -26,7 +26,14 @@ from typing import Any
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant import loader
 from homeassistant.config_entries import ConfigEntries, ConfigEntry, ConfigEntryState
-from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
+from homeassistant.core import (
+    Event,
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.helpers import entity_registry as er, frame, issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util.unit_system import (
@@ -47,7 +54,7 @@ from tests.integration.ha_test import (
 from .ac import AC
 from .devices import Device, bind_devices
 from .flows import drive
-from .sensors import ExternalSensor, RoomSensor
+from .sensors import ExternalSensor, RoomSensor, Weather
 
 DOMAIN = "adaptative_climate"
 PROBLEM_EVENT = "adaptative_climate_problem"
@@ -65,6 +72,7 @@ class Bench:
         self.devices: dict[str, Device] = {}
         self.sensors: dict[str, RoomSensor] = {}
         self.externals: dict[str, ExternalSensor] = {}
+        self.weathers: dict[str, Weather] = {}
         self.units: UnitSystem = METRIC_SYSTEM
         self.yaml: list[dict[str, Any]] | None = None
         #: The `adaptative_climate_problem` events of every instance, in order.
@@ -100,6 +108,15 @@ class Bench:
         external = ExternalSensor(entity_id=entity_id, **values)
         self.externals[entity_id] = external
         return external
+
+    def weather(
+        self, entity_id: str, temperature: float | None = 20.0, **values: Any
+    ) -> Weather:
+        """A weather entity (`weather.*`), the outside temperature sensor of an entry."""
+        assert entity_id not in self.weathers, entity_id
+        weather = Weather(entity_id=entity_id, temperature=temperature, **values)
+        self.weathers[entity_id] = weather
+        return weather
 
     def fahrenheit(self) -> None:
         """Home Assistant in °F from the next start."""
@@ -197,7 +214,11 @@ class Bench:
         )  # the test instance is forgotten on the next loop iteration
         for device in self.devices.values():
             device.hass = device.entity = device.add_entities = None
-        for item in (*self.sensors.values(), *self.externals.values()):
+        for item in (
+            *self.sensors.values(),
+            *self.externals.values(),
+            *self.weathers.values(),
+        ):
             item.hass = None
 
     def _keep_registry(self, hass: HomeAssistant) -> None:
@@ -284,6 +305,16 @@ class Bench:
             external.write()
         for domain in {external.domain for external in self.externals.values()}:
             hass.services.async_register(domain, "set_value", self._set_value)
+        for weather in self.weathers.values():
+            weather.hass = hass
+            weather.write()
+        if self.weathers:
+            hass.services.async_register(
+                "weather",
+                "get_forecasts",
+                self._get_forecasts,
+                supports_response=SupportsResponse.ONLY,
+            )
         await hass.async_block_till_done()
 
     @callback
@@ -293,6 +324,16 @@ class Bench:
             entity_ids = [entity_ids]
         for entity_id in entity_ids:
             self.externals[entity_id].receive(call)
+
+    @callback
+    def _get_forecasts(self, call: ServiceCall) -> ServiceResponse:
+        entity_ids = call.data["entity_id"]
+        if isinstance(entity_ids, str):
+            entity_ids = [entity_ids]
+        response: dict[str, Any] = {}
+        for entity_id in entity_ids:
+            response.update(self.weathers[entity_id].answer(call) or {})
+        return response
 
     # --- Config entries -------------------------------------------------------------------
 

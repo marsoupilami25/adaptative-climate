@@ -13,37 +13,43 @@ lovelace:
     tests-mono:
       mode: yaml
       filename: dashboards/mono.yaml
-      title: Tests mono-mode
+      title: AC-I01 Mono-mode
       icon: mdi:numeric-1-box-outline
+      show_in_sidebar: true
+    tests-unique:
+      mode: yaml
+      filename: dashboards/unique.yaml
+      title: AC-I02 Single source
+      icon: mdi:checkbox-blank-outline
       show_in_sidebar: true
     tests-bi:
       mode: yaml
       filename: dashboards/bi.yaml
-      title: Tests bi-source
+      title: AC-I03 Bi-source
       icon: mdi:sun-snowflake-variant
       show_in_sidebar: true
     tests-multi:
       mode: yaml
       filename: dashboards/multi.yaml
-      title: Tests multi-sources
+      title: AC-I04 Multi-sources
       icon: mdi:view-grid-outline
       show_in_sidebar: true
-    tests-unique:
+    tests-outside:
       mode: yaml
-      filename: dashboards/unique.yaml
-      title: Tests single source
-      icon: mdi:checkbox-blank-outline
+      filename: dashboards/outside.yaml
+      title: AC-I05 Outside
+      icon: mdi:weather-partly-cloudy
       show_in_sidebar: true
     tests-monitor:
       mode: yaml
       filename: dashboards/monitor.yaml
-      title: Tests monitoring
+      title: AC-I06 Monitoring
       icon: mdi:alert-circle-outline
       show_in_sidebar: true
     tests-manual:
       mode: yaml
       filename: dashboards/manual.yaml
-      title: Tests manual
+      title: AC-I07 Manual
       icon: mdi:hand-back-right-outline
       show_in_sidebar: true
 
@@ -139,7 +145,32 @@ adaptative_climate:
     heat_entity: climate.ghost_monitor
     <<: *test_delays
 
-  # --- Case manual: created from the UI (dashboard "Tests manual") ------------------
+  # --- Case outside: the rest of the sources from the outside temperature -------------
+  # heat, target 20: rests with the outside at 22 and above and the room at 21.5
+  # and above. heat_cool (bi-source) 19–24: rests with the outside from 21 to 22.
+  - name: Adaptative OUTSIDE
+    heat_entity: climate.radiator_virtual_outside
+    cool_entity: climate.aircon_virtual_outside
+    temperature_sensor: sensor.room_sensor_outside
+    humidity_sensor: sensor.room_humidity_sensor_outside
+    outside_temperature_sensor: sensor.outside_sensor_outside
+    outside_gap: 2
+    room_gap: 1.5
+    rest_hysteresis: 0.5
+    phase_anticipation: 0.5
+    <<: *test_delays
+  # The outside temperature read 2 h ahead in the hourly forecast of a weather entity.
+  - name: Adaptative FORECAST
+    heat_entity: climate.heater_virtual_outside
+    temperature_sensor: sensor.room_sensor_outside
+    outside_temperature_sensor: weather.weather_outside
+    outside_forecast: 2
+    outside_gap: 2
+    room_gap: 1.5
+    rest_hysteresis: 0.5
+    <<: *test_delays
+
+  # --- Case manual: created from the UI (dashboard "AC-I07 Manual") ------------------
 
 logger:
   default: warning

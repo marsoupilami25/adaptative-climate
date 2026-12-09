@@ -13,10 +13,10 @@ tests/card/
   component/              2. component tests: the card in Chromium
     harness.ts            the card in a page, with the contexts of the frontend;
                           an HA feature in a row of a card of Home Assistant
-  manual/                 3. manual tests: the dashboard "Tests card"
-    config/packages/card_tests.yaml     declares the dashboard
-    config/dashboards/card_tests.yaml   the dashboard and its scenarios
-    link_config.sh                      links both into an HA config folder
+  manual/                 3. manual tests: the dashboards "AC-C01" to "AC-C06"
+    config/packages/card_tests.yaml     declares the dashboards
+    config/dashboards/card_*.yaml       one dashboard per file, with its scenarios
+    link_config.sh                      links them into an HA config folder
   rule_coverage.py        each rule of CARD_SPEC.md is covered
   not_observable.md       the rules no test can observe
 ```
@@ -111,7 +111,7 @@ manual tests of the integration: its entities are the data of these tests.
    ```
 
    The second script links the package `card_tests.yaml` into
-   `config/packages/` and the dashboard into `config/dashboards/`. It also
+   `config/packages/` and each dashboard into `config/dashboards/`. It also
    downloads [Expander Card](https://github.com/MelleD/lovelace-expander-card)
    (version pinned in the script) into `config/www/`, for the views
    *Expander*: the package loads it (`frontend: extra_module_url`).
@@ -123,7 +123,7 @@ manual tests of the integration: its entities are the data of these tests.
    cd ~/ha-dev && .venv/bin/hass --script check_config -c config
    ```
 
-   The dashboard *Tests card* is in the sidebar. A change of the dashboard
+   The dashboards *AC-C01* to *AC-C06* are in the sidebar. A change of a dashboard
    counts at the next refresh of the page; a change of the card, at the next
    refresh after its build.
 4. Follow the scenarios of each view. Each one says where it starts

@@ -1,6 +1,6 @@
 # Case manual: an entry created from the UI.
 # YAML dashboard: after editing this file, refresh the page in the browser.
-title: Tests manual
+title: AC-I07 Manual
 views:
 - title: Creation
   path: pilotage

@@ -28,6 +28,16 @@ class TemperatureSensorPort(Protocol):
         """temperature@T: in the unit of Home Assistant, None when not valid (CFG-SENS-6)."""
 
 
+class OutsideSensorPort(Protocol):
+    """The outside temperature sensor: a sensor or a weather entity (ENT-OUT-1)."""
+
+    def temperature(self) -> float | None:
+        """temperature@O: in the unit of Home Assistant, None when not valid (CFG-SENS-6)."""
+
+    def get_forecast(self) -> None:
+        """AC=>O_get_forecast, not awaited. The answer comes back as O=>AC_forecast (ARCH-4)."""
+
+
 class HumiditySensorPort(Protocol):
     """The humidity sensor."""
 
@@ -101,4 +111,4 @@ class ClockPort(Protocol):
     """Time of Home Assistant."""
 
     def now(self) -> str:
-        """Now, ISO format."""
+        """Now, ISO format, with its time zone."""

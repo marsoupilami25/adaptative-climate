@@ -36,8 +36,8 @@ The bench (`tests/integration/spec/harness`) gives:
 | Part | Role |
 |---|---|
 | `Device` | the appliance behind a source entity: a real `climate` entity of a test integration. The test plays the device: it obeys the calls (at once, late, never), fails them, or changes on its own (takeover, unavailable, unknown, other capabilities). It keeps running while Home Assistant restarts. |
-| `RoomSensor`, `ExternalSensor` | the temperature sensor and the external sensor entities. |
-| `AC` | `climate.<name>` and its two monitoring sensors, as shown; the user requests. |
+| `RoomSensor`, `ExternalSensor`, `Weather` | the temperature sensors (room or outside), the external sensors, and a weather entity with its hourly forecast. |
+| `AC` | `climate.<name>`, its two monitoring sensors and its outside control switch, as shown; the user requests. |
 | flows | a user filling the forms of the config flow and the options flow: it knows the option names, not the steps nor the sections. |
 | `Bench` | Home Assistant instances one after the other on the same storage (`start`, `restart`, `stop`), the config entries, the time (`advance`), the issues and the events. |
 

@@ -1,6 +1,9 @@
 // The device line (CARD_SPEC.md §4).
 
-import { mdiPower } from "../../../frontend/node_modules/@mdi/js/mdi.js";
+import {
+  mdiPauseCircleOutline,
+  mdiPower,
+} from "../../../frontend/node_modules/@mdi/js/mdi.js";
 import { acEntity, AIRCON, fakeHass, HEATER } from "../fakes";
 import { all, mountCard, one, text, type Mounted } from "./harness";
 
@@ -51,6 +54,35 @@ describe("CARD-DEV-1 to 7: the device line", () => {
       line
     );
     expect(colors(mounted)).toEqual({ name: TEXT, status: WARNING });
+  });
+  it("CARD-DEV-3: the active source at rest: the status icon only, in the secondary color", async () => {
+    const mounted = await mountCard(
+      fakeHass(
+        acEntity("heat", { outside_rest: true, outside_temperature: 24 })
+      ),
+      line
+    );
+    expect(colors(mounted)).toEqual({ name: TEXT, status: TEXT });
+    expect(
+      one(mounted.card, "ac-device-feature .status ha-svg-icon").getAttribute(
+        "data-path"
+      )
+    ).toBe(mdiPauseCircleOutline);
+  });
+  it("CARD-DEV-4: a foreign mode before the rest", async () => {
+    const hass = fakeHass(
+      acEntity("heat", {
+        foreign_modes: { [AIRCON]: "dry" },
+        outside_rest: true,
+        outside_temperature: 24,
+      })
+    );
+    const { card } = await mountCard(hass, line);
+    expect(all(card, "ac-device-feature .line.foreign")).toHaveLength(1);
+    expect(one(card, "ac-device-feature .status").title.split("\n")).toEqual([
+      "Air conditioner runs state:dry · not managed",
+      "Radiator at rest · outside current_temperature:24",
+    ]);
   });
   it("CARD-DEV-4: both reasons: the unavailable one shows", async () => {
     const hass = fakeHass(

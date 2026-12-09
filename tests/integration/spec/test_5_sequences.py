@@ -224,3 +224,40 @@ async def test_5_8_one_update_changes_a_capability_and_a_target(bench: Bench) ->
     assert ac(bench).attr("max_temp") == 26.0
     await bench.advance(60)
     assert aircon.temperatures_asked() == []
+
+
+@spec("ENT-TYPE-6", "ENT-MONO-2", "ENT-MONO-4", "ENT-STATE-5", "ENT-SEND-3")
+async def test_5_9_rest_then_the_device_turned_back_on(bench: Bench) -> None:
+    """Rest: the radiator turned off, the entity still heat; turned back on: forced."""
+    radiator = bench.device(RADIATOR, ["heat"], temperature=20.0)
+    bench.sensor(ROOM, 22.0)
+    outside = bench.sensor("sensor.outside", 22.0)
+    await bench.start(
+        [
+            yaml_entry(
+                "Living room",
+                heat_entity=RADIATOR,
+                temperature_sensor=ROOM,
+                outside_temperature_sensor="sensor.outside",
+                room_gap=1.5,
+                outside_gap=3,
+                rest_hysteresis=0.5,
+            )
+        ]
+    )
+    await ac(bench).set_hvac_mode("heat")
+    await bench.advance(SETTLE)
+    radiator.clear_calls()
+    await outside.set(23.5)  # messages 1 and 2
+    assert radiator.modes_asked() == ["off"]
+    assert ac(bench).state == "heat"
+    assert ac(bench).attr("hvac_action") == "idle"
+    assert ac(bench).attr("outside_rest") is True
+    await bench.advance(600, step=60)
+    radiator.clear_calls()
+    await radiator.set(hvac_mode="heat")  # messages 3 to 6
+    assert ac(bench).state == "heat"
+    assert ac(bench).attr("outside_rest") is False
+    assert radiator.calls == []
+    await bench.advance(SETTLE)
+    assert radiator.hvac_mode == "heat"

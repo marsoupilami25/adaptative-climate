@@ -2,10 +2,10 @@
 
 from typing import TYPE_CHECKING, Any
 
-from ..model.values import FAN_SWING_SETTINGS, MODE_ORDER, PHASES, match_option
+from ...model.values import FAN_SWING_SETTINGS, MODE_ORDER, PHASES, match_option
 
 if TYPE_CHECKING:
-    from .entity import ACEntity
+    from ..entity import ACEntity
 
 SYNC = "sync"
 BI_SOURCE = "bi_source"

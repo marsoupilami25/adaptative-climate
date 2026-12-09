@@ -2,11 +2,11 @@
 
 from typing import TYPE_CHECKING
 
-from ..model.events import HA_START, T_TEMPERATURE, XS_CALL_FAILED, XS_USABLE, Event
-from ..model.values import TEMPERATURE_UNITS, clean, convert_temperature, round_to_step
+from ...model.events import HA_START, T_TEMPERATURE, XS_CALL_FAILED, XS_USABLE, Event
+from ...model.values import TEMPERATURE_UNITS, clean, convert_temperature, round_to_step
 
 if TYPE_CHECKING:
-    from .entity import ACEntity
+    from ..entity import ACEntity
 
 RESEND_TIMER = "resend"
 

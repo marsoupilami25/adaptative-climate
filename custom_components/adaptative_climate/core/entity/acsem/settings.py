@@ -1,19 +1,20 @@
 """ACsem: settings management of the AC entity (spec §1.3.5).
 
-Entry point of the five parts: reference temperature, external sensors,
-temperature targets, fan/swing values and memories, humidity.
+Entry point of the six parts: reference temperature, external sensors,
+temperature targets, fan/swing values and memories, humidity, outside
+temperature.
 """
 
 from typing import TYPE_CHECKING, Any
 
-from ..model.events import (
+from ...model.events import (
     ACCAM_CAPABILITIES_CHANGED,
     ACSEM_TARGETS_CHANGED,
     S_SETTINGS,
     U_SET_SETTINGS,
     Event,
 )
-from ..model.values import (
+from ...model.values import (
     CASE_LOW_HIGH,
     CASE_SINGLE,
     FAN_SWING_SETTINGS,
@@ -28,25 +29,28 @@ from ..model.values import (
 from . import humidity, targets
 from .external_sensors import ExternalSensors
 from .fan_swing import FanSwing
+from .outside import Outside
 
 if TYPE_CHECKING:
-    from .entity import ACEntity
+    from ..entity import ACEntity
 
 
 class SettingsManagement:
-    """ACsem: temperature targets, fan/swing, external sensors."""
+    """ACsem: temperature targets, fan/swing, external sensors, outside temperature."""
 
     def __init__(self, entity: ACEntity) -> None:
         """Initialize the settings management of the entity."""
         self._entity = entity
         self.external = ExternalSensors(entity)
         self.fan = FanSwing(entity)
+        self.outside = Outside(entity)
         #: Sources followed (AC.follow) in this stimulus: their settings are adopted.
         self.adopt_all: set[str] = set()
 
     def handle(self, event: Event) -> None:
         """Events of the settings management."""
         self.external.handle(event)
+        self.outside.handle(event)
         kind = event.kind
         if kind == U_SET_SETTINGS:
             self._user(event.value)
@@ -79,8 +83,7 @@ class SettingsManagement:
             return
         source_id, mode, label, phase = context
         if entity.sending.expected[source_id].state != mode:
-            # Safety net (not reached): the active source is always expected in its mode
-            return
+            return  # at rest: the settings are sent with the next AC.run (ENT-TYPE-6)
         values = self.settings_for(source_id, mode, label, phase)
         entity.sending.expect_settings(source_id, values, keys)
 

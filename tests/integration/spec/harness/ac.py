@@ -1,8 +1,8 @@
 """The AC entity and its monitoring sensors, as Home Assistant shows them.
 
 Only the names of the spec (§2): `climate.<name>`,
-`binary_sensor.<name>_monitoring_sources`, `..._monitoring_temperatures`, and
-the attributes of §2.2 and §4.1. The user requests are service calls of
+`binary_sensor.<name>_monitoring_sources`, `..._monitoring_temperatures`,
+`switch.<name>_outside_control`, and the attributes of §2.2 and §4.1. The user requests are service calls of
 Home Assistant, as from a card or an automation.
 """
 
@@ -59,6 +59,22 @@ class Shown:
         return f"<{self.entity_id} {self.state} {self.attributes}>"
 
 
+class Switch(Shown):
+    """A switch entity, turned on or off by the user."""
+
+    async def _call(self, service: str) -> None:
+        await self.hass.services.async_call(
+            "switch", service, {"entity_id": self.entity_id}, blocking=True
+        )
+        await self.hass.async_block_till_done()
+
+    async def turn_on(self) -> None:
+        await self._call("turn_on")
+
+    async def turn_off(self) -> None:
+        await self._call("turn_off")
+
+
 class AC(Shown):
     """`climate.<name>`."""
 
@@ -71,6 +87,7 @@ class AC(Shown):
         self.monitoring_temperatures = Shown(
             bench, f"binary_sensor.{slugify(name)}_monitoring_temperatures"
         )
+        self.outside_control = Switch(bench, f"switch.{slugify(name)}_outside_control")
 
     # --- What is shown ---------------------------------------------------------------
 

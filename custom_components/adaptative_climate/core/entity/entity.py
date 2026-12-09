@@ -15,9 +15,11 @@ from ..model.events import (
     Event,
 )
 from ..model.ports import (
+    ClockPort,
     ExternalSensorPort,
     HumiditySensorPort,
     NotifyPort,
+    OutsideSensorPort,
     RepairsPort,
     StorePort,
     TemperatureSensorPort,
@@ -49,12 +51,19 @@ from ..model.values import (
     as_number,
 )
 from ..runtime.actor import Actor
-from . import humidity, reference, targets
-from .capabilities import CapabilitiesManagement
-from .mode import WAITING_PHASE, ModeManagement
+from .accam.capabilities import CapabilitiesManagement
+from .acmom.mode import ModeManagement
+from .acsem import humidity, reference, targets
+from .acsem.settings import SettingsManagement
+from .acstm.state import (
+    INIT,
+    NO_SOURCE,
+    STATE_OFF,
+    STATE_ON,
+    WAITING,
+    EntityStateManagement,
+)
 from .sending import Sending
-from .settings import SettingsManagement
-from .state import INIT, NO_SOURCE, STATE_OFF, STATE_ON, WAITING, EntityStateManagement
 from .stored import PART, restore
 
 if TYPE_CHECKING:
@@ -62,6 +71,9 @@ if TYPE_CHECKING:
 
 ENTITY = "AC"
 MONITORING = "monitoring"
+
+#: hvac_action while the active source rests (ENT-ON-2).
+IDLE = "idle"
 
 # Refusals of a user request (ENT-TGT-7, ENT-FAN-4)
 FEATURE_NOT_SUPPORTED = "feature_not_supported"
@@ -115,6 +127,8 @@ class ACEntity(Actor):
         repairs: RepairsPort,
         notify: NotifyPort,
         humidity_port: HumiditySensorPort | None = None,
+        outside_port: OutsideSensorPort | None = None,
+        clock: ClockPort | None = None,
     ) -> None:
         """Initialize the AC entity of an entry, its functions and its sources."""
         super().__init__(ENTITY, timer_port)
@@ -122,6 +136,8 @@ class ACEntity(Actor):
         self.sources = sources
         self.sensor_port = sensor_port
         self.humidity_port = humidity_port
+        self.outside_port = outside_port
+        self.clock = clock
         self.xs_ports = xs_ports
         self.repairs = repairs
         self.notify = notify
@@ -288,11 +304,7 @@ class ACEntity(Actor):
         # the entity is unavailable, which already says it.
         if state == WAITING:
             unusable = entry.sources_of(self.stm.mode)
-        elif (
-            state == STATE_ON
-            and entry.is_bi(self.stm.mode)
-            and self.mom.state == WAITING_PHASE
-        ):
+        elif state == STATE_ON and self.mom.waiting_phase():
             unusable = [self.active_source()]  # only the source of the phase
         problems.extend(
             Problem(
@@ -319,6 +331,18 @@ class ACEntity(Actor):
                     delay,
                     f"{entry.temperature_sensor} has no valid value",
                     {"sensor": entry.temperature_sensor},
+                )
+            )
+        outside = entry.outside_temperature_sensor
+        if outside and self.outside_port and self.outside_port.temperature() is None:
+            problems.append(  # MON-TEMP-6
+                Problem(
+                    SENSOR_WITHOUT_VALUE,
+                    (outside,),
+                    SENSOR_TEMPERATURES,
+                    delay,
+                    f"{outside} has no valid value",
+                    {"sensor": outside},
                 )
             )
         readings = [
@@ -476,6 +500,10 @@ class ACEntity(Actor):
             "target_gaps": [],
             "min_gap": entry.min_gap,
         }
+        if entry.outside_temperature_sensor:
+            view.attributes["outside_temperature"] = self.sem.outside.temperature
+            if entry.rest_management:
+                view.attributes["outside_rest"] = self.mom.resting()
         if state in (INIT, NO_SOURCE):
             return view
         view.available = True
@@ -489,7 +517,10 @@ class ACEntity(Actor):
         elif state == STATE_ON:
             view.hvac_mode = mode
             active = self.active_source()
-            view.hvac_action = self.sources[active].action if active else None
+            if self.mom.resting():
+                view.hvac_action = IDLE  # ENT-TYPE-6
+            else:
+                view.hvac_action = self.sources[active].action if active else None
         view.attributes["active_entity_id"] = self.active_source()
         if entry.is_bi(mode):
             view.attributes["phase"] = self.mom.phase

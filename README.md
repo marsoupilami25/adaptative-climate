@@ -36,11 +36,14 @@ card, installed with it, shows what the thermostat does.
 - **Room sensors**: the room temperature and humidity as the reference; the
   temperature is also written to devices with an external input (TRV…).
 - **A correction per device** that reads warmer or colder than the room.
+- **Rest from the outside temperature**: a device rests while the outside
+  keeps the room at its target on its own, from a sensor or the weather
+  forecast ([how](#rest-from-the-outside-temperature)).
 - **A target humidity**, the same in every mode.
 - **The remote control wins**: a change made on a device is adopted.
 - **Robust**: devices unavailable, restarts, lost commands.
 - **Problems detected**: a device that does not obey, temperatures that
-  disagree; sensors and an event to get notified.
+  disagree, a sensor without value; sensors and an event to get notified.
 
 ### Dashboard card
 
@@ -52,7 +55,9 @@ card, installed with it, shows what the thermostat does.
 - **Preset, fan and swing**, as a dropdown or a bar of icons.
 - **Humidity**: the current one in the dial, the target as a slider or
   − / + buttons.
-- **Problem indicators** in the header.
+- **The outside temperature** on the dial; a device at rest is shown, and
+  runs again with a press on its mode.
+- **Problem indicators** in the header, each problem in their tooltip.
 - **Any size**, and **a visual editor** for every option.
 - **Works with** the tile card, UIX and Expander Card.
 - **English and French.**
@@ -122,7 +127,8 @@ With the default anticipation of 0, the thresholds are the targets.
 **While heating**, it switches to cooling when the room goes above the cool
 threshold. **While cooling**, it switches to heating when the room goes below
 the heat threshold. **Between the thresholds**, the device in use keeps its
-turn: no back and forth around a target.
+turn: no back and forth around a target. With an outside temperature, the
+outside can choose there ([below](#rest-from-the-outside-temperature)).
 
 Example, targets 19 / 24 °C, `phase_anticipation` 1 °C: thresholds 20 / 23 °C.
 
@@ -145,24 +151,89 @@ threshold.
 
 **When heat/cool starts** (you pick it, Home Assistant restarts, a device
 comes back): above the cool threshold, cooling; below the heat threshold,
-heating. Between them: the device already running keeps its turn, else the
-last phase, else the phase of the target closest to the room temperature.
+heating. Between them: the outside temperature when it chooses, else the
+device already running keeps its turn, else the last phase, else the phase
+of the target closest to the room temperature.
 
 A change of the targets is checked at once, without waiting for the next
 temperature. A phase whose device is unavailable still starts: the device gets
 it when it comes back.
 
+### Rest from the outside temperature
+
+With an outside temperature (`outside_temperature_sensor`), a device can
+**rest**: it is turned off while the outside keeps the room at its target on
+its own. The thermostat stays in its mode, shows *idle*, and keeps its
+targets.
+
+**In heat and cool**, the device rests when both are true:
+
+- the outside is `outside_gap` past the target, or more: above it in heat,
+  below it in cool;
+- the room is `room_gap` past the target, or more. Nearer, the device
+  regulates the room alone: it knows it better.
+
+It runs again when the outside or the room comes back `rest_hysteresis` or
+more toward the target. The other modes never rest.
+
+Example, heat at 20 °C, with the defaults: the radiator rests from 21 °C
+outside and 21.5 °C in the room. It runs again at 20 °C or less outside, or
+at 20.5 °C or less in the room.
+
+**In heat/cool on two devices**, while the room is between the
+[thresholds](#heatcool-on-two-devices) (by `rest_hysteresis` at least), the
+outside chooses. From the low target plus `outside_gap` to the high target
+minus `outside_gap`, both devices rest. Colder by `rest_hysteresis`, the
+heating device takes its turn; warmer by as much, the cooling one.
+
+**To run it anyway**, ask for the current mode again: a press on it in the
+[card](#dashboard-card), or the action `climate.set_hvac_mode`. In heat and
+cool, turning the device on with its own remote does the same. It runs until
+the rest would end on its own, or the mode changes; the next rest applies
+again. A restart keeps it.
+
+**To stop the rest for a while**, turn `switch.<name>_outside_control` off: no
+device rests until it is on again. With `rest_management` off, there is no
+rest and no switch.
+
+**The outside temperature** comes from:
+
+- a `sensor`: its value;
+- a `weather` entity: its temperature, or with `outside_forecast`, its hourly
+  forecast that many hours ahead. The building is slow: heating now serves
+  the comfort of the next hours.
+
+```yaml
+adaptative_climate:
+  - name: Living room
+    heat_entity: climate.radiator
+    cool_entity: climate.air_conditioner
+    outside_temperature_sensor: weather.home
+    outside_forecast: 2
+```
+
+Without an outside value, no device rests, and the problem sensor of the
+temperatures turns on after `monitoring_delay_timer`.
+
+> [!TIP]
+> A noisy outside sensor (in the sun, in the wind) can make a device rest
+> and run in short cycles. Smooth it with a **Statistics** helper of Home
+> Assistant (**Settings → Devices & services → Helpers → Create helper →
+> Statistics**), for example its mean over 30 minutes, and pick the helper
+> as `outside_temperature_sensor`.
+
 ### What you get
 
 Each thermostat you create is a device in Home Assistant, with three
-entities. An entity is what Home Assistant shows and controls: a
+entities, four with an outside temperature. An entity is what Home Assistant shows and controls: a
 thermostat, a sensor, a switch…
 
 | Entity | What it is |
 |---|---|
 | `climate.living_room` | **The thermostat.** Use it as any thermostat: in a dashboard (with [its card](#add-it-to-a-dashboard)), in automations, by voice. |
 | `binary_sensor.living_room_monitoring_sources` | **A problem sensor**, on when a device does not respond or does not obey. |
-| `binary_sensor.living_room_monitoring_temperatures` | **A problem sensor**, on when the temperatures disagree: the room sensor and the devices. Set the corrections of the devices, or check the sensor. |
+| `binary_sensor.living_room_monitoring_temperatures` | **A problem sensor**, on when the temperatures disagree (the room sensor and the devices), or when the room or outside sensor has no value. Set the corrections of the devices, or check the sensor. |
+| `switch.living_room_outside_control` | **The outside control**, with an outside temperature: off, no device [rests](#rest-from-the-outside-temperature). Kept across restarts. |
 
 The thermostat also gives, for automations and templates (its attributes):
 
@@ -171,7 +242,11 @@ The thermostat also gives, for automations and templates (its attributes):
   runs, `cool` while the cooling one runs;
 - `unavailable_modes`: the modes that cannot be used now, their device
   being unavailable;
-- `saved_targets`: the targets it keeps, also those of the modes not in use.
+- `saved_targets`: the targets it keeps, also those of the modes not in use;
+- `outside_temperature`: the outside temperature it uses (the forecast with
+  `outside_forecast`);
+- `outside_rest`: `true` while a device rests because of the outside
+  temperature.
 
 ### Get notified of a problem
 
@@ -240,6 +315,12 @@ one mode at least.
 | `humidity_sensor` | no | | Room humidity, in %. Without it, `humidity_reference` is used. |
 | `humidity_reference` | no | `mean` | Without humidity sensor: `mean`, the mean of the devices, or a mode, the device of that mode. |
 | `min_humidity`, `max_humidity` | no | | Narrow the humidity range of the devices (0 to 100 %), never widen it. |
+| `outside_temperature_sensor` | no | | Outside temperature: a `sensor`, or a `weather` entity. |
+| `outside_forecast` | no | 0 h | How many hours ahead the forecast of the weather entity is read (0 to 24). 0: its temperature now. Above 0: needs a weather entity with an hourly forecast. |
+| `rest_management` | no | on | With an outside temperature: the devices [rest](#rest-from-the-outside-temperature), and the switch `outside_control` exists. Off: never at rest. |
+| `outside_gap` | no | 1 °C | How far past the target the outside must be for a device to rest. |
+| `room_gap` | no | 1.5 °C | Heat and cool: how far past the target the room must be for the device to rest. Keep it above `rest_hysteresis`. |
+| `rest_hysteresis` | no | 1 °C | How far back toward the target the outside or the room must come before the device runs again. |
 | `monitoring_gap` | no | 2 °C | Largest temperature gap before it is a problem. |
 | `monitoring_delay_timer` | no | 900 s | How long a problem lasts before it is reported. |
 
@@ -277,15 +358,16 @@ Adaptative Climate thermostat only.
 ### What it shows
 
 At the top, the **header**: the title, the indicators of the two problem
-sensors (green or red; a press opens the sensor), and ⋮ for the details of
-the thermostat. Then the **dial**, as on the thermostat card.
+sensors (green or red; their tooltip gives each problem; a press opens the
+sensor), and ⋮ for the details of the thermostat. Then the **dial**, as on
+the thermostat card, with the outside temperature (☁) above the state.
 
 Under the dial, the **rows you choose**, each one once:
 
 | Row | `type` | What it shows |
 |---|---|---|
-| Device line | `ac-device` | The device that runs (*No active device* when none), with an icon when it needs attention: red when the device is unavailable, amber when another device runs a mode the thermostat does not manage. Its tooltip, or a press, says why. |
-| Modes | `ac-hvac-modes` | One button per mode, the current one in its color. The tooltip of a button gives the device of its mode. A mode whose device is unavailable is greyed out. |
+| Device line | `ac-device` | The device that runs (*No active device* when none), with an icon when it needs attention: red when the device is unavailable, amber when another device runs a mode the thermostat does not manage, a grey pause when it rests because of the outside temperature. Its tooltip, or a press, says why. |
+| Modes | `ac-hvac-modes` | One button per mode, the current one in its color. The tooltip of a button gives the device of its mode. A mode whose device is unavailable is greyed out. At rest, the current mode is pale: a press on it runs the device anyway. |
 | Presets | `ac-preset-modes` | The presets of the thermostat, when it has some. |
 | Fan | `ac-fan-modes` | The fan speeds. |
 | Swing | `ac-swing-modes` | The vertical swing. |
@@ -318,6 +400,7 @@ features:
 | `entity` | yes | | The Adaptative Climate thermostat, `climate.<name>`. |
 | `name` | no | the name of the thermostat | The title. |
 | `show_current_as_primary` | no | `false` | The current temperature in large, the target under it. |
+| `show_outside_temperature` | no | `true` | The outside temperature on the dial, when the thermostat has one. |
 | `monitoring` | no | `always` | What the header shows of the two problem sensors: `always` (one indicator per sensor, green or red), `compact` (one dot for both), `errors` (only the sensors with a problem), `hidden`. |
 | `features` | no | none | The rows under the dial, in their order. |
 

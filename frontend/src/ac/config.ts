@@ -65,6 +65,7 @@ export interface AdaptativeClimateCardConfig {
   entity: string;
   name?: string;
   show_current_as_primary?: boolean;
+  show_outside_temperature?: boolean;
   monitoring?: MonitoringDisplay;
   features?: FeatureConfig[];
   // Set by the dashboard, read for the layout of the lists (CARD-ARCH-10)
@@ -103,6 +104,7 @@ const configStruct = looseObject({
   entity: string(),
   name: optional(string()),
   show_current_as_primary: optional(boolean()),
+  show_outside_temperature: optional(boolean()),
   monitoring: optional(enums(MONITORING_DISPLAYS)),
   features: optional(array(featureStruct)),
 });

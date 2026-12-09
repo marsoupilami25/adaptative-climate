@@ -69,15 +69,17 @@ The integration provides the card ([ENT-CARD-1](SPEC.md#ent-card-1)).
 A mono-source `heat`, with a radiator, and all the features, in the order
 the editor proposes them ([CARD-CONF-4](#card-conf-4)). Lowercase is a mode not
 selected, capitals the selected one. `*` is the icon of the current mode,
-`◇` the icon of a list. The radiator has a humidity sensor and a humidity
-target.
+`◇` the icon of a list, `⌂` the room temperature, `☁` the outside
+temperature. The radiator has a humidity sensor and a humidity target, the
+entity an outside temperature sensor.
 
 ```text
 ┌────────────────────────────────────────────┐
 │ (✓) (✓)          Living room             ⋮ │  ① header
 ├────────────────────────────────────────────┤
 │                 ╭─────────╮                │
-│            ╭────╯ Heating ╰────╮           │
+│            ╭────╯ ☁ 12 °C ╰────╮           │
+│            │      Heating      │           │
 │            │      21.5 °C      │           │  ② dial
 │            │⌂ 20.3 °C · 💧 45 %│           │
 │            ╰──╮  (−)    (+)  ╭─╯           │
@@ -153,13 +155,33 @@ target.
 - **CARD-DIAL-3**<a id="card-dial-3"></a> When the AC entity has a current
   humidity ([ENT-HUM-4](SPEC.md#ent-hum-4)), the dial shows it on its
   secondary line, after what that line shows: a drop icon and the value in
-  %. The center of the dial keeps its three lines, as on the thermostat
-  card.
+  %. It adds no line: the lines of the center keep their place, as on the
+  thermostat card.
 - **CARD-DIAL-4**<a id="card-dial-4"></a> With `show_current_as_primary`
   and two targets, the dial does not show the current humidity.
 
   > **Why:** the secondary line then shows the two targets, and has no room
   > left. The current humidity stays in the details of the entity (⋮).
+
+- **CARD-DIAL-5**<a id="card-dial-5"></a> When the AC entity has an outside
+  temperature (`outside_temperature`, [ENT-OUT-1](SPEC.md#ent-out-1)) and
+  `show_outside_temperature` is on, the dial shows it on a line of its own,
+  just above the state: a cloud icon (`mdi:weather-cloudy`) and the value.
+  The state, the target and the secondary line keep their place. On a small
+  dial, where the thermostat card makes its target smaller, the line is
+  smaller too.
+
+  > **Why:** the outside temperature explains why a device rests
+  > ([ENT-MONO-2](SPEC.md#ent-mono-2), [ENT-PHASE-8](SPEC.md#ent-phase-8)): on the dial, the user compares it
+  > with the room temperature at a glance. The secondary line has no room
+  > left for it, and the +/− buttons are under it.
+
+- **CARD-DIAL-6**<a id="card-dial-6"></a> The secondary line and the
+  outside line stay whole: when one does not fit inside the ring, its text
+  and its icons get smaller.
+
+  > **Why:** with the current humidity, or long values (100 %, -12.5 °C), a
+  > line can be longer than the room the ring leaves.
 
 ## 3. Phase
 
@@ -191,6 +213,10 @@ its color, its center white.
   looks as on the thermostat card.
 - **CARD-PHASE-3**<a id="card-phase-3"></a> When `phase` is `None`, no handle
   is inverted.
+- **CARD-PHASE-4**<a id="card-phase-4"></a> At rest (`outside_rest` is
+  `true`, [ENT-PHASE-8](SPEC.md#ent-phase-8)), no handle is inverted.
+
+  > **Why:** no device runs.
 
 The phase changes nothing else: the user sets both targets as on the
 thermostat card. The integration decides what to do with them.
@@ -208,6 +234,8 @@ unavailable  │          * Radiator living room §          │  name and § in
 off          │          * No active device                │  no active source
 foreign      │          * Radiator living room §          │  § in warning color, § = remote control
                                                └─ tooltip: "Air conditioner runs dry · not managed"
+rest         │          * Radiator living room §          │  § in secondary color, § = at rest
+                                               └─ tooltip: "Radiator living room at rest · outside 24 °C"
 ```
 
 - **CARD-DEV-1**<a id="card-dev-1"></a> The device line shows the icon of
@@ -216,7 +244,7 @@ foreign      │          * Radiator living room §          │  § in warning 
 - **CARD-DEV-2**<a id="card-dev-2"></a> The device line stays on one line. A
   name too long for it ends with an ellipsis.
 - **CARD-DEV-3**<a id="card-dev-3"></a> The line ends with a status icon
-  when something needs attention. The status icon takes the color of the
+  when one of the reasons below holds. The status icon takes the color of the
   reason. The name takes it only when the active source is `unavailable`.
   The mode icon keeps the color of the mode.
 
@@ -224,19 +252,21 @@ foreign      │          * Radiator living room §          │  § in warning 
   |---|---|---|
   | The source entity of the active source is `unavailable`. | sync alert (`mdi:sync-alert`), as for the sources in the monitoring ([CARD-MON-3](#card-mon-3)) | error (`--error-color`, red) |
   | A device runs a [foreign](SPEC.md#0-glossary) mode (`foreign_modes`). | remote control (`mdi:remote`) | warning (`--warning-color`, amber) |
+  | The active source rests because of the outside temperature (`outside_rest`, [ENT-MONO-2](SPEC.md#ent-mono-2), [ENT-PHASE-8](SPEC.md#ent-phase-8)). | pause (`mdi:pause-circle-outline`) | secondary text (`--secondary-text-color`, grey) |
 
   > **Why:** red when the current mode cannot run, amber when a device runs
-  > outside the integration ([ENT-STATE-5](SPEC.md#1321-state-machine)).
+  > outside the integration, grey when nothing is wrong ([ENT-STATE-5](SPEC.md#1321-state-machine)).
   > Red matches the monitoring indicators ([§6](#6-monitoring)). A foreign
   > mode runs on another device than the one named: its name in amber would
   > blame the wrong device. The tooltip names the right one
   > ([CARD-DEV-5](#card-dev-5)).
 
-- **CARD-DEV-4**<a id="card-dev-4"></a> When both reasons hold, the line
-  shows the unavailable one.
+- **CARD-DEV-4**<a id="card-dev-4"></a> When several reasons hold, the line
+  shows the first one of the table.
 - **CARD-DEV-5**<a id="card-dev-5"></a> The tooltip of the status icon gives
-  each reason on its own line: "<device> unavailable", or "<device> runs
-  <mode> · not managed".
+  each reason on its own line: "<device> unavailable", "<device> runs
+  <mode> · not managed", or "<device> at rest · outside <temperature>"
+  (`outside_temperature`).
 - **CARD-DEV-6**<a id="card-dev-6"></a> Pressing the status icon shows the
   same text.
 
@@ -261,13 +291,20 @@ line is in [§4](#4-device-line).
 
 The mode bar is the feature `ac-hvac-modes`.
 
-Capitals: the current mode. `( )`: a mode in `unavailable_modes`.
+Capitals: the current mode. `( )`: a mode in `unavailable_modes`. `░`: a
+pale fill, at rest.
 
 ```text
 ┌──────┬──────┬──────┬──────┬──────┬──────┐
 │ off  │ HEAT │ cool │ h/c  │(auto)│ dry  │
 └──────┴──────┴──────┴──────┴──────┴──────┘
           └─ tooltip: "Heat · Radiator living room"
+
+at rest
+┌──────┬──────┬──────┬──────┬──────┬──────┐
+│ off  │░HEAT░│ cool │ h/c  │(auto)│ dry  │
+└──────┴──────┴──────┴──────┴──────┴──────┘
+          └─ tooltip: "Heat · Radiator living room · at rest · press to run"
 ```
 
 - **CARD-MODE-1**<a id="card-mode-1"></a> The mode bar has one button per
@@ -289,6 +326,24 @@ Capitals: the current mode. `( )`: a mode in `unavailable_modes`.
 - **CARD-MODE-5**<a id="card-mode-5"></a> The tooltip of a mode button gives
   the mode and its device (`mode_entity_ids`). For a bi-source `heat_cool`,
   it gives both phase devices.
+- **CARD-MODE-6**<a id="card-mode-6"></a> Pressing the button of the current
+  mode does nothing, except at rest (`outside_rest` is `true`): it asks for
+  the mode again, which forces the device to run
+  ([ENT-MONO-3](SPEC.md#ent-mono-3), [ENT-PHASE-9](SPEC.md#ent-phase-9)).
+
+  > **Why:** the cards of Home Assistant send nothing for the current
+  > mode. The mode bar is the way to force from a dashboard, in the card and
+  > in a tile ([CARD-HAF-4](#card-haf-4)).
+
+- **CARD-MODE-7**<a id="card-mode-7"></a> At rest, the tooltip of the
+  current mode adds "at rest · press to run".
+- **CARD-MODE-8**<a id="card-mode-8"></a> At rest, the button of the current
+  mode has a pale fill of the color of the mode, and its icon keeps that
+  color.
+
+  > **Why:** the mode stays selected, but its device does not run. A pale
+  > fill is how the mode bar of Home Assistant shows what is not active: its
+  > background is the color at low opacity.
 
 ### 5.2 Lists
 
@@ -424,13 +479,38 @@ hidden       │                  Living room            ⋮ │
   | temperatures | thermometer with a check (`thermometer-check`) | thermometer with an alert (`thermometer-alert`) |
 
 - **CARD-MON-4**<a id="card-mon-4"></a> The dot of `compact` is green when
-  both sensors are off, red when one is on. Its tooltip names the problems.
+  both sensors are off, red when one is on. Its tooltip gives the problems
+  of both sensors, the sources first ([CARD-MON-6](#card-mon-6)), else "No
+  issue detected".
 - **CARD-MON-5**<a id="card-mon-5"></a> Pressing an indicator opens the
   details of its sensor in Home Assistant. Pressing the dot opens the sensor
   that is on, the sources first, else the sources.
 
   > **Why:** the `problems` attribute of the sensor says what is wrong
   > ([MON-SENS-2](SPEC.md#41-monitoring-sensors)).
+
+- **CARD-MON-6**<a id="card-mon-6"></a> The tooltip of an indicator that
+  is on gives each problem of the `problems` attribute of its sensor, one
+  per line:
+
+  | `type` | Line |
+  |---|---|
+  | `source_unusable` | Heat pump unavailable |
+  | `source_not_discovered` | Heat pump not found |
+  | `source_out_of_sync` | Heat pump does not switch to Heat |
+  | `setting_not_applied` | Heat pump: Fan mode High not applied, shows Low |
+  | `gap_sensor_source` | Room sensor and Heat pump differ by 2.5 °C |
+  | `gap_sources` | Heat pump and Radiator differ by 2.5 °C |
+  | `sensor_without_value` | Outside sensor unavailable |
+
+  The entities are named, and the values shown, as Home Assistant does. A
+  problem of another type gives the line of its sensor: "Device(s)
+  issue(s)", "Temperature(s) issue(s)". Off, the tooltip says that all is
+  well: "No issue detected on devices", "No issue detected on
+  temperatures".
+
+  > **Why:** the tooltip tells what to check, without opening the details.
+  > A newer integration can add a type that the card does not know.
 
 ## 7. Missing data
 
@@ -469,6 +549,7 @@ The AC entity `unavailable`, with a sources problem:
   | `entity` | yes | | The AC entity. |
   | `name` | no | the name of the entity | The title. |
   | `show_current_as_primary` | no | `false` | As on the thermostat card: the current temperature in large, the target below. |
+  | `show_outside_temperature` | no | `true` | The outside temperature on the dial ([CARD-DIAL-5](#card-dial-5)). |
   | `monitoring` | no | `always` | What the header shows of the monitoring: `always`, `compact`, `errors` or `hidden` ([§6](#6-monitoring)). |
   | `features` | no | none | The features, in their order. |
 
@@ -556,8 +637,8 @@ A tile card with the three HA features. `*` is the icon of the current mode,
   button per monitoring sensor, side by side. A button shows the icon of its
   sensor ([CARD-MON-3](#card-mon-3)), in green or red
   ([CARD-MON-2](#card-mon-2)), then its short name, "Devices" or
-  "Temperatures", when the name fits in full. Its tooltip gives the state
-  of the sensor.
+  "Temperatures", when the name fits in full. Its tooltip is the one of
+  the indicator ([CARD-MON-6](#card-mon-6)).
 
   > **Why:** in a wide row, the name tells the sensor at a glance. In a
   > narrow one, a cut name reads badly: the icon and its color keep the
