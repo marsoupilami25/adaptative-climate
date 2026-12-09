@@ -69,15 +69,17 @@ The integration provides the card ([ENT-CARD-1](SPEC.md#ent-card-1)).
 A mono-source `heat`, with a radiator, and all the features, in the order
 the editor proposes them ([CARD-CONF-4](#card-conf-4)). Lowercase is a mode not
 selected, capitals the selected one. `*` is the icon of the current mode,
-`◇` the icon of a list. The radiator has a humidity sensor and a humidity
-target.
+`◇` the icon of a list, `⌂` the room temperature, `☁` the outside
+temperature. The radiator has a humidity sensor and a humidity target, the
+entity an outside temperature sensor.
 
 ```text
 ┌────────────────────────────────────────────┐
 │ (✓) (✓)          Living room             ⋮ │  ① header
 ├────────────────────────────────────────────┤
 │                 ╭─────────╮                │
-│            ╭────╯ Heating ╰────╮           │
+│            ╭────╯ ☁ 12 °C ╰────╮           │
+│            │      Heating      │           │
 │            │      21.5 °C      │           │  ② dial
 │            │⌂ 20.3 °C · 💧 45 %│           │
 │            ╰──╮  (−)    (+)  ╭─╯           │
@@ -153,8 +155,8 @@ target.
 - **CARD-DIAL-3**<a id="card-dial-3"></a> When the AC entity has a current
   humidity ([ENT-HUM-4](SPEC.md#ent-hum-4)), the dial shows it on its
   secondary line, after what that line shows: a drop icon and the value in
-  %. The center of the dial keeps its three lines, as on the thermostat
-  card.
+  %. It adds no line: the lines of the center keep their place, as on the
+  thermostat card.
 - **CARD-DIAL-4**<a id="card-dial-4"></a> With `show_current_as_primary`
   and two targets, the dial does not show the current humidity.
 
@@ -163,18 +165,23 @@ target.
 
 - **CARD-DIAL-5**<a id="card-dial-5"></a> When the AC entity has an outside
   temperature (`outside_temperature`, [ENT-OUT-1](SPEC.md#ent-out-1)) and
-  `show_outside_temperature` is on, the dial shows it on its secondary line,
-  after the current humidity: a cloud icon (`mdi:weather-cloudy`)
-  and the value. As the humidity, it is not shown in the case of
-  [CARD-DIAL-4](#card-dial-4).
-
-  ```text
-  │⌂ 20.3 °C · 💧 45 % · ☁ 12 °C│     ⌂ inside, ☁ outside
-  ```
+  `show_outside_temperature` is on, the dial shows it on a line of its own,
+  just above the state: a cloud icon (`mdi:weather-cloudy`) and the value.
+  The state, the target and the secondary line keep their place. On a small
+  dial, where the thermostat card makes its target smaller, the line is
+  smaller too.
 
   > **Why:** the outside temperature explains why a device rests
-  > ([ENT-MONO-2](SPEC.md#ent-mono-2), [ENT-PHASE-8](SPEC.md#ent-phase-8)). Next to the room temperature, the
-  > user compares them at a glance.
+  > ([ENT-MONO-2](SPEC.md#ent-mono-2), [ENT-PHASE-8](SPEC.md#ent-phase-8)): on the dial, the user compares it
+  > with the room temperature at a glance. The secondary line has no room
+  > left for it, and the +/− buttons are under it.
+
+- **CARD-DIAL-6**<a id="card-dial-6"></a> The secondary line and the
+  outside line stay whole: when one does not fit inside the ring, its text
+  and its icons get smaller.
+
+  > **Why:** with the current humidity, or long values (100 %, -12.5 °C), a
+  > line can be longer than the room the ring leaves.
 
 ## 3. Phase
 
@@ -472,13 +479,38 @@ hidden       │                  Living room            ⋮ │
   | temperatures | thermometer with a check (`thermometer-check`) | thermometer with an alert (`thermometer-alert`) |
 
 - **CARD-MON-4**<a id="card-mon-4"></a> The dot of `compact` is green when
-  both sensors are off, red when one is on. Its tooltip names the problems.
+  both sensors are off, red when one is on. Its tooltip gives the problems
+  of both sensors, the sources first ([CARD-MON-6](#card-mon-6)), else "No
+  issue detected".
 - **CARD-MON-5**<a id="card-mon-5"></a> Pressing an indicator opens the
   details of its sensor in Home Assistant. Pressing the dot opens the sensor
   that is on, the sources first, else the sources.
 
   > **Why:** the `problems` attribute of the sensor says what is wrong
   > ([MON-SENS-2](SPEC.md#41-monitoring-sensors)).
+
+- **CARD-MON-6**<a id="card-mon-6"></a> The tooltip of an indicator that
+  is on gives each problem of the `problems` attribute of its sensor, one
+  per line:
+
+  | `type` | Line |
+  |---|---|
+  | `source_unusable` | Heat pump unavailable |
+  | `source_not_discovered` | Heat pump not found |
+  | `source_out_of_sync` | Heat pump does not switch to Heat |
+  | `setting_not_applied` | Heat pump: Fan mode High not applied, shows Low |
+  | `gap_sensor_source` | Room sensor and Heat pump differ by 2.5 °C |
+  | `gap_sources` | Heat pump and Radiator differ by 2.5 °C |
+  | `sensor_without_value` | Outside sensor unavailable |
+
+  The entities are named, and the values shown, as Home Assistant does. A
+  problem of another type gives the line of its sensor: "Device(s)
+  issue(s)", "Temperature(s) issue(s)". Off, the tooltip says that all is
+  well: "No issue detected on devices", "No issue detected on
+  temperatures".
+
+  > **Why:** the tooltip tells what to check, without opening the details.
+  > A newer integration can add a type that the card does not know.
 
 ## 7. Missing data
 
@@ -605,8 +637,8 @@ A tile card with the three HA features. `*` is the icon of the current mode,
   button per monitoring sensor, side by side. A button shows the icon of its
   sensor ([CARD-MON-3](#card-mon-3)), in green or red
   ([CARD-MON-2](#card-mon-2)), then its short name, "Devices" or
-  "Temperatures", when the name fits in full. Its tooltip gives the state
-  of the sensor.
+  "Temperatures", when the name fits in full. Its tooltip is the one of
+  the indicator ([CARD-MON-6](#card-mon-6)).
 
   > **Why:** in a wide row, the name tells the sensor at a glance. In a
   > narrow one, a cut name reads badly: the icon and its color keep the

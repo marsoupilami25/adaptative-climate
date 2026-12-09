@@ -177,7 +177,7 @@ Patches, in the order they apply:
 | `primary-state-text` | `state-control-circular-slider-style` | The state shown without a target is smaller, centered, inside the circle. | [CARD-DIAL-2](CARD_SPEC.md#card-dial-2) |
 | `compat-number-buttons` | `ha-control-number-buttons` | The labels of its − and + buttons come after Home Assistant 2026.6. There, `localize` gives "" for them: the signs are used. The keys are listed in `compat_fallbacks`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
 | `current-humidity` | `ha-state-control-climate-temperature` | At the end of the secondary line: a drop icon and `current_humidity`, when the entity has one; not with `show_current_as_primary` and two targets. | [CARD-DIAL-3, 4](CARD_SPEC.md#card-dial-3) |
-| `outside-temperature` | `ha-state-control-climate-temperature` | A property `outsideTemperature`, set by the card. When set, at the end of the secondary line: a cloud icon and the value; not in the case of the humidity above. | [CARD-DIAL-5](CARD_SPEC.md#card-dial-5) |
+| `outside-temperature` | `ha-state-control-climate-temperature` | A property `outsideTemperature`, set by the card. When set, a line just above the label: a cloud icon and the value. The secondary line and this line take the width inside the ring at their height, and get a smaller font when they do not fit. | [CARD-DIAL-5, 6](CARD_SPEC.md#card-dial-5) |
 
 **Shims** (written by us, never overwritten by the update script):
 

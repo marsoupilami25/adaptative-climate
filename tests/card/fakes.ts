@@ -80,7 +80,9 @@ const NAMES: Record<string, string> = {
 /**
  * A `hass` object with the AC entity, its two sources and its two monitoring
  * sensors. `calls` records the service calls; a call for a mode in
- * `refused` fails, as the integration refuses it.
+ * `refused` fails, as the integration refuses it. `problems` gives the
+ * `problems` attribute of the monitoring sensors (MON-SENS-2); `named` adds
+ * entities by their friendly name.
  */
 export function fakeHass(
   stateObj: AcClimateEntity = acEntity(),
@@ -90,6 +92,8 @@ export function fakeHass(
     temperatures?: string;
     heater?: string;
     aircon?: string;
+    problems?: { sources?: unknown[]; temperatures?: unknown[] };
+    named?: Record<string, string>;
   } = {}
 ): HomeAssistant & { calls: Call[] } {
   const calls: Call[] = [];
@@ -101,8 +105,19 @@ export function fakeHass(
     [AIRCON]: entity(AIRCON, options.aircon ?? "off", {
       friendly_name: "Air conditioner",
     }),
-    [SOURCES]: entity(SOURCES, options.sources ?? "off"),
-    [TEMPERATURES]: entity(TEMPERATURES, options.temperatures ?? "off"),
+    [SOURCES]: entity(SOURCES, options.sources ?? "off", {
+      problems: options.problems?.sources ?? [],
+    }),
+    [TEMPERATURES]: entity(TEMPERATURES, options.temperatures ?? "off", {
+      problems: options.problems?.temperatures ?? [],
+      max_gap: 1.5,
+    }),
+    ...Object.fromEntries(
+      Object.entries(options.named ?? {}).map(([entityId, name]) => [
+        entityId,
+        entity(entityId, "21", { friendly_name: name }),
+      ])
+    ),
   };
   const registry = (entityId: string, extra: Record<string, unknown> = {}) => ({
     entity_id: entityId,
@@ -146,8 +161,14 @@ export function fakeHass(
     ) => `${attribute}:${value}`,
     formatEntityAttributeName: (_obj: unknown, attribute: string) =>
       `name:${attribute}`,
-    formatEntityName: (obj: { entity_id: string }, name?: string) =>
-      name ?? NAMES[obj.entity_id] ?? obj.entity_id,
+    formatEntityName: (
+      obj: { entity_id: string; attributes: Record<string, unknown> },
+      name?: string
+    ) =>
+      name ??
+      NAMES[obj.entity_id] ??
+      (obj.attributes.friendly_name as string | undefined) ??
+      obj.entity_id,
     callService: async (
       domain: string,
       service: string,

@@ -65,7 +65,7 @@ integration reads it: its modes, mode and action, temperature, targets, range
 |---|---|
 | *Mode*, *Target* (*low*, *high*), *Fan*, *Swing* | what the source shows; changing them is acting on the device (its remote) |
 | *Temperature* | its current temperature, in the cases without room sensor (mono, unique) |
-| *Offset* | in the cases with a room sensor (bi, multi, monitor, manual): the source measures *Room temperature* plus its offset, so it heats or cools with the room; an offset makes a gap with the room sensor or between sources |
+| *Offset* | in the cases with a room sensor (bi, multi, monitor, manual; not outside, whose sources measure *Room temperature* as it is): the source measures *Room temperature* plus its offset, so it heats or cools with the room; an offset makes a gap with the room sensor or between sources |
 | *Available* | off: the source is `unavailable` |
 | *Unknown* | on: the source is `unknown` |
 | *Obeys the mode* | off: the mode requests are received but not applied |
@@ -114,12 +114,13 @@ its target, else `idle`; in *cool*, `cooling` above it; with low/high (in
 
 | Dashboard | Entities under test | Sources |
 |---|---|---|
-| *Tests mono-mode* | one per kind of mode: HEAT (with `max_temp`), COOL (step 1, fan, swing), DEHUM (no target), FAN_ONLY, AUTO, HEAT_COOL (low/high), OFFSET (offset 2 in heat and dry), TRV (external sensor) | one source per entity |
-| *Tests bi-source* | BI: `heat_cool` on a radiator and an AC unit, room sensor | RADIATOR (also offers `fan_only`: a foreign mode), AIRCON |
-| *Tests multi-sources* | MULTI: one mode per source, `sync_modes` heat/cool/dry, options written differently per source, humidity (mean of the sources) | HEAT, COOL, DRY, FAN_ONLY, AUTO, room sensor |
-| *Tests single source* | ALL: every mode on one source | ALL |
-| *Tests monitoring* | MONITOR (short delays) and GHOST (a source that does not exist) | RADIATOR, AIRCON, room sensor |
-| *Tests manual* | *Adaptative Manual*, created from the UI | HEAT, COOL, DRY, FAN_ONLY, AUTO, ALL, room sensor, external temperature |
+| *AC-I01 Mono-mode* | one per kind of mode: HEAT (with `max_temp`), COOL (step 1, fan, swing), DEHUM (no target), FAN_ONLY, AUTO, HEAT_COOL (low/high), OFFSET (offset 2 in heat and dry), TRV (external sensor) | one source per entity |
+| *AC-I02 Single source* | ALL: every mode on one source | ALL |
+| *AC-I03 Bi-source* | BI: `heat_cool` on a radiator and an AC unit, room sensor | RADIATOR (also offers `fan_only`: a foreign mode), AIRCON |
+| *AC-I04 Multi-sources* | MULTI: one mode per source, `sync_modes` heat/cool/dry, options written differently per source, humidity (mean of the sources) | HEAT, COOL, DRY, FAN_ONLY, AUTO, room sensor |
+| *AC-I05 Outside* | OUTSIDE: rest from an outside sensor, in `heat` and in `heat_cool` (bi-source), its outside control switch; FORECAST: the outside read 2 h ahead in the forecast of a weather entity | RADIATOR, AIRCON, HEATER, room sensor, room humidity sensor (for the card), outside sensor, a template weather entity (*Weather now*, *Weather in 2 h*) |
+| *AC-I06 Monitoring* | MONITOR (short delays) and GHOST (a source that does not exist) | RADIATOR, AIRCON, room sensor |
+| *AC-I07 Manual* | *Adaptative Manual*, created from the UI | HEAT, COOL, DRY, FAN_ONLY, AUTO, ALL, room sensor, external temperature |
 
 The scenarios name the cards by their titles: *Adaptative HEAT* is the entity
 under test (what the user does), *HEAT Virtual* its source (what happens on the
@@ -140,8 +141,8 @@ Each view fits on one screen, in columns: the entity (its card; its
 monitoring card with `binary_sensor.<name>_monitoring_sources` and
 `_monitoring_temperatures`, *OK* or *Problem*; then its problems and
 attributes), its sources, then a few scenarios. A case with more scenarios
-has several views (*BI 1*, *BI 2*...), with the same cards. *Tests
-multi-sources* and *Tests manual* have their sources on a view of their own.
+has several views (*BI 1*, *BI 2*...), with the same cards. *AC-I04
+Multi-sources* and *AC-I07 Manual* have their sources on a view of their own.
 
 Each view gives its **Start**: **Reset the sources**, then what to set on
 the entity under test, including what it remembers (targets, fan), which

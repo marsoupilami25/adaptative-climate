@@ -27,6 +27,10 @@ ROOM_F = "sensor.room_f"  # °F
 ROOM_K = "sensor.room_k"  # K
 TEMPLATE = "sensor.template"  # no unit
 HUMIDITY = "sensor.humidity"  # %
+OUTSIDE = "sensor.outside"  # °C
+WEATHER = "weather.home"  # hourly forecast
+DAILY = "weather.daily"  # daily forecast only
+WEATHER_AWAY = "weather.away"  # unavailable
 EXT = "number.heater_external"
 EXT2 = "input_number.pump_external"
 
@@ -45,6 +49,10 @@ def world(bench: Bench) -> None:
     bench.sensor(ROOM_K, 293.15, unit="K")
     bench.sensor(TEMPLATE, 20.0, unit=None, device_class=None)
     bench.sensor(HUMIDITY, 50, unit="%", device_class="humidity")
+    bench.sensor(OUTSIDE, 10.0)
+    bench.weather(WEATHER, 10.0)
+    bench.weather(DAILY, 10.0, hourly=False)
+    bench.weather(WEATHER_AWAY, available=False)
     bench.external(EXT)
     bench.external(EXT2)
 
@@ -129,6 +137,52 @@ REFUSED = [
         heat_entity=HEATER,
         temperature_sensor=HUMIDITY,
     ),
+    case(
+        "outside sensor not a temperature",
+        "CFG-CHECK-1",
+        "CFG-SENS-6",
+        heat_entity=HEATER,
+        outside_temperature_sensor=HUMIDITY,
+    ),
+    case(
+        "outside sensor neither a sensor nor a weather entity",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        outside_temperature_sensor=AIRCON,
+    ),
+    case(
+        "forecast above 24 h",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        outside_temperature_sensor=WEATHER,
+        outside_forecast=25,
+    ),
+    case(
+        "forecast without outside sensor",
+        "CFG-CHECK-1",
+        "CFG-SENS-7",
+        heat_entity=HEATER,
+        outside_forecast=2,
+    ),
+    case(
+        "forecast with a sensor",
+        "CFG-CHECK-1",
+        "CFG-SENS-7",
+        heat_entity=HEATER,
+        outside_temperature_sensor=OUTSIDE,
+        outside_forecast=2,
+    ),
+    case(
+        "forecast with a weather entity without hourly forecast",
+        "CFG-CHECK-1",
+        "CFG-SENS-7",
+        heat_entity=HEATER,
+        outside_temperature_sensor=DAILY,
+        outside_forecast=2,
+    ),
+    case("outside gap negative", "CFG-CHECK-1", heat_entity=HEATER, outside_gap=-1),
+    case("room gap negative", "CFG-CHECK-1", heat_entity=HEATER, room_gap=-1),
+    case("rest hysteresis zero", "CFG-CHECK-1", heat_entity=HEATER, rest_hysteresis=0),
     case("no mode", "CFG-CHECK-1", "CFG-MODE-4", temperature_sensor=ROOM),
     case("source without its mode", "CFG-CHECK-1", "CFG-MODE-5", heat_entity=AIRCON),
     case(
@@ -290,6 +344,65 @@ ACCEPTED = [
     ),
     case("sensor in °F", "CFG-SENS-6", heat_entity=HEATER, temperature_sensor=ROOM_F),
     case("sensor in K", "CFG-SENS-6", heat_entity=HEATER, temperature_sensor=ROOM_K),
+    case(
+        "outside sensor",
+        "CFG-SENS-6",
+        heat_entity=HEATER,
+        outside_temperature_sensor=OUTSIDE,
+    ),
+    case(
+        "outside sensor without unit",
+        "CFG-SENS-6",
+        heat_entity=HEATER,
+        outside_temperature_sensor=TEMPLATE,
+    ),
+    case(
+        "forecast of a weather entity",
+        "CFG-SENS-7",
+        heat_entity=HEATER,
+        outside_temperature_sensor=WEATHER,
+        outside_forecast=24,
+    ),
+    case(
+        "forecast of a weather entity unavailable when checked",
+        "CFG-SENS-7",
+        heat_entity=HEATER,
+        outside_temperature_sensor=WEATHER_AWAY,
+        outside_forecast=2,
+    ),
+    case(
+        "weather entity without hourly forecast, no forecast",
+        "CFG-SENS-7",
+        heat_entity=HEATER,
+        outside_temperature_sensor=DAILY,
+    ),
+    case(
+        "zero gaps",
+        "CFG-CHECK-1",
+        heat_entity=HEATER,
+        outside_temperature_sensor=OUTSIDE,
+        outside_gap=0,
+        room_gap=0,
+    ),
+    case(
+        "rest options without outside sensor",
+        "CFG-CHECK-2",
+        heat_entity=HEATER,
+        rest_management=False,
+        outside_gap=2,
+        room_gap=3,
+        rest_hysteresis=0.5,
+    ),
+    case(
+        "gaps with rest_management off",
+        "CFG-CHECK-2",
+        heat_entity=HEATER,
+        outside_temperature_sensor=OUTSIDE,
+        rest_management=False,
+        outside_gap=2,
+        room_gap=3,
+        rest_hysteresis=0.5,
+    ),
     case(
         "source entity not loaded",
         "CFG-MODE-5",

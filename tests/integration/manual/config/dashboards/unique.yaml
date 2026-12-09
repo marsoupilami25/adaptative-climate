@@ -1,6 +1,6 @@
 # Case unique.
 # YAML dashboard: after editing this file, refresh the page in the browser.
-title: Tests single source
+title: AC-I02 Single source
 views:
 - title: ALL 1
   path: pilotage

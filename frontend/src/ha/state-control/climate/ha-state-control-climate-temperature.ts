@@ -108,6 +108,55 @@ export class HaStateControlClimateTemperature extends LitElement {
     }
   }
 
+  // AC-PATCH: outside-temperature: the secondary line and the outside line stay
+  // whole, inside the ring (CARD-DIAL-6). Each takes the room the ring leaves
+  // at its height; its font, and its icons with it, get smaller only when it
+  // does not fit. Run on each update: a resize of the dial updates it (size
+  // controller).
+  protected updated(changedProp: PropertyValues<this>): void {
+    super.updated(changedProp);
+    for (const line of this.shadowRoot?.querySelectorAll<HTMLElement>(
+      ".label.secondary, .label.outside-temperature"
+    ) ?? []) {
+      line.style.fontSize = "";
+      line.style.width = "";
+      const room = this._roomInsideRing(line);
+      if (room !== undefined) {
+        line.style.width = `${room}px`;
+      }
+      // A few rounds: the spaces between the values keep their size
+      for (let round = 0; round < 3 && line.scrollWidth > line.clientWidth; round++) {
+        const size = parseFloat(getComputedStyle(line).fontSize);
+        line.style.fontSize = `${Math.floor((size * line.clientWidth) / line.scrollWidth)}px`;
+      }
+    }
+  }
+
+  // AC-PATCH: outside-temperature: the width inside the ring at the height of
+  // the text of a line, 4px from the ring on each side. The ring of the slider:
+  // radius 145 in 320, its handle 14 wide on each side of the track.
+  private _roomInsideRing(line: HTMLElement): number | undefined {
+    const ring = this.shadowRoot
+      ?.querySelector("ac-ha-control-circular-slider")
+      ?.getBoundingClientRect();
+    if (!ring?.width) {
+      return undefined;
+    }
+    const radius = (ring.width * (145 - 14)) / 320;
+    const center = ring.top + ring.height / 2;
+    const box = line.getBoundingClientRect();
+    // The text, without the space the line height adds above and below it
+    const margin = Math.max(0, (box.height - parseFloat(getComputedStyle(line).fontSize)) / 2);
+    const away = Math.max(
+      Math.abs(box.top + margin - center),
+      Math.abs(box.bottom - margin - center)
+    );
+    if (away >= radius) {
+      return undefined;
+    }
+    return Math.floor(2 * Math.sqrt(radius * radius - away * away) - 8);
+  }
+
   private _syncTargetTemperature() {
     this._targetTemperature = {
       value: this.stateObj.attributes.temperature,
@@ -433,7 +482,7 @@ export class HaStateControlClimateTemperature extends LitElement {
       return html`
         <p class="label secondary">
           <ha-svg-icon .path=${mdiThermometer}></ha-svg-icon>
-          ${this._renderCurrent(currentTemperature, "normal")}${this._renderCurrentHumidity()}${this._renderOutsideTemperature()}
+          ${this._renderCurrent(currentTemperature, "normal")}${this._renderCurrentHumidity()}
         </p>
       `;
     }
@@ -442,7 +491,7 @@ export class HaStateControlClimateTemperature extends LitElement {
       return html`
         <p class="label secondary">
           <ha-svg-icon .path=${mdiThermostat}></ha-svg-icon>
-          ${this._renderTarget(this._targetTemperature.value!, "normal")}${this._renderCurrentHumidity()}${this._renderOutsideTemperature()}
+          ${this._renderTarget(this._targetTemperature.value!, "normal")}${this._renderCurrentHumidity()}
         </p>
       `;
     }
@@ -490,23 +539,16 @@ export class HaStateControlClimateTemperature extends LitElement {
 
     // AC-PATCH: current-humidity: the humidity alone when the line shows nothing
     // else; not with show_current_as_primary and two targets (CARD-DIAL-4)
-    return html`<p class="label secondary">${this._renderCurrentHumidity(true)}${this._renderOutsideTemperature(
-      this.stateObj.attributes.current_humidity == null
-    )}</p>`;
+    return html`<p class="label secondary">${this._renderCurrentHumidity(true)}</p>`;
   }
 
-  // AC-PATCH: outside-temperature: after the current humidity, on the same line
-  // (CARD-DIAL-5); `first`: nothing before it
-  private _renderOutsideTemperature(first = false) {
-    if (this.outsideTemperature == null) {
-      return nothing;
-    }
-    return html`<span class="outside-temperature"
-      >${first ? nothing : html`<span>·</span>`}<ha-svg-icon
-        .path=${mdiWeatherCloudy}
-      ></ha-svg-icon
-      >${this._renderCurrent(this.outsideTemperature, "normal")}</span
-    >`;
+  // AC-PATCH: outside-temperature: on a line of its own, above the label: the
+  // line under the target keeps the room (CARD-DIAL-5)
+  private _renderOutsideTemperature() {
+    return html`<p class="label outside-temperature">
+      <ha-svg-icon .path=${mdiWeatherCloudy}></ha-svg-icon>
+      ${this._renderCurrent(this.outsideTemperature!, "normal")}
+    </p>`;
   }
 
   // AC-PATCH: current-humidity: the current humidity of the entity, at the end
@@ -529,9 +571,17 @@ export class HaStateControlClimateTemperature extends LitElement {
   }
 
   private _renderInfo() {
+    // AC-PATCH: outside-temperature: the outside line hangs above the label,
+    // in a block that keeps the place of the label (CARD-DIAL-5)
+    const label =
+      this.outsideTemperature == null
+        ? this._renderLabel()
+        : html`<div class="top">
+            ${this._renderOutsideTemperature()}${this._renderLabel()}
+          </div>`;
     return html`
       <div class="info">
-        ${this._renderLabel()}${this._renderPrimary()}${this._renderSecondary()}
+        ${label}${this._renderPrimary()}${this._renderSecondary()}
       </div>
     `;
   }
@@ -695,17 +745,53 @@ export class HaStateControlClimateTemperature extends LitElement {
       css`
         /* AC-PATCH: current-humidity: after the temperature or the target,
            on the same line (CARD-DIAL-3) */
-        .current-humidity,
-        .outside-temperature {
+        .current-humidity {
           display: inline-flex;
           align-items: center;
           gap: var(--ha-space-1, 4px);
           white-space: nowrap;
         }
         /* After the temperature or the target only: alone, it stays centered */
-        * + .current-humidity,
-        * + .outside-temperature {
+        * + .current-humidity {
           margin-inline-start: var(--ha-space-1, 4px);
+        }
+        /* AC-PATCH: outside-temperature: updated() gives the secondary line
+           and the outside line the width inside the ring at their height; the
+           icons of both lines follow their font, the same size as in Home
+           Assistant until updated() makes it smaller (CARD-DIAL-6) */
+        .label.secondary ha-svg-icon,
+        .label.outside-temperature ha-svg-icon {
+          --mdc-icon-size: 1em;
+        }
+        /* Wider than the label of Home Assistant: only their content takes
+           the pointer, the rest goes to the ring */
+        .label.secondary,
+        .label.outside-temperature {
+          pointer-events: none;
+        }
+        /* The outside line hangs just above the label: the label, the target
+           and the secondary line keep their place (CARD-DIAL-5) */
+        .top {
+          position: relative;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          pointer-events: none;
+        }
+        .label.outside-temperature {
+          position: absolute;
+          bottom: 100%;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 60%;
+          margin-bottom: 2px;
+        }
+        /* A small dial: smaller, and a little lower, under the ring */
+        .container.md .label.outside-temperature,
+        .container.sm .label.outside-temperature {
+          font-size: var(--ha-font-size-s, 12px);
+          margin-bottom: -2px;
         }
         /* Dual target */
         .dual {

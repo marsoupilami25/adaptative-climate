@@ -1,0 +1,421 @@
+# Case outside: the rest of the sources from the outside temperature.
+# YAML dashboard: after editing this file, refresh the page in the browser.
+title: AC-I05 Outside
+views:
+- title: OUTSIDE 1
+  path: rest
+  type: sections
+  max_columns: 3
+  sections:
+  - &out_1
+    type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_outside
+      name: Adaptative OUTSIDE
+      features:
+      - type: ac-device
+      - type: ac-hvac-modes
+    - type: glance
+      title: Adaptative OUTSIDE monitoring
+      show_state: true
+      state_color: true
+      entities:
+      - entity: binary_sensor.adaptative_outside_monitoring_sources
+        name: Monitoring sources
+      - entity: binary_sensor.adaptative_outside_monitoring_temperatures
+        name: Monitoring temperatures
+    - type: markdown
+      text_only: true
+      content: |-
+        {% set e = 'climate.adaptative_outside' %}{% set problems = (state_attr('binary_sensor.adaptative_outside_monitoring_sources', 'problems') or []) + (state_attr('binary_sensor.adaptative_outside_monitoring_temperatures', 'problems') or []) %}
+        **Problems**: {{ 'none' if not problems else '' }}
+        {% for p in problems %}
+        - {{ p.type }}: {{ p.get('source') or p.get('sources') or p.get('sensor') or '' }}
+        {% endfor %}
+
+        | | |
+        |:--|:--|
+        | Action | {{ state_attr(e, 'hvac_action') }} |
+        | Active source | {{ state_attr(e, 'active_entity_id') }} |
+        | Reference temperature | {{ state_attr(e, 'current_temperature') }} |
+        | Outside temperature | {{ state_attr(e, 'outside_temperature') }} |
+        | Outside rest | {{ state_attr(e, 'outside_rest') }} |
+        | Target | {{ state_attr(e, 'temperature') }} |
+        | Low / high | {{ state_attr(e, 'target_temp_low') }} / {{ state_attr(e, 'target_temp_high') }} |
+        | Phase | {{ state_attr(e, 'phase') }} |
+    - type: entities
+      title: Room and outside
+      state_color: true
+      entities:
+      - entity: input_number.room_temperature_outside
+        name: Room temperature
+      - entity: input_boolean.room_sensor_available_outside
+        name: Room sensor available
+      - entity: input_number.outside_temperature_outside
+        name: Outside temperature
+      - entity: input_boolean.outside_sensor_available_outside
+        name: Outside sensor available
+      - entity: switch.adaptative_outside_outside_control
+        name: Outside control (Adaptative OUTSIDE)
+  - &out_2
+    type: grid
+    cards:
+    - type: entities
+      title: RADIATOR Virtual
+      uix:
+        style: |
+          {% if is_state('climate.radiator_virtual_outside', 'heat') %}
+          ha-card {
+            border: 2px solid var(--state-climate-heat-color);
+            background: color-mix(in srgb, var(--state-climate-heat-color) 15%, var(--card-background-color));
+          }
+          {% endif %}
+      entities:
+      - entity: input_select.mode_radiator_outside
+        name: Mode
+      - entity: input_number.target_radiator_outside
+        name: Target
+    - type: markdown
+      text_only: true
+      content: |-
+        {% set e = 'climate.radiator_virtual_outside' %}
+        | Shown by RADIATOR Virtual | |
+        |:--|:--|
+        | Mode / action | {{ states(e) }} / {{ state_attr(e, 'hvac_action') }} |
+        | Temperature | {{ state_attr(e, 'current_temperature') }} |
+        | Target | {{ state_attr(e, 'temperature') }} |
+    - type: entities
+      title: AIRCON Virtual
+      uix:
+        style: |
+          {% if is_state('climate.aircon_virtual_outside', 'cool') %}
+          ha-card {
+            border: 2px solid var(--state-climate-cool-color);
+            background: color-mix(in srgb, var(--state-climate-cool-color) 15%, var(--card-background-color));
+          }
+          {% endif %}
+      entities:
+      - entity: input_select.mode_aircon_outside
+        name: Mode
+      - entity: input_number.target_aircon_outside
+        name: Target
+    - type: markdown
+      text_only: true
+      content: |-
+        {% set e = 'climate.aircon_virtual_outside' %}
+        | Shown by AIRCON Virtual | |
+        |:--|:--|
+        | Mode / action | {{ states(e) }} / {{ state_attr(e, 'hvac_action') }} |
+        | Temperature | {{ state_attr(e, 'current_temperature') }} |
+        | Target | {{ state_attr(e, 'temperature') }} |
+    - type: button
+      entity: script.reset_sources_outside
+      name: Reset the sources
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Adaptative OUTSIDE — rest in heat
+
+        **Who is who**
+        - **Adaptative OUTSIDE**: the entity under test. *heat* on RADIATOR Virtual, *cool* on AIRCON Virtual. `outside_gap` 2, `room_gap` 1.5, `rest_hysteresis` 0.5. In *heat* at 20, RADIATOR Virtual rests with the outside at 22 and above and the room at 21.5 and above (ENT-MONO-1). It runs again with the outside at 21.5 and below, or the room at 21 and below.
+        - **RADIATOR Virtual**: *heat*, 5–30 °C. **AIRCON Virtual**: *cool*, 16–30 °C by steps of 1. Both measure *Room temperature*.
+        - **Room and outside**: *Room temperature* is the `temperature_sensor`: the *Reference temperature*. *Outside temperature* is the `outside_temperature_sensor`. *Outside control* is `switch.adaptative_outside_outside_control`.
+
+        **Start**
+        - Press **Reset the sources**: the sources *off*, *Target* 20; *Room temperature* 22, *Outside temperature* 20, both sensors available.
+        - After a rest, the reset can leave Adaptative OUTSIDE in its mode: its sources were already *off*, so turning them *off* is no takeover. The next step sets the mode anyway.
+        - Turn *Outside control* on. On *Adaptative OUTSIDE*, press *heat*, set the target to 20.
+        - It gives: RADIATOR Virtual *heat* at 20, *Outside rest* `false`.
+
+        **Rest**: **Start**, then *Outside temperature* 22. It gives: RADIATOR Virtual *off*, *Outside rest* `true`.
+
+        1. **Rest** (ENT-MONO-1, ENT-MONO-2, ENT-TYPE-6, CARD-DIAL-5, CARD-DEV-3)
+           - *From*: **Start** (*heat* 20; room 22, outside 20; RADIATOR Virtual *heat*).
+           - *Do*: *Outside temperature* 22.
+           - *Expect*:
+             - RADIATOR Virtual *off*.
+             - Adaptative OUTSIDE stays *heat*: *Action* `idle`, *Outside rest* `true`.
+             - On its card: the dial shows a cloud and 22 °C after the room temperature; the device line ends with a grey pause icon, whose tooltip says "RADIATOR Virtual (outside) at rest · outside 22 °C".
+        2. **In the kept band** (ENT-MONO-1)
+           - *From*: after 1 (at rest; outside 22).
+           - *Do*: *Outside temperature* 21.6.
+           - *Expect*: nothing changes: 21.6 is less than 0.5 below 22.
+        3. **The outside leaves its zone** (ENT-MONO-1)
+           - *From*: after 2 (at rest; outside 21.6).
+           - *Do*: *Outside temperature* 21.5.
+           - *Expect*: RADIATOR Virtual *heat* at 20. *Outside rest* `false`; the pause icon goes.
+        4. **The room leaves its zone** (ENT-MONO-1)
+           - *From*: **Rest** (*heat* 20; room 22, outside 22).
+           - *Do*: *Room temperature* 21.
+           - *Expect*: RADIATOR Virtual *heat* at 20. *Outside rest* `false`.
+        5. **A target changed at rest** (ENT-TYPE-6)
+           - *From*: **Rest** (*heat* 20; room 22, outside 22).
+           - *Do*: on *Adaptative OUTSIDE*, set the target to 19.5.
+           - *Expect*: Adaptative OUTSIDE shows 19.5, still at rest (its zones move to 21.5 and 21). RADIATOR Virtual stays *off*, its *Target* stays 20.
+        6. **Sent when it runs again** (ENT-TYPE-6)
+           - *From*: after 5 (target 19.5, at rest; outside 22).
+           - *Do*: *Outside temperature* 21.
+           - *Expect*: RADIATOR Virtual *heat* at 19.5.
+
+        </small>
+- title: OUTSIDE 2
+  path: forcing
+  type: sections
+  max_columns: 3
+  sections:
+  - *out_1
+  - *out_2
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Adaptative OUTSIDE — forcing
+
+        **Who is who**: see the view *OUTSIDE 1*. In *heat* at 20, RADIATOR Virtual rests with the outside at 22 and above and the room at 21.5 and above.
+
+        **Start**
+        - Press **Reset the sources**: the sources *off*, *Target* 20; *Room temperature* 22, *Outside temperature* 20, both sensors available.
+        - After a rest, the reset can leave Adaptative OUTSIDE in its mode: its sources were already *off*, so turning them *off* is no takeover. The next step sets the mode anyway.
+        - Turn *Outside control* on. On *Adaptative OUTSIDE*, press *heat*, set the target to 20.
+
+        **Rest**: **Start**, then *Outside temperature* 22. It gives: RADIATOR Virtual *off*, *Outside rest* `true`.
+
+        1. **The current mode at rest** (CARD-MODE-7, CARD-MODE-8)
+           - *From*: **Rest** (*heat* 20; room 22, outside 22; RADIATOR Virtual *off*).
+           - *Do*: hover the button *heat* of the mode bar.
+           - *Expect*: its tooltip says "Heat · RADIATOR Virtual (outside) · at rest · press to run". The button has a pale orange fill, its icon stays orange.
+        2. **Forcing from the mode bar** (ENT-MONO-3, CARD-MODE-6)
+           - *From*: after 1 (at rest).
+           - *Do*: press the button *heat*.
+           - *Expect*: RADIATOR Virtual *heat* at 20. *Outside rest* `false`; the button *heat* is filled again.
+        3. **Forced in the zone** (ENT-MONO-3)
+           - *From*: after 2 (forced; outside 22).
+           - *Do*: *Outside temperature* 25.
+           - *Expect*: RADIATOR Virtual stays *heat*.
+        4. **The forcing ends** (ENT-MONO-3)
+           - *From*: after 3 (forced; outside 25).
+           - *Do*: *Outside temperature* 21.5.
+           - *Expect*: nothing shows: RADIATOR Virtual still runs, but it is no longer forced.
+        5. **Rest again** (ENT-MONO-3)
+           - *From*: after 4 (running; outside 21.5).
+           - *Do*: *Outside temperature* 22.
+           - *Expect*: RADIATOR Virtual *off*, *Outside rest* `true`.
+        6. **Forcing from the device** (ENT-MONO-4, §5.9)
+           - *From*: **Rest** (*heat* 20; room 22, outside 22; RADIATOR Virtual *off*).
+           - *Do*: on *RADIATOR Virtual*, *Mode* *heat*.
+           - *Expect*: Adaptative OUTSIDE stays *heat*; RADIATOR Virtual stays *heat*: it is not turned off again. *Outside rest* `false`.
+
+        </small>
+- title: OUTSIDE 3
+  path: control-sensor
+  type: sections
+  max_columns: 3
+  sections:
+  - *out_1
+  - *out_2
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Adaptative OUTSIDE — outside control, sensor, restart
+
+        **Who is who**: see the view *OUTSIDE 1*. In *heat* at 20, RADIATOR Virtual rests with the outside at 22 and above and the room at 21.5 and above.
+
+        **Start**
+        - Press **Reset the sources**: the sources *off*, *Target* 20; *Room temperature* 22, *Outside temperature* 20, both sensors available.
+        - After a rest, the reset can leave Adaptative OUTSIDE in its mode: its sources were already *off*, so turning them *off* is no takeover. The next step sets the mode anyway.
+        - Turn *Outside control* on. On *Adaptative OUTSIDE*, press *heat*, set the target to 20.
+
+        **Rest**: **Start**, then *Outside temperature* 22. It gives: RADIATOR Virtual *off*, *Outside rest* `true`.
+
+        1. **Outside control off** (ENT-OUT-3, ENT-OUT-4)
+           - *From*: **Rest** (*heat* 20; room 22, outside 22; RADIATOR Virtual *off*).
+           - *Do*: turn *Outside control* off.
+           - *Expect*: RADIATOR Virtual *heat* at 20. *Outside rest* `false`. *Outside temperature* is still shown.
+        2. **Outside control on** (ENT-OUT-3)
+           - *From*: after 1 (*Outside control* off; RADIATOR Virtual *heat*).
+           - *Do*: turn *Outside control* on.
+           - *Expect*: RADIATOR Virtual *off*, *Outside rest* `true`.
+        3. **Outside sensor without value** (ENT-OUT-4, MON-TEMP-6)
+           - *From*: **Rest** (*heat* 20; room 22, outside 22; RADIATOR Virtual *off*).
+           - *Do*: *Outside sensor available* off.
+           - *Expect*: RADIATOR Virtual *heat* at 20. *Outside temperature* `None`, *Outside rest* `false`; the dial no longer shows the cloud. After 15 s, *Monitoring temperatures* goes to *Problem*, and **Problems** shows `sensor_without_value: sensor.outside_sensor_outside`.
+        4. **Outside sensor back** (ENT-OUT-4, MON-TEMP-6)
+           - *From*: after 3 (outside sensor unavailable; RADIATOR Virtual *heat*).
+           - *Do*: *Outside sensor available* on.
+           - *Expect*: RADIATOR Virtual *off*, *Outside rest* `true`. *Monitoring temperatures* goes back to *OK*.
+        5. **Forced** (ENT-MONO-3)
+           - *From*: **Rest** (*heat* 20; room 22, outside 22; RADIATOR Virtual *off*).
+           - *Do*: on *Adaptative OUTSIDE*, press the button *heat*.
+           - *Expect*: RADIATOR Virtual *heat* at 20. *Outside rest* `false`.
+        6. **Forced across a restart** (ENT-MONO-3)
+           - *From*: after 5 (forced; outside 22).
+           - *Do*: restart Home Assistant.
+           - *Expect*: Adaptative OUTSIDE *heat*; RADIATOR Virtual still *heat*, *Outside rest* `false`.
+
+        </small>
+- title: OUTSIDE 4
+  path: heat-cool
+  type: sections
+  max_columns: 3
+  sections:
+  - *out_1
+  - *out_2
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Adaptative OUTSIDE — heat_cool
+
+        **Who is who**
+        - **Adaptative OUTSIDE**: see the view *OUTSIDE 1*. *heat_cool* has no source of its own: phase `heat` on RADIATOR Virtual, phase `cool` on AIRCON Virtual, `phase_anticipation` 0.5. With 19–24, the room asks for `heat` below 19.5 and for `cool` above 23.5 (ENT-WANT-4). With the room from 20 to 23, the outside decides (ENT-WANT-5): both sources rest from 21 to 22, `heat` at 20.5 and below, `cool` at 22.5 and above.
+
+        **Start**
+        - Press **Reset the sources**, then set *Room temperature* 21.5 and *Outside temperature* 21.5.
+        - After a rest, the reset can leave Adaptative OUTSIDE in its mode: its sources were already *off*, so turning them *off* is no takeover. The next step sets the mode anyway.
+        - Turn *Outside control* on. On *Adaptative OUTSIDE*, press *heat_cool*, set 19–24 (raise high first if needed), then press *off*.
+
+        1. **Entering at rest** (ENT-PHASE-8, ENT-WANT-5, CARD-PHASE-4)
+           - *From*: **Start** (Adaptative OUTSIDE *off*, its *heat_cool* range 19–24; room 21.5, outside 21.5).
+           - *Do*: press *heat_cool*.
+           - *Expect*: RADIATOR Virtual and AIRCON Virtual stay *off*. *Phase* `heat` (21.5 is as close to 19 as to 24), *Outside rest* `true`, *Action* `idle`. On the dial, no handle is inverted.
+        2. **The outside asks for cool** (ENT-WANT-5)
+           - *From*: after 1 (at rest, *Phase* `heat`; outside 21.5).
+           - *Do*: *Outside temperature* 22.5.
+           - *Expect*: *Phase* `cool`: AIRCON Virtual *cool* at 24, RADIATOR Virtual *off*. *Outside rest* `false`; the high handle is inverted.
+        3. **Rest in cool** (ENT-WANT-5, ENT-PHASE-8)
+           - *From*: after 2 (*Phase* `cool`; outside 22.5).
+           - *Do*: *Outside temperature* 21.8.
+           - *Expect*: AIRCON Virtual *off*. *Phase* stays `cool`, *Outside rest* `true`.
+        4. **Forcing at rest** (ENT-PHASE-9, CARD-MODE-6)
+           - *From*: after 3 (at rest, *Phase* `cool`; room 21.5, outside 21.8).
+           - *Do*: press the button *heat_cool*.
+           - *Expect*: AIRCON Virtual *cool* at 24. *Outside rest* `false`.
+        5. **The room ends the forcing** (ENT-PHASE-9, ENT-WANT-4)
+           - *From*: after 4 (forced, *Phase* `cool`; room 21.5).
+           - *Do*: *Room temperature* 19.
+           - *Expect*: *Phase* `heat`: 19 is below 19.5. RADIATOR Virtual *heat* at 19, AIRCON Virtual *off*.
+        6. **Rest again** (ENT-PHASE-9, ENT-WANT-5)
+           - *From*: after 5 (*Phase* `heat`, no longer forced; room 19, outside 21.8).
+           - *Do*: *Room temperature* 21.5.
+           - *Expect*: RADIATOR Virtual *off*, *Phase* `heat`, *Outside rest* `true`.
+
+        </small>
+- title: OUTSIDE 5
+  path: forecast
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_forecast
+      name: Adaptative FORECAST
+      features:
+      - type: ac-device
+      - type: ac-hvac-modes
+    - type: markdown
+      text_only: true
+      content: |-
+        {% set e = 'climate.adaptative_forecast' %}
+        | | |
+        |:--|:--|
+        | Action | {{ state_attr(e, 'hvac_action') }} |
+        | Reference temperature | {{ state_attr(e, 'current_temperature') }} |
+        | Outside temperature | {{ state_attr(e, 'outside_temperature') }} |
+        | Outside rest | {{ state_attr(e, 'outside_rest') }} |
+        | Target | {{ state_attr(e, 'temperature') }} |
+    - type: entities
+      title: Room and weather
+      state_color: true
+      entities:
+      - entity: input_number.room_temperature_outside
+        name: Room temperature
+      - entity: input_number.weather_now_outside
+        name: Weather now
+      - entity: input_number.weather_in_2h_outside
+        name: Weather in 2 h
+      - entity: switch.adaptative_forecast_outside_control
+        name: Outside control (Adaptative FORECAST)
+  - type: grid
+    cards:
+    - type: entities
+      title: HEATER Virtual
+      uix:
+        style: |
+          {% if is_state('climate.heater_virtual_outside', 'heat') %}
+          ha-card {
+            border: 2px solid var(--state-climate-heat-color);
+            background: color-mix(in srgb, var(--state-climate-heat-color) 15%, var(--card-background-color));
+          }
+          {% endif %}
+      entities:
+      - entity: input_select.mode_heater_outside
+        name: Mode
+      - entity: input_number.target_heater_outside
+        name: Target
+    - type: markdown
+      text_only: true
+      content: |-
+        {% set e = 'weather.weather_outside' %}
+        | Shown by Weather | |
+        |:--|:--|
+        | Temperature | {{ state_attr(e, 'temperature') }} |
+        | Hourly forecast | {{ 'yes' if (state_attr(e, 'supported_features') or 0) | bitwise_and(2) else 'no' }} |
+    - type: button
+      entity: script.reset_sources_outside
+      name: Reset the sources
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Adaptative FORECAST — the forecast
+
+        **Who is who**
+        - **Adaptative FORECAST**: the entity under test. *heat* on HEATER Virtual, `outside_gap` 2, `room_gap` 1.5, `rest_hysteresis` 0.5. Its `outside_temperature_sensor` is the weather entity, read 2 h ahead (`outside_forecast` 2, ENT-OUT-2). In *heat* at 20, HEATER Virtual rests with the outside at 22 and above and the room at 21.5 and above.
+        - **HEATER Virtual**: *heat*, 5–30 °C; it measures *Room temperature*.
+        - **Room and weather**: *Room temperature* is the `temperature_sensor`. The weather entity shows *Weather now*; its hourly forecast goes in a straight line from *Weather now* to *Weather in 2 h*.
+
+        **Start**
+        - Press **Reset the sources**: the sources *off*, *Target* 20; *Room temperature* 22; *Weather now* 10, *Weather in 2 h* 10.
+        - After a rest, the reset can leave Adaptative FORECAST in its mode: its sources were already *off*, so turning them *off* is no takeover. The next step sets the mode anyway.
+        - Turn *Outside control* on. On *Adaptative FORECAST*, press *heat*, set the target to 20.
+        - It gives: HEATER Virtual *heat* at 20, *Outside temperature* 10.
+
+        1. **The forecast is asked every 30 min** (ENT-OUT-2)
+           - *From*: **Start** (*heat* 20; room 22; weather 10, 10 in 2 h).
+           - *Do*: *Weather in 2 h* 22.
+           - *Expect*: nothing yet: *Outside temperature* stays 10 until the next request.
+        2. **Asked on a change of the weather** (ENT-OUT-1, ENT-OUT-2)
+           - *From*: after 1 (outside 10; 22 in 2 h).
+           - *Do*: *Weather now* 10.5.
+           - *Expect*: *Outside temperature* 22, the forecast in 2 h. HEATER Virtual *off*, *Outside rest* `true`.
+        3. **Read again after 30 min** (ENT-OUT-2)
+           - *From*: after 2 (at rest; outside 22).
+           - *Do*: *Weather in 2 h* 15, then wait up to 30 min.
+           - *Expect*: *Outside temperature* 15. HEATER Virtual *heat* at 20, *Outside rest* `false`.
+
+        </small>

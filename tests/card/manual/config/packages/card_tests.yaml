@@ -1,15 +1,45 @@
-# The dashboard of the manual tests of the card (tests/card/README.md).
-# Linked into the packages/ folder of the dev config by
+# The dashboards of the manual tests of the card (tests/card/README.md), one
+# file each in dashboards/. Linked into the packages/ folder of the dev config by
 # tests/card/manual/link_config.sh: Home Assistant merges this package into the
 # lovelace config of configuration.yaml, which the card does not touch.
 # The data are the entities of the manual tests of the integration.
 lovelace:
   dashboards:
-    tests-card:
+    tests-card-config:
       mode: yaml
-      filename: dashboards/card_tests.yaml
-      title: Tests card
+      filename: dashboards/card_config.yaml
+      title: AC-C01 Config
+      icon: mdi:cog-outline
+      show_in_sidebar: true
+    tests-card-look:
+      mode: yaml
+      filename: dashboards/card_look.yaml
+      title: AC-C02 Look
+      icon: mdi:palette-outline
+      show_in_sidebar: true
+    tests-card-state:
+      mode: yaml
+      filename: dashboards/card_state.yaml
+      title: AC-C03 State
       icon: mdi:thermostat-box
+      show_in_sidebar: true
+    tests-card-lists:
+      mode: yaml
+      filename: dashboards/card_lists.yaml
+      title: AC-C04 Lists
+      icon: mdi:format-list-bulleted
+      show_in_sidebar: true
+    tests-card-tile:
+      mode: yaml
+      filename: dashboards/card_tile.yaml
+      title: AC-C05 Monitoring & tile
+      icon: mdi:view-dashboard-outline
+      show_in_sidebar: true
+    tests-card-hosts:
+      mode: yaml
+      filename: dashboards/card_hosts.yaml
+      title: AC-C06 UIX & Expander
+      icon: mdi:layers-outline
       show_in_sidebar: true
 
 # Expander Card, for the views Expander and Expander 2: downloaded into www/ by

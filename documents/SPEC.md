@@ -3930,10 +3930,21 @@ has to do when one turns on:
 - **MON-SENS-1**<a id="mon-sens-1"></a> A sensor is on while at least one of its problems is
   reported ([§4.4](#44-problem-lifecycle-logs-and-events)).
 - **MON-SENS-2**<a id="mon-sens-2"></a> Attributes of both sensors:
-  - `problems`: one entry per problem reported, with its type and what it
-    is about (source, setting, temperatures, gap);
+  - `problems`: one entry per problem reported, with its `type` and what it
+    is about (entity ids, values);
   - `max_gap` (`monitoring_temperatures` only): the value of
     `monitoring_gap`.
+
+  | `type` | Problem | Other keys |
+  |---|---|---|
+  | `source_unusable` | [MON-SRC-1](#mon-src-1) | `source` |
+  | `source_not_discovered` | [MON-SRC-5](#mon-src-5) | `source` |
+  | `source_out_of_sync` | [MON-SRC-3](#mon-src-3) | `source`, `requested` (the state asked) |
+  | `setting_not_applied` | [MON-SRC-4](#mon-src-4) | `source`, `setting` (its attribute name), `sent`, `shown` |
+  | `gap_sensor_source` | [MON-TEMP-1](#mon-temp-1) | `sensor`, `source`, `temperatures` (sensor, reading), `gap` |
+  | `gap_sources` | [MON-TEMP-1](#mon-temp-1) | `sources`, `temperatures` (their readings), `gap` |
+  | `sensor_without_value` | [MON-TEMP-4](#mon-temp-4), [MON-TEMP-6](#mon-temp-6) | `sensor` |
+
 - **MON-SENS-3**<a id="mon-sens-3"></a> Each problem keeps its own delay before it is reported,
   given in [§4.2](#42-sources-monitoring_sources) and [§4.3](#43-temperatures-monitoring_temperatures).
 - **MON-SENS-4**<a id="mon-sens-4"></a> While the entry is loaded, the two monitoring binary

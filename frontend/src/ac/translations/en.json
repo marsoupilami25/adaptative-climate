@@ -4,13 +4,22 @@
     "not_ac": "{entity} is not an Adaptative Climate entity"
   },
   "monitoring": {
-    "sources_on": "The devices do not respond or do not obey",
-    "sources_off": "The devices respond and obey",
-    "temperatures_on": "The temperatures do not agree",
-    "temperatures_off": "The temperatures agree",
+    "sources_on": "Device(s) issue(s)",
+    "sources_off": "No issue detected on devices",
+    "temperatures_on": "Temperature(s) issue(s)",
+    "temperatures_off": "No issue detected on temperatures",
     "sources_name": "Devices",
     "temperatures_name": "Temperatures",
-    "none": "No problem"
+    "none": "No issue detected",
+    "problem": {
+      "source_unusable": "{source} unavailable",
+      "source_not_discovered": "{source} not found",
+      "source_out_of_sync": "{source} does not switch to {requested}",
+      "setting_not_applied": "{source}: {setting} {sent} not applied, shows {shown}",
+      "gap_sensor_source": "{sensor} and {source} differ by {gap}",
+      "gap_sources": "{first} and {second} differ by {gap}",
+      "sensor_without_value": "{sensor} unavailable"
+    }
   },
   "device": {
     "unavailable": "{device} unavailable",

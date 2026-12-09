@@ -2,9 +2,11 @@
 
 from typing import Any
 
-from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.switch import DOMAIN as SWITCH, SwitchEntity
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import slugify
 
+from ...const import DOMAIN
 from ...core.model.events import U_SET_OUTSIDE_CONTROL, Event
 from ..entry.host import EntryHost
 from .climate_view import device_info
@@ -20,7 +22,7 @@ class OutsideSwitch(SwitchEntity):
     def __init__(self, host: EntryHost) -> None:
         """Initialize the outside control switch of the entry."""
         self._host = host
-        self._attr_unique_id = f"{host.model.entry_id}_outside_control"
+        self._attr_unique_id = _unique_id(host)
         self._attr_device_info = device_info(host)
         # Spec §2.1: the entity id does not follow the language of Home Assistant
         self.entity_id = f"switch.{slugify(host.model.name)}_outside_control"
@@ -60,6 +62,19 @@ class OutsideSwitch(SwitchEntity):
         )
 
 
+def _unique_id(host: EntryHost) -> str:
+    return f"{host.model.entry_id}_outside_control"
+
+
 def outside_switches(host: EntryHost) -> list[OutsideSwitch]:
-    """The switch, only with outside_temperature_sensor and rest_management on (§2.1)."""
-    return [OutsideSwitch(host)] if host.model.rest_enabled else []
+    """The switch, only with outside_temperature_sensor and rest_management on (§2.1).
+
+    Without them, the switch of a previous configuration leaves the registry.
+    """
+    if host.model.rest_enabled:
+        return [OutsideSwitch(host)]
+    registry = er.async_get(host.hass)
+    entity_id = registry.async_get_entity_id(SWITCH, DOMAIN, _unique_id(host))
+    if entity_id is not None:
+        registry.async_remove(entity_id)
+    return []

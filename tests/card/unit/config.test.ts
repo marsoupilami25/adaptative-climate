@@ -16,6 +16,7 @@ describe("CARD-CONF-1, CARD-CONF-2: options and features", () => {
       ...base,
       name: "Room",
       show_current_as_primary: true,
+      show_outside_temperature: false,
       monitoring: "compact",
       features: [
         { type: "ac-device" },
@@ -84,6 +85,10 @@ describe("CARD-CONF-6: a wrong value", () => {
     [
       "a boolean option given as text",
       { ...base, show_current_as_primary: "yes" },
+    ],
+    [
+      "show_outside_temperature given as text",
+      { ...base, show_outside_temperature: "no" },
     ],
     ["an entity that is not a climate", { ...base, entity: "sensor.room" }],
   ])("is refused: %s", (_why, config) => {

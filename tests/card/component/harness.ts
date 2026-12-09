@@ -19,7 +19,13 @@ class StandInCard extends HTMLElement {
   }
 }
 
+// Sized as in Home Assistant: the width of a line of the dial counts its icons.
 class StandInSvgIcon extends HTMLElement {
+  connectedCallback(): void {
+    this.style.display = "inline-flex";
+    this.style.width = "var(--mdc-icon-size, 24px)";
+    this.style.height = "var(--mdc-icon-size, 24px)";
+  }
   set path(value: string) {
     this.setAttribute("data-path", value);
   }

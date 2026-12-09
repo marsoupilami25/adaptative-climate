@@ -1,0 +1,253 @@
+# The manual tests of the card (documents/CARD_TESTS.md), dashboard AC-C04 Lists:
+# the lists and the humidity. On the entities of the manual tests of the integration.
+# YAML dashboard: after editing this file, refresh the page in the browser.
+#
+# Each view fits on one screen: a few scenarios, its own Start. Each scenario:
+# From (the state it starts from: Start, or after a scenario of the view),
+# Do (the operations), Expect (what to see).
+title: AC-C04 Lists
+views:
+
+# --- Lists: dropdown --------------------------------------------------------------
+- title: Dropdown
+  path: dropdown
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: MULTI dropdown
+      features:
+      - type: ac-hvac-modes
+      - type: ac-preset-modes
+      - type: ac-fan-modes
+      - type: ac-swing-modes
+      - type: ac-swing-horizontal-modes
+  - type: grid
+    cards:
+    - type: entities
+      state_color: true
+      entities:
+      - entity: input_boolean.fan_reduced_cool_multi
+        name: Fan COOL without medium
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Dropdown
+
+        **Who is who**
+        - **MULTI dropdown**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *AC-I04 Multi-sources*), its lists in `dropdown` style. Its fan offers in *heat*: Auto, Low, Medium, High, Turbo; in *cool*: auto, low, medium, high; in *off*: nothing. No presets.
+        - **Fan COOL without medium**: on, *medium* leaves the fan of *cool*, after 20 s: Adaptative MULTI keeps an option the source no longer shows for 20 s (removal confirmation).
+
+        **Start**: press **Reset the sources (multi)**. On *MULTI dropdown*, press *heat*, choose the fan *Auto*, then press *off*: Adaptative MULTI keeps the fan *Auto* for *heat*, *cool* and *dry* (it remembers the fan across resets).
+
+        1. **Greyed lists** (CARD-LIST-1, CARD-LIST-5)
+           - *From*: **Start** (Adaptative MULTI *off*; fan memory *Auto*).
+           - *Do*: hover the fan list, then press it.
+           - *Expect*: the fan, swing and horizontal swing lists faded: the icon "fan off" or "oscillation off", "—", no arrow. The tooltip: "Fan mode: not offered in this mode". The press opens nothing. No presets list.
+        2. **Closed list** (CARD-LIST-2)
+           - *From*: **Start** (Adaptative MULTI *off*; fan memory *Auto*).
+           - *Do*: press *heat*; hover the fan list.
+           - *Expect*: the fan icon, "Auto" and an arrow. The tooltip: "Fan mode".
+        3. **Open list** (CARD-LIST-3)
+           - *From*: after 2 (*heat*, fan *Auto*).
+           - *Do*: press the fan list.
+           - *Expect*: *Auto*, *Low*, *Medium*, *High*, *Turbo*, in that order, each with its icon; *Auto* checked.
+        4. **Choosing an option** (CARD-LIST-3, CARD-GEN-5)
+           - *From*: after 3 (*heat*, fan *Auto*, the fan list open).
+           - *Do*: choose *High*.
+           - *Expect*: the list closes and shows *High*.
+        5. **Closing without choosing** (CARD-LIST-3)
+           - *From*: after 4 (*heat*, fan *High*).
+           - *Do*: open the fan list, press outside it; open it again, press Escape.
+           - *Expect*: it closes each time, and still shows *High*.
+        6. **Option removed** (CARD-LIST-3)
+           - *From*: **Start** (Adaptative MULTI *off*; fan memory *Auto*).
+           - *Do*: press *cool*; *Fan COOL without medium* on; wait 20 s; open the fan list.
+           - *Expect*: *Auto*, *Low*, *High*.
+
+        </small>
+
+# --- Lists: icons -----------------------------------------------------------------
+- title: Icons
+  path: icons
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: MULTI icons
+      features:
+      - type: ac-hvac-modes
+      - type: ac-fan-modes
+        style: icons
+      - type: ac-swing-modes
+        style: icons
+      - type: ac-swing-horizontal-modes
+        style: icons
+  - type: grid
+    cards:
+    - type: entities
+      state_color: true
+      entities:
+      - entity: input_boolean.swing_on_heat_multi
+        name: Swing HEAT on
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Icons
+
+        **Who is who**
+        - **MULTI icons**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *AC-I04 Multi-sources*), its lists in `icons` style. Its fan offers in *heat*: Auto, Low, Medium, High, Turbo; in *dry*: AUTO, LOW, HIGH. *heat* has both swings, *dry* the swing only, *off* nothing.
+        - **Swing HEAT on**: off, *heat* has no swing any more, after 20 s: Adaptative MULTI keeps an option the source no longer shows for 20 s (removal confirmation).
+
+        **Start**: press **Reset the sources (multi)**. On *MULTI icons*, press *heat*, press *Auto* on the fan bar, then press *off*: Adaptative MULTI keeps the fan *Auto* for *heat*, *cool* and *dry* (it remembers the fan across resets).
+
+        1. **Greyed lists** (CARD-LIST-1, CARD-LIST-5)
+           - *From*: **Start** (Adaptative MULTI *off*; fan memory *Auto*).
+           - *Do*: nothing.
+           - *Expect*: three faded bars, each with one icon: "fan off", then "oscillation off" twice.
+        2. **Bar of icons** (CARD-LIST-4, CARD-LIST-6)
+           - *From*: **Start** (Adaptative MULTI *off*; fan memory *Auto*).
+           - *Do*: press *heat*.
+           - *Expect*: the fan bar has 5 buttons, in the order of the options; *Auto* filled. *Turbo* has the same icon as *High* (a synonym).
+        3. **Pressing a button** (CARD-LIST-4, CARD-GEN-5)
+           - *From*: after 2 (*heat*, fan *Auto*).
+           - *Do*: press the second button of the fan bar (*Low*).
+           - *Expect*: *Low* is filled.
+        4. **Values in capitals** (CARD-LIST-6, CARD-LIST-1)
+           - *From*: **Start** (Adaptative MULTI *off*; fan memory *Auto*).
+           - *Do*: press *dry*.
+           - *Expect*: the fan bar has 3 buttons with the icons of auto, low and high (the case does not count). The horizontal swing is greyed out.
+        5. **Setting lost** (CARD-LIST-1)
+           - *From*: **Start** (Adaptative MULTI *off*; fan memory *Auto*).
+           - *Do*: press *heat*; *Swing HEAT on* off; wait 20 s.
+           - *Expect*: the swing bar is greyed out. The card keeps its size.
+
+        </small>
+
+# --- Humidity ---------------------------------------------------------------------
+- title: Humidity
+  path: humidity
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: MULTI slider
+      grid_options:
+        columns: full
+        rows: auto
+      features:
+      - type: ac-hvac-modes
+      - type: ac-fan-modes
+      - type: ac-target-humidity
+    - type: thermostat
+      entity: climate.adaptative_multi
+      name: Reference slider
+      features:
+      - type: target-humidity
+  - type: grid
+    cards:
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: MULTI buttons
+      show_current_as_primary: true
+      features:
+      - type: ac-target-humidity
+        style: buttons
+    - type: thermostat
+      entity: climate.adaptative_multi
+      name: Reference buttons
+      show_current_as_primary: true
+      features:
+      - type: target-humidity
+        style: buttons
+    - type: custom:adaptative-climate-card
+      entity: climate.adaptative_multi
+      name: MULTI all
+      features:
+      - type: ac-device
+      - type: ac-hvac-modes
+      - type: ac-preset-modes
+      - type: ac-fan-modes
+      - type: ac-swing-modes
+      - type: ac-swing-horizontal-modes
+      - type: ac-target-humidity
+    - type: button
+      entity: script.reset_sources_multi
+      name: Reset the sources (multi)
+      icon: mdi:restore
+      tap_action:
+        action: toggle
+  - type: grid
+    cards:
+    - type: markdown
+      text_only: true
+      content: |-
+        <small>
+
+        ## Humidity
+
+        **Who is who**
+        - **MULTI slider**: the card under test, on Adaptative MULTI (`climate.adaptative_multi`, the entity of *AC-I04 Multi-sources*): the mode bar, the fan and the target humidity in `slider` style, at its automatic height.
+        - **MULTI buttons**: the same entity, the current temperature in large, the target humidity in `buttons` style.
+        - **Reference slider**: the thermostat card of Home Assistant, same entity, with its feature *Target humidity* in `slider` style: to compare with *MULTI slider*.
+        - **Reference buttons**: the same, the current temperature in large, its feature *Target humidity* in `buttons` style: to compare with *MULTI buttons*.
+        - **MULTI all**: the same entity with every feature, in the order of the editor; the target humidity in `slider` style, last. Adaptative MULTI has no preset: that list takes no space.
+        - Adaptative MULTI: humidity measured 40, 50 and 60 % by its sources (the mean, 50 %, is its current humidity); target humidity 30–80 %, step 1.
+
+        **Start**: press **Reset the sources (multi)**; on *MULTI slider*, press *off*; on *Reference slider*, set the target humidity to 50 %.
+
+        1. **The current humidity** (CARD-DIAL-3, CARD-DIAL-4)
+           - *From*: **Start** (Adaptative MULTI *off*: it shows its low and high targets; current humidity 50, target humidity 50).
+           - *Do*: nothing.
+           - *Expect*: on *MULTI slider*, "💧 50 %" after the current temperature, on the same line: the center keeps three lines, the targets in the middle as on *Reference slider*. On *MULTI buttons*, the line under the current temperature shows the two targets, without the humidity. The references show no current humidity.
+        2. **The slider** (CARD-HUM-1, CARD-HUM-2, CARD-HUM-4, CARD-LOOK-4, CARD-LOOK-6)
+           - *From*: **Start** (Adaptative MULTI *off*; target humidity 50).
+           - *Do*: on *MULTI slider*, drag the humidity slider to 60 %.
+           - *Expect*: the fan and the humidity side by side, the humidity with a drop icon and no text. "60 %" in the middle of the bar, readable on the filled part and on the rest. The filled part in a softer color than on *Reference slider*, which shows 60 % too.
+        3. **The buttons** (CARD-HUM-1, CARD-HUM-2)
+           - *From*: after 2 (target humidity 60).
+           - *Do*: on *MULTI buttons*, press + twice.
+           - *Expect*: 62 %, on the four cards. The buttons look as on *Reference buttons*, without its text.
+        4. **Never greyed by the mode** (CARD-HUM-3)
+           - *From*: after 3 (Adaptative MULTI *off*; target humidity 62).
+           - *Do*: on *MULTI slider*, press *heat*, then *dry*, then *off*.
+           - *Expect*: in each mode, the target humidity at 62 %, not greyed, on both cards under test.
+        5. **One target and the current temperature in large** (CARD-DIAL-3)
+           - *From*: after 4 (Adaptative MULTI *off*; current humidity 50).
+           - *Do*: on *MULTI slider*, press *heat*.
+           - *Expect*: on *MULTI buttons*, the line under the current temperature shows the target, then "💧 50 %". On *MULTI slider*, "💧 50 %" stays after the current temperature.
+        6. **Every feature** (CARD-LOOK-1, CARD-LOOK-4, CARD-LOOK-6, CARD-HUM-4)
+           - *From*: after 5 (Adaptative MULTI *heat*).
+           - *Do*: nothing.
+           - *Expect*: on *MULTI all*, from top to bottom: the device line, the mode bar, then the fan and the swing on one row, the horizontal swing and the target humidity on the next. The slider in the softened color of *heat*, its value in the middle.
+
+        </small>

@@ -1,6 +1,7 @@
 // The card as a whole (CARD_SPEC.md §1, §2, §3, §7), UIX (CARD-LOOK-8) and
 // Expander Card (CARD-LOOK-9).
 
+import { mdiWeatherCloudy } from "../../../frontend/node_modules/@mdi/js/mdi.js";
 import { acEntity, AC, fakeHass, FAN, RANGE, SWING, TARGET } from "../fakes";
 import { all, mountCard, one, settle, text } from "./harness";
 
@@ -34,13 +35,14 @@ describe("CARD-DIAL-1: the header and the dial of the thermostat card", () => {
   });
 });
 
-describe("CARD-PHASE-1 to 3: the handle of the phase", () => {
-  const rangeEntity = (phase: string | null) =>
+describe("CARD-PHASE-1 to 4: the handle of the phase", () => {
+  const rangeEntity = (phase: string | null, outside_rest = false) =>
     acEntity("heat_cool", {
       supported_features: RANGE,
       target_temp_low: 19,
       target_temp_high: 24,
       phase,
+      outside_rest,
     });
   it("CARD-PHASE-1, CARD-PHASE-2: the handle of the current phase is inverted, the other one is not", async () => {
     const { card } = await mountCard(fakeHass(rangeEntity("cool")), {});
@@ -51,6 +53,129 @@ describe("CARD-PHASE-1 to 3: the handle of the phase", () => {
   it("CARD-PHASE-3: without phase, no handle is inverted", async () => {
     const { card } = await mountCard(fakeHass(rangeEntity(null)), {});
     expect(all(card, "[class*=emphasis]")).toHaveLength(0);
+  });
+  it("CARD-PHASE-4: at rest, no handle is inverted", async () => {
+    const { card } = await mountCard(fakeHass(rangeEntity("cool", true)), {});
+    expect(all(card, "[class*=emphasis]")).toHaveLength(0);
+  });
+});
+
+describe("CARD-DIAL-5: the outside temperature in the dial", () => {
+  const outside = (attributes: Record<string, unknown> = {}) =>
+    acEntity("heat", { outside_temperature: 12, ...attributes });
+  it("on a line of its own, just above the state, with a cloud", async () => {
+    const { card } = await mountCard(
+      fakeHass(outside({ current_humidity: 45 })),
+      {}
+    );
+    const [line, label] = Array.from(one(card, ".info .top").children);
+    expect(line.classList.contains("outside-temperature")).toBe(true);
+    expect(label.classList.contains("label")).toBe(true);
+    expect(text(line)).toContain("12");
+    expect(one(line, "ha-svg-icon").getAttribute("data-path")).toBe(
+      mdiWeatherCloudy
+    );
+    // The line under the target keeps the room only
+    const secondary = one(card, ".info .secondary");
+    expect(all(secondary, ".current-humidity")).toHaveLength(1);
+    expect(all(secondary, ".outside-temperature")).toHaveLength(0);
+  });
+  it("the state, the target and the line under it keep their place", async () => {
+    const top = async (entity: ReturnType<typeof acEntity>) => {
+      const { card } = await mountCard(fakeHass(entity), {});
+      return one(card, "ac-ha-big-number").getBoundingClientRect().top;
+    };
+    expect(await top(outside())).toBe(await top(acEntity("heat")));
+  });
+  it("smaller on a small dial", async () => {
+    const size = async (width: number) => {
+      const { card } = await mountCard(fakeHass(outside()), {}, { width });
+      const dial = one(card, ".container");
+      // The size class comes with the first resize of the dial
+      for (let frame = 0; frame < 20 && dial.classList.length < 2; frame++) {
+        // eslint-disable-next-line no-await-in-loop
+        await settle(card);
+      }
+      return parseFloat(
+        getComputedStyle(one(card, ".outside-temperature")).fontSize
+      );
+    };
+    // 12 px, or less when it does not fit (CARD-DIAL-6)
+    expect(await size(220)).toBeLessThanOrEqual(12);
+    expect(await size(500)).toBeGreaterThan(12);
+  });
+  it("also with the current temperature in large and two targets", async () => {
+    const { card } = await mountCard(
+      fakeHass(
+        outside({
+          state: "heat_cool",
+          supported_features: RANGE,
+          target_temp_low: 19,
+          target_temp_high: 24,
+          current_humidity: 45,
+        })
+      ),
+      { show_current_as_primary: true }
+    );
+    expect(all(card, ".outside-temperature")).toHaveLength(1);
+    // CARD-DIAL-4: the humidity is not shown
+    expect(all(card, ".current-humidity")).toHaveLength(0);
+  });
+  it("hidden with show_outside_temperature off", async () => {
+    const { card } = await mountCard(fakeHass(outside()), {
+      show_outside_temperature: false,
+    });
+    expect(all(card, ".outside-temperature, .info .top")).toHaveLength(0);
+  });
+  it("nothing without an outside temperature", async () => {
+    const { card } = await mountCard(fakeHass(acEntity("heat")), {});
+    expect(all(card, ".outside-temperature, .info .top")).toHaveLength(0);
+  });
+});
+
+describe("CARD-DIAL-6: the lines of the dial stay whole", () => {
+  // The width inside the ring (radius 145 in 320, less its handle) at the
+  // height of a line
+  const roomInsideRing = (card: Element, line: HTMLElement): number => {
+    const ring = one(
+      card,
+      "ac-ha-control-circular-slider"
+    ).getBoundingClientRect();
+    const radius = (ring.width * 131) / 320;
+    const center = ring.top + ring.height / 2;
+    const box = line.getBoundingClientRect();
+    const margin =
+      (box.height - parseFloat(getComputedStyle(line).fontSize)) / 2;
+    const away = Math.max(
+      Math.abs(box.top + margin - center),
+      Math.abs(box.bottom - margin - center)
+    );
+    return 2 * Math.sqrt(radius * radius - away * away);
+  };
+  it("inside the ring, smaller when they do not fit", async () => {
+    for (const width of [500, 300, 250]) {
+      // eslint-disable-next-line no-await-in-loop
+      const { card } = await mountCard(
+        fakeHass(
+          acEntity("heat", {
+            current_humidity: 100,
+            outside_temperature: -12.5,
+          })
+        ),
+        {},
+        { width }
+      );
+      for (const line of all(card, ".info .secondary, .outside-temperature")) {
+        expect(line.scrollWidth).toBeLessThanOrEqual(line.clientWidth);
+        expect(line.getBoundingClientRect().width).toBeLessThanOrEqual(
+          roomInsideRing(card, line)
+        );
+      }
+    }
+  });
+  it("the size of Home Assistant when they fit", async () => {
+    const { card } = await mountCard(fakeHass(acEntity("heat")), {});
+    expect(one(card, ".info .secondary").style.fontSize).toBe("");
   });
 });
 
