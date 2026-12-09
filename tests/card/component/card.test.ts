@@ -136,7 +136,7 @@ describe("CARD-DIAL-5: the outside temperature in the dial", () => {
 describe("CARD-DIAL-6: the lines of the dial stay whole", () => {
   // The width inside the ring (radius 145 in 320, less its handle) at the
   // height of a line
-  const roomInsideRing = (card: Element, line: HTMLElement): number => {
+  const roomInsideRing = (card: Element, line: Element): number => {
     const ring = one(
       card,
       "ac-ha-control-circular-slider"
