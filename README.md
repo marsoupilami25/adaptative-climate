@@ -17,6 +17,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"></a>
 </p>
 
+> [!WARNING]
+> Adaptative Climate is developed by the community, in its free time. It is
+> provided "as is", without warranty of any kind (see the [license](LICENSE)).
+> It runs inside Home Assistant and drives your heating and cooling devices:
+> the security of your installation, and the safety of your home, are your
+> responsibility. Use it at your own risk.
+
 Adaptative Climate combines your `climate` entities (radiator, heat pump,
 air conditioner, dehumidifier…) into a single thermostat. Each mode runs on
 its own device: pick a mode, the right device starts and the others stop.
