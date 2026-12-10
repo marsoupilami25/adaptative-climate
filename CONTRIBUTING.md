@@ -50,26 +50,87 @@ for an answer of the author. A question opened as an issue is converted to a
 discussion. `good first issue` and `help wanted`: contributions welcome. The labels are kept in
 [.github/labels.yml](.github/labels.yml): change them there.
 
+## Project map
+
+The repository holds two products: the integration and its dashboard card.
+Each has its own spec, architecture and tests.
+
+- **`custom_components/adaptative_climate/`**: the integration, as Home
+  Assistant installs it. Its layout:
+  [ARCHITECTURE.md §11](documents/ARCHITECTURE.md#11-python-package-layout).
+- **`frontend/`**: the source of the card. Its build goes to
+  `custom_components/adaptative_climate/frontend/`, not in git. Its layout:
+  [CARD_ARCHITECTURE.md §3](documents/CARD_ARCHITECTURE.md#3-source-tree).
+- **`documents/`**: what each product does and how it is made.
+  - [SPEC.md](documents/SPEC.md), [ARCHITECTURE.md](documents/ARCHITECTURE.md)
+    and [TESTS.md](documents/TESTS.md) describe the integration.
+  - [CARD_SPEC.md](documents/CARD_SPEC.md),
+    [CARD_ARCHITECTURE.md](documents/CARD_ARCHITECTURE.md) and
+    [CARD_TESTS.md](documents/CARD_TESTS.md) describe the card.
+  - [SPEC_STANDARD.md](documents/SPEC_STANDARD.md) and
+    [ARCHITECTURE_STANDARD.md](documents/ARCHITECTURE_STANDARD.md) say how to
+    write them.
+  - `reviews/` keeps the reviews of SPEC.md.
+    [SPEC_REVIEW.md](documents/reviews/SPEC_REVIEW.md) is the last one.
+- **`tests/integration/`**: the tests of the integration.
+  - [README.md](tests/integration/README.md) says how to run them.
+  - [compat/README.md](tests/integration/compat/README.md) describes the
+    compatibility tests, on the minimum Home Assistant.
+  - [manual/README.md](tests/integration/manual/README.md) describes the
+    manual tests and their Home Assistant configuration.
+  - [spec/not_observable.md](tests/integration/spec/not_observable.md) lists
+    the rules the spec tests cannot observe.
+- **`tests/card/`**: the tests of the card.
+  - [README.md](tests/card/README.md) says how to run them, the manual tests
+    included.
+  - [not_observable.md](tests/card/not_observable.md) lists the rules no test
+    can observe.
+- **`dev/`**: [README.md](dev/README.md) is the development guide: the tools,
+  the dev environment, the build of the card, the lint, the release. `brand/`
+  holds the script that makes the icon.
+- **`.github/`**: the CI workflows, the forms of issues, the
+  [template of pull requests](.github/pull_request_template.md),
+  [the labels](.github/labels.yml) and
+  [Dependabot](.github/dependabot.yml).
+- **The root**:
+  - [README.md](README.md) is the user guide.
+  - [SECURITY.md](SECURITY.md) says how to report a vulnerability.
+  - `hacs.json` sets the install by HACS.
+  - `pyproject.toml` sets pytest, coverage and ruff.
+  - `requirements_test.txt` lists the Python packages of the tests.
+
 ## Write the change
+
+Work the way you like. The pull request is reviewed against what follows.
 
 - **The spec comes first.** [documents/SPEC.md](documents/SPEC.md) and
   [documents/ARCHITECTURE.md](documents/ARCHITECTURE.md) (the card:
   [CARD_SPEC.md](documents/CARD_SPEC.md),
   [CARD_ARCHITECTURE.md](documents/CARD_ARCHITECTURE.md)) describe what the
-  code does. A change of behavior updates them in the same pull request;
-  list the rules it adds or changes in the description. How to write them:
-  [SPEC_STANDARD.md](documents/SPEC_STANDARD.md) and
-  [ARCHITECTURE_STANDARD.md](documents/ARCHITECTURE_STANDARD.md), also to
-  give to your AI agent.
+  code does.
+  - A change of behavior updates them, and the README, in the same pull
+    request. List the rules it adds or changes in its description.
+  - The code and the architecture agree with the spec. When the spec is
+    unclear or contradicts itself, ask in the issue.
+  - How to write them: [SPEC_STANDARD.md](documents/SPEC_STANDARD.md) and
+    [ARCHITECTURE_STANDARD.md](documents/ARCHITECTURE_STANDARD.md), also to
+    give to your AI agent.
 - **Tests.** Each rule of the spec has its tests: see
   [documents/TESTS.md](documents/TESTS.md) and
-  [documents/CARD_TESTS.md](documents/CARD_TESTS.md). A change of behavior
-  also updates the manual scenarios (`tests/integration/manual`,
-  `tests/card/manual`).
-- **Configuration.** From 1.0.0, a change of the configuration keeps the
-  existing ones working: a migration of the config entries, the former YAML
-  still accepted with a warning or a repair issue. When it cannot, it is a
-  `breaking-change`, for the next major version.
+  [documents/CARD_TESTS.md](documents/CARD_TESTS.md).
+  - A new rule comes with its spec test. A changed rule updates its tests
+    and its manual scenarios (`tests/integration/manual`,
+    `tests/card/manual`).
+  - A renumbered rule is renumbered everywhere it is cited, in the code
+    comments, the test markers and the manual scenarios.
+- **Configuration and stored data.** From 1.0.0, a change of the
+  configuration or of a stored format keeps the existing setups working:
+  - a migration of the config entries and of the stored data, described in
+    the spec;
+  - the former YAML still accepted, with a warning or a repair issue.
+
+  When it cannot, it is a `breaking-change`, for the next major version.
+  Say which in the issue.
 - **Lint and format** as Home Assistant does: ruff for Python, ESLint and
   Prettier for the card.
 
@@ -82,6 +143,8 @@ Dependabot opens one grouped pull request per ecosystem each month (GitHub
 Actions, pip, npm), labeled `tech` and `ignore-for-release`, with no issue
 needed. The versions tied to Home Assistant are bumped by hand
 ([.github/dependabot.yml](.github/dependabot.yml)).
+
+A new tool, dependency or GitHub action uses its latest major version.
 
 ## Release
 
