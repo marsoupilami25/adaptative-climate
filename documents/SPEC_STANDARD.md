@@ -1,18 +1,16 @@
 # Specification standard
 
-How to write and maintain the functional specification. Written for
-contributors and for the agents they use.
-
-**The maintainer** is the person who decides on the documents: the
-maintainer of the project or, for the agent of a contributor, that
-contributor.
+How to write the functional specification. Written for contributors and
+for the agents they use. What a pull request must deliver:
+[CONTRIBUTING.md](../CONTRIBUTING.md#write-the-change).
 
 The rules come from [SPEC.md](SPEC.md) and [CARD_SPEC.md](CARD_SPEC.md),
 and so do the examples. Take [CARD_SPEC.md](CARD_SPEC.md) as the model of
 form: the older parts of `SPEC.md` predate the style rules
 ([§5](#5-style)).
 
-Items are named `S-<n>` so the maintainer can point to them. The architecture
+Items are named `Sxx-yy`, by chapter, on two digits (`S03-09`: chapter 3,
+item 9), so a review can point to them. The architecture
 has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
 
 ## Table of contents
@@ -24,57 +22,47 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
 - [5. Style](#5-style)
 - [6. Diagrams and mock-ups](#6-diagrams-and-mock-ups)
 - [7. Reactive systems](#7-reactive-systems)
-- [8. Tests](#8-tests)
-- [9. Working with the maintainer](#9-working-with-the-maintainer)
-- [10. Template](#10-template)
-- [11. Checklist](#11-checklist)
+- [8. Template](#8-template)
+- [9. Checklist](#9-checklist)
 
 ## 1. Scope of a spec
 
-- **S-1** The spec says **what** the product does: what a user, a device or
-  another system can observe. Code and tests are written from it.
-- **S-2** The spec wins. When the code disagrees, fix the code. When the
-  spec is unclear or contradicts itself, stop and ask the maintainer.
-- **S-3** A change of behavior starts in the spec. Then come the
-  architecture, the code, the tests, the manual scenarios and the user
-  docs. Never take the existing code as the baseline.
-- **S-4** The spec stays high level. It holds no code organization
+- **S01-01** The spec says **what** the product does: what a user, a device or
+  another system can observe.
+- **S01-02** The spec stays high level. It holds no code organization
   (architecture), no code technique (code comment), no tool versions (dev
   docs).
-- **S-5** One spec per deliverable: `SPEC.md` for the integration,
+- **S01-03** One spec per deliverable: `SPEC.md` for the integration,
   `CARD_SPEC.md` for the card. A spec never says what another deliverable
   does. It links to it.
 
   > Example: what a dashboard card sends is card behavior. It goes in
   > `CARD_SPEC.md`, never in `SPEC.md`.
 
-- **S-6** Each spec has its architecture and its tests document next to
-  it, in `documents/`: `SPEC.md`, `ARCHITECTURE.md`, `TESTS.md`.
-
 ## 2. Layout
 
-- **S-7** The document starts with, in this order:
+- **S02-01** The document starts with, in this order:
   - the title: `# <Product> — Specification`;
   - the status: `Status: **draft** (<date>)` or
     `Status: **agreed** (<date>, after <n> reviews)`;
   - the conventions: how rules are named, what a rule is, the glossary,
     the diagrams;
   - the table of contents, with a link to every numbered heading.
-- **S-8** §0 is the glossary: a table `Term | Meaning`, grouped under bold
+- **S02-02** §0 is the glossary: a table `Term | Meaning`, grouped under bold
   titles when it is long. A second spec links to the glossary of the
   first and adds only its own terms.
-- **S-9** Headings are numbered (`#### 1.3.5 Settings management`), so
+- **S02-03** Headings are numbered (`#### 1.3.5 Settings management`), so
   their anchors stay stable. Order: overview, behavior (one section per
   actor or part), what the product exposes (entities, attributes, UI),
   configuration, errors and monitoring, examples.
-- **S-10** A section with no rule says so in its title:
+- **S02-04** A section with no rule says so in its title:
   `## 5. Sequence examples (informative)`.
-- **S-11** The configuration gives each option its default, and the checks
+- **S02-05** The configuration gives each option its default, and the checks
   that tie it to other options (a gap that must stay above a hysteresis).
 
 ## 3. Rules
 
-- **S-12** A rule is what the product **must** do. Its form:
+- **S03-01** A rule is what the product **must** do. Its form:
 
   ```markdown
   - **CARD-LOOK-2**<a id="card-look-2"></a> The device line keeps its height
@@ -83,43 +71,42 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
     > **Why:** the dial does not jump when a device starts or stops.
   ```
 
-- **S-13** The id is `<SCOPE>-<SECTION>-<n>` in upper case (`SRC-DATA-3`,
+- **S03-02** The id is `<SCOPE>-<SECTION>-<n>` in upper case (`SRC-DATA-3`,
   `CARD-LOOK-2`). The anchor is the id in lower case. Within a prefix,
   numbers go up in the order of the text. A renumbering updates every
-  link of the documents in the same change. The code comments and the
-  test markers that cite the rule follow with the code; the plan says so.
-- **S-14** One requirement per rule, in one or two short sentences. A short
+  link of the documents in the same change.
+- **S03-03** One requirement per rule, in one or two short sentences. A short
   bold name at the start helps for key rules.
-- **S-15** The rationale goes apart, in a `> **Why:**` block under the rule.
+- **S03-04** The rationale goes apart, in a `> **Why:**` block under the rule.
   The rule is complete without it. No "because" inside the requirement.
-- **S-16** Examples, lists of cases and tables may follow a rule. They
+- **S03-05** Examples, lists of cases and tables may follow a rule. They
   illustrate it. They add no requirement.
-- **S-17** Example values are never 0, and not all 1 (gap 2, hysteresis
+- **S03-06** Example values are never 0, and not all 1 (gap 2, hysteresis
   0.5). Each parameter then shows in the result.
-- **S-18** What is not a rule has no number: the glossary, the notation,
+- **S03-07** What is not a rule has no number: the glossary, the notation,
   tables and diagrams with their legends, introductions that sum up a
   section with links, notes, examples, informative sections.
-- **S-19** Each rule can be checked from outside. Otherwise it is listed as
-  not observable ([S-45](#8-tests)).
-- **S-20** An undecided behavior is never written as a rule. It is an open
-  point ([S-55](#92-spec-in-a-plan)).
+- **S03-08** A rule states a result that a test can check, from outside when
+  possible.
+- **S03-09** An undecided behavior is never written as a rule. It is an open
+  point, tagged where its rule will be: `> **OPEN-<n>** — <question>`. The
+  tag goes once the point is settled.
 
 ## 4. Complex chapters
 
 A chapter with several notions and decisions: the choice of a phase, the
 rest of a device.
 
-- **S-21** A complex chapter has three numbered parts, in this order:
+- **S04-01** A complex chapter has three numbered parts, in this order:
   1. **Concepts**: the definitions (temperatures, thresholds, zones…) and
      a generic diagram;
   2. **Algorithm**, only when needed: the order of the decisions, in a
      flowchart or a state machine;
-  3. **Details**: the rules, with their ids. The title is *Details*, not
-     *Requirements*.
-- **S-22** The parts are numbered like headings and listed in the table of
+  3. **Details**: the rules, with their ids.
+- **S04-02** The parts are numbered like headings and listed in the table of
   contents. Past heading level 6, a part is a bold line with its anchor:
   `**1.3.3.3.2.1 Concepts**<a id="133321-concepts"></a>`.
-- **S-23** A concept says what it is, then where it comes from, in short
+- **S04-03** A concept says what it is, then where it comes from, in short
   sentences. It links to the rule that details it.
 
   ```markdown
@@ -129,11 +116,11 @@ rest of a device.
     the readings of the two phase sources.
   ```
 
-- **S-24** In *Details*, the rules follow the logical order: the
+- **S04-04** In *Details*, the rules follow the logical order: the
   definitions first, then the rules in the order of the algorithm.
-- **S-25** The concept diagram is generic: names (`t + gap`, `h + hyst`)
+- **S04-05** The concept diagram is generic: names (`t + gap`, `h + hyst`)
   instead of values, with a short legend. A concrete example with values
-  ([S-17](#3-rules)) comes apart, under it.
+  ([S03-06](#3-rules)) comes apart, under it.
 
   ````markdown
   ```text
@@ -160,38 +147,58 @@ rest of a device.
 
 ## 5. Style
 
-The usual fault: too many words. Check every edit against S-26 and
-S-27 before showing it.
+The usual fault: too many words. Check every edit against S05-01, S05-02
+and S05-03 before showing it.
 
-- **S-26** **Simple.** Short sentences, plain words. No cascade of
+- **S05-01** **Simple.** Short sentences, plain words. No cascade of
   subordinate clauses. No explanatory parentheses inside a requirement.
-- **S-27** **No redundancy.** A fact is written once. Elsewhere, a
+- **S05-02** **Lists as bullets.** When several things belong to one item,
+  they go in bullets, nested when needed. Never a run-on list after a
+  colon. Each sentence stays full: a subject, a verb, its complements.
+
+  Bad:
+
+  ```markdown
+  - the timers and the limits; for the humidity: the humidity sensor, the
+    limits, and the reference, resolved once.
+  ```
+
+  Good:
+
+  ```markdown
+  - the timers and the limits;
+  - for the humidity:
+    - the humidity sensor and the limits;
+    - the reference, resolved once.
+  ```
+
+- **S05-03** **No redundancy.** A fact is written once. Elsewhere, a
   clickable link points to it: a rule (`[ENT-HA-3](#ent-ha-3)`), a section
   (`[§3.1.3](#313-temperature-readings)`), the glossary, another document
   (`[ENT-HA-3](SPEC.md#ent-ha-3)`). A rule already covered is not
   restated.
-- **S-28** One word per notion, with its glossary meaning. No synonym for
+- **S05-04** One word per notion, with its glossary meaning. No synonym for
   variety. A new notion goes into the glossary first.
-- **S-29** A renamed notion is renamed everywhere in the same change: the
+- **S05-05** A renamed notion is renamed everywhere in the same change: the
   glossary, the rules, the options, the attributes, the other documents.
 
   > Example: "cut" became "rest": `rest_hysteresis`, `outside_rest`, the
   > rest zone.
 
-- **S-30** A thing is named by what it does. No vague word with several
+- **S05-06** A thing is named by what it does. No vague word with several
   meanings.
 
   > Example: "switch thresholds" (switch from what to what?) became "heat
   > and cool thresholds".
 
-- **S-31** Prose rules, never pseudo-code. A mechanism (queue, priority,
+- **S05-07** Prose rules, never pseudo-code. A mechanism (queue, priority,
   retry) becomes numbered rules.
-- **S-32** Combinations go in a table (configuration → type → algorithm),
+- **S05-08** Combinations go in a table (configuration → type → algorithm),
   not in a paragraph.
-- **S-33** A point is settled by correcting, completing or trimming the
+- **S05-09** A point is settled by correcting, completing or trimming the
   text. Never add a mechanism, or a new dimension of design, to fix
   wording.
-- **S-34** The spec is in English, like the code and the community files.
+- **S05-10** The spec is in English, like the code and the community files.
 
 Bad:
 
@@ -213,16 +220,14 @@ Good:
 
 ## 6. Diagrams and mock-ups
 
-- **S-35** Diagrams are Mermaid: `stateDiagram-v2` for a state machine,
-  `sequenceDiagram` for an example, `flowchart` for a context or an
-  algorithm. A scale of values (zones, thresholds) is drawn in a `text`
-  block ([S-25](#4-complex-chapters)).
-- **S-36** Diagrams stay light: no extra labels or notes. A subtlety (an
+- **S06-01** Diagrams are Mermaid. A scale of values (zones, thresholds) is drawn in a `text`
+  block ([S04-05](#4-complex-chapters)).
+- **S06-02** Diagrams stay light: no extra labels or notes. A subtlety (an
   order, a delay) is explained in the text under the diagram.
-- **S-37** A transition reads `event [guard] / activity`. The events and
+- **S06-03** A transition reads `event [guard] / activity`. The events and
   the guards are defined in a list above the diagram, with links to their
   rules. Each state has its own section with its rules.
-- **S-38** A UI mock-up is a wireframe in a `text` block, with numbered
+- **S06-04** A UI mock-up is a wireframe in a `text` block, with numbered
   markers (①, ②) and a legend. It fixes where each part is and what it
   shows, not the drawing.
 
@@ -231,89 +236,20 @@ Good:
 For a product that reacts to events (an integration, a controller), use
 this model:
 
-- **S-39** Name the **actors** (each handles its own events), the
-  **events** `X=>Y_name` (always asynchronous), the **data** `name@X`
-  (read-only: reading sends nothing). The end of a timer is an event.
-- **S-40** Per actor: its events, its stored data (restore, update), its
+- **S07-01** The behavior is described with the **actors**, the
+  **events** `X=>Y_name` and the **data** `name@X` of the
+  [glossary of SPEC.md](SPEC.md#0-glossary).
+- **S07-02** A value obtained by a call is a request and an answer: two
+  events, not data. Example: the forecast of a weather entity,
+  `AC=>O_get_forecast` then `O=>AC_forecast(f)`.
+- **S07-03** Per actor: its events, its stored data (restore, update), its
   state machine, one section per state, then each function.
-- **S-41** The execution model is stated once (a stimulus is handled to
-  the end before the next one, order of the queues). Other rules link to
-  it.
-- **S-42** An algorithm that runs only in one state is a sub-machine of
+- **S07-04** An algorithm that runs only in one state is a sub-machine of
   that state. Say when it starts and when it stops.
-- **S-43** Tricky cases (restart, takeover, race) get a sequence example in
+- **S07-05** Tricky cases (restart, takeover, race) get a sequence example in
   the informative section.
 
-## 8. Tests
-
-- **S-44** Spec tests are black box. They act and observe as the outside
-  world does. Each carries the rules it checks
-  (`@pytest.mark.spec("SRC-STATE-3")`). Their modules follow the sections
-  of the spec.
-- **S-45** A coverage check fails when a rule has no test. The rules no
-  test can observe are listed in `not_observable.md`, with the unit tests
-  that cover them.
-- **S-46** A new rule comes with its spec test. A changed rule updates its
-  tests and its manual scenarios.
-- **S-47** A failing spec test is never changed to fit the code.
-- **S-48** Manual scenarios cite the rules they show.
-
-## 9. Working with the maintainer
-
-### 9.1 Decisions
-
-- **S-49** The spec belongs to the maintainer. Change it only after an explicit
-  OK ("OK", "applique", "on passe à…"). A proposal or a list of principles
-  from the maintainer asks for an opinion: agree or state reservations, do not
-  apply.
-- **S-50** A code bug found by a test is fixed in the code, then reported.
-  A change of the spec or the architecture is asked first.
-- **S-51** In a design talk, answer only the question asked, then stop. No
-  unasked effects, edge cases or next questions.
-
-### 9.2 Spec in a plan
-
-- **S-52** The dialogue that writes the spec is a step of the plan. While
-  writing the plan, explore only what frames the work. List the open
-  questions with the rules they touch. Ask none.
-- **S-53** The first question of that step: **one shot** (dialogue, then
-  write) or **by step** (edit the spec at each decision).
-- **S-54** One question at a time. Each comes with a recommended answer and
-  its reason in a few words.
-- **S-55** By step: the integration spec first, then the card spec. An open
-  point is tagged where its rule will be, `> **OPEN-<n>** — <question>`,
-  and the tag is removed once settled.
-- **S-56** A new document or a new form: write one sample section, let the
-  maintainer validate the form, then write the rest.
-- **S-57** A question outside the scope of the issue becomes a new issue:
-  draft it, the maintainer creates it.
-- **S-58** Before closing the step, check each question of the plan: it is
-  settled, tagged `OPEN`, or moved to an issue.
-- **S-59** At the end of the step, stop. Summarize the changes (files,
-  rules added or changed), then wait. The maintainer validates and handles git.
-
-### 9.3 Reviews
-
-- **S-60** A full review goes in `documents/reviews/SPEC_REVIEW.md`, in
-  French. Parts by kind: contradictions, holes, level of detail,
-  references and terms, minor. Each point gives the finding, its
-  consequence and the question. It takes no decision.
-- **S-61** Each point has a status: ✅ treated, ⏳ open, ❌ dropped. A count
-  table sits at the top. The status is updated in the same turn as the
-  spec edit.
-- **S-62** Before a new review, the current file is renamed
-  `SPEC_REVIEW_<n>.md`. Point numbers restart: say "review 2, A1".
-- **S-63** Once a review is closed, the status line of the spec says
-  so: `agreed (<date>, after <n> reviews)`.
-
-### 9.4 Compatibility
-
-- **S-64** After the first public release, a change of the configuration
-  or of a stored format either keeps old setups working (a migration,
-  specified) or is flagged as a breaking change for the next major. The
-  plan says which.
-
-## 10. Template
+## 8. Template
 
 ````markdown
 # <Product> — Specification
@@ -416,14 +352,15 @@ flowchart TD
 - **<SCOPE>-FUNC-1**<a id="scope-func-1"></a> **<Concept>.** <Requirement.>
 ````
 
-## 11. Checklist
+## 9. Checklist
 
 Before showing a spec edit:
 
-- [ ] The maintainer gave an explicit OK for this edit ([S-49](#91-decisions)).
 - [ ] Observable behavior only. No code, no pseudo-code, no other
       deliverable.
 - [ ] Each rule holds one requirement, in short sentences.
+- [ ] Things tied to one item are bullets, not a run-on list. Sentences
+      are full.
 - [ ] Nothing repeated: links instead. Each new term is in the glossary.
 - [ ] No vague word. A renamed notion is renamed everywhere.
 - [ ] Each Why is apart and not needed to understand its rule.
@@ -433,9 +370,3 @@ Before showing a spec edit:
 - [ ] Numbering in text order, anchors present, links and table of
       contents up to date.
 - [ ] Undecided points are tagged `OPEN`, not written as rules.
-- [ ] The summary names the spec tests and manual scenarios to update.
-
-At the end of a spec step, also:
-
-- [ ] Each question of the plan is settled, tagged `OPEN`, or moved to an
-      issue.
