@@ -45,9 +45,10 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
   - the title: `# <Product> — Specification`;
   - the status: `Status: **draft** (<date>)` or
     `Status: **agreed** (<date>, after <n> reviews)`;
-  - the conventions: how rules are named, what a rule is, the glossary,
-    the diagrams;
+  - the line `This spec follows the [spec standard](SPEC_STANDARD.md).`;
   - the table of contents, with a link to every numbered heading.
+
+  The spec repeats nothing of this standard.
 - **S02-02** §0 is the glossary: a table `Term | Meaning`, grouped under bold
   titles when it is long. A second spec links to the glossary of the
   first and adds only its own terms.
@@ -226,7 +227,9 @@ Good:
   order, a delay) is explained in the text under the diagram.
 - **S06-03** A transition reads `event [guard] / activity`. The events and
   the guards are defined in a list above the diagram, with links to their
-  rules. Each state has its own section with its rules.
+  rules. When the states do different things, each state has its own
+  section with its rules. When most rules apply to several states, the
+  rules are grouped by topic.
 - **S06-04** A UI mock-up is a wireframe in a `text` block, with numbered
   markers (①, ②) and a legend. It fixes where each part is and what it
   shows, not the drawing.
@@ -242,8 +245,9 @@ this model:
 - **S07-02** A value obtained by a call is a request and an answer: two
   events, not data. Example: the forecast of a weather entity,
   `AC=>O_get_forecast` then `O=>AC_forecast(f)`.
-- **S07-03** Per actor: its events, its stored data (restore, update), its
-  state machine, one section per state, then each function.
+- **S07-03** Per actor: its events, its state machine and its states
+  ([S06-03](#6-diagrams-and-mock-ups)), then each function. Its stored
+  data, with the restore and the update, has a section of its own.
 - **S07-04** An algorithm that runs only in one state is a sub-machine of
   that state. Say when it starts and when it stops.
 - **S07-05** Tricky cases (restart, takeover, race) get a sequence example in
@@ -256,19 +260,7 @@ this model:
 
 Status: **draft** (<YYYY-MM-DD>).
 
-Conventions:
-
-- Rules are named `<SCOPE>-<SECTION>-<n>`. A rule is what <product>
-  **must** do. Within a prefix, the numbers go up in the order of the text.
-- A rule states one requirement in one or two sentences. Its rationale,
-  when useful, follows in a **Why** block. The rule is complete without it.
-- What is not a rule has no number: the glossary, the notation, tables and
-  diagrams with their legends, introductions, notes, examples, informative
-  sections.
-- Words have the meaning of the glossary ([§0](#0-glossary)), one word per
-  notion.
-- What is defined elsewhere is not repeated: a link points to it.
-- Diagrams are Mermaid. Scales of values are drawn in text.
+This spec follows the [spec standard](SPEC_STANDARD.md).
 
 ## Table of contents
 

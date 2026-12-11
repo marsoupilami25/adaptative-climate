@@ -1,22 +1,8 @@
 # Adaptative Climate — Specification
 
-Status: **agreed** (2026-11-17, after three reviews). The code will
-follow the spec.
+Status: **agreed** (2026-12-09, after 3 reviews)
 
-Conventions:
-
-- Rules are named `<SCOPE>-<SECTION>-<n>` (`SRC-DATA-3`, `ENT-INIT-1`...),
-  so we can refer to them. A rule is what the integration **must** do.
-  Within a prefix, the numbers go up in the order of the text.
-- What is not a rule has no number: the glossary and the notation; the
-  tables and the diagrams with their legends, identified by their
-  section and the names in them (events, data, states, activities,
-  options, attributes); the introductions that sum up a section with
-  references; the notes, the examples and [§5](#5-sequence-examples-informative).
-- Words have the meaning the glossary gives them ([§0](#0-glossary)), one word per
-  notion.
-- Diagrams are Mermaid (rendered by GitHub and the VS Code Markdown preview
-  with the Mermaid extension).
+This spec follows the [spec standard](SPEC_STANDARD.md).
 
 ## Table of contents
 
@@ -206,7 +192,8 @@ per notion. The rules are in the sections cited.
 
 Diagram notation: UML state diagrams (run-to-completion semantics: each
 state machine handles one event at a time, to the end; how the events are
-queued: [§1.1.3](#113-execution-model)), transitions written `event [guard] / activity`. A
+queued: [§1.1.3](#113-execution-model)), transitions written as the
+[spec standard](SPEC_STANDARD.md#6-diagrams-and-mock-ups) says. A
 reaction that does not change the state is written in the box of the
 state, in the same form (UML internal transition). An event that the
 current state handles neither way is ignored by that machine; the other
@@ -4117,7 +4104,7 @@ stateDiagram-v2
 ## 5. Sequence examples (informative)
 
 These sequences illustrate the execution model ([§1.1.3](#113-execution-model)), the functions
-of a source ([§1.2](#12-source-behavior)) and those of the entity ([§1.3](#13-entity-behavior)). They are not rules.
+of a source ([§1.2](#12-source-behavior)) and those of the entity ([§1.3](#13-entity-behavior)).
 
 Notation:
 

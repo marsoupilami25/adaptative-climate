@@ -25,7 +25,9 @@ and [§6](SPEC_STANDARD.md#6-diagrams-and-mock-ups).
 
 - **A01-01** The architecture says **where and how** the code carries out the
   spec: the components, their interfaces, what is reused, and why.
-- **A01-02** It does not restate the behavior. It links to the spec.
+- **A01-02** It does not restate the behavior. It links to the spec: a rule
+  id points to the spec, and `§` alone points to the architecture itself.
+  When they disagree, the spec wins and the architecture is fixed.
 - **A01-03** It holds design decisions only. Before writing one, ask:
   1. Can a user observe it? → the spec. If the spec already covers it,
      link to it.
@@ -46,11 +48,12 @@ and [§6](SPEC_STANDARD.md#6-diagrams-and-mock-ups).
   - the title: `# <Product> — Architecture`;
   - the status: `Status: **draft** (<date>), built from SPEC.md (agreed
     <date>).`;
-  - one paragraph: what it covers, and that the spec wins;
-  - the conventions: decisions named `ARCH-<n>` (or `<SCOPE>-ARCH-<n>`),
-    `§` alone points to this document, rule ids point to the spec,
-    diagrams are Mermaid;
+  - the line `This architecture follows the [architecture
+    standard](ARCHITECTURE_STANDARD.md).`;
+  - one paragraph: what it covers;
   - the table of contents.
+
+  The architecture repeats nothing of this standard.
 - **A02-02** Sections, in this order. Drop those that do not apply.
 
   | Section | Content |
@@ -138,18 +141,10 @@ Each decision follows these rules.
 Status: **draft** (<YYYY-MM-DD>), built from `SPEC.md` (agreed
 <YYYY-MM-DD>).
 
-This document says how the code carries out the spec. It does not restate
-the behavior. When they seem to disagree, the spec wins and this document
-is fixed.
+This architecture follows the
+[architecture standard](ARCHITECTURE_STANDARD.md).
 
-Conventions:
-
-- Design decisions are named `ARCH-<n>`. Each has a **Why** block.
-- `§` alone points to this document. Rule ids point to the spec.
-- Terms are defined in [§0](#0-terms). Other words have the meaning of the
-  [glossary of the spec](SPEC.md#0-glossary).
-- Short sentences. What is defined elsewhere is linked, not repeated.
-- Diagrams are Mermaid.
+This document says how the code carries out the spec: <what it covers>.
 
 ## Table of contents
 

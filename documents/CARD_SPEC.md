@@ -1,16 +1,8 @@
 # Adaptative Climate card — Specification
 
-Conventions:
+Status: **draft** (2026-12-09)
 
-- Rules are named `CARD-<SECTION>-<n>`. A rule is what the card **must** do.
-- A rule states a requirement in one or two sentences. Its rationale, when
-  useful, follows it in a **Why** block. The rule is complete without it.
-- Words of the integration keep the meaning of its
-  [glossary](SPEC.md#0-glossary). The card adds its own terms ([§0](#0-terms)).
-- What is defined elsewhere is not repeated here: a link points to it.
-- Mock-ups are wireframes. They fix where each part is and what it shows,
-  not the exact drawing. The drawing follows Home Assistant
-  ([CARD-LOOK-3](#card-look-3)).
+This spec follows the [spec standard](SPEC_STANDARD.md).
 
 ## Table of contents
 
@@ -30,6 +22,9 @@ Conventions:
 - [10. Features in Home Assistant cards](#10-features-in-home-assistant-cards)
 
 ## 0. Terms
+
+The words of the integration have the meaning of its
+[glossary](SPEC.md#0-glossary). These terms are the card's own.
 
 | Term | Meaning |
 |---|---|

@@ -70,7 +70,7 @@ Each has its own spec, architecture and tests.
   - [SPEC_STANDARD.md](documents/SPEC_STANDARD.md) and
     [ARCHITECTURE_STANDARD.md](documents/ARCHITECTURE_STANDARD.md) say how to
     write them.
-  - `reviews/` keeps the reviews of SPEC.md.
+  - `reviews/` keeps the reviews of the specs.
     [SPEC_REVIEW.md](documents/reviews/SPEC_REVIEW.md) is the last one.
 - **`tests/integration/`**: the tests of the integration.
   - [README.md](tests/integration/README.md) says how to run them.

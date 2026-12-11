@@ -2,25 +2,12 @@
 
 Status: **draft** (2026-11-17), built from `SPEC.md` (agreed 2026-11-17).
 
+This architecture follows the
+[architecture standard](ARCHITECTURE_STANDARD.md).
+
 This document says how the code carries out the spec: the components, how
 the execution model of the spec runs inside Home Assistant, where each
-function of the spec lives, and how the Python package is split. It does
-not restate the behavior: **the spec is the reference for what the
-integration does**; this document is the reference for where and how it
-is done. When they seem to disagree, the spec wins and this document is
-fixed.
-
-Conventions:
-
-- The terms of this document are defined in [§0](#0-terms), before their first use;
-  the other words have the meaning of the glossary of the spec ([§0](SPEC.md#0-glossary) of
-  `SPEC.md`). Events and data are named as in the spec (`S=>AC_on(m)`,
-  `state@S`).
-- `§` alone points to this document. "§... of the spec" (or "spec §..."
-  where space is short), the columns titled "Spec", and the rule ids
-  (`EXEC-1`, `ENT-SEND-3`...) point to the spec.
-- Design decisions are named `ARCH-<n>`, each with why it is taken.
-- Diagrams are Mermaid, as in the spec.
+function of the spec lives, and how the Python package is split.
 
 ## Table of contents
 
@@ -44,9 +31,10 @@ Conventions:
 
 ## 0. Terms
 
-Each term is used with this meaning only. The first group comes from the
-spec (its glossary, [§0](SPEC.md#0-glossary) of the spec); the second is proper to this
-document.
+The first group comes from the [glossary of the spec](SPEC.md#0-glossary).
+The second is proper to this document. Events and data are named as in
+the spec (`S=>AC_on(m)`, `state@S`). "§... of the spec" (or "spec §..."
+where space is short) and the columns titled "Spec" point to the spec.
 
 **Execution (from the spec)**
 

@@ -1,18 +1,13 @@
 # Adaptative Climate card — Architecture
 
+This architecture follows the
+[architecture standard](ARCHITECTURE_STANDARD.md).
+
 This document says how the code of the card carries out
-[CARD_SPEC.md](CARD_SPEC.md). It does not restate the behavior. When they
-seem to disagree, the spec wins and this document is fixed.
+[CARD_SPEC.md](CARD_SPEC.md).
 
 How the integration provides the card file: [ARCHITECTURE.md
 §13](ARCHITECTURE.md#13-card-and-release).
-
-Conventions:
-
-- Design decisions are named `CARD-ARCH-<n>`. Each one may have a **Why**
-  block.
-- Rule ids (`CARD-PHASE-1`) point to [CARD_SPEC.md](CARD_SPEC.md).
-- Short sentences. What is defined elsewhere is linked, not repeated.
 
 ## Table of contents
 

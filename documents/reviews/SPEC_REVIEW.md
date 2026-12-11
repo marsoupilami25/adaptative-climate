@@ -1,256 +1,329 @@
-# Revue de SPEC.md — revue 3
+# Revue de SPEC.md et CARD_SPEC.md — revue 4
 
-Troisième et dernière revue complète de [SPEC.md](../SPEC.md), faite le
-2026-11-17 sur la spec telle qu'elle est après la revue 2. Les revues
-précédentes (tous leurs points sont traités ou abandonnés) sont archivées
-dans [SPEC_REVIEW_1.md](SPEC_REVIEW_1.md) et
-[SPEC_REVIEW_2.md](SPEC_REVIEW_2.md).
+Quatrième revue, faite le 2026-12-11. Elle compare [SPEC.md](../SPEC.md)
+et [CARD_SPEC.md](../CARD_SPEC.md) au
+[standard de spec](../SPEC_STANDARD.md) (issue #18). Les revues
+précédentes sont archivées dans [SPEC_REVIEW_1.md](SPEC_REVIEW_1.md),
+[SPEC_REVIEW_2.md](SPEC_REVIEW_2.md) et [SPEC_REVIEW_3.md](SPEC_REVIEW_3.md).
 
-**Revue close le 2026-11-17** : tous ses points sont traités ou
-abandonnés, et la spec a le statut « agreed ».
+Approche :
 
-Approche demandée pour cette revue :
-
-- la spec doit rester haut niveau ;
-- la revue n'ouvre pas de nouvelle dimension de design ni de code : un
-  point se règle en corrigeant, en complétant ou en allégeant le texte
-  existant, jamais en ajoutant un mécanisme.
-
-Ce que la revue fait donc :
-
-- Elle ne soulève ni les sujets que la spec ne traite pas, ni les cas
-  limites qui demanderaient un nouveau mécanisme. Elle ne revient pas
-  sur les décisions des revues 1 et 2.
-- Elle signale aussi les passages qui descendent au niveau du code
-  (partie B).
-- Les numéros repartent de 1 : « A1 » ici n'est le « A1 » ni de la
-  revue 1 ni de la revue 2.
-- Les références sont les identifiants de règles et les sections de la
-  spec (pas de numéros de ligne : ils bougent).
-- Seule la spec a été lue : le code est hors périmètre.
-- Chaque point donne le constat, sa conséquence, et la question à
+- La revue porte sur la forme : en-tête, plan, règles, vocabulaire,
+  diagrammes. Elle ne change aucun comportement.
+- Un point se règle en corrigeant, en complétant ou en allégeant le texte
+  (S05-09). La revue ne revient pas sur les décisions des revues 1 à 3.
+- Les numéros repartent de 1 : « A1 » ici n'est le « A1 » d'aucune autre
+  revue.
+- Les références sont les identifiants de règles, les sections des specs
+  et les items `Sxx-yy` du standard.
+- Chaque point donne le constat, sa conséquence et la question à
   trancher. Aucune décision n'est prise ici.
 
-Statuts : ✅ traité (décision appliquée dans la spec) · ⏳ ouvert ·
-❌ abandonné.
+Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 
 ## Vue d'ensemble
 
 | Partie | Points | Ouverts |
 |---|---|---|
-| A. Contradictions | 1 | 0 |
-| B. Niveau de détail | 2 | 0 |
-| C. Mineurs | 3 | 0 |
+| A. En-tête et plan | 5 | 0 |
+| B. Règles | 5 | 5 |
+| C. Vocabulaire | 3 | 3 |
+| D. Chapitres complexes | 1 | 1 |
+| E. Diagrammes | 1 | 1 |
 
-Vérifié par script, sans anomalie : 225 règles, numérotation sans trou ni
-doublon dans chaque préfixe ; tous les renvois vers une règle ou une
-section existent ; tous les liens du sommaire pointent sur un titre.
+Vérifié par script, sans anomalie :
 
-Relus sans contradiction trouvée : les machines à états (état de la
-source, confirmation de requête, gestion des réglages, état de l'entité,
-phases) entre elles et avec leurs règles. Les scénarios relus donnent
-chacun un seul résultat : démarrage, retour d'`UNUSABLE`, takeover de
-mode et de réglage, mode étranger, découverte d'une source et d'un mode,
-`heat_cool` bi-source, monitoring.
+- SPEC.md : 254 règles en 50 préfixes, ancres correctes, numérotation
+  dans l'ordre du texte, sommaire complet, aucun tag OPEN.
+- SPEC.md : chaque option du §3.1 a sa valeur par défaut, et le §3.3
+  donne les contrôles entre options (S02-05).
+- SPEC.md : les valeurs d'exemple ne sont ni 0, ni toutes à 1 (S03-06).
+- CARD_SPEC.md : 78 règles, ancres correctes, sommaire complet.
+- Les deux specs : tous les liens et toutes les ancres existent.
 
-## A. Contradictions
+## A. En-tête et plan
 
-- ✅ **A1. Cibles réglées avant leur découverte : Home Assistant refuse
-  l'appel.** ENT-CAP-4, ENT-FEAT-5 et ENT-TGT-7 disent que l'utilisateur
-  peut régler les cibles d'un mode qui n'en montre pas (mode pas encore
-  découvert, source sans cible) « through the service, which does not
-  depend on what is shown » : elles sont gardées, puis envoyées à la
-  découverte. Mais ENT-FEAT-3 ne déclare `TARGET_TEMPERATURE` que si un
-  mode configuré montre une cible simple, et `TARGET_TEMPERATURE_RANGE`
-  que si un mode montre low/high. Or Home Assistant vérifie lui-même,
-  avant d'appeler l'entité, comme il le fait pour la plage et
-  low > high (ENT-TGT-7) et pour les options fan/swing (ENT-FAN-4) :
-  `set_temperature` avec `temperature` est refusé si l'entité ne déclare
-  pas `TARGET_TEMPERATURE`, et avec `target_temp_low` / `target_temp_high`
-  si elle ne déclare pas `TARGET_TEMPERATURE_RANGE`.
+- ✅ **A1. Le statut de SPEC.md est périmé.** L'en-tête dit « Status:
+  **agreed** (2026-11-17, after three reviews). The code will follow the
+  spec. »
+  - Depuis, l'issue #9 a modifié la spec, et le code existe.
+  - S02-01 donne la forme `after <n> reviews`, sans phrase sur le
+    process.
 
-  Conséquence : sur une entrée neuve, tant qu'aucun mode à cible simple
-  n'est découvert, `temperature` est refusé, contrairement à ce que
-  promettent ENT-CAP-4 et ENT-FEAT-5. Une entrée avec le seul `heat`
-  n'accepte aucune cible avant le premier fonctionnement en `heat`. De
-  même, `target_temp_low` en `cool` (ENT-TGT-7) est refusé tant
-  qu'aucun mode ne montre low/high. Un `heat_cool` bi-source suffit
-  pour low/high : il les montre toujours (ENT-FEAT-5).
+  Conséquence : le statut ne dit plus l'état de la spec.
 
-  À décider : accepter la limite et l'écrire (les cibles se règlent dès
-  que l'entité déclare la fonction ; avant, ENT-TGT-10 les prend sur les
-  sources), ou garder la promesse, ce qui change ENT-FEAT-3 (fonctions
-  déclarées autrement que par ce que les modes montrent) ?
+  Question : quel statut, et quelle date ? Par exemple « draft » pendant
+  cette revue, puis « agreed (<date>, after 4 reviews) » à sa clôture.
 
-  Décision : accepter la limite et l'écrire, comme pour fan/swing
-  (ENT-FAN-4 : on ne règle que ce qui est découvert). ENT-FEAT-3 ne
-  change pas. Appliqué :
-  - ENT-TGT-7, premier point : refusés aussi `temperature` sans
-    `TARGET_TEMPERATURE` déclaré, et `target_temp_low` /
-    `target_temp_high` sans `TARGET_TEMPERATURE_RANGE` (ENT-FEAT-3),
-    contrôle fait par Home Assistant avant l'appel. Donc, sur une entrée
-    neuve, `temperature` est refusé jusqu'à la découverte d'un mode à
-    cible simple, low/high jusqu'à celle d'un mode qui les montre (un
-    `heat_cool` bi-source les montre toujours) ; d'ici là, les cibles
-    sont celles prises sur les sources (ENT-TGT-10) ;
-  - ENT-TGT-7, `temperature` dans un mode qui n'en montre pas : « as
-    long as the entity declares `TARGET_TEMPERATURE` (another mode shows
-    one) » ;
-  - ENT-CAP-4 : « through the service, when the entity declares the
-    feature » ;
-  - ENT-FEAT-5 : le service ne dépend pas de ce que ce mode montre,
-    seulement des fonctions de l'entité (ENT-FEAT-3, ENT-TGT-7).
+  Décision : garder « agreed », car la revue 4 ne porte que sur la forme
+  et le comportement reste validé. Appliqué : « Status: **agreed**
+  (2026-12-09, after 3 reviews) », date du merge de l'issue #9, sans la
+  phrase sur le process. À la clôture de la revue 4, le statut deviendra
+  « agreed (<date de clôture>, after 4 reviews) ».
 
-## B. Niveau de détail
+- ✅ **A2. Les conventions de SPEC.md n'ont pas deux points du
+  modèle** ([§8 du standard](../SPEC_STANDARD.md#8-template)).
+  - Il manque « A rule states one requirement in one or two sentences.
+    Its rationale follows in a **Why** block. »
+  - Il manque « What is defined elsewhere is not repeated: a link points
+    to it. »
 
-- ❌ **B1. Passages qui décrivent le code plutôt que le comportement.**
-  Quelques phrases disent comment c'est codé ou testé, pas ce que fait
-  l'intégration :
-  - EXEC-1, fin : « There is no thread: everything runs in the event
-    loop of Home Assistant, with no wait (`await`) during a step. » Le
-    comportement voulu est déjà dit juste avant : une étape n'est pas
-    interrompue par un autre acteur.
-  - ENT-HA-1 : les noms des propriétés que Home Assistant lit selon sa
-    version (`native_temperature_unit`, `native_current_temperature`...).
-  - ENT-HA-2 : une exigence de test (« The tests run on a version before
-    2026.11 and on a version from 2026.11 »), pas un comportement.
-  - ENT-HVAC-5 : l'identifiant interne de la Repairs issue
-    (`<entry>_<mode>_not_supported`).
-  - ENT-EXT-1 : « is kept once when the configuration is read » dit
-    comment ; l'effet est la fin de la phrase (chaque valeur n'est écrite
-    qu'une fois).
+  CARD_SPEC.md a les deux.
 
-  Conséquence : ces phrases lient la spec à des choix de code ou de test
-  ; les retirer ne change rien au comportement attendu.
+  Conséquence : un lecteur ou un agent qui part de SPEC.md ne voit pas
+  ces deux règles d'écriture.
 
-  À décider : les retirer ou les réduire à leur effet (« une étape ne
-  s'interrompt pas », « fonctionne avant et après 2026.11 », « une
-  Repairs issue par mode non offert »), ou les garder ?
+  Question : aligner les conventions de SPEC.md sur le modèle ?
 
-  Décision : on ne touche rien.
+  Décision : un document ne répète rien de son standard. Il y renvoie au
+  début, et le standard fait foi. Appliqué :
+  - SPEC.md et CARD_SPEC.md : le bloc « Conventions » est remplacé par
+    « This spec follows the spec standard ». SPEC.md perd aussi deux
+    redites : la forme `event [guard] / activity` de sa notation, qui
+    renvoie à la §6 du standard, et « They are not rules » au §5.
+    CARD_SPEC.md garde le lien vers le glossaire de SPEC.md, en tête de
+    son §0.
+  - ARCHITECTURE.md et CARD_ARCHITECTURE.md : le bloc « Conventions » et
+    la phrase « the spec wins » sont remplacés par « This architecture
+    follows the architecture standard ». Ce qui est propre à
+    ARCHITECTURE.md (« spec §… », colonnes « Spec », noms des événements)
+    passe en tête de son §0.
+  - Standards : S02-01 et A02-01 demandent cette ligne à la place des
+    conventions, et ajoutent que le document ne répète rien du standard.
+    A01-02 dit désormais que l'id d'une règle pointe vers la spec, que
+    `§` seul pointe vers l'architecture, et que la spec fait foi. Les
+    deux modèles suivent.
 
-- ✅ **B2. Le glossaire porte des règles, et des règles sont redites en
-  beaucoup d'endroits.**
-  - Le glossaire annonce « The rules are in the sections cited », mais
-    plusieurs lignes énoncent du comportement : « Served, foreign »
-    (l'entité logue, liste dans `foreign_modes`, tolère jusqu'aux
-    prochaines requêtes, passe `OFF` si c'est la source active),
-    « Takeover » (avec la liste de ce qui n'en est pas),
-    « Resynchronization », « Settle time », « Removal confirmation »,
-    « Mode request confirmation » (hors synchro).
-  - Des règles sont redites, avec d'autres mots, dans beaucoup de
-    sections. Exemples :
-    - une source `UNDISCOVERED` ne reçoit rien : ENT-SEND-3,
-      SRC-STATE-8, SRC-SET-3, ENT-PHASE-7, ENT-INIT-4, tableau des
-      activités de §1.3.2.1, §1.3.2.3 ;
-    - la source gagne (takeover) : glossaire, SRC-STATE-5,
-      SRC-STATE-10, SRC-REQ-8, SRC-SET-11, SRC-SET-13, ENT-STATE-3,
-      ENT-TGT-9, ENT-FANV-4 ;
-    - le mode étranger toléré : glossaire, ENT-STATE-5, ENT-SEND-2,
-      ENT-TYPE-5, SRC-STATE-7, §1.3.2.3.
+- ✅ **A3. L'en-tête de CARD_SPEC.md est incomplet** (S02-01).
+  - Il n'a pas de ligne de statut.
+  - ~~Ses conventions ne disent pas que les numéros suivent l'ordre du
+    texte, ni que ce qui n'est pas une règle n'a pas de numéro.~~ Réglé
+    par A2 : le bloc est remplacé par le renvoi au standard.
 
-  Conséquence : aucune contradiction aujourd'hui (relu), mais chaque
-  changement doit être reporté partout, sinon deux énoncés divergent
-  (c'était le cas de la revue 2, A1 : SRC-STATE-6 contre le diagramme
-  de §1.2.4). La longueur rend aussi la vue d'ensemble plus difficile à
-  lire.
+  Question : quel statut donner à CARD_SPEC.md ?
 
-  À décider : alléger (glossaire = définition et renvoi ; une règle
-  énoncée une fois, un renvoi ailleurs), ou garder les redites, qui
-  permettent de lire une section seule ?
+  Décision : « draft » tant que la revue 4, sa première revue, est
+  ouverte. Appliqué : « Status: **draft** (2026-12-09) », date de son
+  dernier changement (issue #9). À la clôture de la revue 4, le statut
+  deviendra « agreed (<date de clôture>, after 1 review) », en même
+  temps que celui de SPEC.md.
 
-  Décision : alléger, sans changer le comportement. Ce qui est retiré
-  reste énoncé dans la règle citée en renvoi. Appliqué :
-  - Glossaire :
-    - « Served, foreign » : définition, puis « What the entity does with
-      a foreign mode: ENT-STATE-5 » (le log, `foreign_modes` et la
-      tolérance sont dans ENT-STATE-5) ;
-    - « Takeover » : définition, puis les renvois (SRC-STATE-5 pour le
-      mode, SRC-SET-11 pour un réglage ; ENT-STATE-5, ENT-TGT-9,
-      ENT-FANV-4 côté entité). La liste de ce qui n'est pas un takeover
-      est retirée : elle est dans SRC-STATE-5 et SRC-SET-11 ;
-    - « Kept » : « What is sent comes from them; what the source entity
-      shows otherwise is a takeover, or a setting not applied » est
-      retiré (SRC-SET-10, SRC-SET-11).
-    - « Resynchronization », « Settle time », « Removal confirmation »
-      et « Mode request confirmation » sont gardées : relues, ce sont
-      des définitions d'une phrase avec renvoi.
-  - `UNDISCOVERED` ne reçoit rien, énoncé dans ENT-SEND-3 : SRC-STATE-8
-    et SRC-SET-3 n'en gardent que le renvoi (le doublon final de
-    SRC-SET-3 est retiré). ENT-PHASE-7, ENT-INIT-4, le tableau des
-    activités et §1.3.2.3 étaient déjà des renvois courts.
-  - Takeover, énoncé dans SRC-STATE-5 et SRC-SET-11 : SRC-REQ-8 ne
-    redit plus « the state moves and is reported to the entity ».
-    SRC-STATE-10, SRC-SET-13, ENT-STATE-3, ENT-TGT-9 et ENT-FANV-4 sont
-    gardées : chacune porte sa propre règle.
-  - Mode étranger, énoncé dans ENT-STATE-5 : SRC-STATE-7 n'en garde que
-    le renvoi (ce qui est renvoyé au retour d'`UNUSABLE` est dans
-    ENT-STATE-5) ; ENT-TYPE-5 dit « handled as in ENT-STATE-5 ».
-    ENT-SEND-2 et §1.3.2.3 étaient déjà des renvois courts.
+- ✅ **A4. Les données stockées de l'entité viennent en dernier**
+  ([S07-03](../SPEC_STANDARD.md#7-reactive-systems)).
+  - La source donne ses données stockées en deuxième
+    ([§1.2.2](../SPEC.md#122-data-storage-management)), après ses
+    événements, comme dans le modèle.
+  - L'entité les donne à la fin
+    ([§1.3.6](../SPEC.md#136-stored-data)), après toutes ses fonctions.
 
-## C. Mineurs
+  Conséquence : les deux acteurs n'ont pas le même plan. Déplacer
+  §1.3.6 en §1.3.2 renumérote les sections §1.3.2 à §1.3.5. Le code et
+  les tests citent ces sections 56 fois.
 
-- ✅ **C1. Mots qui varient pour une même notion.**
-  - « source temperature(s) » (tableau de §1.3.3.2.2, ENT-REF-6) pour
-    ce que le glossaire appelle **reading** (température courante moins
-    l'offset).
-  - Le problème « Source out of sync » (§4.2, MON-SRC-3) s'appelle
-    « mode not followed » dans le tableau de §4.1.
-  - Le problème « Setting not applied » (§4.2, MON-SRC-4) s'appelle
-    « a setting not shown » dans la colonne « Effect » de
-    `monitoring_delay_timer` (§3.1.5).
-  - Glossaire, « Function » : « with its own code » veut dire « son
-    abréviation » (`Sdsm`, `ACstm`...), mais se lit comme « son propre
-    code source ».
+  Question : déplacer §1.3.6, ou garder le plan actuel de l'entité ?
 
-  À décider : aligner sur les mots du glossaire et de §4.2 ?
+  Décision : garder le plan de l'entité. Son §1.3.6 résume ce que
+  chaque fonction garde, et renvoie à leurs règles : à la fin, il ne
+  cite que des notions déjà définies. Le déplacer renumérotait aussi 12
+  fichiers de tests et une centaine de renvois. Appliqué dans le
+  standard : S07-03 ne fixe plus la place des données stockées, seulement
+  qu'elles ont leur section.
 
-  Décision : aligner. Appliqué :
-  - tableau de §1.3.3.2.2 : « both source readings », « one source
-    reading » ; ENT-REF-6 : « the mean of the two readings » ;
-  - §4.1 : « source out of sync » ;
-  - §3.1.5, `monitoring_delay_timer` : « 30 s at least for a setting not
-    applied » ;
-  - glossaire, « Function » : « with its own abbreviation » ; de même en
-    §1.3.1 : « (abbreviations: §1.1.2) ».
+- ✅ **A5. Quatre machines à états n'ont pas une section par état**
+  ([S06-03](../SPEC_STANDARD.md#6-diagrams-and-mock-ups)). Leurs règles
+  sont groupées par thème :
+  - la confirmation de requête de mode
+    ([§1.2.4](../SPEC.md#124-mode-request-confirmation) : `CONFIRMING`,
+    `RETRY_WAIT`) ;
+  - la gestion des réglages
+    ([§1.2.5](../SPEC.md#125-setting-request-management) : `HOLD`,
+    `SETTLE`, `ACTIVE`) ;
+  - la machine des phases
+    ([§1.3.3.3.1](../SPEC.md#13331-state-machine)) ;
+  - le cycle de vie d'un problème
+    ([§4.4](../SPEC.md#44-problem-lifecycle-logs-and-events)).
 
-- ✅ **C2. Ce qui est montré : trois phrases incomplètes ou trop
-  larges.**
-  - §2.2, `hvac_action` : « The action of the active source (`None`
-    when it has none) ». ENT-OFF-1 donne `off` en `OFF`, ENT-WAIT-2
-    `None` en `WAITING(m)`.
-  - §2.2, `phase` : « also in `WAITING(heat_cool)`, where it is kept ».
-    Après un redémarrage qui reprend directement en `WAITING(heat_cool)`,
-    la gestion des modes est en `NO_PHASE` (revue 2, B7) : il n'y a pas
-    de phase, donc `phase` vaut `None`, et il n'y a pas d'options
-    fan/swing de phase à montrer (ENT-FAN-3, ENT-FANV-8). Cela se
-    déduit, mais le texte dit l'inverse.
-  - MON-SENS-4 et §2.1 : les capteurs de monitoring sont « never
-    `unavailable` », mais END-1 dit qu'ils le deviennent quand l'entrée
-    est déchargée (Home Assistant le fait).
+  Les machines de la source (§1.2.3) et de l'entité (§1.3.2) ont une
+  section par état.
 
-  À décider : compléter ces trois phrases, sans changer le comportement
-  ?
+  Conséquence : pour savoir ce qui se passe dans un état, il faut lire
+  toute la section. Découper renumérote des règles, si leur ordre change.
 
-  Décision : compléter, sans changer le comportement. Appliqué :
-  - §2.2, `hvac_action` : « In `ON(m)`, the action of the active source
-    (`None` when it has none); `off` in `OFF`; `None` in `WAITING(m)` »,
-    avec les renvois ENT-OFF-1, ENT-ON-1, ENT-ON-2, ENT-WAIT-2 ;
-  - §2.2, `phase` : gardée en `WAITING(heat_cool)` entré depuis
-    `ON(heat_cool)` ; après un redémarrage qui reprend en
-    `WAITING(heat_cool)`, `NO_PHASE` : `None` jusqu'au retour d'une
-    source de phase ;
-  - MON-SENS-4 : jamais `unavailable` « while the entry is loaded » ; au
-    déchargement, Home Assistant les rend `unavailable` comme l'entité
-    (END-1). §2.1 : « never `unavailable` while the entry is loaded ».
+  Question : découper ces sections par état ? Ou garder le regroupement
+  par thème pour ces machines, et le permettre dans le standard ?
 
-- ✅ **C3. En-tête de la spec.** « Status: **draft**. Baseline written
-  from the README and the code, then amended. The code will follow the
-  spec once agreed. » Depuis le 2026-11-12, la spec est la seule
-  référence : le code n'est plus une base.
+  Décision : garder ces quatre machines telles quelles. La plupart de
+  leurs règles valent pour plusieurs états (SRC-SET-2 « in `SETTLE` and
+  `ACTIVE` », le resync de SRC-SET-8, SRC-REQ-4) : découper les aurait
+  répétées ou placées arbitrairement, et aurait renuméroté SRC-SET,
+  SRC-REQ et ENT-PHASE. Appliqué dans le standard : S06-03 demande une
+  section par état quand les états font des choses différentes, et un
+  regroupement par thème quand la plupart des règles valent pour
+  plusieurs états. S07-03 renvoie à S06-03.
 
-  À décider : à la clôture de cette dernière revue, changer le statut
-  (par exemple « agreed ») et retirer « from the README and the code » ?
+## B. Règles
 
-  Décision : clore la revue. En-tête de la spec : « Status: **agreed**
-  (2026-11-17, after three reviews). The code will follow the spec. »
+- ⏳ **B1. CARD-HUM n'est pas dans l'ordre du texte**
+  ([S03-02](../SPEC_STANDARD.md#3-rules)).
+  [CARD-HUM-4](../CARD_SPEC.md#card-hum-4) vient avant
+  [CARD-HUM-3](../CARD_SPEC.md#card-hum-3).
+
+  Conséquence : renuméroter touche aussi les commentaires du code, les
+  marqueurs de test et les scénarios manuels qui citent ces deux règles.
+
+  Question : échanger les numéros 3 et 4 ?
+
+- ⏳ **B2. Des règles portent plusieurs exigences**
+  ([S03-03](../SPEC_STANDARD.md#3-rules)).
+  - Dans SPEC.md, 39 règles dépassent 60 mots, et 18 ont plus de trois
+    phrases.
+  - Les plus longues sont [SRC-SET-11](../SPEC.md#src-set-11) (145 mots),
+    [CFG-SENS-1](../SPEC.md#cfg-sens-1) (128),
+    [ENT-TGT-10](../SPEC.md#ent-tgt-10) (116) et
+    [MON-ROLE-1](../SPEC.md#mon-role-1) (98).
+  - Suivent ENT-EXT-2, ENT-EXT-1, ENT-FAN-5, SRC-UNUS-2, ENT-WAIT-1 et
+    EVT-1.
+  - CFG-SENS-1 redit aussi l'entrée *Offset* du glossaire (S05-03).
+  - Dans CARD_SPEC.md, CARD-DIAL-5 a 63 mots. CARD-DEV-3 et CARD-CONF-4
+    ont quatre phrases chacune.
+
+  Conséquence : une règle à plusieurs exigences se teste mal, et un
+  renvoi vers elle reste vague.
+
+  Question : découper en plusieurs règles, ce qui renumérote les préfixes
+  touchés ? Ou garder une règle, avec ses cas en puces imbriquées
+  (S05-02) ? Et sur quel périmètre : les 39 règles, ou les dix plus
+  longues ?
+
+- ⏳ **B3. Des justifications sont dans les exigences**
+  ([S03-04](../SPEC_STANDARD.md#3-rules)).
+  - SPEC.md a 18 blocs Why pour 254 règles. CARD_SPEC.md en a 34 pour 78
+    règles.
+  - Une recherche de « so that », « since », « because » et « in order
+    to » trouve 20 règles de SPEC.md. Dans certaines, « since » est
+    temporel : il faut les relire une à une. Ce sont SRC-DATA-13,
+    SRC-STATE-2, SRC-UNDISC-2, SRC-UNUS-2, SRC-SET-12, ENT-INIT-4,
+    ENT-CAP-4, ENT-CAP-7, ENT-RANGE-6, ENT-FAN-7, ENT-REF-6, ENT-EXT-5,
+    ENT-TGT-4, ENT-TGT-6, ENT-TGT-8, ENT-FANV-1, ENT-HUM-10, ENT-HA-2,
+    CFG-LIM-1 et CFG-CHECK-3.
+  - [ENT-RANGE-6](../SPEC.md#ent-range-6) n'a pas d'exigence propre.
+    C'est la justification de la règle qui précède, avec un exemple
+    (S03-07).
+  - Quatre blocs ont un titre, comme `> **Why kept at a restart:**`, au
+    lieu de `> **Why:**`. Ils sont dans §1.3.3.2 et §1.3.3.3.2.
+
+  Conséquence : la règle mêle ce qu'il faut faire et pourquoi, ce qui la
+  rallonge (B2).
+
+  Questions :
+  - Faut-il sortir ces justifications en blocs Why ?
+  - ENT-RANGE-6 devient-elle le Why et l'exemple de ENT-RANGE-5, en
+    perdant son numéro ?
+  - Les Why avec un titre restent-ils permis ?
+
+- ⏳ **B4. Des phrases ont des parenthèses et des énumérations en ligne**
+  ([S05-01, S05-02](../SPEC_STANDARD.md#5-style)).
+  - Les parenthèses explicatives, hors simples liens, sont dans environ
+    155 règles de SPEC.md (compte approximatif).
+  - Elles sont dans 12 règles de CARD_SPEC.md : CARD-LOOK-4, CARD-LOOK-8,
+    CARD-LOOK-9, CARD-DIAL-2, CARD-DIAL-5, CARD-PHASE-4, CARD-DEV-1,
+    CARD-DEV-7, CARD-MODE-6, CARD-LIST-6, CARD-HUM-1 et CARD-CONF-2.
+  - Il y a des énumérations en ligne après deux-points dans EXEC-1,
+    SRC-DATA-13, ENT-STATE-6, ENT-WAIT-1, ENT-SET-1, ENT-TGT-4,
+    ENT-HUM-14, ENT-DATA-2, CFG-NAME-2, CFG-SENS-3, CFG-TIMER-1 et
+    MON-SEND-2.
+  - Dans CARD_SPEC.md, il y en a dans CARD-DIAL-1 et CARD-CONF-4.
+
+  Conséquence : les phrases sont plus longues et plus dures à lire.
+
+  Question : traiter ces phrases dans la même passe que B2 et B3, règle
+  par règle ?
+
+- ⏳ **B5. La note « Repairs issues » porte des exigences**
+  ([S03-07](../SPEC_STANDARD.md#3-rules)). C'est la note de
+  l'introduction du [§4](../SPEC.md#4-monitoring).
+  - Elle redit [ENT-HVAC-5](../SPEC.md#ent-hvac-5),
+    [ENT-FAN-7](../SPEC.md#ent-fan-7) et
+    [ENT-FAN-8](../SPEC.md#ent-fan-8) : l'issue est levée tout de suite,
+    avec un avertissement dans les logs, et sa fin est loggée en info.
+  - Elle ajoute ce qu'aucune règle ne dit : ces issues n'ont pas de
+    délai, et elles n'allument pas de capteur de monitoring.
+
+  Conséquence : une partie du comportement n'est que dans une note,
+  hors des règles et donc des tests.
+
+  Question : mettre ce que la note ajoute dans une règle, et réduire la
+  note à une phrase avec des liens ?
+
+## C. Vocabulaire
+
+- ⏳ **C1. « Step » nomme deux notions**
+  ([S05-04](../SPEC_STANDARD.md#5-style)).
+  - Le glossaire a deux entrées : *Step (temperature)*, le pas des
+    cibles, et *Step (of an actor)*, le traitement d'un événement puis
+    de la file interne ([EXEC-1](../SPEC.md#exec-1)).
+  - L'entrée *Step (of an actor)* dit aussi quand l'entité envoie à ses
+    sources, ce qui est une règle.
+
+  Conséquence : dans une règle, « step » seul est ambigu.
+
+  Question : renommer le pas d'un acteur ? Et réduire son entrée à une
+  définition avec un lien ?
+
+- ⏳ **C2. « Entity » et « AC entity » sont des synonymes**
+  ([S05-04](../SPEC_STANDARD.md#5-style)).
+  - Une seule entrée du glossaire donne les deux mots.
+  - SPEC.md emploie « AC entity » 84 fois, et « entity » seul ailleurs.
+  - CARD_SPEC.md emploie « AC entity » (20 fois), car la card montre
+    aussi d'autres entités.
+
+  Question : garder un seul mot dans chaque spec ? Lequel ?
+
+- ⏳ **C3. La notation `←` est dans une phrase**
+  ([S05-07](../SPEC_STANDARD.md#5-style)). `x ← v` est une notation des
+  diagrammes, définie avec eux en §1.1.
+  [SRC-REQ-4](../SPEC.md#src-req-4) l'emploie dans sa phrase : « the
+  state confirmed becomes the new one (`r ← r2`) ».
+
+  Question : retirer la parenthèse, que la phrase dit déjà ?
+
+## D. Chapitres complexes
+
+- ⏳ **D1. Peu de chapitres ont les parties Concepts, Algorithm et
+  Details** ([S04-01](../SPEC_STANDARD.md#4-complex-chapters)). Seuls
+  §1.3.3.2 (Mono-source) et §1.3.3.3.2 (Wanted phase) les ont. Des
+  chapitres longs mêlent définitions, ordre des décisions et cas :
+  - [§1.1.2](../SPEC.md#112-events-and-data) Events and data,
+    environ 170 lignes ;
+  - [§1.2.2.3](../SPEC.md#1223-update-on-each-change-of-the-source-entity)
+    Update, environ 120 lignes ;
+  - [§1.3.4.1](../SPEC.md#1341-principle) Principle, environ 120 lignes ;
+  - [§1.3.5.3](../SPEC.md#1353-temperature-targets) Temperature targets,
+    environ 260 lignes ;
+  - [§1.3.5.4](../SPEC.md#1354-fan-and-swing-values) Fan and swing
+    values, environ 110 lignes ;
+  - [§1.3.5.5](../SPEC.md#1355-humidity) Humidity, environ 105 lignes.
+
+  Les machines à états (§1.2.4, §1.2.5, §1.3.3.3.1) relèvent plutôt de
+  A5.
+
+  Conséquence : restructurer renumérote des sections, et des règles
+  quand leur ordre change (S04-04).
+
+  Questions :
+  - Quels chapitres restructurer ?
+  - Le standard ne dit pas ce qui rend un chapitre « complexe ». Faut-il
+    le préciser ?
+
+## E. Diagrammes
+
+- ⏳ **E1. Les exemples de séquence ont des notes**
+  ([S06-02](../SPEC_STANDARD.md#6-diagrams-and-mock-ups)). Les diagrammes
+  du [§5](../SPEC.md#5-sequence-examples-informative) ont 91 lignes
+  `Note`. S06-02 veut des diagrammes sans notes, et la subtilité
+  expliquée sous le diagramme. Dans un exemple de séquence, les notes
+  donnent l'état des acteurs à chaque pas.
+
+  Question : appliquer S06-02 au §5, en passant les notes sous chaque
+  diagramme ? Ou dire dans le standard que les exemples de séquence
+  gardent leurs notes ?
