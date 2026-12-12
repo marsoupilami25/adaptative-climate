@@ -1,6 +1,6 @@
 # Adaptative Climate card — Specification
 
-Status: **draft** (2026-12-09)
+Status: **agreed** (2026-12-12, after 1 review)
 
 This spec follows the [spec standard](SPEC_STANDARD.md).
 

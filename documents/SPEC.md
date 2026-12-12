@@ -1,6 +1,6 @@
 # Adaptative Climate — Specification
 
-Status: **agreed** (2026-12-09, after 3 reviews)
+Status: **agreed** (2026-12-12, after 4 reviews)
 
 This spec follows the [spec standard](SPEC_STANDARD.md).
 

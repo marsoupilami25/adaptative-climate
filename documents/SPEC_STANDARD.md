@@ -107,8 +107,11 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
 
 ## 4. Complex chapters
 
-A chapter with several notions and decisions: the choice of a phase, the
-rest of a device.
+A chapter is complex when its behavior is a chain of decisions on several
+notions, which the reader follows with an algorithm: the choice of a
+phase, the rest of a device. Length alone does not make a chapter
+complex. A chapter that groups its rules by event or by topic, under bold
+sub-headings, is not complex.
 
 - **S04-01** A complex chapter has three numbered parts, in this order:
   1. **Concepts**: the definitions (temperatures, thresholds, zones…) and
@@ -236,8 +239,9 @@ Good:
 
 - **S06-01** Diagrams are Mermaid. A scale of values (zones, thresholds) is drawn in a `text`
   block ([S04-05](#4-complex-chapters)).
-- **S06-02** Diagrams stay light: no extra labels or notes. A subtlety (an
-  order, a delay) is explained in the text under the diagram.
+- **S06-02** Diagrams stay light. A label or a note is added when it is
+  needed, and when it does not overload the diagram. A longer
+  explanation goes in the text under the diagram.
 - **S06-03** A transition reads `event [guard] / activity`. The events and
   the guards are defined in a list above the diagram, with links to their
   rules. When the states do different things, each state has its own

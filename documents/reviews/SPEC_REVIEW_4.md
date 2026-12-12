@@ -6,6 +6,9 @@ et [CARD_SPEC.md](../CARD_SPEC.md) au
 précédentes sont archivées dans [SPEC_REVIEW_1.md](SPEC_REVIEW_1.md),
 [SPEC_REVIEW_2.md](SPEC_REVIEW_2.md) et [SPEC_REVIEW_3.md](SPEC_REVIEW_3.md).
 
+**Revue close le 2026-12-12** : tous ses points sont traités. SPEC.md a
+le statut « agreed » après 4 revues, et CARD_SPEC.md après 1 revue.
+
 Approche :
 
 - La revue porte sur la forme : en-tête, plan, règles, vocabulaire,
@@ -28,8 +31,8 @@ Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 | A. En-tête et plan | 5 | 0 |
 | B. Règles | 5 | 0 |
 | C. Vocabulaire | 3 | 0 |
-| D. Chapitres complexes | 1 | 1 |
-| E. Diagrammes | 1 | 1 |
+| D. Chapitres complexes | 1 | 0 |
+| E. Diagrammes | 1 | 0 |
 
 Vérifié par script, sans anomalie :
 
@@ -390,7 +393,7 @@ Vérifié par script, sans anomalie :
 
 ## D. Chapitres complexes
 
-- ⏳ **D1. Peu de chapitres ont les parties Concepts, Algorithm et
+- ✅ **D1. Peu de chapitres ont les parties Concepts, Algorithm et
   Details** ([S04-01](../SPEC_STANDARD.md#4-complex-chapters)). Seuls
   §1.3.3.2 (Mono-source) et §1.3.3.3.2 (Wanted phase) les ont. Des
   chapitres longs mêlent définitions, ordre des décisions et cas :
@@ -416,9 +419,18 @@ Vérifié par script, sans anomalie :
   - Le standard ne dit pas ce qui rend un chapitre « complexe ». Faut-il
     le préciser ?
 
+  Décision (appliquée le 2026-12-12) :
+  - L'introduction du §4 du standard précise qu'un chapitre est complexe
+    quand son comportement est une chaîne de décisions sur plusieurs
+    notions, qu'on suit avec un algorithme. La longueur seule ne compte
+    pas, et un chapitre rangé par événement ou par sujet, sous des
+    sous-titres en gras, n'est pas complexe.
+  - Aucun des six chapitres n'est restructuré : ce sont des tableaux de
+    référence ou des règles rangées par événement. Rien n'est renuméroté.
+
 ## E. Diagrammes
 
-- ⏳ **E1. Les exemples de séquence ont des notes**
+- ✅ **E1. Les exemples de séquence ont des notes**
   ([S06-02](../SPEC_STANDARD.md#6-diagrams-and-mock-ups)). Les diagrammes
   du [§5](../SPEC.md#5-sequence-examples-informative) ont 91 lignes
   `Note`. S06-02 veut des diagrammes sans notes, et la subtilité
@@ -428,3 +440,8 @@ Vérifié par script, sans anomalie :
   Question : appliquer S06-02 au §5, en passant les notes sous chaque
   diagramme ? Ou dire dans le standard que les exemples de séquence
   gardent leurs notes ?
+
+  Décision (appliquée le 2026-12-12) : S06-02 était trop strict. Un
+  label ou une note est permis quand il est nécessaire et ne surcharge
+  pas le diagramme ; une explication plus longue va dans le texte sous
+  le diagramme. Le §5 ne change pas.
