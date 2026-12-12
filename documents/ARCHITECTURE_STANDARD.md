@@ -46,8 +46,10 @@ and [§6](SPEC_STANDARD.md#6-diagrams-and-mock-ups).
 
 - **A02-01** The document starts with, in this order:
   - the title: `# <Product> — Architecture`;
-  - the status: `Status: **draft** (<date>), built from SPEC.md (agreed
-    <date>).`;
+  - the status: `Status: **draft** (<date>)` or
+    `Status: **agreed** (<date>, after <n> reviews)`, then in both cases
+    `, built from <spec> (agreed <date>).`, where `<spec>` is the file of
+    the spec it carries out ([A01-04](#1-scope));
   - the line `This architecture follows the [architecture
     standard](ARCHITECTURE_STANDARD.md).`;
   - one paragraph: what it covers;
@@ -143,7 +145,7 @@ Each decision follows these rules.
 ````markdown
 # <Product> — Architecture
 
-Status: **draft** (<YYYY-MM-DD>), built from `SPEC.md` (agreed
+Status: **draft** (<YYYY-MM-DD>), built from `<spec>` (agreed
 <YYYY-MM-DD>).
 
 This architecture follows the

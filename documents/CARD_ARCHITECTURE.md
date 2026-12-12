@@ -1,5 +1,8 @@
 # Adaptative Climate card — Architecture
 
+Status: **draft** (2026-12-09), built from `CARD_SPEC.md` (agreed
+2026-12-12).
+
 This architecture follows the
 [architecture standard](ARCHITECTURE_STANDARD.md).
 

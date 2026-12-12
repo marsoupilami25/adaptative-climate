@@ -1,6 +1,6 @@
 # Adaptative Climate — Architecture
 
-Status: **draft** (2026-11-17), built from `SPEC.md` (agreed 2026-11-17).
+Status: **draft** (2026-12-09), built from `SPEC.md` (agreed 2026-12-12).
 
 This architecture follows the
 [architecture standard](ARCHITECTURE_STANDARD.md).
