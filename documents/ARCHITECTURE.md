@@ -327,7 +327,7 @@ arrow to a package stands for arrows to its components.
 |---|---|---|---|
 | `core` | `runtime` | Stimulus queue, frame of an actor (external and internal queues, steps, end-of-step hooks), start order, loop guard. | [§1.1.3](SPEC.md#113-execution-model), [ARCH-3](#arch-3), [ARCH-5](#arch-5), [ARCH-11](#arch-11) |
 | | `source` | The source actor: its four functions, its data `@S`, its problems. | [§1.2](SPEC.md#12-source-behavior) |
-| | `entity` | The AC entity actor: its four functions, `expected` / `sent`, its problems. | [§1.3](SPEC.md#13-entity-behavior) |
+| | `entity` | The AC entity actor: its four functions, `expected` / `sent`, its problems. | [§1.3](SPEC.md#13-ac-entity-behavior) |
 | | `monitoring` | The monitoring actor: one state machine per problem, the delays. | [§4](SPEC.md#4-monitoring) |
 | | `model` | Events, values (modes and their order, settings, capabilities, comparison of values), configuration model, ports, problem types. | [§0](SPEC.md#0-glossary), [§1.1.2](SPEC.md#112-events-and-data), [ARCH-2](#arch-2), [ARCH-10](#arch-10) |
 | `ha` | `entry` | Lifecycle of an entry (setup, unload, reload, delete), and the runtime host: subscribes to the entities watched, turns callbacks into stimuli, launches the outgoing calls, writes the views and the store after each stimulus. | [§1.1.4](SPEC.md#114-end-of-an-entry), [ARCH-3](#arch-3), [ARCH-4](#arch-4), [ARCH-8](#arch-8), [ARCH-9](#arch-9) |
@@ -464,7 +464,7 @@ flowchart LR
 - A step of the entity has the same two phases as a step of a source
   ([§4.1](#41-source)): the external event is given to the four functions, then the
   internal queue is emptied. The spec fixes no order between the
-  functions of the entity; the code gives the event in the order of [§1.3](SPEC.md#13-entity-behavior)
+  functions of the entity; the code gives the event in the order of [§1.3](SPEC.md#13-ac-entity-behavior)
   of the spec (`ACstm`, `ACmom`, `ACcam`, `ACsem`), so that a step is
   deterministic.
 - `AC.apply(m)`, `AC.apply(off)`, `AC.follow(S)` ([§1.3.2.1](SPEC.md#1321-state-machine) of the spec),

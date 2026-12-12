@@ -27,7 +27,7 @@ Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 |---|---|---|
 | A. En-tête et plan | 5 | 0 |
 | B. Règles | 5 | 0 |
-| C. Vocabulaire | 3 | 2 |
+| C. Vocabulaire | 3 | 0 |
 | D. Chapitres complexes | 1 | 1 |
 | E. Diagrammes | 1 | 1 |
 
@@ -358,7 +358,7 @@ Vérifié par script, sans anomalie :
     EXEC-1 : la phrase sur l'envoi en fin de step, qui est une règle
     (ENT-SEND-3, MON-SEND-1), en sort.
 
-- ⏳ **C2. « Entity » et « AC entity » sont des synonymes**
+- ✅ **C2. « Entity » et « AC entity » sont des synonymes**
   ([S05-04](../SPEC_STANDARD.md#5-style)).
   - Une seule entrée du glossaire donne les deux mots.
   - SPEC.md emploie « AC entity » 84 fois, et « entity » seul ailleurs.
@@ -367,13 +367,26 @@ Vérifié par script, sans anomalie :
 
   Question : garder un seul mot dans chaque spec ? Lequel ?
 
-- ⏳ **C3. La notation `←` est dans une phrase**
+  Décision (appliquée le 2026-12-12) : « AC entity » partout, dans les
+  deux specs. Une entrée crée plusieurs entités Home Assistant (l'AC
+  entity, les capteurs de monitoring, le switch du contrôle extérieur),
+  et il y en aura d'autres : « entity » seul serait ambigu. « entity »
+  seul garde le sens générique de Home Assistant. Le glossaire n'a plus
+  que l'entrée *AC entity*. Le titre du §1.3 devient « AC entity
+  behavior », avec son ancre. ARCHITECTURE.md suivra à l'étape de
+  l'architecture.
+
+- ✅ **C3. La notation `←` est dans une phrase**
   ([S05-07](../SPEC_STANDARD.md#5-style)). `x ← v` est une notation des
   diagrammes, définie avec eux en §1.1.
   [SRC-REQ-4](../SPEC.md#src-req-4) l'emploie dans sa phrase : « the
   state confirmed becomes the new one (`r ← r2`) ».
 
   Question : retirer la parenthèse, que la phrase dit déjà ?
+
+  Décision (appliquée le 2026-12-12) : la parenthèse est retirée. Les
+  autres `←` restent dans les tableaux d'activités et les notes des
+  diagrammes.
 
 ## D. Chapitres complexes
 

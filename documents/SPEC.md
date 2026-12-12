@@ -27,7 +27,7 @@ This spec follows the [spec standard](SPEC_STANDARD.md).
       - [1.2.3.5 UNUSABLE state](#1235-unusable-state)
     - [1.2.4 Mode request confirmation](#124-mode-request-confirmation)
     - [1.2.5 Setting request management](#125-setting-request-management)
-  - [1.3 Entity behavior](#13-entity-behavior)
+  - [1.3 AC entity behavior](#13-ac-entity-behavior)
     - [1.3.1 Events](#131-events)
     - [1.3.2 State management](#132-state-management)
       - [1.3.2.1 State machine](#1321-state-machine)
@@ -106,22 +106,22 @@ per notion. The rules are in the sections cited.
 
 | Term | Meaning |
 |---|---|
-| **Entry** | A config entry of Adaptative Climate: one entity, its sources and its monitoring ([§1.1.1](#111-overview)). |
-| **Entity**, **AC entity** | The Adaptative Climate `climate` entity, one per entry ([§1.3](#13-entity-behavior)). |
+| **Entry** | A config entry of Adaptative Climate: one AC entity, its sources and its monitoring ([§1.1.1](#111-overview)). |
+| **AC entity** | The Adaptative Climate `climate` entity, one per entry ([§1.3](#13-ac-entity-behavior)). Not the other entities of the entry, the monitoring sensors and the outside control switch ([§2.1](#21-entities-created)). |
 | **Source entity** | A `climate` entity of Home Assistant configured for a mode (`<mode>_entity`). One source entity can serve several modes. |
 | **Device** | The appliance behind a source entity (heater, AC unit, heat pump...), with its own remote or app. |
-| **Source** | The local object that follows one source entity, one per source entity, with four functions ([§1.2](#12-source-behavior)). It carries out the requests of the entity, which never talks to a source entity directly. |
+| **Source** | The local object that follows one source entity, one per source entity, with four functions ([§1.2](#12-source-behavior)). It carries out the requests of the AC entity, which never talks to a source entity directly. |
 | **Temperature sensor** | The optional sensor `temperature_sensor` ([§3.1.3](#313-temperature-readings)), actor `T`. |
 | **Humidity sensor** | The optional sensor `humidity_sensor` ([§3.1.8](#318-humidity)), actor `H`. |
-| **External sensor entity** | A `number` / `input_number` entity of a device (`<mode>_external_sensor`, [CFG-SENS-2](#cfg-sens-2)), to which the entity writes the value of the temperature sensor ([§1.3.5.2](#1352-external-sensors)). |
-| **Monitoring** | One per entry ([§4](#4-monitoring)), actor `M`. The sources and the entity tell it their **problems**; it reports a problem once it lasted its delay. |
+| **External sensor entity** | A `number` / `input_number` entity of a device (`<mode>_external_sensor`, [CFG-SENS-2](#cfg-sens-2)), to which the AC entity writes the value of the temperature sensor ([§1.3.5.2](#1352-external-sensors)). |
+| **Monitoring** | One per entry ([§4](#4-monitoring)), actor `M`. The sources and the AC entity tell it their **problems**; it reports a problem once it lasted its delay. |
 
 **States and availability**
 
 | Term | Meaning |
 |---|---|
 | **Usable** | Said of an entity of Home Assistant (source entity, external sensor entity): it exists, and its state is not `unavailable` / `unknown`. |
-| **`unavailable`** | Always the Home Assistant state: of a source entity (not usable), or of the entity in `INIT` and `NO_SOURCE` ([ENT-INIT-3](#ent-init-3), [ENT-NOSRC-2](#ent-nosrc-2)). |
+| **`unavailable`** | Always the Home Assistant state: of a source entity (not usable), or of the AC entity in `INIT` and `NO_SOURCE` ([ENT-INIT-3](#ent-init-3), [ENT-NOSRC-2](#ent-nosrc-2)). |
 | **Discovered** | Seen once on the source entity, and stored ([§1.2.2](#122-data-storage-management)). A **source** is discovered once its `hvac_modes` is known, restored or read ([SRC-DATA-3](#src-data-3)); before, it is `UNDISCOVERED`. A **mode** of a source is discovered once the source entity has run in it: its capabilities are read ([SRC-DATA-1](#src-data-1), [ENT-CAP-3](#ent-cap-3)). A **capability** (a fan/swing setting) is discovered once its mode is discovered and the source declares it there, an **option** once it is among the options read for a discovered mode ([ENT-FAN-4](#ent-fan-4)). The **discovery** is that first time. |
 | **Provisional capabilities** | What a source entity shows now, whatever its mode (`off` included): its features, range, temperature step and options, read as the capabilities of its modes not discovered yet, until their discovery ([SRC-DATA-13](#src-data-13), [ENT-CAP-4](#ent-cap-4)). Never stored, never used to send. |
 | **Available** | Said of a source: in `OFF` or `ON(x)`, neither `UNDISCOVERED` nor `UNUSABLE` (read in `state@S`). It **becomes available** when it enters `OFF` or `ON(x)` from `UNUSABLE` (`S=>AC_usable`) or from `UNDISCOVERED` (`S=>AC_off`, [SRC-STATE-8](#src-state-8)). **No source available**: every source is `UNUSABLE` or `UNDISCOVERED`. Said of a mode: its source is available ([ENT-HVAC-2](#ent-hvac-2); bi-source: one phase source is enough, [ENT-TYPE-4](#ent-type-4)). Never said of an entity of Home Assistant: see usable and `unavailable`. |
@@ -133,43 +133,43 @@ per notion. The rules are in the sections cited.
 | **Mode order** | The order of the HVAC modes in Home Assistant (`HVACMode`): `off`, `heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`. The **first configured mode** is the first mode configured in that order (`off` excepted). |
 | **Mono-source**, **bi-source** | A mode is mono-source with one source of its own, or bi-source with two, one per phase: `heat_cool` without `heat_cool_entity`, with `heat_entity` and `cool_entity` ([§1.3.3.1](#1331-mode-algorithms)). Set by the configuration only ([CFG-MODE-3](#cfg-mode-3), [ENT-TYPE-1](#ent-type-1)). |
 | **Phase** | A half of a bi-source `heat_cool`: `heat` or `cool`, one running at a time ([§1.3.3.3](#1333-bi-source-mode)). The **phase source** of `heat` is the **heat source** (`heat_entity`), the one of `cool` the **cool source** (`cool_entity`); both can be the same source entity. The **current phase** `p` is the one the mode management has chosen, `p'` the other one. In a phase, its source is handled as in the mode of the same name ([ENT-TGT-8](#ent-tgt-8)). |
-| **Source of `m`** | The source configured for the mode `m` of the entity. For a bi-source `heat_cool`, its two phase sources: "source of `m` available" then means one of them ([ENT-STATE-7](#ent-state-7)). |
-| **Current mode** | The mode `m` of the entity in `ON(m)` and `WAITING(m)`. |
+| **Source of `m`** | The source configured for the mode `m` of the AC entity. For a bi-source `heat_cool`, its two phase sources: "source of `m` available" then means one of them ([ENT-STATE-7](#ent-state-7)). |
+| **Current mode** | The mode `m` of the AC entity in `ON(m)` and `WAITING(m)`. |
 | **Active source** | The source of the current mode; for a bi-source `heat_cool`, the source of the current phase. None in `OFF`. |
 | **Running source** | The active source in `ON(x)`. |
 | **Resting source** | The active source in `OFF`, put at rest by the mode management (`AC.rest`, [ENT-TYPE-6](#ent-type-6)). |
 | **Foreign source** | A source in `ON(x)` that is not the active source. A source turned on in a mode it serves is not one: it becomes the active source (takeover, [ENT-STATE-5](#ent-state-5)). |
-| **Stored mode** | The mode of the entity (`off` or `m`) in its stored data ([ENT-STATE-1](#ent-state-1)): the choice `resume` goes back to it. |
-| **Last used mode** | The mode of the last `ON(m)` of the entity, stored ([ENT-STATE-2](#ent-state-2)). Its source is the **last used source** ([ENT-REF-2](#ent-ref-2)). |
+| **Stored mode** | The mode of the AC entity (`off` or `m`) in its stored data ([ENT-STATE-1](#ent-state-1)): the choice `resume` goes back to it. |
+| **Last used mode** | The mode of the last `ON(m)` of the AC entity, stored ([ENT-STATE-2](#ent-state-2)). Its source is the **last used source** ([ENT-REF-2](#ent-ref-2)). |
 | **Source mode** | The HVAC mode sent to a source: the mode, or the phase of a bi-source `heat_cool` ([§1.3.3.1](#1331-mode-algorithms)). |
-| **Served modes** | The modes of the entity a source entity is configured for, known by the entity. The source gets its **served source modes** (the source mode of each) at its creation, only to judge whether it is `UNUSABLE` ([§1.2.3.5](#1235-unusable-state)). |
-| **Served**, **foreign** (mode) | A mode a source entity runs is **served** when it is one of its served modes, **foreign** otherwise: set on the device, or `heat_cool` on a phase source of a bi-source `heat_cool`, which has no source of its own ([ENT-TYPE-5](#ent-type-5)). It depends on the configuration only, not on the current mode: `S=>AC_on(x)` is served when `S` is the source of `x`. What the entity does with a foreign mode: [ENT-STATE-5](#ent-state-5). |
+| **Served modes** | The modes of the AC entity a source entity is configured for, known by the AC entity. The source gets its **served source modes** (the source mode of each) at its creation, only to judge whether it is `UNUSABLE` ([§1.2.3.5](#1235-unusable-state)). |
+| **Served**, **foreign** (mode) | A mode a source entity runs is **served** when it is one of its served modes, **foreign** otherwise: set on the device, or `heat_cool` on a phase source of a bi-source `heat_cool`, which has no source of its own ([ENT-TYPE-5](#ent-type-5)). It depends on the configuration only, not on the current mode: `S=>AC_on(x)` is served when `S` is the source of `x`. What the AC entity does with a foreign mode: [ENT-STATE-5](#ent-state-5). |
 
 **Settings and temperatures**
 
 | Term | Meaning |
 |---|---|
 | **Settings** | The temperature targets, the target humidity and the fan/swing values (`s` in `U=>AC_set_settings(s)`, `AC=>S_settings(s)`, `S=>AC_settings(s)`). |
-| **Temperature target** | A target the entity keeps: **low** and **high** (a pair: low to heat, high to cool), **T** (single target). Each mode uses some of them ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)). "Target" alone is a temperature target. |
+| **Temperature target** | A target the AC entity keeps: **low** and **high** (a pair: low to heat, high to cool), **T** (single target). Each mode uses some of them ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)). "Target" alone is a temperature target. |
 | **Fan/swing** | The three settings `fan_mode`, `swing_mode` and `swing_horizontal_mode`, handled the same way ([§1.3.4.6](#1346-fan-and-swing), [§1.3.5.4](#1354-fan-and-swing-values)). Their **options** are the values a source offers for one of them in a mode (`fan_modes`, `swing_modes`, `swing_horizontal_modes`). |
 | **Capability** | A capability attribute of a source entity (Home Assistant `capability_attributes` of `climate`), or `supported_features`, stored by the source ([§1.2.2](#122-data-storage-management)). Managed: `hvac_modes` (per source); `supported_features`, `min_temp`, `max_temp`, `target_temp_step`, `fan_modes`, `swing_modes`, `swing_horizontal_modes` (per source and mode); the **humidity capabilities**: the feature `TARGET_HUMIDITY`, `min_humidity`, `max_humidity`, `target_humidity_step` (per source, [SRC-DATA-14](#src-data-14)). Not managed for now: `preset_modes`. |
-| **Reference temperature** | The temperature the entity regulates on: the temperature sensor (`temperature_sensor`) when it has a valid value, else the readings of the sources ([§1.3.5.1](#1351-reference-temperature)). |
-| **Target humidity** | The one humidity target the entity keeps for all its modes ([§1.3.5.5](#1355-humidity)). |
-| **Reference humidity** | The humidity the entity shows as its current humidity: the humidity sensor (`humidity_sensor`) when it has a valid value, else the humidity read from the sources, as `humidity_reference` says ([ENT-HUM-1](#ent-hum-1), [ENT-HUM-2](#ent-hum-2)). |
+| **Reference temperature** | The temperature the AC entity regulates on: the temperature sensor (`temperature_sensor`) when it has a valid value, else the readings of the sources ([§1.3.5.1](#1351-reference-temperature)). |
+| **Target humidity** | The one humidity target the AC entity keeps for all its modes ([§1.3.5.5](#1355-humidity)). |
+| **Reference humidity** | The humidity the AC entity shows as its current humidity: the humidity sensor (`humidity_sensor`) when it has a valid value, else the humidity read from the sources, as `humidity_reference` says ([ENT-HUM-1](#ent-hum-1), [ENT-HUM-2](#ent-hum-2)). |
 | **Reading** | The **reading of a source**: its current temperature (`temperature@S`) minus the offset of the mode it serves ([ENT-REF-5](#ent-ref-5)). A **new reading** is an event that can change the wanted phase ([ENT-PHASE-2](#ent-phase-2)). |
-| **Offset** | How much warmer than the reference temperature a source reads (`<mode>_offset`, [CFG-SENS-1](#cfg-sens-1)). What the entity reads from a source is taken minus the offset, what it sends plus the offset. |
-| **Temperature step**, **humidity step** | The step of the temperature targets: of a source in a mode (`target_temp_step`), of the entity ([ENT-STEP-1](#ent-step-1)). The humidity step is the one of the target humidity ([ENT-HUM-7](#ent-hum-7)). Not the step of an actor (below). |
+| **Offset** | How much warmer than the reference temperature a source reads (`<mode>_offset`, [CFG-SENS-1](#cfg-sens-1)). What the AC entity reads from a source is taken minus the offset, what it sends plus the offset. |
+| **Temperature step**, **humidity step** | The step of the temperature targets: of a source in a mode (`target_temp_step`), of the AC entity ([ENT-STEP-1](#ent-step-1)). The humidity step is the one of the target humidity ([ENT-HUM-7](#ent-hum-7)). Not the step of an actor (below). |
 
 **Requests and takeovers**
 
 | Term | Meaning |
 |---|---|
-| **Request** | A mode request: the entity asks a source to put its source entity in `r`, an HVAC mode or `off` (`AC=>S_request(r)`); `r` is the **state asked**. "Request" alone is a mode request. |
-| **Setting request** | The entity gives settings to a source (`AC=>S_settings(s)`). The source keeps them, and sends them to its source entity ([§1.2.5](#125-setting-request-management)). |
-| **User request** | A call of the user on the entity (card, service, automation): `U=>AC_set_mode`, `U=>AC_set_settings`. |
+| **Request** | A mode request: the AC entity asks a source to put its source entity in `r`, an HVAC mode or `off` (`AC=>S_request(r)`); `r` is the **state asked**. "Request" alone is a mode request. |
+| **Setting request** | The AC entity gives settings to a source (`AC=>S_settings(s)`). The source keeps them, and sends them to its source entity ([§1.2.5](#125-setting-request-management)). |
+| **User request** | A call of the user on the AC entity (card, service, automation): `U=>AC_set_mode`, `U=>AC_set_settings`. |
 | **Mode request confirmation** | The function of a source that sends the state asked to its source entity and checks that it is shown, with retries ([§1.2.4](#124-mode-request-confirmation)). It is **running** in `CONFIRMING(r)` and `RETRY_WAIT(r)`. The source entity is **out of sync** from a confirm timeout where `r` is not shown ([SRC-REQ-9](#src-req-9)). |
 | **Settle time** | `SETTLE`: for `settle_timer` after a mode entered at the request of Home Assistant, or a return from `UNUSABLE`, the source ignores the values its source entity shows for the kept settings ([SRC-SET-13](#src-set-13)). |
-| **Takeover** | A change made directly on a source entity (remote, app), of its mode or of a setting, that the entity follows: **the source wins**. Which changes are takeovers: [SRC-STATE-5](#src-state-5) (mode), [SRC-SET-11](#src-set-11) (setting); how the entity follows them: [ENT-STATE-5](#ent-state-5), [ENT-TGT-9](#ent-tgt-9), [ENT-FANV-4](#ent-fanv-4). |
+| **Takeover** | A change made directly on a source entity (remote, app), of its mode or of a setting, that the AC entity follows: **the source wins**. Which changes are takeovers: [SRC-STATE-5](#src-state-5) (mode), [SRC-SET-11](#src-set-11) (setting); how the AC entity follows them: [ENT-STATE-5](#ent-state-5), [ENT-TGT-9](#ent-tgt-9), [ENT-FANV-4](#ent-fanv-4). |
 | **Resynchronization** | At start, and when a source comes back from `UNUSABLE`, **Home Assistant wins**: the stored state and the kept settings are sent to the source entity, whatever was changed on the device meanwhile ([SRC-STATE-10](#src-state-10)). |
 | **Removal confirmation** | A value or an item no longer shown by a source entity stays stored for `removal_confirmation_timer` before it is removed ([SRC-DATA-10](#src-data-10)). |
 
@@ -177,17 +177,17 @@ per notion. The rules are in the sections cited.
 
 | Term | Meaning |
 |---|---|
-| **Stored** | The **stored data** of an actor is what survives restarts, in the storage of Home Assistant: for a source, its state, `hvac_modes`, capabilities, `low_high_seen` and kept settings ([§1.2.2.1](#1221-stored-data)); for the entity, its mode, last used mode, phase, temperature targets, target humidity and fan/swing memory ([§1.3.6](#136-stored-data)). The **stored** value of something is its value there (stored state, stored mode, stored phase). `save` writes the stored data; **saved across restarts** means part of it. |
-| **Kept** | Said of the settings an actor holds as the reference it imposes: the temperature targets and the target humidity of the entity ([ENT-TGT-1](#ent-tgt-1), [ENT-HUM-8](#ent-hum-8)), and the **kept settings** of a source ([SRC-SET-1](#src-set-1)). They are stored. |
-| **Memory**, **remembered** | The fan/swing values the entity holds for each mode ([ENT-FANV-1](#ent-fanv-1)): a mode has a memory of its own, or a **shared memory** with the other **synchronized modes** (`sync_modes`) or with the other phase (`bi_source_sync`), which holds only their **shared options** ([ENT-FAN-6](#ent-fan-6), [ENT-FAN-8](#ent-fan-8)). A value in a memory is **remembered**; a memory with no value for a setting is **empty** ([ENT-FANV-5](#ent-fanv-5)). The memory is stored. |
+| **Stored** | The **stored data** of an actor is what survives restarts, in the storage of Home Assistant: for a source, its state, `hvac_modes`, capabilities, `low_high_seen` and kept settings ([§1.2.2.1](#1221-stored-data)); for the AC entity, its mode, last used mode, phase, temperature targets, target humidity and fan/swing memory ([§1.3.6](#136-stored-data)). The **stored** value of something is its value there (stored state, stored mode, stored phase). `save` writes the stored data; **saved across restarts** means part of it. |
+| **Kept** | Said of the settings an actor holds as the reference it imposes: the temperature targets and the target humidity of the AC entity ([ENT-TGT-1](#ent-tgt-1), [ENT-HUM-8](#ent-hum-8)), and the **kept settings** of a source ([SRC-SET-1](#src-set-1)). They are stored. |
+| **Memory**, **remembered** | The fan/swing values the AC entity holds for each mode ([ENT-FANV-1](#ent-fanv-1)): a mode has a memory of its own, or a **shared memory** with the other **synchronized modes** (`sync_modes`) or with the other phase (`bi_source_sync`), which holds only their **shared options** ([ENT-FAN-6](#ent-fan-6), [ENT-FAN-8](#ent-fan-8)). A value in a memory is **remembered**; a memory with no value for a setting is **empty** ([ENT-FANV-5](#ent-fanv-5)). The memory is stored. |
 | **Data** | `name@X`: a value an actor makes readable to another, read when needed ([§1.1.2](#112-events-and-data)). Not to be confused with the stored data. |
 
 **Execution**
 
 | Term | Meaning |
 |---|---|
-| **Actor** | The entity, each source, and the monitoring: each one handles its own events, one at a time ([§1.1.3](#113-execution-model)). |
-| **Function** | A part of an actor, with its own abbreviation: `Sdsm`, `Sstm`, `Smrc`, `Ssrm` for a source, `ACstm`, `ACmom`, `ACcam`, `ACsem` for the entity ([§1.1.2](#112-events-and-data)). The monitoring has none. |
+| **Actor** | The AC entity, each source, and the monitoring: each one handles its own events, one at a time ([§1.1.3](#113-execution-model)). |
+| **Function** | A part of an actor, with its own abbreviation: `Sdsm`, `Sstm`, `Smrc`, `Ssrm` for a source, `ACstm`, `ACmom`, `ACcam`, `ACsem` for the AC entity ([§1.1.2](#112-events-and-data)). The monitoring has none. |
 | **Stimulus** | What comes from outside the entry (its start, its unload, a change of an entity it watches, a user request, the end of a timer), handled to the end before the next one ([EXEC-3](#exec-3)). |
 | **Step** | The handling of one event of its external queue, then of its internal queue until it is empty ([EXEC-1](#exec-1)). Not the temperature step. |
 
@@ -250,7 +250,7 @@ flowchart LR
 ```
 
 - **AC entity**: the Adaptative Climate `climate` entity seen by the user.
-  It decides the mode and drives its sources ([§1.3](#13-entity-behavior)).
+  It decides the mode and drives its sources ([§1.3](#13-ac-entity-behavior)).
 - **Source**: one local object per source entity ([§1.2](#12-source-behavior)). It follows its
   source entity, stores its data, and carries out the requests of the AC
   entity. The AC entity never talks to a source entity directly.
@@ -280,7 +280,7 @@ Two kinds of exchanges:
     functions: `Sdsm` data storage management ([§1.2.2](#122-data-storage-management)), `Sstm` state
     management ([§1.2.3](#123-state-management)), `Smrc` mode request confirmation ([§1.2.4](#124-mode-request-confirmation)), `Ssrm`
     setting request management ([§1.2.5](#125-setting-request-management)). Example: `Sstm=>Smrc_send(r)`.
-  - Between two functions of the entity, the same way: `ACstm` state
+  - Between two functions of the AC entity, the same way: `ACstm` state
     management ([§1.3.2](#132-state-management)), `ACmom` mode management ([§1.3.3](#133-mode-management)), `ACcam`
     capabilities management ([§1.3.4](#134-capabilities-management)), `ACsem` settings management
     ([§1.3.5](#135-settings-management)). Example: `ACsem=>ACmom_targets_changed`.
@@ -290,7 +290,7 @@ Two kinds of exchanges:
     `X` to itself. Example: `Smrc_confirm_timeout`.
   - `*` stands for several events with the same beginning: `S=>SE_set_*`
     (the service calls that send settings), `S=>AC_*` (every event of a
-    source to the entity). `X` as sender stands for any sender the table
+    source to the AC entity). `X` as sender stands for any sender the table
     allows: `X=>M_up(p)` is `S=>M_up(p)` or `AC=>M_up(p)`.
 - **Data** `name@X`: a value that `X` makes readable. Example:
   `action@S`, the action of the source `S`.
@@ -315,7 +315,7 @@ Between Home Assistant and the actors:
 
 | Event | From → To | Meaning |
 |---|---|---|
-| `HA=>AC_start` | Home Assistant → AC entity | The config entry is set up (Home Assistant starts, the entry is reloaded): the entity starts in `INIT` ([ENT-INIT-1](#ent-init-1)), before its sources ([EXEC-4](#exec-4)). |
+| `HA=>AC_start` | Home Assistant → AC entity | The config entry is set up (Home Assistant starts, the entry is reloaded): the AC entity starts in `INIT` ([ENT-INIT-1](#ent-init-1)), before its sources ([EXEC-4](#exec-4)). |
 | `HA=>S_start` | Home Assistant → source | The config entry is set up: the source restores its stored data ([SRC-DATA-4](#src-data-4)), and its setting request management starts ([§1.2.5](#125-setting-request-management)). |
 | `HA=>M_start` | Home Assistant → monitoring | The config entry is set up: the monitoring starts with no problem ([MON-SEND-3](#mon-send-3)). |
 | `HA=>AC_unload`, `HA=>S_unload`, `HA=>M_unload` | Home Assistant → AC entity, source, monitoring | The config entry unloads (Home Assistant stops, the entry is reloaded or disabled, before a deletion): the actor stops at once ([END-1](#end-1)). |
@@ -372,14 +372,14 @@ Between the AC entity and a source:
 |---|---|---|
 | `AC=>S_request(r)` | AC entity → source | A request ([§0](#0-glossary)): put the source entity in `r`, an HVAC mode or `off` ([SRC-STATE-2](#src-state-2) to [SRC-STATE-4](#src-state-4)). |
 | `AC=>S_settings(s)` | AC entity → source | A setting request ([§0](#0-glossary)): the settings `s` (targets, fan/swing) for the source entity, kept and sent by the setting request management ([SRC-SET-1](#src-set-1), [SRC-SET-2](#src-set-2)). |
-| `S=>AC_settings(s)` | source → AC entity | Settings `s` taken from the source entity, adopted by the entity ([ENT-SET-2](#ent-set-2)): changed on it in `ACTIVE` (takeover), or shown after a mode change made on it ([SRC-SET-15](#src-set-15)); in `SETTLE`, the fan/swing values without kept value ([SRC-SET-12](#src-set-12)). |
+| `S=>AC_settings(s)` | source → AC entity | Settings `s` taken from the source entity, adopted by the AC entity ([ENT-SET-2](#ent-set-2)): changed on it in `ACTIVE` (takeover), or shown after a mode change made on it ([SRC-SET-15](#src-set-15)); in `SETTLE`, the fan/swing values without kept value ([SRC-SET-12](#src-set-12)). |
 | `S=>AC_temperature(t)` | source → AC entity | The current temperature of the source entity changed: `t` is the new value (`temperature@S`), or `None` when it is no longer shown ([SRC-STATE-11](#src-state-11)). |
 | `S=>AC_humidity(h)` | source → AC entity | The current humidity of the source entity changed: `h` is the new value (`humidity@S`), or `None` when it is no longer shown ([SRC-STATE-11](#src-state-11)). |
-| `S=>AC_capabilities` | source → AC entity | The stored capabilities of the source changed, or were read for the first time when the source is discovered ([SRC-DATA-12](#src-data-12)): the entity reads them again (`capabilities@S`, [ENT-CAP-7](#ent-cap-7)). |
+| `S=>AC_capabilities` | source → AC entity | The stored capabilities of the source changed, or were read for the first time when the source is discovered ([SRC-DATA-12](#src-data-12)): the AC entity reads them again (`capabilities@S`, [ENT-CAP-7](#ent-cap-7)). |
 | `S=>AC_action(a)` | source → AC entity | The `hvac_action` `a` of the source entity changed ([SRC-STATE-12](#src-state-12), [ENT-ON-2](#ent-on-2)). |
 | `S=>AC_undiscovered` | source → AC entity | The source enters `UNDISCOVERED`, as its first state ([SRC-STATE-1](#src-state-1)). |
-| `S=>AC_off` | source → AC entity | The source enters `OFF`: its first state ([SRC-STATE-1](#src-state-1)), its discovery ([SRC-STATE-8](#src-state-8)), or a change made on the source entity (takeover, [SRC-STATE-5](#src-state-5)). Never after a request of the entity ([SRC-STATE-3](#src-state-3)). |
-| `S=>AC_on(m)` | source → AC entity | The source enters `ON(m)`: its first state ([SRC-STATE-1](#src-state-1)), or a change made on the source entity (takeover, [SRC-STATE-5](#src-state-5)). Never after a request of the entity ([SRC-STATE-3](#src-state-3)). |
+| `S=>AC_off` | source → AC entity | The source enters `OFF`: its first state ([SRC-STATE-1](#src-state-1)), its discovery ([SRC-STATE-8](#src-state-8)), or a change made on the source entity (takeover, [SRC-STATE-5](#src-state-5)). Never after a request of the AC entity ([SRC-STATE-3](#src-state-3)). |
+| `S=>AC_on(m)` | source → AC entity | The source enters `ON(m)`: its first state ([SRC-STATE-1](#src-state-1)), or a change made on the source entity (takeover, [SRC-STATE-5](#src-state-5)). Never after a request of the AC entity ([SRC-STATE-3](#src-state-3)). |
 | `S=>AC_unusable` | source → AC entity | The source enters `UNUSABLE` ([SRC-STATE-1](#src-state-1), [SRC-STATE-6](#src-state-6), [SRC-STATE-8](#src-state-8)). |
 | `S=>AC_usable` | source → AC entity | The source leaves `UNUSABLE`: it goes back to its stored state, read in `state@S` ([SRC-STATE-7](#src-state-7)). |
 
@@ -415,12 +415,12 @@ Data a source makes readable to the AC entity:
 
 | Data | Content |
 |---|---|
-| `state@S` | The state of the source now ([§1.2.3.1](#1231-state-machine)): `UNDISCOVERED`, `OFF`, `ON(m)` or `UNUSABLE`. In `UNUSABLE`, also its stored state (`OFF` or `ON(m)`): the state it goes back to ([SRC-STATE-7](#src-state-7)). A change of state is reported by `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`. The stored state in `UNUSABLE` changes only on a request of the entity ([SRC-STATE-4](#src-state-4)): nothing is reported. |
+| `state@S` | The state of the source now ([§1.2.3.1](#1231-state-machine)): `UNDISCOVERED`, `OFF`, `ON(m)` or `UNUSABLE`. In `UNUSABLE`, also its stored state (`OFF` or `ON(m)`): the state it goes back to ([SRC-STATE-7](#src-state-7)). A change of state is reported by `S=>AC_undiscovered`, `S=>AC_off`, `S=>AC_on(m)`, `S=>AC_unusable`, `S=>AC_usable`. The stored state in `UNUSABLE` changes only on a request of the AC entity ([SRC-STATE-4](#src-state-4)): nothing is reported. |
 | `capabilities@S` | The stored capabilities of the source ([§1.2.2](#122-data-storage-management)), whatever its state, and its provisional and held capabilities ([SRC-DATA-13](#src-data-13), not stored). A change is reported by `S=>AC_capabilities`. |
-| `temperature@S` | The current temperature the source entity shows now (`current_temperature`), as read (the entity removes the offset, [CFG-SENS-1](#cfg-sens-1)); `None` when it shows none, and when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason (served mode not offered included, [SRC-UNUS-2](#src-unus-2)). Not stored. A change is reported by `S=>AC_temperature(t)`. |
+| `temperature@S` | The current temperature the source entity shows now (`current_temperature`), as read (the AC entity removes the offset, [CFG-SENS-1](#cfg-sens-1)); `None` when it shows none, and when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason (served mode not offered included, [SRC-UNUS-2](#src-unus-2)). Not stored. A change is reported by `S=>AC_temperature(t)`. |
 | `humidity@S` | The current humidity the source entity shows now (`current_humidity`), in %; `None` when it shows none, and when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason. Not stored. A change is reported by `S=>AC_humidity(h)`. |
 | `action@S` | The `hvac_action` the source entity shows now; `None` when it has none, and when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason. Not stored ([SRC-STATE-12](#src-state-12)). A change is reported by `S=>AC_action(a)`. |
-| `settings@S` | The settings the source entity shows now, in `OFF` and `ON(m)`: `temperature`, `target_temp_low`, `target_temp_high`, `humidity`, `fan_mode`, `swing_mode`, `swing_horizontal_mode`, as read (the entity removes the offset, [CFG-SENS-1](#cfg-sens-1)); `None` for each one it does not show, all `None` when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason. Not stored. |
+| `settings@S` | The settings the source entity shows now, in `OFF` and `ON(m)`: `temperature`, `target_temp_low`, `target_temp_high`, `humidity`, `fan_mode`, `swing_mode`, `swing_horizontal_mode`, as read (the AC entity removes the offset, [CFG-SENS-1](#cfg-sens-1)); `None` for each one it does not show, all `None` when the source is `UNDISCOVERED` or `UNUSABLE`, whatever the reason. Not stored. |
 
 Between a source or the AC entity and the monitoring:
 
@@ -436,11 +436,11 @@ Settings (targets, target humidity, fan/swing): [§1.2.5](#125-setting-request-m
 
 #### 1.1.3 Execution model
 
-How the events are queued and handled. The entity, each source and the
+How the events are queued and handled. The AC entity, each source and the
 monitoring are **actors**: each one handles its own events, one at a
 time.
 
-- **EXEC-1**<a id="exec-1"></a> Each source, and the entity, is an actor with two queues,
+- **EXEC-1**<a id="exec-1"></a> Each source, and the AC entity, is an actor with two queues,
   both first in, first out:
   - an **external queue**: the events from the other actors, Home
     Assistant, the user, the temperature sensor, the source entity, the
@@ -473,7 +473,7 @@ time.
   - its start or its unload;
   - a change of state of one of its source entities, of the temperature
     sensor or of an external sensor entity;
-  - a service call on the entity;
+  - a service call on the AC entity;
   - the end of a timer.
 
   The entry handles each stimulus to the end: the queues of all its
@@ -485,16 +485,16 @@ time.
   - The service calls to the source entities (`S=>SE_*`) and to the
     external sensor entities (`AC=>XS_set_value`) are not waited for
     ([EVT-1](#evt-1)): their effects come back as new stimuli.
-- **EXEC-4**<a id="exec-4"></a> The start is a single stimulus. The entity starts before its
+- **EXEC-4**<a id="exec-4"></a> The start is a single stimulus. The AC entity starts before its
   sources: `HA=>AC_start` is in its queue before the `HA=>S_start` of the
   sources.
 
-  > **Why:** the entity is in `INIT` when their first states arrive
+  > **Why:** the AC entity is in `INIT` when their first states arrive
   > ([ENT-INIT-1](#ent-init-1)).
 
-The entity does not send its commands to the sources while it handles an
+The AC entity does not send its commands to the sources while it handles an
 event: it sends them when its queues are empty ([ENT-SEND-3](#ent-send-3)). The
-entity and the sources tell the monitoring their problems the same way
+AC entity and the sources tell the monitoring their problems the same way
 (MON-SEND, [§4.4](#44-problem-lifecycle-logs-and-events)).
 
 Sequence examples: [§5](#5-sequence-examples-informative).
@@ -540,7 +540,7 @@ begins from zero with the stored data.
 - **END-3**<a id="end-3"></a> **Deletion.** The entry is deleted after its unload ([END-1](#end-1)).
   Nothing is kept:
   - All the stored data of the entry is erased: of its sources
-    ([§1.2.2.1](#1221-stored-data)) and of the entity ([§1.3.6](#136-stored-data)).
+    ([§1.2.2.1](#1221-stored-data)) and of the AC entity ([§1.3.6](#136-stored-data)).
   - Its monitoring problems and its Repairs issues are removed; Home
     Assistant removes its entities.
   - The source entities are left as they are.
@@ -589,7 +589,7 @@ Between the functions of the source:
 | `Sdsm=>Sx_served_mode_lost` | data storage management → state management, mode request confirmation | A served source mode is no longer in the stored `hvac_modes`: its removal is confirmed ([SRC-DATA-10](#src-data-10)). The source becomes `UNUSABLE` ([SRC-STATE-6](#src-state-6)), and a running mode request confirmation ends ([SRC-REQ-1](#src-req-1)). |
 | `Sdsm=>Sstm_served_modes_back` | data storage management → state management | An item added to the stored `hvac_modes` makes every served source mode offered again ([SRC-DATA-6](#src-data-6)): the source can leave `UNUSABLE` ([SRC-STATE-7](#src-state-7)). |
 | `Sstm=>Smrc_send(r)` | state management → mode request confirmation | `r` is sent to the source entity: entry check of `OFF` / `ON(m)`, or a request for another state during a mode request confirmation ([SRC-STATE-2](#src-state-2)). |
-| `Sstm=>Ssrm_mode_changed(x)` | state management → setting request management | The mode of the source changes to `x` (a mode, or `off`) on a request of the entity: `AC=>S_request(x)` for another state in `OFF` / `ON(m)` ([SRC-STATE-3](#src-state-3)), or stored in `UNUSABLE` ([SRC-SET-1](#src-set-1)). |
+| `Sstm=>Ssrm_mode_changed(x)` | state management → setting request management | The mode of the source changes to `x` (a mode, or `off`) on a request of the AC entity: `AC=>S_request(x)` for another state in `OFF` / `ON(m)` ([SRC-STATE-3](#src-state-3)), or stored in `UNUSABLE` ([SRC-SET-1](#src-set-1)). |
 | `Sstm=>Ssrm_takeover(x)` | state management → setting request management | The mode of the source changes to `x` on a change of the source entity, followed (`[followed]`, [SRC-STATE-5](#src-state-5)): the settings shown are adopted ([SRC-SET-15](#src-set-15)). |
 | `Sstm=>Ssrm_unusable` | state management → setting request management | The source enters `UNUSABLE` ([SRC-STATE-6](#src-state-6)): the setting request management keeps its settings and sends nothing ([SRC-SET-1](#src-set-1), [SRC-SET-3](#src-set-3)). |
 | `Sstm=>Ssrm_back(m)` | state management → setting request management | The source is back from `UNUSABLE` in `ON(m)`, and the source entity already shows `m` ([SRC-STATE-7](#src-state-7)): the settle time starts ([SRC-SET-13](#src-set-13)). |
@@ -640,14 +640,14 @@ Stored data of a source, saved across restarts:
   entity shows while it is `off` is never stored as the capabilities of a
   mode. It is only read as provisional capabilities ([SRC-DATA-13](#src-data-13)). A
   discovered mode keeps its stored capabilities, whatever the source
-  entity shows while it is `off`. The entity shows them in `OFF` too
+  entity shows while it is `off`. The AC entity shows them in `OFF` too
   ([ENT-RANGE-2](#ent-range-2), [ENT-FAN-3](#ent-fan-3)).
 - **SRC-DATA-3**<a id="src-data-3"></a> The source is **discovered** once its `hvac_modes` is
   known, restored or read. Its modes may not be discovered yet: their
   capabilities are then the provisional capabilities of the source
   ([SRC-DATA-13](#src-data-13)).
-- What the entity does with a mode not discovered yet: [ENT-CAP-3](#ent-cap-3) to [ENT-CAP-6](#ent-cap-6)
-  ([§1.3](#13-entity-behavior)).
+- What the AC entity does with a mode not discovered yet: [ENT-CAP-3](#ent-cap-3) to [ENT-CAP-6](#ent-cap-6)
+  ([§1.3](#13-ac-entity-behavior)).
 
 ##### 1.2.2.2 Restore (at `HA=>S_start`)
 
@@ -681,7 +681,7 @@ flowchart TD
     mode is not discovered ([SRC-DATA-1](#src-data-1), [SRC-DATA-13](#src-data-13));
   - no stored humidity capabilities → none, until the source entity is
     read ([SRC-DATA-14](#src-data-14));
-  - no stored kept settings → no kept setting, as when the entity has
+  - no stored kept settings → no kept setting, as when the AC entity has
     sent none ([SRC-SET-1](#src-set-1), [SRC-SET-12](#src-set-12)).
 
   When `hvac_modes` was restored and the source entity is usable, the
@@ -768,7 +768,7 @@ stateDiagram-v2
   entity runs in `m`: the source entity leaving `m` cancels its timer.
   The source entity becoming not usable cancels every timer ([SRC-DATA-7](#src-data-7)).
 - **SRC-DATA-12**<a id="src-data-12"></a> Every change of the stored capabilities (`hvac_modes`,
-  mode capabilities, humidity capabilities, `low_high_seen`) is reported to the entity
+  mode capabilities, humidity capabilities, `low_high_seen`) is reported to the AC entity
   once stored, whatever the state of the source: `S=>AC_capabilities`.
   Several changes read in the same update of the source entity give one
   event. A change is:
@@ -778,18 +778,18 @@ stateDiagram-v2
 
   Two cases:
   - The data read when the source is discovered after the start is
-    reported too ([SRC-DATA-6](#src-data-6)): the entity has never seen it.
+    reported too ([SRC-DATA-6](#src-data-6)): the AC entity has never seen it.
     `S=>AC_capabilities` is sent on the change of the source entity
     itself, before the `S=>AC_off` or `S=>AC_unusable` that the state
     management sends on `Sdsm=>Sstm_discovered` ([SRC-STATE-8](#src-state-8), [EXEC-1](#exec-1),
     [EXEC-2](#exec-2)).
   - The data restored or read at start is not reported this way
     ([SRC-DATA-4](#src-data-4)): it is there before the first state of the source
-    ([SRC-STATE-1](#src-state-1)), while the entity is in `INIT` ([ENT-INIT-1](#ent-init-1)). A change read
+    ([SRC-STATE-1](#src-state-1)), while the AC entity is in `INIT` ([ENT-INIT-1](#ent-init-1)). A change read
     on the source entity right after the restore is reported as any other
     change.
 
-  > **Why this order:** the entity has rebuilt its capabilities when it
+  > **Why this order:** the AC entity has rebuilt its capabilities when it
   > sees the source leave `UNDISCOVERED`.
 - **SRC-DATA-13**<a id="src-data-13"></a> **Provisional capabilities.** At each read of a usable
   source entity, at start and on each change ([SRC-DATA-6](#src-data-6)), the source
@@ -805,18 +805,18 @@ stateDiagram-v2
   - They are not stored, and are read again at start. They are kept while
     the source entity is not usable. A source entity never seen usable
     since the start gives none ([ENT-CAP-4](#ent-cap-4)).
-  - A change is reported to the entity (`S=>AC_capabilities`) while a
+  - A change is reported to the AC entity (`S=>AC_capabilities`) while a
     served source mode is not discovered yet.
   - At the discovery of a mode, its capabilities are what the source
     entity shows in it ([SRC-DATA-6](#src-data-6)). A provisional capability, read
     before it entered the mode, that it does not show there is **held**:
-    the entity still shows it for that mode until
+    the AC entity still shows it for that mode until
     `removal_confirmation_timer` ends ([SRC-DATA-10](#src-data-10)), but never uses it to
     send ([ENT-CAP-5](#ent-cap-5)). If the source entity shows it meanwhile, it is
     stored as any other. The source entity becoming not usable ends the
     holding.
 
-  > **Why the holding:** the entity does not lose, then find again, a
+  > **Why the holding:** the AC entity does not lose, then find again, a
   > capability that a device shows a few seconds after it enters the
   > mode.
 - **SRC-DATA-14**<a id="src-data-14"></a> **Humidity capabilities.** The source reads them at each
@@ -896,11 +896,11 @@ comparison (`Sstm=>Smrc_send(r2)`, [SRC-STATE-2](#src-state-2)).
 
 - **SRC-STATE-1**<a id="src-state-1"></a> After `HA=>S_start`, the source waits for the end of the first
   restore (`Sdsm=>Sstm_restored`), then:
-  - not discovered → `UNDISCOVERED`, reported to the entity;
+  - not discovered → `UNDISCOVERED`, reported to the AC entity;
   - discovered, and source entity not usable or a served source mode not
-    offered ([§1.2.3.5](#1235-unusable-state)) → `UNUSABLE`, reported to the entity;
+    offered ([§1.2.3.5](#1235-unusable-state)) → `UNUSABLE`, reported to the AC entity;
   - discovered, source entity usable and every served source mode
-    offered → the stored state, `OFF` or `ON(m)`, reported to the entity.
+    offered → the stored state, `OFF` or `ON(m)`, reported to the AC entity.
 - **SRC-STATE-2**<a id="src-state-2"></a> On entry of `OFF` or `ON(m)`, the state is compared with
   the source entity, whether it is entered on a request, at the restore or
   on a return from `UNUSABLE`. If it differs, the state is sent to the
@@ -919,7 +919,7 @@ comparison (`Sstm=>Smrc_send(r2)`, [SRC-STATE-2](#src-state-2)).
 
   > **Why the exception:** a command is still on its way, so the state
   > shown by the source entity cannot be trusted.
-- **SRC-STATE-3**<a id="src-state-3"></a> In `OFF` or `ON(m)`, a request from the entity for
+- **SRC-STATE-3**<a id="src-state-3"></a> In `OFF` or `ON(m)`, a request from the AC entity for
   another state moves the state at once to the state asked. Its entry
   sends it ([SRC-STATE-2](#src-state-2)). `ON(m)` → `ON(m2)` is a new entry. No `S=>AC_*`
   event is sent: a `S=>AC_off` or `S=>AC_on(m)` always means a change
@@ -934,12 +934,12 @@ comparison (`Sstm=>Smrc_send(r2)`, [SRC-STATE-2](#src-state-2)).
     restored in `ON(m)` gets `AC=>S_request(m)` from `resume`
     (`AC.apply(m)`, [ENT-STATE-6](#ent-state-6)): nothing changes.
 
-  > **Why no event:** the entity asked for it.
-- **SRC-STATE-4**<a id="src-state-4"></a> In `UNUSABLE`, a request from the entity is stored as the
+  > **Why no event:** the AC entity asked for it.
+- **SRC-STATE-4**<a id="src-state-4"></a> In `UNUSABLE`, a request from the AC entity is stored as the
   stored state; nothing is sent.
 - **SRC-STATE-5**<a id="src-state-5"></a> In `OFF` or `ON(m)`, a change of the source entity
   (`SE=>S_off`, `SE=>S_on(m)`) is a **takeover**: it moves the state, and
-  the new state is reported to the entity. During a mode request
+  the new state is reported to the AC entity. During a mode request
   confirmation, the confirmation handles these changes first ([§1.2.4](#124-mode-request-confirmation)):
   - a change that shows `r` confirms the request: the state is already
     `r`, nothing is reported;
@@ -954,7 +954,7 @@ comparison (`Sstm=>Smrc_send(r2)`, [SRC-STATE-2](#src-state-2)).
   `r` in `CONFIRMING(r)`.
 - **SRC-STATE-6**<a id="src-state-6"></a> In `OFF` or `ON(m)`, `SE=>S_unavailable`, `SE=>S_unknown`
   or `Sdsm=>Sx_served_mode_lost` always moves the source to `UNUSABLE`,
-  reported to the entity. A running mode request confirmation gets the
+  reported to the AC entity. A running mode request confirmation gets the
   same events and ends ([SRC-REQ-1](#src-req-1)). The state asked stays the stored
   state, sent again on return ([SRC-STATE-7](#src-state-7)).
 - **SRC-STATE-7**<a id="src-state-7"></a> In `UNUSABLE`, the source is **back** when its source
@@ -967,13 +967,13 @@ comparison (`Sstm=>Smrc_send(r2)`, [SRC-STATE-2](#src-state-2)).
   - When the stored state is `ON(m)`, the source always goes through
     `SETTLE`, even if the source entity already shows `m` ([SRC-SET-5](#src-set-5),
     [SRC-SET-6](#src-set-6)).
-  - The entity gets only `S=>AC_usable`: it reads the state in
+  - The AC entity gets only `S=>AC_usable`: it reads the state in
     `state@S`.
   - The source does not know whether its stored state is a foreign mode
     ([SRC-ON-1](#src-on-1)): it is resent like any other ([ENT-STATE-5](#ent-state-5)).
 - **SRC-STATE-8**<a id="src-state-8"></a> In `UNDISCOVERED`, the source gets no request
   ([ENT-SEND-3](#ent-send-3)). When it is discovered, the source goes to `OFF`,
-  reported to the entity; its entry turns the source entity off if it
+  reported to the AC entity; its entry turns the source entity off if it
   runs ([SRC-STATE-2](#src-state-2)). If a served source mode is not offered, it goes to
   `UNUSABLE` instead, with `OFF` as stored state.
 - **SRC-STATE-9**<a id="src-state-9"></a> Every change of state is saved as the stored state.
@@ -991,17 +991,17 @@ comparison (`Sstm=>Smrc_send(r2)`, [SRC-STATE-2](#src-state-2)).
 
 - **SRC-STATE-11**<a id="src-state-11"></a> In `OFF` or `ON(m)`, a change of the current
   temperature of the source entity (`current_temperature`, in
-  `SE=>S_attributes`) is reported to the entity as read:
+  `SE=>S_attributes`) is reported to the AC entity as read:
   `S=>AC_temperature(t)`. `t` is `None` when the attribute is missing or
-  `None`. The entity removes the offset ([CFG-SENS-1](#cfg-sens-1)).
-  - The source does not store it: the entity reads it in `temperature@S`
+  `None`. The AC entity removes the offset ([CFG-SENS-1](#cfg-sens-1)).
+  - The source does not store it: the AC entity reads it in `temperature@S`
     ([§1.1.2](#112-events-and-data)).
   - The current humidity (`current_humidity`) is reported the same way:
     `S=>AC_humidity(h)`, read in `humidity@S`.
 - **SRC-STATE-12**<a id="src-state-12"></a> **Action** (`hvac_action`). The source does not store
-  it: the entity reads it in `action@S` ([§1.1.2](#112-events-and-data)).
+  it: the AC entity reads it in `action@S` ([§1.1.2](#112-events-and-data)).
   - In `OFF` or `ON(m)`, a change of the `hvac_action` of the source
-    entity is reported to the entity as read: `S=>AC_action(a)`, `None`
+    entity is reported to the AC entity as read: `S=>AC_action(a)`, `None`
     when it disappears. The change comes in `SE=>S_attributes`,
     `SE=>S_on(m)` or `SE=>S_off`.
   - This holds during the mode request confirmation and `SETTLE` too. The
@@ -1013,14 +1013,14 @@ comparison (`Sstm=>Smrc_send(r2)`, [SRC-STATE-2](#src-state-2)).
 The source is not discovered: its `hvac_modes` is not known ([SRC-DATA-3](#src-data-3)).
 
 - **SRC-UNDISC-1**<a id="src-undisc-1"></a> The first usable change of the source entity discovers it
-  ([SRC-DATA-6](#src-data-6)), and its data is reported to the entity
+  ([SRC-DATA-6](#src-data-6)), and its data is reported to the AC entity
   (`S=>AC_capabilities`, [SRC-DATA-12](#src-data-12)): `Sdsm=>Sstm_discovered` moves the
   source to `OFF`, or to `UNUSABLE` if a served source mode is not
   offered ([SRC-STATE-8](#src-state-8)).
 - **SRC-UNDISC-2**<a id="src-undisc-2"></a> The source offers nothing: no capability, and no HVAC
   mode. Its modes are not judged as offered or not. It has no provisional
   capability either if its source entity was never seen usable since the
-  start ([SRC-DATA-13](#src-data-13)). What the entity does with its modes:
+  start ([SRC-DATA-13](#src-data-13)). What the AC entity does with its modes:
   [ENT-CAP-4](#ent-cap-4).
 
 ##### 1.2.3.3 OFF state
@@ -1035,7 +1035,7 @@ The source entity runs in `m`, any HVAC mode other than `off`.
 
 - **SRC-ON-1**<a id="src-on-1"></a> `ON(m)` is just the HVAC mode of the source entity. Whether
   `m` is a mode the source serves here, or a foreign mode, is decided by
-  the entity. The source only uses its served source modes to judge
+  the AC entity. The source only uses its served source modes to judge
   whether it is `UNUSABLE` ([§1.2.3.5](#1235-unusable-state)).
 - Settings: see [§1.2.5](#125-setting-request-management).
 
@@ -1046,7 +1046,7 @@ reasons:
 
 - **SRC-UNUS-1**<a id="src-unus-1"></a> **Source entity not usable**: `unavailable`, `unknown`,
   or missing in Home Assistant. The stored data stays as it is
-  ([SRC-DATA-7](#src-data-7)): the entity keeps reading the capabilities of the source
+  ([SRC-DATA-7](#src-data-7)): the AC entity keeps reading the capabilities of the source
   as they were when it was last usable.
 - **SRC-UNUS-2**<a id="src-unus-2"></a> **Served mode not offered**: the source entity is usable,
   but a served source mode is not in its stored `hvac_modes`. The mode was
@@ -1054,7 +1054,7 @@ reasons:
   checked at configuration ([CFG-MODE-5](#cfg-mode-5)).
   - The source entity is still read ([SRC-DATA-6](#src-data-6)), and the return of the
     mode is seen (`Sdsm=>Sstm_served_modes_back`).
-  - The entity raises a Repairs issue ([ENT-HVAC-5](#ent-hvac-5)).
+  - The AC entity raises a Repairs issue ([ENT-HVAC-5](#ent-hvac-5)).
   - A source serving several modes is `UNUSABLE` for all of them, even
     those still offered.
 
@@ -1123,7 +1123,7 @@ stateDiagram-v2
   the confirmation goes on until its timeout ([SRC-REQ-5](#src-req-5)).
 - **SRC-REQ-4**<a id="src-req-4"></a> A new request during the confirmation or the retry wait
   replaces the previous one: the state confirmed becomes the
-  new one (`r ← r2`), and a new confirmation starts. It is always sent,
+  new one, and a new confirmation starts. It is always sent,
   even if the source entity already shows the new state ([SRC-STATE-2](#src-state-2)).
 - **SRC-REQ-5**<a id="src-req-5"></a> At the end of the confirm timer, the state shown by the
   source entity is checked:
@@ -1168,9 +1168,9 @@ timer starts then), and runs until the entry unloads ([END-1](#end-1)): it is no
 for each request.
 
 - **It keeps the settings.** The setting request management keeps the
-  settings received from the entity (`AC=>S_settings(s)`) for the current
+  settings received from the AC entity (`AC=>S_settings(s)`) for the current
   mode of the source, and saves them with the stored data ([SRC-SET-1](#src-set-1)).
-  They are withdrawn when the mode of the source changes. The entity
+  They are withdrawn when the mode of the source changes. The AC entity
   keeps its temperature targets and remembers the fan/swing values of
   each mode, all stored ([ENT-TGT-2](#ent-tgt-2), [ENT-FANV-1](#ent-fanv-1)): it sends the settings of
   the new mode at each request.
@@ -1183,7 +1183,7 @@ for each request.
   the values the source entity shows for the kept settings, then sends
   them again if needed (`SETTLE`, [SRC-SET-5](#src-set-5), [SRC-SET-13](#src-set-13)).
 - **It follows the source entity.** In `ACTIVE`, it adopts the settings
-  changed on the source entity (takeover), and reports them to the entity
+  changed on the source entity (takeover), and reports them to the AC entity
   (`S=>AC_settings`, [SRC-SET-11](#src-set-11)).
 
 Its state changes only on its own timers and on the events of the state
@@ -1191,9 +1191,9 @@ management and of the mode request confirmation: its conditions read only
 its own state.
 
 Settings `s`: any of the temperature targets (`temperature`, or
-`target_temp_low` and `target_temp_high`, already computed by the entity:
+`target_temp_low` and `target_temp_high`, already computed by the AC entity:
 range, offset ([CFG-SENS-1](#cfg-sens-1)), temperature step), the target humidity (`humidity`, already
-computed by the entity: range, humidity step, [ENT-HUM-10](#ent-hum-10)), `fan_mode`, `swing_mode`,
+computed by the AC entity: range, humidity step, [ENT-HUM-10](#ent-hum-10)), `fan_mode`, `swing_mode`,
 `swing_horizontal_mode`. Each one is sent with its own service call
 (`S=>SE_set_temperature`, `S=>SE_set_humidity`, `S=>SE_set_fan_mode`,
 `S=>SE_set_swing_mode`, `S=>SE_set_swing_horizontal_mode`).
@@ -1257,23 +1257,23 @@ stateDiagram-v2
     - `AC=>S_request(r)` for another state;
     - a change of the source entity followed: `SE=>S_off`,
       `SE=>S_on(m2)`.
-  - After a request, the entity sends the settings of the new mode
+  - After a request, the AC entity sends the settings of the new mode
     (`AC=>S_settings(s)`).
   - In `UNUSABLE`, they are kept, unless a request for another state is
     received: the state asked is stored ([SRC-STATE-4](#src-state-4)) and the kept
     settings are withdrawn, as for any mode change.
 
   > **Why saved:** after a restart, the source finds the settings it had,
-  > consistent with those of the entity. A source back from `UNUSABLE`
+  > consistent with those of the AC entity. A source back from `UNUSABLE`
   > sends them ([SRC-STATE-7](#src-state-7)), and "no kept value" really means that the
-  > entity sent none ([SRC-SET-12](#src-set-12)).
+  > AC entity sent none ([SRC-SET-12](#src-set-12)).
 - **SRC-SET-2**<a id="src-set-2"></a> In `SETTLE` and `ACTIVE`, the settings received
   (`AC=>S_settings(s)`) are sent to the source entity at once, except
   those it already shows. Low and high targets go together.
 - **SRC-SET-3**<a id="src-set-3"></a> In `HOLD`, nothing is sent. The settings received in
   `UNUSABLE` or during a mode request confirmation are kept, and sent
   when the source enters `SETTLE`. In `OFF` and `UNDISCOVERED`, the
-  source gets none: the entity sends settings only after a request for a
+  source gets none: the AC entity sends settings only after a request for a
   mode ([ENT-SEND-3](#ent-send-3), [SRC-STATE-3](#src-state-3)).
 - **SRC-SET-4**<a id="src-set-4"></a> **Comparison.** Every rule that judges whether the source
   entity "shows" a setting compares the value shown with the value sent
@@ -1333,14 +1333,14 @@ stateDiagram-v2
   changes, or it becomes `UNUSABLE`.
 - **SRC-SET-10**<a id="src-set-10"></a> **Setting not applied.** The source entity accepts the
   call, or fails, and its value **does not change**. The source keeps the
-  setting received from the entity, which stays the reference: Home
+  setting received from the AC entity, which stays the reference: Home
   Assistant wins. It is sent again ([SRC-SET-7](#src-set-7), [SRC-SET-8](#src-set-8)) and the monitoring reports it ([MON-SRC-4](#mon-src-4)). Nothing is
-  sent to the entity: its setting is unchanged.
+  sent to the AC entity: its setting is unchanged.
 - **SRC-SET-11**<a id="src-set-11"></a> **Takeover.** In `ACTIVE`, a value shown by the source
   entity that **changes** is a takeover, for example from a remote or an
   app. It changes when it differs from the value it showed before and from
   the kept value, both compared as in [SRC-SET-4](#src-set-4). The source keeps the new
-  value as its setting and sends the settings changed to the entity
+  value as its setting and sends the settings changed to the AC entity
   (`S=>AC_settings(s)`), which adopts them.
   - A setting without kept value that changes is a takeover too.
   - A value that does not change is not a takeover, even if it differs
@@ -1351,21 +1351,21 @@ stateDiagram-v2
 - **SRC-SET-15**<a id="src-set-15"></a> After a mode change made on the source entity
   (`SE=>S_on(m)` followed, [SRC-STATE-5](#src-state-5)), the source sends its current
   settings at once: `S=>AC_settings(s)`, with the settings the source
-  entity shows in `m`. The entity adopts them: the source wins.
+  entity shows in `m`. The AC entity adopts them: the source wins.
 - **SRC-SET-12**<a id="src-set-12"></a> A fan/swing setting the source did not get is not
   protected by the settle time. The source has no value kept for it: the
-  entity sent none ([ENT-FANV-5](#ent-fanv-5)).
-  - On entry of `SETTLE`, the source reports to the entity
+  AC entity sent none ([ENT-FANV-5](#ent-fanv-5)).
+  - On entry of `SETTLE`, the source reports to the AC entity
     (`S=>AC_settings`) the value its source entity shows for it.
   - During `SETTLE`, every change of that value is reported at once. A
     device that first shows a passing value, that of the previous mode,
     then its own one, ends with its own one.
-  - What the entity does with these values: [ENT-FANV-5](#ent-fanv-5). Once the source
+  - What the AC entity does with these values: [ENT-FANV-5](#ent-fanv-5). Once the source
     gets a value, it keeps it, and protects it as the others ([SRC-SET-5](#src-set-5)).
 
-  Temperature targets are not concerned: the entity always has a value
+  Temperature targets are not concerned: the AC entity always has a value
   for them, sent once the mode is discovered ([ENT-CAP-6](#ent-cap-6)). Nor is the target
-  humidity: the entity always has one while it declares `TARGET_HUMIDITY`
+  humidity: the AC entity always has one while it declares `TARGET_HUMIDITY`
   ([ENT-HUM-13](#ent-hum-13)).
 
   > **Why:** nothing was pushed for it, so there is nothing to protect.
@@ -1384,7 +1384,7 @@ stateDiagram-v2
     ([SRC-SET-15](#src-set-15)), and so are the values it reports in the next seconds;
   - at start, when the source is restored in `ON(m)` and its source
     entity already shows `m` (`Sstm=>Ssrm_restored(m)`). The device is
-    stable and does not enter a mode: the settings of the entity are sent
+    stable and does not enter a mode: the settings of the AC entity are sent
     at once ([SRC-SET-2](#src-set-2)).
 
   > **Why:** right after entering a mode, some devices report their own
@@ -1401,11 +1401,11 @@ stateDiagram-v2
   > **Why:** an integration may show a value sent at once, then the own
   > value of the device when it reads the device again, up to 10 s later
   > ([§3.1.4](#314-timers-and-durations)).
-- How the entity computes the temperature targets (offsets, temperature steps, ranges),
+- How the AC entity computes the temperature targets (offsets, temperature steps, ranges),
   the target humidity, and remembers fan/swing per mode: [§1.3.5.3](#1353-temperature-targets),
   [§1.3.5.5](#1355-humidity), [§1.3.5.4](#1354-fan-and-swing-values).
 
-### 1.3 Entity behavior
+### 1.3 AC entity behavior
 
 The AC entity has four functions:
 
@@ -1418,18 +1418,18 @@ The AC entity has four functions:
 - **settings management** (`ACsem`, [§1.3.5](#135-settings-management)): temperature targets and
   fan/swing settings.
 
-They exchange internal events ([§1.3.1](#131-events)), handled as in [§1.1.3](#113-execution-model). The entity
+They exchange internal events ([§1.3.1](#131-events)), handled as in [§1.1.3](#113-execution-model). The AC entity
 sends to its sources when its queues are empty ([ENT-SEND-3](#ent-send-3)). The
-entity judges the problems that need its state or several sources
+AC entity judges the problems that need its state or several sources
 (source unusable, temperatures) and tells the monitoring the same way
-(MON-SEND, [§4.4](#44-problem-lifecycle-logs-and-events)). What the entity stores, used by several functions, is
+(MON-SEND, [§4.4](#44-problem-lifecycle-logs-and-events)). What the AC entity stores, used by several functions, is
 gathered in [§1.3.6](#136-stored-data).
 
 #### 1.3.1 Events
 
-The events between the entity and the other actors, Home Assistant, the
+The events between the AC entity and the other actors, Home Assistant, the
 user and the sensors are described in [§1.1.2](#112-events-and-data). Each event of the external
-queue is given to every function of the entity ([EXEC-1](#exec-1)).
+queue is given to every function of the AC entity ([EXEC-1](#exec-1)).
 
 | Event | From → To | Meaning |
 |---|---|---|
@@ -1445,14 +1445,14 @@ queue is given to every function of the entity ([EXEC-1](#exec-1)).
 | `AC=>O_get_forecast` | AC entity → outside temperature sensor | See [§1.1.2](#112-events-and-data). Sent at once ([ENT-OUT-2](#ent-out-2)). |
 | `XS=>AC_usable`, `XS=>AC_call_failed` | external sensor entity → AC entity | See [§1.1.2](#112-events-and-data). Each one comes from one external sensor entity. |
 
-Timers of the entity:
+Timers of the AC entity:
 
 | Event | Timer of | Meaning |
 |---|---|---|
 | `ACsem_resend_timeout` | settings management | End of `external_sensor_resend_timer` ([ENT-EXT-4](#ent-ext-4)). |
 | `ACsem_forecast_timeout` | settings management | End of the forecast timer, every 30 min ([ENT-OUT-2](#ent-out-2)). |
 
-Between the functions of the entity (abbreviations: [§1.1.2](#112-events-and-data)):
+Between the functions of the AC entity (abbreviations: [§1.1.2](#112-events-and-data)):
 
 | Event | From → To | Meaning |
 |---|---|---|
@@ -1478,23 +1478,23 @@ are defined in the glossary ([§0](#0-glossary)).
 
 Activities on the transitions:
 
-| Activity | What the entity expects (ENT-SEND) |
+| Activity | What the AC entity expects (ENT-SEND) |
 |---|---|
 | `AC.apply(m)` | The source of `m` is left to the algorithm of `m` (`AC.run` or `AC.rest`, [ENT-TYPE-6](#ent-type-6)); for a bi-source `heat_cool`, its two phase sources (`AC.apply(p)`, [§1.3.3.3](#1333-bi-source-mode)).<br> Every other source not `UNDISCOVERED` (`UNUSABLE` included) is expected `off`. |
 | `AC.apply(off)` | Every source not `UNDISCOVERED` (`UNUSABLE` included) is expected `off`. |
 | `AC.follow(S)` | Takeover by `S` in a **served** mode only. What `S` reported is adopted ([ENT-SEND-2](#ent-send-2)). Every other source not `UNDISCOVERED` (`UNUSABLE` included) is expected `off`. |
 
 **Sending to the sources.** The activities above, and the rules of the
-entity that send something to a source ([ENT-SET-1](#ent-set-1), [ENT-CAP-7](#ent-cap-7), [ENT-TGT-8](#ent-tgt-8),
-[ENT-FANV-6](#ent-fanv-6), [ENT-FANV-7](#ent-fanv-7)…), say what the entity expects from it. The
+AC entity that send something to a source ([ENT-SET-1](#ent-set-1), [ENT-CAP-7](#ent-cap-7), [ENT-TGT-8](#ent-tgt-8),
+[ENT-FANV-6](#ent-fanv-6), [ENT-FANV-7](#ent-fanv-7)…), say what the AC entity expects from it. The
 sending itself follows these rules.
 
-- **ENT-SEND-1**<a id="ent-send-1"></a> The entity keeps, for each source `S`, what it
+- **ENT-SEND-1**<a id="ent-send-1"></a> The AC entity keeps, for each source `S`, what it
   **expects** from it, `expected(S)`: a state, `off` or a source mode,
   and, for the active source, the settings of its mode. The activities and
-  the rules of the entity only change `expected(S)`: nothing is sent while
+  the rules of the AC entity only change `expected(S)`: nothing is sent while
   an event is handled.
-- **ENT-SEND-2**<a id="ent-send-2"></a> The entity also keeps what each source **has** from it,
+- **ENT-SEND-2**<a id="ent-send-2"></a> The AC entity also keeps what each source **has** from it,
   `sent(S)`: the last state and settings sent to it, or reported by it.
   - A state or settings reported by a source are written in both
     `expected(S)` and `sent(S)`: `S=>AC_off`, `S=>AC_on(x)` served or
@@ -1502,13 +1502,13 @@ sending itself follows these rules.
     sent back ([ENT-TGT-9](#ent-tgt-9)), and a foreign mode is tolerated until an
     activity changes `expected(S)` again ([ENT-STATE-5](#ent-state-5)).
     - Except a fan/swing value reported for a capability just discovered,
-      while the entity has a remembered value for it ([ENT-FANV-5](#ent-fanv-5)): it is
+      while the AC entity has a remembered value for it ([ENT-FANV-5](#ent-fanv-5)): it is
       written in `sent(S)` only, and the remembered value is sent.
   - A request for another state empties the settings in `sent(S)`: the
     source withdraws them ([SRC-SET-1](#src-set-1)).
   - At `HA=>AC_start`, `sent(S)` is empty: everything is sent again
     ([SRC-STATE-10](#src-state-10)).
-- **ENT-SEND-3**<a id="ent-send-3"></a> When its queues are empty ([EXEC-1](#exec-1)), the entity sends to
+- **ENT-SEND-3**<a id="ent-send-3"></a> When its queues are empty ([EXEC-1](#exec-1)), the AC entity sends to
   each source the difference between `expected(S)` and `sent(S)`, then
   writes `expected(S)` in `sent(S)`:
   - the request first, if the state differs (`AC=>S_request`);
@@ -1574,15 +1574,15 @@ stateDiagram-v2
     }
 ```
 
-- **ENT-STATE-1**<a id="ent-state-1"></a> The entity stores its mode (`off` or `m`), saved across
+- **ENT-STATE-1**<a id="ent-state-1"></a> The AC entity stores its mode (`off` or `m`), saved across
   restarts. `INIT` and `NO_SOURCE` keep it.
-- **ENT-STATE-2**<a id="ent-state-2"></a> The entity also stores its **last used mode**: the mode of
+- **ENT-STATE-2**<a id="ent-state-2"></a> The AC entity also stores its **last used mode**: the mode of
   its last `ON(m)`, `heat_cool` for a bi-source `heat_cool`. It is saved
   across restarts. It is used:
   - by `turn_on`, which asks for the last used mode, or for the first
     configured mode when no mode was ever used (`U=>AC_set_mode`). A
     last used mode no longer configured counts as none ([ENT-INIT-4](#ent-init-4));
-  - in `OFF`, for the temperature targets shown and set when the entity
+  - in `OFF`, for the temperature targets shown and set when the AC entity
     has no low/high: those of "the mode `turn_on` would start"
     ([ENT-TGT-7](#ent-tgt-7), [ENT-TGT-11](#ent-tgt-11));
   - in `OFF`, for the reference temperature: the last used source
@@ -1596,7 +1596,7 @@ stateDiagram-v2
   refused with an error.
   - A user request for the current mode does nothing: nothing sent, no
     error. This holds for `m` in `ON(m)` and in `WAITING(m)`, where the
-    entity already waits for its source, and for `off` in `OFF`. Except
+    AC entity already waits for its source, and for `off` in `OFF`. Except
     at rest, where it forces the active source to run ([ENT-MONO-3](#ent-mono-3),
     [ENT-PHASE-9](#ent-phase-9)).
 
@@ -1606,20 +1606,20 @@ stateDiagram-v2
     > `heat_cool` again ([ENT-WANT-6](#ent-want-6)), nor get an error while the source
     > is away.
 - **ENT-STATE-5**<a id="ent-state-5"></a> A source mode change:
-  - `S=>AC_on(x)` **served**: takeover, the entity goes to `ON(x)` and
+  - `S=>AC_on(x)` **served**: takeover, the AC entity goes to `ON(x)` and
     turns the other sources off (`AC.follow`). `x` can be the current
-    mode: a resting source turned back on from its device. The entity
+    mode: a resting source turned back on from its device. The AC entity
     then leaves `ON(x)` and enters it again ([ENT-MONO-4](#ent-mono-4)). The transition
     `ON --> ON : S=>AC_on(m2) from S [served]` of the diagram covers it,
     with `m2` = `m`;
   - `S=>AC_on(x)` **foreign** from the currently active source, which
-    left its mode for a foreign one: the entity goes `OFF`. Nothing is
+    left its mode for a foreign one: the AC entity goes `OFF`. Nothing is
     sent to any source: the source keeps running;
   - `S=>AC_on(x)` **foreign** from any other source: nothing happens. It
     is logged and listed in the `foreign_modes` attribute;
-  - `S=>AC_off` from the active source: the entity goes `OFF`.
+  - `S=>AC_off` from the active source: the AC entity goes `OFF`.
 
-  A source in a foreign mode is **tolerated until the entity next sends
+  A source in a foreign mode is **tolerated until the AC entity next sends
   requests**: nothing is sent to it on the foreign change, but every
   `AC.apply` and `AC.follow` turns off each source not `OFF`, the foreign one
   included. This happens on:
@@ -1643,13 +1643,13 @@ stateDiagram-v2
 - **ENT-STATE-8**<a id="ent-state-8"></a> `turn_on` only acts in `OFF`:
   - in `OFF`, it asks for the last used mode ([ENT-STATE-2](#ent-state-2));
   - in `ON(m)` and `WAITING(m)`, it does nothing, no request and no
-    error: the entity is already on, or waits for its source;
-  - in `INIT` and `NO_SOURCE`, the entity is `unavailable`, so Home
+    error: the AC entity is already on, or waits for its source;
+  - in `INIT` and `NO_SOURCE`, the AC entity is `unavailable`, so Home
     Assistant does not call it ([ENT-NOSRC-3](#ent-nosrc-3)).
 
 ##### 1.3.2.2 INIT state
 
-- **ENT-INIT-1**<a id="ent-init-1"></a> At `HA=>AC_start`, the entity waits until every source has
+- **ENT-INIT-1**<a id="ent-init-1"></a> At `HA=>AC_start`, the AC entity waits until every source has
   reported its first state ([SRC-STATE-1](#src-state-1)): `S=>AC_undiscovered`, `S=>AC_off`,
   `S=>AC_on(m)` or `S=>AC_unusable`. A source in `UNDISCOVERED` counts.
   Then:
@@ -1661,25 +1661,25 @@ stateDiagram-v2
   sources for a bi-source mode: `OFF`.
 
   > **Why:** this should not happen: a configuration change sets the
-  > entity to `OFF` ([ENT-INIT-4](#ent-init-4)), and a source discovered stays
+  > AC entity to `OFF` ([ENT-INIT-4](#ent-init-4)), and a source discovered stays
   > discovered. It covers lost or corrupted stored data ([SRC-DATA-5](#src-data-5),
   > [ENT-DATA-2](#ent-data-2)).
-- **ENT-INIT-3**<a id="ent-init-3"></a> Shows: the entity is **`unavailable`**: no mode, no action,
+- **ENT-INIT-3**<a id="ent-init-3"></a> Shows: the AC entity is **`unavailable`**: no mode, no action,
   no temperature target and no setting.
 - **ENT-INIT-4**<a id="ent-init-4"></a> A change of the configuration reloads the entry and **sets
-  the entity to `OFF`**: its stored mode becomes `off`, and the phase is
+  the AC entity to `OFF`**: its stored mode becomes `off`, and the phase is
   forgotten ([ENT-PHASE-1](#ent-phase-1)). The change is made in the options, or in the
   YAML for an entry changed there ([CFG-YAML-3](#cfg-yaml-3)). The reload then goes
   through `INIT` as when Home Assistant starts, with the stored data, the
   last used mode and the settings. `resume` turns the sources off
   (`AC.apply(off)`).
   - If the last used mode is no longer configured, it is forgotten: the
-    entity is as if no mode was ever used ([ENT-STATE-2](#ent-state-2)). `turn_on` asks
+    AC entity is as if no mode was ever used ([ENT-STATE-2](#ent-state-2)). `turn_on` asks
     for the first configured mode, and in `OFF` the temperature targets
     are those of that mode ([ENT-TGT-7](#ent-tgt-7), [ENT-TGT-11](#ent-tgt-11)) and the reference
     temperature is read on the first available source ([ENT-REF-2](#ent-ref-2)).
   - A source entity removed from the configuration is no longer managed.
-    If it runs, it keeps running: the entity only sends requests to its
+    If it runs, it keeps running: the AC entity only sends requests to its
     configured sources. Its stored data is dropped ([SRC-DATA-9](#src-data-9)).
   - A reload without configuration change, asked from Home Assistant,
     and a YAML entry imported again unchanged at start ([CFG-YAML-1](#cfg-yaml-1)), are
@@ -1703,10 +1703,10 @@ stateDiagram-v2
 
 Every source is asked to be off, except an `UNDISCOVERED` one, which gets
 nothing ([ENT-SEND-3](#ent-send-3)), and a source turned on since in a foreign mode,
-tolerated until the entity next sends requests ([ENT-STATE-5](#ent-state-5)).
+tolerated until the AC entity next sends requests ([ENT-STATE-5](#ent-state-5)).
 
 - **ENT-OFF-1**<a id="ent-off-1"></a> Shows:
-  - the entity is not `unavailable`;
+  - the AC entity is not `unavailable`;
   - `hvac_mode` `off`, and `hvac_action` `off`;
   - the capabilities and settings of [§1.3.4](#134-capabilities-management) and [§1.3.5](#135-settings-management).
 
@@ -1717,7 +1717,7 @@ The active source runs or rests, as the algorithm of `m` decides
 exceptions as in `OFF` ([§1.3.2.3](#1323-off-state)).
 
 - **ENT-ON-1**<a id="ent-on-1"></a> Shows:
-  - the entity is not `unavailable`;
+  - the AC entity is not `unavailable`;
   - `hvac_mode` `m`;
   - the `hvac_action` of the active source, the phase source for a
     bi-source mode;
@@ -1755,7 +1755,7 @@ The source of the current mode `m` is `UNUSABLE`; the mode is kept.
   - on a takeover by another source;
   - for `NO_SOURCE`, when no source is available any more ([ENT-STATE-6](#ent-state-6)).
 - **ENT-WAIT-2**<a id="ent-wait-2"></a> Shows:
-  - the entity is not `unavailable`;
+  - the AC entity is not `unavailable`;
   - `hvac_mode` and `hvac_action` unknown (`None`);
   - the capabilities and settings of `m`, as last known ([§1.3.4](#134-capabilities-management),
     [§1.3.5](#135-settings-management)).
@@ -1771,7 +1771,7 @@ No source is available: every source is `UNUSABLE` or `UNDISCOVERED`.
   ([ENT-STATE-6](#ent-state-6)) when no source is available. Left as soon as a source
   becomes available (`S=>AC_usable`, `S=>AC_off`), through the choice
   `resume` ([§1.3.2.1](#1321-state-machine)): the sources are resynchronized (`AC.apply`).
-- **ENT-NOSRC-2**<a id="ent-nosrc-2"></a> Shows: the entity is **`unavailable`**: no mode, no
+- **ENT-NOSRC-2**<a id="ent-nosrc-2"></a> Shows: the AC entity is **`unavailable`**: no mode, no
   action, no temperature target and no setting. The stored mode is kept
   for the return.
 - **ENT-NOSRC-3**<a id="ent-nosrc-3"></a> No user event in `NO_SOURCE`, nor in `INIT`: Home
@@ -1779,7 +1779,7 @@ No source is available: every source is `UNUSABLE` or `UNDISCOVERED`.
   is skipped without error, also from an automation.
 - **ENT-NOSRC-4**<a id="ent-nosrc-4"></a> In `NO_SOURCE`, the state management only handles the
   exits (`S=>AC_usable`, `S=>AC_off`). A source discovered `UNUSABLE`
-  (`S=>AC_unusable`) leaves the entity in `NO_SOURCE`. The sources send
+  (`S=>AC_unusable`) leaves the AC entity in `NO_SOURCE`. The sources send
   nothing else to the state management: an `UNUSABLE` or `UNDISCOVERED`
   source reports no state, setting, temperature or action ([SRC-STATE-11](#src-state-11),
   [SRC-STATE-12](#src-state-12)). `S=>AC_capabilities` is handled by the capabilities
@@ -1818,7 +1818,7 @@ algorithm:
   is `UNUSABLE` ([SRC-UNUS-2](#src-unus-2)).
 - **ENT-TYPE-5**<a id="ent-type-5"></a> In `ON(heat_cool)` bi-source, a mode change made on one
   of the two phase sources (`S=>AC_on(x)`, `x` = `heat` or `cool`) is a
-  takeover: the source wins, and the entity leaves `heat_cool` for the
+  takeover: the source wins, and the AC entity leaves `heat_cool` for the
   **mono-source** mode `x` (`ON(x)`). Examples:
   - phase `heat`, the AC (cool source) is set to `cool` on its remote →
     `ON(cool)`;
@@ -1832,7 +1832,7 @@ algorithm:
 
   Setting the phase source to the mode it already runs, such as a
   radiator set to `heat` in phase `heat`, changes nothing on the source
-  entity: no event, and the entity stays `heat_cool`.
+  entity: no event, and the AC entity stays `heat_cool`.
 
 - **ENT-TYPE-6**<a id="ent-type-6"></a> **Run and rest.** The state management leaves the active
   source to the algorithm of `m` (`AC.apply(m)`, [§1.3.2.1](#1321-state-machine)). The algorithm
@@ -1840,13 +1840,13 @@ algorithm:
   switches it between the two later:
   - **Run** (`AC.run`): the active source is expected in its source mode,
     with the settings of that mode ([§1.3.5](#135-settings-management)).
-  - **Rest** (`AC.rest`): the active source is expected `off`. The entity
+  - **Rest** (`AC.rest`): the active source is expected `off`. The AC entity
     stays in `ON(m)`, and shows `hvac_action` `idle` ([ENT-ON-2](#ent-on-2)).
 
   The other sources stay as expected. At rest, the settings of `m` stay
   shown and can be changed. They are sent with the next `AC.run`.
 
-  > **Why `idle`:** the entity regulates in `m`, but has nothing to do.
+  > **Why `idle`:** the AC entity regulates in `m`, but has nothing to do.
   > It is the action of a Home Assistant thermostat in its mode with its
   > heater off. `off` is for `hvac_mode` `off`.
 
@@ -1994,7 +1994,7 @@ In `[rest, not forced]`, the flag `forced` is already false.
   > known direction; `dry` and `fan_only` do not aim at a temperature.
 
 - **ENT-MONO-2**<a id="ent-mono-2"></a> **Rest.** In `REST`, the active source rests
-  ([ENT-TYPE-6](#ent-type-6)). The entity shows `outside_rest` `true` ([§2.2](#22-attributes-of-the-ac-entity)).
+  ([ENT-TYPE-6](#ent-type-6)). The AC entity shows `outside_rest` `true` ([§2.2](#22-attributes-of-the-ac-entity)).
 
 - **ENT-MONO-3**<a id="ent-mono-3"></a> **Forcing once.** At rest, a user request for the
   current mode (`U=>AC_set_mode(m)`) makes the source run again. The
@@ -2007,10 +2007,10 @@ In `[rest, not forced]`, the flag `forced` is already false.
   > restart is not a new choice.
 
 - **ENT-MONO-4**<a id="ent-mono-4"></a> **Forcing from the device.** A source turned on from its
-  device in a mode `x` is a takeover: the entity enters `ON(x)`
+  device in a mode `x` is a takeover: the AC entity enters `ON(x)`
   ([ENT-STATE-5](#ent-state-5)). When **rest** is true for `x`, it enters it in `FORCED`. The
   forcing ends as in [ENT-MONO-3](#ent-mono-3). It is the same for the resting source
-  turned back on in `m`: the entity leaves `ON(m)` and enters it again
+  turned back on in `m`: the AC entity leaves `ON(m)` and enters it again
   ([§5.9](#59-mono-source-heat-rest-then-the-device-turned-back-on)).
 
   > **Why:** the user who turns a device on wants it to run. Put at rest
@@ -2047,13 +2047,13 @@ Its states are written with the current phase `p` (`heat` or `cool`):
 
 `p'` is the other phase (`cool` when `p` is `heat`, and the reverse).
 
-The entity chooses the phase from the room temperatures, the temperature
+The AC entity chooses the phase from the room temperatures, the temperature
 targets and the outside temperature (`AC.wanted`, [§1.3.3.3.2](#13332-wanted-phase)). The
 settings management tells it when the temperature targets have changed:
 by the user, by a takeover, or on a change of capabilities
 (`ACsem=>ACmom_targets_changed`, [§1.3.1](#131-events)).
 
-Entering a phase `p` is written `AC.apply(p)`. It sets what the entity
+Entering a phase `p` is written `AC.apply(p)`. It sets what the AC entity
 expects from each source (`expected(S)`), sent to the sources as in
 ENT-SEND ([§1.3.2.1](#1321-state-machine)):
 
@@ -2094,7 +2094,7 @@ stateDiagram-v2
     W --> P : S=>AC_usable from the source of p
 ```
 
-The entity leaves `ON(heat_cool)` when no phase source is available: it
+The AC entity leaves `ON(heat_cool)` when no phase source is available: it
 goes to `WAITING(heat_cool)` ([ENT-PHASE-6](#ent-phase-6)). It also leaves it when a
 phase source is changed from its device: a takeover ([ENT-PHASE-4](#ent-phase-4)).
 
@@ -2134,7 +2134,7 @@ phase source is changed from its device: a takeover ([ENT-PHASE-4](#ent-phase-4)
   > ([ENT-WANT-2](#ent-want-2)). Without this check, the phase would wait for the next
   > reading, which may not come while the temperature is stable.
 - **ENT-PHASE-3**<a id="ent-phase-3"></a> A phase switch is an `AC.apply(p)` of the new phase.
-  The entity does not wait nor judge anything meanwhile. Each source
+  The AC entity does not wait nor judge anything meanwhile. Each source
   confirms its own request ([§1.2.4](#124-mode-request-confirmation)): the new phase source its mode, with
   retries, monitoring and settle time, and the other one `off`. A source
   sends no `S=>AC_*` event for a request it confirms ([SRC-STATE-3](#src-state-3)).
@@ -2142,25 +2142,25 @@ phase source is changed from its device: a takeover ([ENT-PHASE-4](#ent-phase-4)
   on its device, leaves the phase: this follows the state machine
   ([ENT-STATE-5](#ent-state-5), [ENT-TYPE-5](#ent-type-5)).
 - **ENT-PHASE-5**<a id="ent-phase-5"></a> One phase source `UNUSABLE`:
-  - the entity stays in `ON(heat_cool)`, in `WAITING_PHASE(p)` if it is the
+  - the AC entity stays in `ON(heat_cool)`, in `WAITING_PHASE(p)` if it is the
     source of the current phase;
   - the phase is kept, and its source gets the request when it comes back
     ([SRC-STATE-4](#src-state-4));
   - the other phase can still start if the temperatures ask for it
     ([ENT-PHASE-7](#ent-phase-7)): from `PHASE(p)` toward an `UNUSABLE` source, the
-    entity goes to `WAITING_PHASE(p')`.
+    AC entity goes to `WAITING_PHASE(p')`.
 - **ENT-PHASE-6**<a id="ent-phase-6"></a> **No phase source available**: both are `UNUSABLE`, or one
-  is `UNUSABLE` and the other `UNDISCOVERED`. The entity goes to
+  is `UNUSABLE` and the other `UNDISCOVERED`. The AC entity goes to
   `WAITING(heat_cool)` ([§1.3.2](#132-state-management)). It goes back to `ON(heat_cool)` as soon
   as one of them becomes available.
   Meanwhile, the current phase stays `p` ([ENT-TYPE-7](#ent-type-7)).
 - **ENT-PHASE-7**<a id="ent-phase-7"></a> **New phase, source `UNUSABLE`.** The switch happens
-  anyway: the entity goes to `WAITING_PHASE` of the new phase, and its
+  anyway: the AC entity goes to `WAITING_PHASE` of the new phase, and its
   source gets the request when it comes back ([SRC-STATE-4](#src-state-4)). A source
   `UNDISCOVERED` blocks the switch ([ENT-WANT-7](#ent-want-7)).
 - **ENT-PHASE-8**<a id="ent-phase-8"></a> **Rest.** In `REST(p)`, both phase sources are `off`:
   the source of `p` rests ([ENT-TYPE-6](#ent-type-6)), and the other one is expected
-  `off` as in every phase. The entity shows `outside_rest` `true`
+  `off` as in every phase. The AC entity shows `outside_rest` `true`
   ([§2.2](#22-attributes-of-the-ac-entity)).
 - **ENT-PHASE-9**<a id="ent-phase-9"></a> **Forcing at rest.** In `REST(p)`, a user request for
   `heat_cool` makes `p` run, and sets `forced` ([§1.3.6](#136-stored-data)). While
@@ -2377,11 +2377,11 @@ Capabilities of the modes and temperatures ([§1.3.4.1](#1341-principle) to [§1
 
 The capabilities management runs in parallel with the state management
 ([§1.3.2](#132-state-management)), from `HA=>AC_start` until the entry unloads ([END-1](#end-1)), in every
-state of the entity ([ENT-CAP-7](#ent-cap-7)).
+state of the AC entity ([ENT-CAP-7](#ent-cap-7)).
 
 ##### 1.3.4.1 Principle
 
-- **ENT-CAP-1**<a id="ent-cap-1"></a> The entity builds its own capabilities from the
+- **ENT-CAP-1**<a id="ent-cap-1"></a> The AC entity builds its own capabilities from the
   capabilities of its sources (`capabilities@S`, [§1.2.2](#122-data-storage-management)): its modes, range,
   temperature step, temperature targets and options.
   - It uses them whatever the state of the sources.
@@ -2392,21 +2392,21 @@ state of the entity ([ENT-CAP-7](#ent-cap-7)).
   - For a bi-source `heat_cool`, they come from the heat source running in
     `heat`, and from the cool source running in `cool`.
 
-> **Note:** the entity does not need to handle a capability that
+> **Note:** the AC entity does not need to handle a capability that
 > disappears for a while (a device that hides an attribute while it
 > restarts, or in some states): the source keeps it until its removal is
-> confirmed ([SRC-DATA-10](#src-data-10), [SRC-DATA-11](#src-data-11)). The entity always reads stable
+> confirmed ([SRC-DATA-10](#src-data-10), [SRC-DATA-11](#src-data-11)). The AC entity always reads stable
 > capabilities.
 
 A mode is **not discovered yet** when its source has never run in it
 ([SRC-DATA-1](#src-data-1)):
 
 - **ENT-CAP-3**<a id="ent-cap-3"></a> A mode not discovered yet is available as any other
-  ([ENT-HVAC-2](#ent-hvac-2)): the entity can switch to it.
+  ([ENT-HVAC-2](#ent-hvac-2)): the AC entity can switch to it.
 - **ENT-CAP-4**<a id="ent-cap-4"></a> Until it is discovered, the mode has the provisional
   capabilities of its source ([SRC-DATA-13](#src-data-13)): what the source entity shows
   now, whatever its mode.
-  - The entity shows the temperature targets of the case they give
+  - The AC entity shows the temperature targets of the case they give
     ([ENT-FEAT-1](#ent-feat-1), [ENT-FEAT-5](#ent-feat-5)), in their range and on their temperature step ([ENT-RANGE-1](#ent-range-1),
     [ENT-STEP-1](#ent-step-1)). With both features, it shows the single target until
     low/high are seen in the mode ([ENT-FEAT-2](#ent-feat-2)).
@@ -2415,20 +2415,20 @@ A mode is **not discovered yet** when its source has never run in it
     Assistant default range, 7–35 °C, without temperature step.
   - The temperature targets the user sets for it meanwhile are kept, but
     not sent ([ENT-CAP-5](#ent-cap-5)).
-  - No fan/swing for it, except in `OFF` for an entity with a single
+  - No fan/swing for it, except in `OFF` for an AC entity with a single
     configured mode ([ENT-FAN-3](#ent-fan-3)). Elsewhere, a user request for a fan/swing
     setting in it is refused ([ENT-FAN-4](#ent-fan-4)).
-  - What it shows is a guess: the entity never sends anything from it
+  - What it shows is a guess: the AC entity never sends anything from it
     ([ENT-CAP-5](#ent-cap-5)).
-- **ENT-CAP-5**<a id="ent-cap-5"></a> When the entity enters a mode not discovered yet, it
+- **ENT-CAP-5**<a id="ent-cap-5"></a> When the AC entity enters a mode not discovered yet, it
   only sends the mode.
-  - No temperature target and no fan/swing setting is sent: the entity does not know
+  - No temperature target and no fan/swing setting is sent: the AC entity does not know
     yet what the source accepts in that mode.
-  - The entity never uses the capabilities of another mode to decide what
+  - The AC entity never uses the capabilities of another mode to decide what
     to send.
 - **ENT-CAP-6**<a id="ent-cap-6"></a> At the first update of the source entity in that mode,
   the mode is discovered: its capabilities are read ([SRC-DATA-6](#src-data-6)), and
-  reported to the entity (`S=>AC_capabilities`, [ENT-CAP-7](#ent-cap-7)).
+  reported to the AC entity (`S=>AC_capabilities`, [ENT-CAP-7](#ent-cap-7)).
   - A provisional capability the source entity does not show in the mode
     stays shown until the removal confirmation ends. Nothing is sent from
     it: it is held ([SRC-DATA-13](#src-data-13)). Its end is reported too.
@@ -2443,7 +2443,7 @@ A mode is **not discovered yet** when its source has never run in it
     ([ENT-CAP-5](#ent-cap-5)), so every target the mode uses differs from what the
     source has ([ENT-CAP-7](#ent-cap-7)).
   - For fan/swing, a remembered value is sent, from the memory of the
-    mode or the shared memory ([ENT-FANV-1](#ent-fanv-1)). Without one, the entity adopts
+    mode or the shared memory ([ENT-FANV-1](#ent-fanv-1)). Without one, the AC entity adopts
     the value of the source as soon as it is shown, during the settle time
     too ([ENT-FANV-5](#ent-fanv-5)).
   - Until the discovery, the source runs with its own settings.
@@ -2451,7 +2451,7 @@ A mode is **not discovered yet** when its source has never run in it
 A change of the capabilities of a source (discovery of the source or of
 a mode, or later):
 
-- **ENT-CAP-7**<a id="ent-cap-7"></a> On `S=>AC_capabilities` ([SRC-DATA-12](#src-data-12)), the entity
+- **ENT-CAP-7**<a id="ent-cap-7"></a> On `S=>AC_capabilities` ([SRC-DATA-12](#src-data-12)), the AC entity
   reads the capabilities of that source again (`capabilities@S`) and
   rebuilds its own ([§1.3.4](#134-capabilities-management)): the modes available, the features, the
   temperature step, the range and the fan/swing options. It does so in every state,
@@ -2469,7 +2469,7 @@ a mode, or later):
   - the settings expected from the active source (`expected(S)`,
     [ENT-SEND-1](#ent-send-1)) are computed again with the new capabilities: the
     temperature targets its mode now sends ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode), [ENT-TGT-8](#ent-tgt-8)), and the
-    fan/swing values remembered for that mode ([ENT-FANV-6](#ent-fanv-6)). The entity
+    fan/swing values remembered for that mode ([ENT-FANV-6](#ent-fanv-6)). The AC entity
     then sends what differs from what the source has (`sent(S)`,
     [ENT-SEND-3](#ent-send-3)):
     - a setting changed: the value to send counts, not the value kept.
@@ -2483,26 +2483,26 @@ a mode, or later):
         `TARGET_TEMPERATURE`, or a fan/swing setting;
       - for low/high, once `low_high_seen` is set ([ENT-FEAT-2](#ent-feat-2));
     - a fan/swing setting without remembered value is not sent: the
-      source keeps its own value, which the entity adopts ([ENT-FANV-5](#ent-fanv-5));
+      source keeps its own value, which the AC entity adopts ([ENT-FANV-5](#ent-fanv-5));
     - a takeover reported in the same update of the source arrives after
       ([EXEC-2](#exec-2)) and wins ([ENT-SEND-3](#ent-send-3)). Two cases:
       - the fan/swing value a source reports for a capability just
-        discovered is not a takeover when the entity has a remembered
+        discovered is not a takeover when the AC entity has a remembered
         value: that value is sent ([ENT-FANV-5](#ent-fanv-5));
       - when the mode changes to low/high (`low_high_seen` set), or when
         `TARGET_TEMPERATURE` appears in a mode already discovered. During
         `SETTLE`, the usual case at the discovery of the mode, the source
         does not report the temperature targets it shows, and the ones of
-        the entity are sent. Outside `SETTLE`, the source reports them,
+        the AC entity are sent. Outside `SETTLE`, the source reports them,
         since a value shown for the first time is a change (`S=>AC_settings`,
         [SRC-SET-11](#src-set-11)). They are adopted ([ENT-TGT-9](#ent-tgt-9)) and not sent back;
-  - the entity writes its state in Home Assistant, except in `INIT` and
+  - the AC entity writes its state in Home Assistant, except in `INIT` and
     `NO_SOURCE`, where it is `unavailable`. The card and the attributes
     then show the new capabilities.
 
 ##### 1.3.4.2 Modes listed
 
-- **ENT-HVAC-1**<a id="ent-hvac-1"></a> The entity lists `off` and every configured mode
+- **ENT-HVAC-1**<a id="ent-hvac-1"></a> The AC entity lists `off` and every configured mode
   ([§1.3.3.1](#1331-mode-algorithms)), in its `hvac_modes`.
   - `heat_cool` is listed when it is configured, mono-source or
     bi-source.
@@ -2532,7 +2532,7 @@ a mode, or later):
 
 ##### 1.3.4.3 Temperature targets used by each mode
 
-The entity keeps three temperature targets:
+The AC entity keeps three temperature targets:
 
 - **low** and **high**: a pair, the temperature target to heat and the
   one to cool, always used together;
@@ -2562,7 +2562,7 @@ number of sources ([ENT-FEAT-4](#ent-feat-4)).
     not "with low/high";
   - **without temperature target**: the source has no temperature target at all, for example a
     dehumidifier in `dry`. It declares neither `TARGET_TEMPERATURE` nor
-    `TARGET_TEMPERATURE_RANGE`. The entity then shows no temperature target in that
+    `TARGET_TEMPERATURE_RANGE`. The AC entity then shows no temperature target in that
     mode, and sends none.
 - **ENT-FEAT-2**<a id="ent-feat-2"></a> A source is "with low/high" in the mode `m` when it
   declares the feature `TARGET_TEMPERATURE_RANGE`.
@@ -2585,7 +2585,7 @@ number of sources ([ENT-FEAT-4](#ent-feat-4)).
 > replaced, and the entity id stays the same, the source keeps its
 > `low_high_seen`. Only deleting the entry clears it ([END-3](#end-3)).
 
-- **ENT-FEAT-3**<a id="ent-feat-3"></a> Features declared by the entity:
+- **ENT-FEAT-3**<a id="ent-feat-3"></a> Features declared by the AC entity:
   - it always declares `TURN_ON` and `TURN_OFF`;
   - it declares `TARGET_TEMPERATURE` when at least one configured mode
     shows a single temperature target (`temperature`);
@@ -2627,11 +2627,11 @@ number of sources ([ENT-FEAT-4](#ent-feat-4)).
 
 ##### 1.3.4.4 Temperature step
 
-- **ENT-STEP-1**<a id="ent-step-1"></a> The entity has one temperature step (`target_temp_step`). It is
+- **ENT-STEP-1**<a id="ent-step-1"></a> The AC entity has one temperature step (`target_temp_step`). It is
   computed from the temperature steps of all the sources, in all their discovered
   modes, and from the provisional temperature step of a source while one of its
   configured modes is not discovered yet ([ENT-CAP-4](#ent-cap-4)).
-  - The temperature step of the entity is the largest value that divides every temperature step
+  - The temperature step of the AC entity is the largest value that divides every temperature step
     of the sources exactly.
   - Examples: temperature steps 0.5 and 1 give 0.5. Temperature steps 0.5 and 0.2 give 0.1.
   - A source without temperature step counts as 0.5 °C (1 °F), as the Home Assistant
@@ -2653,7 +2653,7 @@ number of sources ([ENT-FEAT-4](#ent-feat-4)).
   - For a mode not discovered yet, it is the provisional range of its
     source, minus the offset. For a source never seen usable, it is
     7–35 °C ([ENT-CAP-4](#ent-cap-4)).
-- **ENT-RANGE-2**<a id="ent-range-2"></a> The range shown by the entity:
+- **ENT-RANGE-2**<a id="ent-range-2"></a> The range shown by the AC entity:
   - in `ON(m)` and `WAITING(m)`: the range of `m`;
   - in `OFF`: the widest range of the modes that use a temperature
     target ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)), provisionally or not. With no such mode, the
@@ -2665,14 +2665,14 @@ number of sources ([ENT-FEAT-4](#ent-feat-4)).
   - they can only narrow the range, never widen it;
   - a limit outside the range is ignored;
   - they apply to the reference temperature, before the offset.
-- **ENT-RANGE-4**<a id="ent-range-4"></a> When the entity sends a temperature target to the source
+- **ENT-RANGE-4**<a id="ent-range-4"></a> When the AC entity sends a temperature target to the source
   of a mode, it first brings it into the range of that mode
   ([ENT-RANGE-1](#ent-range-1), [ENT-RANGE-3](#ent-range-3)).
   - A value below the minimum is sent as the minimum, and a value above
     the maximum is sent as the maximum.
-  - The value and the range are both on the scale of the entity: the
+  - The value and the range are both on the scale of the AC entity: the
     offset is added after ([ENT-TGT-8](#ent-tgt-8)).
-  - The value kept by the entity does not change.
+  - The value kept by the AC entity does not change.
 - **ENT-RANGE-5**<a id="ent-range-5"></a> A temperature target set by the user is kept within the
   widest range of all the modes that use it ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)).
   - A temperature target that no mode uses, even provisionally
@@ -2701,9 +2701,9 @@ remembered for each mode are in [§1.3.5.4](#1354-fan-and-swing-values).
   - For a bi-source `heat_cool`, they are the options of the source of
     the current phase.
   - A mode not discovered yet has no option ([ENT-CAP-4](#ent-cap-4)), except in `OFF`
-    for an entity with a single configured mode: the provisional options
+    for an AC entity with a single configured mode: the provisional options
     of its source ([ENT-FAN-3](#ent-fan-3)).
-- **ENT-FAN-2**<a id="ent-fan-2"></a> The entity declares the features `FAN_MODE`, `SWING_MODE`
+- **ENT-FAN-2**<a id="ent-fan-2"></a> The AC entity declares the features `FAN_MODE`, `SWING_MODE`
   and `SWING_HORIZONTAL_MODE` as soon as at least one configured mode has
   that capability discovered ([ENT-FAN-4](#ent-fan-4)), even without option.
   - With a single configured mode not discovered yet, it declares them as
@@ -2711,7 +2711,7 @@ remembered for each mode are in [§1.3.5.4](#1354-fan-and-swing-values).
   - These features do not change with the mode.
 
   > **Why:** the card keeps the same size.
-- **ENT-FAN-3**<a id="ent-fan-3"></a> The options shown by the entity depend on its state:
+- **ENT-FAN-3**<a id="ent-fan-3"></a> The options shown by the AC entity depend on its state:
   - in `ON(m)` and `WAITING(m)`, it shows all the options of `m`, the
     ones known last in `WAITING(m)`. It shows them even when `m` is in
     `sync_modes`: an option not shared can be chosen, it is just not
@@ -2747,20 +2747,20 @@ remembered for each mode are in [§1.3.5.4](#1354-fan-and-swing-values).
     refused with a clear error. With no option shown, every user request
     is refused.
 
-  Home Assistant makes this check itself, before it calls the entity: a
+  Home Assistant makes this check itself, before it calls the AC entity: a
   `set_fan_mode`, `set_swing_mode` or `set_swing_horizontal_mode` whose
   value is not exactly one of the options shown, case included, is
-  refused with an error that lists them. The entity checks the same. So
+  refused with an error that lists them. The AC entity checks the same. So
   the user only sees and sets discovered options, written as shown. In
   `OFF`, what is shown is given by [ENT-FAN-3](#ent-fan-3).
-- **ENT-FAN-5**<a id="ent-fan-5"></a> Between the entity and its sources, values are compared
+- **ENT-FAN-5**<a id="ent-fan-5"></a> Between the AC entity and its sources, values are compared
   without taking the case into account: `Low` and `low` are the same
   value. This holds for:
   - a remembered value and the options of a mode;
   - the shared options;
   - a value reported by a source ([SRC-SET-4](#src-set-4)).
 
-  Each source gets the value written as it writes it, and the entity
+  Each source gets the value written as it writes it, and the AC entity
   shows a value written as the options it shows. Other names are not
   matched: `1` is not `low`. A user request needs no such comparison: it
   is one of the options shown, as written ([ENT-FAN-4](#ent-fan-4)).
@@ -2807,7 +2807,7 @@ remembered for each mode are in [§1.3.5.4](#1354-fan-and-swing-values).
 #### 1.3.5 Settings management
 
 - **ENT-SET-1**<a id="ent-set-1"></a> `U=>AC_set_settings(s)`: the fan/swing values asked are
-  checked first ([ENT-FAN-4](#ent-fan-4)). The entity then:
+  checked first ([ENT-FAN-4](#ent-fan-4)). The AC entity then:
   - keeps the temperature targets ([ENT-TGT-7](#ent-tgt-7)) and the target humidity
     ([ENT-HUM-9](#ent-hum-9));
   - remembers the fan/swing values of the current mode ([ENT-FANV-4](#ent-fanv-4)). In
@@ -2820,17 +2820,17 @@ remembered for each mode are in [§1.3.5.4](#1354-fan-and-swing-values).
     is `UNUSABLE` and keeps them ([SRC-SET-1](#src-set-1)), then sends them when it
     comes back ([SRC-STATE-7](#src-state-7)).
 - **ENT-SET-2**<a id="ent-set-2"></a> `S=>AC_settings(s)` from the active source, after a
-  takeover of a setting or of the mode ([SRC-SET-11](#src-set-11), [SRC-SET-15](#src-set-15)): the entity
+  takeover of a setting or of the mode ([SRC-SET-11](#src-set-11), [SRC-SET-15](#src-set-15)): the AC entity
   adopts them. From any other source, they are ignored: neither adopted,
   nor written in `expected(S)` or `sent(S)` ([ENT-SEND-2](#ent-send-2)). The other sources
   are a source tolerated in a foreign mode ([ENT-STATE-5](#ent-state-5)), and any source
-  while the entity is `OFF`.
+  while the AC entity is `OFF`.
 - Temperature targets: [§1.3.5.3](#1353-temperature-targets). Fan and swing values: [§1.3.5.4](#1354-fan-and-swing-values).
   Humidity: [§1.3.5.5](#1355-humidity).
 
 ##### 1.3.5.1 Reference temperature
 
-The temperature the entity regulates on, and shows as its current
+The temperature the AC entity regulates on, and shows as its current
 temperature.
 
 ```mermaid
@@ -2869,21 +2869,21 @@ flowchart TD
     - only one, when the other source is `UNUSABLE` or without current
       temperature: that one;
     - none: no reference temperature ([ENT-REF-3](#ent-ref-3)).
-- **ENT-REF-3**<a id="ent-ref-3"></a> Without reference temperature, the entity shows no
+- **ENT-REF-3**<a id="ent-ref-3"></a> Without reference temperature, the AC entity shows no
   current temperature (`None`). This happens when the sensor has no valid
   value and the source gives no reading: it is not available, or has no
   `current_temperature`. The users of the reference temperature handle
   its absence, such as the phase choice ([ENT-WANT-4](#ent-want-4), [ENT-WANT-6](#ent-want-6)).
-- **ENT-REF-4**<a id="ent-ref-4"></a> The entity shows the reference temperature as its
+- **ENT-REF-4**<a id="ent-ref-4"></a> The AC entity shows the reference temperature as its
   `current_temperature`, in every sub-state of `OPER`. In `INIT` and
-  `NO_SOURCE`, the entity is `unavailable`.
+  `NO_SOURCE`, the AC entity is `unavailable`.
 - **ENT-REF-5**<a id="ent-ref-5"></a> The reading of a source is its current temperature
   (`temperature@S`) minus the offset of the mode it serves ([CFG-SENS-1](#cfg-sens-1)): a
   well set offset makes the source read the reference temperature.
 - **ENT-REF-6**<a id="ent-ref-6"></a> Bi-source mode without valid sensor:
-  - the entity shows the reference temperature, the mean of the two
+  - the AC entity shows the reference temperature, the mean of the two
     readings. It is also used when entering `heat_cool` ([ENT-WANT-1](#ent-want-1));
-  - to switch phase, the entity uses the local low and high temperatures
+  - to switch phase, the AC entity uses the local low and high temperatures
     instead, the lowest and the highest of the two readings ([ENT-WANT-1](#ent-want-1)).
 
   > **Why:** two sources that disagree do not make the phase oscillate.
@@ -2902,10 +2902,10 @@ flowchart TD
 ##### 1.3.5.2 External sensors
 
 - **ENT-EXT-1**<a id="ent-ext-1"></a> For each external sensor entity (`<mode>_external_sensor`,
-  [CFG-SENS-2](#cfg-sens-2), [CFG-SENS-4](#cfg-sens-4)), the entity writes the value of the temperature
+  [CFG-SENS-2](#cfg-sens-2), [CFG-SENS-4](#cfg-sens-4)), the AC entity writes the value of the temperature
   sensor to that entity (`AC=>XS_set_value(v)`) **on every
   `T=>AC_temperature` event with a valid value**.
-  - It writes whatever the state of the entity and of the source: even
+  - It writes whatever the state of the AC entity and of the source: even
     off, even when the mode is not the current one.
   - At `HA=>AC_start`, the current value (`temperature@T`) is written at
     once if it is valid.
@@ -2962,9 +2962,9 @@ flowchart TD
 The temperature targets used and shown by each mode are listed in
 [§1.3.4.3](#1343-temperature-targets-used-by-each-mode) (low, high, T).
 
-**What the entity keeps**
+**What the AC entity keeps**
 
-- **ENT-TGT-1**<a id="ent-tgt-1"></a> The temperature targets belong to the entity, not to the
+- **ENT-TGT-1**<a id="ent-tgt-1"></a> The temperature targets belong to the AC entity, not to the
   sources.
   - Switching mode keeps them, and the source of the new mode gets them.
   - They are temperatures of the reference ([§1.3.5.1](#1351-reference-temperature)): the offset is only
@@ -2972,9 +2972,9 @@ The temperature targets used and shown by each mode are listed in
   - The `saved_targets` attribute shows the three values as kept.
 - **ENT-TGT-2**<a id="ent-tgt-2"></a> The temperature targets are kept:
   - across restarts;
-  - while the entity is `OFF`, in `fan_only`, in a mode without
+  - while the AC entity is `OFF`, in `fan_only`, in a mode without
     temperature target, and in `WAITING(m)`.
-- **ENT-TGT-3**<a id="ent-tgt-3"></a> A value kept is always on the temperature step of the entity
+- **ENT-TGT-3**<a id="ent-tgt-3"></a> A value kept is always on the temperature step of the AC entity
   ([ENT-STEP-1](#ent-step-1)). Its range depends on who set it:
   - set by the user, or taken as a first target ([ENT-TGT-10](#ent-tgt-10)): it is within
     the range of the temperature target ([ENT-RANGE-5](#ent-range-5));
@@ -2986,19 +2986,19 @@ The temperature targets used and shown by each mode are listed in
 
 **Capabilities changed**
 
-- **ENT-TGT-4**<a id="ent-tgt-4"></a> The entity takes back control of its kept targets when
+- **ENT-TGT-4**<a id="ent-tgt-4"></a> The AC entity takes back control of its kept targets when
   the capabilities of a mode change (`S=>AC_capabilities`, [ENT-CAP-7](#ent-cap-7)), and
   when it leaves `INIT`.
   - The capabilities change at the discovery of the source ([SRC-DATA-12](#src-data-12))
     or of the mode ([ENT-CAP-6](#ent-cap-6)), or on a later update of the temperature step or the
     range read on the source ([SRC-DATA-6](#src-data-6), [SRC-DATA-10](#src-data-10)), even when the
     limits `min_temp` / `max_temp` hide it ([ENT-RANGE-3](#ent-range-3)).
-  - When the entity leaves `INIT`, the temperature step or the range may have changed
+  - When the AC entity leaves `INIT`, the temperature step or the range may have changed
     since the targets were saved: a source added or removed by a
     configuration change ([ENT-INIT-4](#ent-init-4)).
 
-  The entity then:
-  - every kept target is rounded to the temperature step of the entity ([ENT-STEP-1](#ent-step-1));
+  The AC entity then:
+  - every kept target is rounded to the temperature step of the AC entity ([ENT-STEP-1](#ent-step-1));
   - every kept target is brought into the range of the temperature target
     ([ENT-RANGE-5](#ent-range-5)), not into the range of the mode alone.
     This includes a value taken from a source outside the range
@@ -3018,7 +3018,7 @@ The temperature targets used and shown by each mode are listed in
 **Gap between low and high**
 
 - **ENT-TGT-5**<a id="ent-tgt-5"></a> The low target stays at least `min_gap` ([§3.1.6](#316-temperature-limits-and-gap)) below the
-  high target, when the entity has low/high: a configured mode shows them
+  high target, when the AC entity has low/high: a configured mode shows them
   ([ENT-FEAT-3](#ent-feat-3)).
   - Without, no mode uses low and high: they are only kept, and one
     never moves the other.
@@ -3035,12 +3035,12 @@ The temperature targets used and shown by each mode are listed in
   from the value shown ([ENT-TGT-11](#ent-tgt-11)); the card changes one at a time. When
   they are closer than the gap ([ENT-TGT-5](#ent-tgt-5)):
   - one target changed: it is kept, and the other one moves away from it
-    to keep the gap, on the temperature step of the entity, rounded away from it. This
+    to keep the gap, on the temperature step of the AC entity, rounded away from it. This
     is the same rule as a takeover ([ENT-TGT-9](#ent-tgt-9)). If the other one cannot
     move far enough, it stops at the end of its range, and the target
     changed gives way: it stops at the gap from the other one;
   - both changed, or none: the high target moves up to keep the gap, on
-    the temperature step of the entity, rounded away from the low one. If it cannot
+    the temperature step of the AC entity, rounded away from the low one. If it cannot
     move, at the end of its range, the low target moves down instead.
 
   Example with `min_gap` 2 °C and a range 16–30 °C: from 22 / 24, high
@@ -3051,16 +3051,16 @@ The temperature targets used and shown by each mode are listed in
 
 - **ENT-TGT-7**<a id="ent-tgt-7"></a> `U=>AC_set_settings` with temperature targets:
   - these values are refused with an error, and nothing is kept or sent:
-    - a value outside the range shown by the entity now ([ENT-RANGE-2](#ent-range-2)).
+    - a value outside the range shown by the AC entity now ([ENT-RANGE-2](#ent-range-2)).
       It is the range of the current state, even with an `hvac_mode` in
       the request;
     - a `target_temp_low` above `target_temp_high`;
-    - a `temperature` while the entity does not declare
+    - a `temperature` while the AC entity does not declare
       `TARGET_TEMPERATURE`, or a `target_temp_low` / `target_temp_high`
       while it does not declare `TARGET_TEMPERATURE_RANGE` ([ENT-FEAT-3](#ent-feat-3)).
 
     Home Assistant makes these checks itself, before it calls the
-    entity; the entity checks the same. In a new entry, the features come
+    AC entity; the AC entity checks the same. In a new entry, the features come
     from the provisional capabilities of the sources ([ENT-CAP-4](#ent-cap-4)).
     `temperature` is accepted as soon as a mode shows a single
     temperature target, provisionally or not, and low/high as soon as a
@@ -3079,19 +3079,19 @@ The temperature targets used and shown by each mode are listed in
       current state;
   - a single `temperature` sets T, the temperature target every mode
     shows as `temperature` ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)). This holds too in `OFF`, and when
-    the current mode does not use T, as long as the entity declares
+    the current mode does not use T, as long as the AC entity declares
     `TARGET_TEMPERATURE` because another mode shows it. T is then kept,
     not sent. The current mode does not use T when its source has no
     temperature target, or has low/high, provisionally or not
     ([ENT-FEAT-5](#ent-feat-5));
   - `target_temp_low` / `target_temp_high` set low / high;
   - when the values kept are not the ones asked, because of the gap, the
-    range or the temperature step, the entity writes its state in Home Assistant even
+    range or the temperature step, the AC entity writes its state in Home Assistant even
     when it did not change. The card then shows the values kept, not the
     ones it asked. Example with a range 16–30 °C and `min_gap` 2 °C: from
     28 / 30, low raised to 29 stays 28 / 30, and the card goes back to 28;
   - with an `hvac_mode` in the same user request, the mode and the temperature
-    targets are handled together: the entity switches to the new mode
+    targets are handled together: the AC entity switches to the new mode
     (`U=>AC_set_mode`), and the temperature targets are set for that new
     mode ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)). The source of the new mode gets the mode and the
     temperature targets in the same `AC.apply` (`AC=>S_request` then
@@ -3100,10 +3100,10 @@ The temperature targets used and shown by each mode are listed in
 
 **Sent to the source**
 
-- **ENT-TGT-8**<a id="ent-tgt-8"></a> The entity sends to the active source the temperature targets its
+- **ENT-TGT-8**<a id="ent-tgt-8"></a> The AC entity sends to the active source the temperature targets its
   mode sends (`AC=>S_settings`, [§1.3.4.3](#1343-temperature-targets-used-by-each-mode)), each one, in this order:
   - brought into the range of the mode ([ENT-RANGE-4](#ent-range-4)), on the scale of
-    the entity ([CFG-SENS-1](#cfg-sens-1));
+    the AC entity ([CFG-SENS-1](#cfg-sens-1));
   - for low and high, the gap is applied again (`min_gap`, [ENT-TGT-5](#ent-tgt-5)) on
     the values sent. The high target moves up. If it is at the maximum
     of the range, the low target moves down instead. In the phase `cool`
@@ -3113,7 +3113,7 @@ The temperature targets used and shown by each mode are listed in
     two ends of the range are sent;
   - converted for the source, last: plus the offset of the mode
     ([CFG-SENS-1](#cfg-sens-1));
-  - rounded to the temperature step of that source, not the one of the entity. A
+  - rounded to the temperature step of that source, not the one of the AC entity. A
     source without temperature step uses the Home Assistant default, 0.5 °C (1 °F),
     as in [ENT-STEP-1](#ent-step-1). For low and high, the target moved for the gap is
     rounded away from the other one, as in [ENT-TGT-6](#ent-tgt-6). The value sent
@@ -3121,9 +3121,9 @@ The temperature targets used and shown by each mode are listed in
     is not on that temperature step, a value that rounding would take out is rounded
     toward the inside.
 
-  The values kept by the entity do not change. Low and high are sent
+  The values kept by the AC entity do not change. Low and high are sent
   together. Example: with a radiator at a temperature step of 0.5 and an AC at 1, a
-  target of 24.5 °C stays 24.5 °C in the entity, and the AC gets 25 °C.
+  target of 24.5 °C stays 24.5 °C in the AC entity, and the AC gets 25 °C.
 
   For a bi-source `heat_cool`, the active source is the source of the
   phase, and it gets what the mode of its phase sends ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)): in
@@ -3145,10 +3145,10 @@ The temperature targets used and shown by each mode are listed in
 **Changed on the source (takeover)**
 
 - **ENT-TGT-9**<a id="ent-tgt-9"></a> A temperature target changed on the active source (`S=>AC_settings`)
-  becomes the temperature target of the entity. The source wins:
+  becomes the temperature target of the AC entity. The source wins:
   - the value taken is the value of the source minus the offset of its
-    mode, rounded to the temperature step of the entity;
-  - it is kept even outside the limits and the range of the entity, until
+    mode, rounded to the temperature step of the AC entity;
+  - it is kept even outside the limits and the range of the AC entity, until
     the capabilities change ([ENT-TGT-4](#ent-tgt-4));
   - it is not sent back to the source;
   - the other temperature target moves to keep the gap ([ENT-TGT-5](#ent-tgt-5)), as
@@ -3162,7 +3162,7 @@ The temperature targets used and shown by each mode are listed in
   - the target moved for the gap is sent to the active source when it
     uses it ([ENT-TGT-8](#ent-tgt-8)): low and high go together, the one taken with
     the value the source shows. Example: source at 19 / 24, `min_gap`
-    2 °C, low set to 23 on the source: the entity keeps 23 / 25, and the
+    2 °C, low set to 23 on the source: the AC entity keeps 23 / 25, and the
     source gets 23 / 25;
   - when the source changes both low and high, both are taken as they
     are, gap included;
@@ -3174,12 +3174,12 @@ The temperature targets used and shown by each mode are listed in
 - **ENT-TGT-10**<a id="ent-tgt-10"></a> A temperature target not stored is taken from the
   settings the sources show (`settings@S`). It is not stored at the first
   start, or when the stored data is lost ([ENT-DATA-1](#ent-data-1)).
-  - It is taken when the entity enters `OPER`, from `INIT`, or from
+  - It is taken when the AC entity enters `OPER`, from `INIT`, or from
     `NO_SOURCE` if it went there first, before the choice `resume`. At
     least one source is then available, and the first `AC.apply` sends
     the targets so taken.
   - Each value is minus the offset of its source ([CFG-SENS-4](#cfg-sens-4)), rounded
-    to the temperature step of the entity, and kept within the range of its
+    to the temperature step of the AC entity, and kept within the range of its
     temperature target ([ENT-RANGE-5](#ent-range-5)).
   - The sources are looked at in mode order of the first mode each one
     serves ([§0](#0-glossary)). A source that shows nothing is skipped: it is not
@@ -3197,9 +3197,9 @@ The temperature targets used and shown by each mode are listed in
 
 **Shown**
 
-- **ENT-TGT-11**<a id="ent-tgt-11"></a> The entity shows the temperature targets of its current mode
+- **ENT-TGT-11**<a id="ent-tgt-11"></a> The AC entity shows the temperature targets of its current mode
   ([§1.3.4.3](#1343-temperature-targets-used-by-each-mode)). In `OFF`:
-  - if the entity has low/high ([ENT-FEAT-3](#ent-feat-3)), it shows low and high;
+  - if the AC entity has low/high ([ENT-FEAT-3](#ent-feat-3)), it shows low and high;
   - otherwise, it shows the temperature targets of the mode `turn_on` would start.
 
   > **Why low and high in `OFF`:** they can be set before turning on.
@@ -3214,7 +3214,7 @@ The temperature targets used and shown by each mode are listed in
     example after a takeover ([ENT-TGT-9](#ent-tgt-9)).
 - **ENT-TGT-13**<a id="ent-tgt-13"></a> The `target_gaps` attribute of the AC entity lists the
   temperature targets shown otherwise than they are kept: the target
-  kept cannot be reached by the current mode, and the entity shows it
+  kept cannot be reached by the current mode, and the AC entity shows it
   within what can be reached ([ENT-TGT-12](#ent-tgt-12)).
   - Each entry gives:
     - `attribute`;
@@ -3222,7 +3222,7 @@ The temperature targets used and shown by each mode are listed in
     - `shown`: the value shown.
   - The list is empty when every target is shown as kept.
   - Example: a low target kept at 14 °C, in `heat_cool` on a heat pump
-    whose minimum is 18 °C: the entity shows 18 °C, and `target_gaps`
+    whose minimum is 18 °C: the AC entity shows 18 °C, and `target_gaps`
     holds `{attribute: target_temp_low, saved: 14, shown: 18}`.
   - It is informative, not a problem: the temperature target comes back
     when a mode that can reach it runs.
@@ -3230,12 +3230,12 @@ The temperature targets used and shown by each mode are listed in
 ##### 1.3.5.4 Fan and swing values
 
 The options of each mode are in [§1.3.4.6](#1346-fan-and-swing). This section covers the values
-the entity remembers, shows and sends for `fan_mode`, `swing_mode` and
+the AC entity remembers, shows and sends for `fan_mode`, `swing_mode` and
 `swing_horizontal_mode`.
 
 **Memory**
 
-- **ENT-FANV-1**<a id="ent-fanv-1"></a> The entity remembers the fan and swing values of each
+- **ENT-FANV-1**<a id="ent-fanv-1"></a> The AC entity remembers the fan and swing values of each
   mode. The memory is saved across restarts, for the configured modes
   only. The `saved_settings` attribute shows it.
 
@@ -3257,7 +3257,7 @@ the entity remembers, shows and sends for `fan_mode`, `swing_mode` and
     and shown ([ENT-FANV-8](#ent-fanv-8)), but not remembered: the shared memory holds
     its previous value.
   - It is not saved either. It stays the value of the mode until another
-    value is chosen, or until the entity sends the values of a mode again
+    value is chosen, or until the AC entity sends the values of a mode again
     ([ENT-FANV-6](#ent-fanv-6)): an `AC.apply` for another mode, a phase change or a
     restart. The remembered value is then sent and shown.
 
@@ -3271,7 +3271,7 @@ the entity remembers, shows and sends for `fan_mode`, `swing_mode` and
   - the current mode still offers it, because another mode of a shared
     memory lost it: it stays the value shown, as a value not shared
     (above);
-  - the current mode no longer offers it: the entity takes the value
+  - the current mode no longer offers it: the AC entity takes the value
     its source entity shows now (`settings@S`), as a mode that starts
     with an empty memory ([ENT-FANV-5](#ent-fanv-5)). It is shown, and remembered if
     the memory can hold it. It becomes the value expected from the
@@ -3298,7 +3298,7 @@ the entity remembers, shows and sends for `fan_mode`, `swing_mode` and
     - The source reports the value its source entity shows, and each
       change of it, without waiting for the end of the settle time
       (`S=>AC_settings`, [SRC-SET-12](#src-set-12)).
-    - The entity adopts it, and remembers it for that mode. A shared
+    - The AC entity adopts it, and remembers it for that mode. A shared
       memory only holds a shared value ([ENT-FANV-3](#ent-fanv-3));
   - **remembered value**: it is sent ([ENT-FANV-6](#ent-fanv-6)), also at the discovery of
     the mode, once the capability is discovered ([ENT-CAP-7](#ent-cap-7)).
@@ -3315,26 +3315,26 @@ the entity remembers, shows and sends for `fan_mode`, `swing_mode` and
 
 **Sent**
 
-- **ENT-FANV-6**<a id="ent-fanv-6"></a> On entering a mode (`AC.apply`), the entity sends the
+- **ENT-FANV-6**<a id="ent-fanv-6"></a> On entering a mode (`AC.apply`), the AC entity sends the
   remembered values of that mode to its source (`AC=>S_settings`). For a
   mode not discovered yet, they are sent at its discovery ([ENT-CAP-5](#ent-cap-5),
   [ENT-CAP-7](#ent-cap-7)).
   - A setting without remembered value is not sent: the source keeps its
-    own value, which the entity takes ([ENT-FANV-5](#ent-fanv-5)).
+    own value, which the AC entity takes ([ENT-FANV-5](#ent-fanv-5)).
 - **ENT-FANV-7**<a id="ent-fanv-7"></a> A value set by the user is sent to the active source in
   `ON(m)`, and in `WAITING(m)` / `WAITING_PHASE(p)` ([ENT-SET-1](#ent-set-1)).
 
 **Shown**
 
-- **ENT-FANV-8**<a id="ent-fanv-8"></a> The entity shows:
+- **ENT-FANV-8**<a id="ent-fanv-8"></a> The AC entity shows:
   - in `ON(m)` and `WAITING(m)`: the value remembered for `m`, or the
     value not shared chosen in `m` ([ENT-FANV-3](#ent-fanv-3)). For a bi-source
     `heat_cool`, it is the memory of the current phase ([ENT-FANV-2](#ent-fanv-2)). It is
-    the value the entity imposes, as for the temperature targets
+    the value the AC entity imposes, as for the temperature targets
     ([ENT-TGT-11](#ent-tgt-11)):
     - a takeover is adopted ([ENT-FANV-4](#ent-fanv-4)), so the value shown is then the
       one of the source;
-    - a setting not applied by the source keeps the value of the entity
+    - a setting not applied by the source keeps the value of the AC entity
       ([SRC-SET-10](#src-set-10)); the gap with the device is reported by the monitoring
       ([MON-SRC-4](#mon-src-4));
     - a mode not discovered yet shows nothing ([ENT-CAP-4](#ent-cap-4)). A setting
@@ -3352,7 +3352,7 @@ the entity remembers, shows and sends for `fan_mode`, `swing_mode` and
 
 ##### 1.3.5.5 Humidity
 
-The entity shows a current humidity, and keeps one target humidity for
+The AC entity shows a current humidity, and keeps one target humidity for
 all its modes. Unlike the temperature, nothing depends on the mode, and
 there is no offset and no external sensor.
 
@@ -3375,7 +3375,7 @@ there is no offset and no external sensor.
 - **ENT-HUM-3**<a id="ent-hum-3"></a> Without reading, there is no reference humidity (`None`):
   no source is counted, or the chosen source shows no current humidity.
   A chosen source without reading does not fall back to the mean.
-- **ENT-HUM-4**<a id="ent-hum-4"></a> The entity shows the reference humidity as its
+- **ENT-HUM-4**<a id="ent-hum-4"></a> The AC entity shows the reference humidity as its
   `current_humidity`, in every sub-state of `OPER`. It is computed again
   on every event that can change it, as in [ENT-REF-7](#ent-ref-7): `H=>AC_humidity`,
   `S=>AC_humidity`, entry of `OPER`, a source that becomes available or
@@ -3383,7 +3383,7 @@ there is no offset and no external sensor.
 
 **Feature, range and humidity step**
 
-- **ENT-HUM-5**<a id="ent-hum-5"></a> The entity declares `TARGET_HUMIDITY` when at least one
+- **ENT-HUM-5**<a id="ent-hum-5"></a> The AC entity declares `TARGET_HUMIDITY` when at least one
   source declares it ([SRC-DATA-14](#src-data-14)). It does not change with the current mode.
 - **ENT-HUM-6**<a id="ent-hum-6"></a> The range of the target humidity goes from the lowest
   `min_humidity` to the highest `max_humidity` of the sources that
@@ -3401,19 +3401,19 @@ there is no offset and no external sensor.
 
 **Target humidity**
 
-- **ENT-HUM-8**<a id="ent-hum-8"></a> The target humidity belongs to the entity, not to the
+- **ENT-HUM-8**<a id="ent-hum-8"></a> The target humidity belongs to the AC entity, not to the
   sources.
   - It is kept when the mode changes, in `OFF`, in `WAITING(m)`, in a
     mode whose source does not declare `TARGET_HUMIDITY`, and across
     restarts ([§1.3.6](#136-stored-data)).
-  - It is always on the humidity step of the entity.
+  - It is always on the humidity step of the AC entity.
   - Set by the user or taken as a first value, it is within the range.
     Taken from a source, it is kept as it is, even outside the range
     ([ENT-HUM-11](#ent-hum-11)).
 - **ENT-HUM-9**<a id="ent-hum-9"></a> Set by the user (`set_humidity`): accepted in every state
-  of `OPER` while the entity declares `TARGET_HUMIDITY`, refused with an
+  of `OPER` while the AC entity declares `TARGET_HUMIDITY`, refused with an
   error otherwise. A value outside the range shown is refused with an
-  error. Another value is rounded to the humidity step of the entity, and kept.
+  error. Another value is rounded to the humidity step of the AC entity, and kept.
 - **ENT-HUM-10**<a id="ent-hum-10"></a> Sent: the active source gets the target humidity when it
   declares `TARGET_HUMIDITY`, as the temperature targets
   ([ENT-SET-1](#ent-set-1), [ENT-TGT-8](#ent-tgt-8)). In a bi-source `heat_cool`, it is the source
@@ -3421,41 +3421,41 @@ there is no offset and no external sensor.
   source gets it. In `OFF`, nothing is sent.
   - The value sent is brought into the range of that source, then
     rounded to its humidity step, toward the inside of its range.
-  - The value kept by the entity does not change.
+  - The value kept by the AC entity does not change.
 
   > **Why:** a value is not lost because one source cannot reach it.
 - **ENT-HUM-11**<a id="ent-hum-11"></a> Takeover: a target humidity changed on the active source
-  ([SRC-SET-11](#src-set-11)) becomes the target humidity of the entity. The source
+  ([SRC-SET-11](#src-set-11)) becomes the target humidity of the AC entity. The source
   wins.
-  - It is rounded to the humidity step of the entity, and kept as it is, even
+  - It is rounded to the humidity step of the AC entity, and kept as it is, even
     outside the range and the limits, until the capabilities change
     ([ENT-HUM-12](#ent-hum-12)).
   - It is not sent back.
-  - From another source, or while the entity is `OFF`, it is ignored
+  - From another source, or while the AC entity is `OFF`, it is ignored
     ([ENT-SET-2](#ent-set-2)).
 - **ENT-HUM-12**<a id="ent-hum-12"></a> On a change of the humidity capabilities ([ENT-CAP-7](#ent-cap-7)),
-  and when the entity leaves `INIT`:
-  - the target humidity is rounded to the humidity step of the entity, then
+  and when the AC entity leaves `INIT`:
+  - the target humidity is rounded to the humidity step of the AC entity, then
     brought into the range. A takeover does not survive a change of the
     capabilities;
   - the value expected by the active source is computed again, and sent
     if it differs ([ENT-SEND-3](#ent-send-3)). A source that starts to declare
     `TARGET_HUMIDITY` gets it.
 - **ENT-HUM-13**<a id="ent-hum-13"></a> First value: when no target humidity is stored, it is
-  taken when the entity enters `OPER`, or later, when the entity starts
+  taken when the AC entity enters `OPER`, or later, when the AC entity starts
   to declare `TARGET_HUMIDITY`.
   - It is the target humidity (`humidity`) shown by the first source
     that shows one, the sources taken in mode order of the first mode
     each one serves ([§0](#0-glossary)).
   - Else, it is the middle of the range.
-  - It is rounded to the humidity step of the entity, to the nearest value, down
+  - It is rounded to the humidity step of the AC entity, to the nearest value, down
     when it is exactly between two. It is kept within the range.
   - A target humidity restored is kept as it is ([ENT-HUM-12](#ent-hum-12)).
 
-  > **Why:** the entity starts from what the device already does, and
+  > **Why:** the AC entity starts from what the device already does, and
   > sends it nothing new at the first start.
 
-- **ENT-HUM-14**<a id="ent-hum-14"></a> Shown: while the entity declares `TARGET_HUMIDITY`, it
+- **ENT-HUM-14**<a id="ent-hum-14"></a> Shown: while the AC entity declares `TARGET_HUMIDITY`, it
   shows the target humidity (`humidity`) as kept, with its range and humidity step
   (`min_humidity`, `max_humidity`, `target_humidity_step`). It does so
   whatever its state and its mode, `OFF` included.
@@ -3465,7 +3465,7 @@ there is no offset and no external sensor.
 
 ##### 1.3.5.6 Outside temperature
 
-The entity reads an outside temperature. The mono-source mode
+The AC entity reads an outside temperature. The mono-source mode
 ([§1.3.3.2](#1332-mono-source-mode)) and the bi-source mode ([ENT-WANT-5](#ent-want-5)) use it to put
 their sources at rest.
 
@@ -3477,7 +3477,7 @@ their sources at rest.
 
   It is computed at the start (`HA=>AC_start`), then again on every event
   that can change it: `O=>AC_temperature`, `O=>AC_forecast`. The
-  entity shows it in `outside_temperature` ([§2.2](#22-attributes-of-the-ac-entity)).
+  AC entity shows it in `outside_temperature` ([§2.2](#22-attributes-of-the-ac-entity)).
 
   > **Why:** no filtering. A sensor that needs one (in the sun, noisy) is
   > smoothed by a *Statistics* helper of Home Assistant, chosen as
@@ -3488,7 +3488,7 @@ their sources at rest.
   time, interpolated between the two points around it. Example: at 7:30
   with `outside_forecast` 2 h, points 9:00 at 12 °C and 10:00 at 16 °C:
   14 °C.
-  - The entity asks for the forecast (`AC=>O_get_forecast`) at the start
+  - The AC entity asks for the forecast (`AC=>O_get_forecast`) at the start
     (`HA=>AC_start`), on every `O=>AC_temperature`, and every 30 min from
     the start (`ACsem_forecast_timeout`).
   - Without a point on each side of that time, the outside temperature
@@ -3519,7 +3519,7 @@ their sources at rest.
 
 #### 1.3.6 Stored data
 
-Stored data of the entity, saved across restarts at each change
+Stored data of the AC entity, saved across restarts at each change
 (`save`, [END-1](#end-1)):
 
 | Data | Content | Rules |
@@ -3541,7 +3541,7 @@ Stored data of the entity, saved across restarts at each change
     mode was ever used ([ENT-STATE-2](#ent-state-2), [ENT-INIT-4](#ent-init-4));
   - no phase → none: the phase is then chosen without it ([ENT-WANT-6](#ent-want-6));
   - a temperature target missing → taken from the sources when the
-    entity enters `OPER` ([ENT-TGT-10](#ent-tgt-10));
+    AC entity enters `OPER` ([ENT-TGT-10](#ent-tgt-10));
   - no target humidity → taken as a first value ([ENT-HUM-13](#ent-hum-13));
   - no outside control → on ([ENT-OUT-3](#ent-out-3));
   - no `forced` → false;
@@ -3552,7 +3552,7 @@ Stored data of the entity, saved across restarts at each change
   - A value is not valid when it is corrupted, or not of its type: a
     temperature target or a target humidity that is not a number, a
     fan/swing value that is not text.
-  - The stored data of the entity and that of its sources are
+  - The stored data of the AC entity and that of its sources are
     independent: a loss on one side changes nothing on the other.
 
 ## 2. Entities and attributes
@@ -3579,7 +3579,7 @@ flowchart LR
 
 | Entity | Role | Detail |
 |---|---|---|
-| `climate.<name>` | The AC entity. | [§1.3](#13-entity-behavior), [§2.2](#22-attributes-of-the-ac-entity) |
+| `climate.<name>` | The AC entity. | [§1.3](#13-ac-entity-behavior), [§2.2](#22-attributes-of-the-ac-entity) |
 | `binary_sensor.<name>_monitoring_sources` | On while the source devices do not respond or do not obey (device class problem). | [§4.2](#42-sources-monitoring_sources) |
 | `binary_sensor.<name>_monitoring_temperatures` | On while the temperature readings are not consistent (device class problem). | [§4.3](#43-temperatures-monitoring_temperatures) |
 | `switch.<name>_outside_control` | The outside control, on or off. Only with `outside_temperature_sensor` and `rest_management` on. | [ENT-OUT-3](#ent-out-3) |
@@ -3596,10 +3596,10 @@ Standard attributes of a Home Assistant `climate` entity:
 | `current_temperature` | The reference temperature. | [§1.3.5.1](#1351-reference-temperature) |
 | `temperature`, `target_temp_low`, `target_temp_high` | The temperature targets shown by the current mode. | [§1.3.4.3](#1343-temperature-targets-used-by-each-mode), [ENT-TGT-11](#ent-tgt-11) |
 | `min_temp`, `max_temp` | The range shown. | [ENT-RANGE-2](#ent-range-2) |
-| `target_temp_step` | The temperature step of the entity. | [ENT-STEP-1](#ent-step-1) |
+| `target_temp_step` | The temperature step of the AC entity. | [ENT-STEP-1](#ent-step-1) |
 | `current_humidity` | The reference humidity; absent when there is none. | [ENT-HUM-4](#ent-hum-4) |
-| `humidity` | The target humidity, while the entity declares `TARGET_HUMIDITY`. | [ENT-HUM-14](#ent-hum-14) |
-| `min_humidity`, `max_humidity`, `target_humidity_step` | The range of the target humidity and its humidity step, while the entity declares `TARGET_HUMIDITY`. | [ENT-HUM-6](#ent-hum-6), [ENT-HUM-7](#ent-hum-7) |
+| `humidity` | The target humidity, while the AC entity declares `TARGET_HUMIDITY`. | [ENT-HUM-14](#ent-hum-14) |
+| `min_humidity`, `max_humidity`, `target_humidity_step` | The range of the target humidity and its humidity step, while the AC entity declares `TARGET_HUMIDITY`. | [ENT-HUM-6](#ent-hum-6), [ENT-HUM-7](#ent-hum-7) |
 | `fan_mode(s)`, `swing_mode(s)`, `swing_horizontal_mode(s)` | The fan and swing options and values. | [§1.3.4.6](#1346-fan-and-swing), [§1.3.5.4](#1354-fan-and-swing-values) |
 
 Extra attributes:
@@ -3662,7 +3662,7 @@ its default.
 
 What the configuration changes elsewhere:
 
-- a change of the configuration reloads the entry and sets the entity to
+- a change of the configuration reloads the entry and sets the AC entity to
   `OFF` ([ENT-INIT-4](#ent-init-4)); the modes listed, and whether a mode is mono-source
   or bi-source, follow it ([ENT-HVAC-1](#ent-hvac-1), [ENT-TYPE-1](#ent-type-1));
 - a source entity removed from the configuration is no longer managed,
@@ -3753,7 +3753,7 @@ temperature.
 
 | Option | Required | Type | Default | Effect |
 |---|---|---|---|---|
-| `temperature_sensor` | no | `sensor.*`, a temperature ([CFG-SENS-6](#cfg-sens-6)) | none | Reference temperature: read by the entity (`temperature@T`, [§1.1.2](#112-events-and-data)), its changes sent as `T=>AC_temperature`, converted to the unit of Home Assistant. Without it, the readings of the sources are used ([§1.3.5.1](#1351-reference-temperature)). |
+| `temperature_sensor` | no | `sensor.*`, a temperature ([CFG-SENS-6](#cfg-sens-6)) | none | Reference temperature: read by the AC entity (`temperature@T`, [§1.1.2](#112-events-and-data)), its changes sent as `T=>AC_temperature`, converted to the unit of Home Assistant. Without it, the readings of the sources are used ([§1.3.5.1](#1351-reference-temperature)). |
 | `heat_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `heat` mode ([CFG-SENS-1](#cfg-sens-1)). |
 | `cool_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `cool` mode ([CFG-SENS-1](#cfg-sens-1)). |
 | `heat_cool_offset` | no | temperature gap, -10 to 10 °C (-18 to 18 °F) | 0 | Offset of the source of the `heat_cool` mode ([CFG-SENS-1](#cfg-sens-1); no effect when bi-source, [CFG-SENS-3](#cfg-sens-3)). |
@@ -3774,7 +3774,7 @@ temperature.
 | `room_gap` | no | temperature gap, ≥ 0 | 1.5 °C (3 °F) | Room zone of `heat` and `cool`: the margin left to the device past the target ([ENT-MONO-1](#ent-mono-1)). Keep it above `rest_hysteresis`: the source then runs again before the room gets back to its target. In the bi-source `heat_cool`, the heat and cool thresholds play this role ([ENT-WANT-3](#ent-want-3)). |
 | `rest_hysteresis` | no | temperature gap, > 0 | 1 °C (2 °F) | How far out of a zone a temperature must be to change the decision ([§1.3.3.2](#1332-mono-source-mode), [ENT-WANT-5](#ent-want-5)). |
 
-- **CFG-SENS-1**<a id="cfg-sens-1"></a> Offset (`<mode>_offset`, [§0](#0-glossary)): the entity is the
+- **CFG-SENS-1**<a id="cfg-sens-1"></a> Offset (`<mode>_offset`, [§0](#0-glossary)): the AC entity is the
   reference, and computes everything on its own scale: the ranges, the
   limits, the gaps and the targets. A negative offset reads colder.
   - What it reads from a source is converted at once to that scale,
@@ -3894,8 +3894,8 @@ Every configurable duration is in seconds, and named `<what>_timer`
 
 | Option | Required | Type | Default | Effect |
 |---|---|---|---|---|
-| `min_temp` | no | temperature | none | Lowest temperature of the entity: narrows the range of the sources ([ENT-RANGE-3](#ent-range-3)). |
-| `max_temp` | no | temperature | none | Highest temperature of the entity: narrows the range of the sources ([ENT-RANGE-3](#ent-range-3)). |
+| `min_temp` | no | temperature | none | Lowest temperature of the AC entity: narrows the range of the sources ([ENT-RANGE-3](#ent-range-3)). |
+| `max_temp` | no | temperature | none | Highest temperature of the AC entity: narrows the range of the sources ([ENT-RANGE-3](#ent-range-3)). |
 | `min_gap` | no | temperature gap, ≥ 1 °C (2 °F) | 1 °C (2 °F) | Smallest gap between the low and high targets ([ENT-TGT-5](#ent-tgt-5)). |
 
 - **CFG-LIM-1**<a id="cfg-lim-1"></a> When both are set, `max_temp` must be at least `min_gap`
@@ -4044,7 +4044,7 @@ adaptative_climate:
 - **MON-ROLE-1**<a id="mon-role-1"></a> The monitoring (`M`) is an actor of the config entry
   ([§1.1.2](#112-events-and-data), [EXEC-1](#exec-1)). It judges nothing itself:
   - each problem is judged by the actor that has what it needs: the
-    source for its own problems, the entity for the others. The column
+    source for its own problems, the AC entity for the others. The column
     "Judged by" of [§4.2](#42-sources-monitoring_sources) and [§4.3](#43-temperatures-monitoring_temperatures) gives it;
   - that actor tells the monitoring when the problem begins and when it
     ends ([MON-SEND-1](#mon-send-1));
@@ -4102,13 +4102,13 @@ has to do when one turns on:
 
 | Problem | Judged by | Up (reported) | Down |
 |---|---|---|---|
-| Source unusable (per source, [MON-SRC-1](#mon-src-1)) | entity: state, phase | the entity waits for that source, `UNUSABLE` (`WAITING(m)`; in `ON(heat_cool)` bi-source: `WAITING_PHASE(p)`, the source of the current phase), for `monitoring_delay_timer` ([§3.1.5](#315-monitoring)) | the source is available again, or the entity no longer waits for it (another mode or phase, `OFF`, `NO_SOURCE`) |
+| Source unusable (per source, [MON-SRC-1](#mon-src-1)) | entity: state, phase | the AC entity waits for that source, `UNUSABLE` (`WAITING(m)`; in `ON(heat_cool)` bi-source: `WAITING_PHASE(p)`, the source of the current phase), for `monitoring_delay_timer` ([§3.1.5](#315-monitoring)) | the source is available again, or the AC entity no longer waits for it (another mode or phase, `OFF`, `NO_SOURCE`) |
 | Source not discovered (per source, [MON-SRC-5](#mon-src-5)) | source: its state | the source is `UNDISCOVERED` for `monitoring_delay_timer` ([§3.1.5](#315-monitoring)), whatever the stored mode | the source is discovered ([SRC-STATE-8](#src-state-8)) |
 | Source out of sync (per source, [MON-SRC-3](#mon-src-3)) | source: mode request confirmation ([SRC-REQ-9](#src-req-9)) | timeout of a mode request confirmation: the source entity does not show the state asked after `request_confirmation_timer` ([SRC-REQ-5](#src-req-5)) | the source entity shows the state asked; or the retries stop: new request, `SE=>S_unavailable` / `SE=>S_unknown` / `Sdsm=>Sx_served_mode_lost`, change of the source entity during the retry wait ([SRC-REQ-7](#src-req-7)) |
 | Setting not applied (per source and setting, [MON-SRC-4](#mon-src-4)) | source: setting request management ([SRC-SET-9](#src-set-9)) | the source entity in `ON(m)` shows another setting (temperature target, target humidity, fan, swing) than the one sent, outside the settle time and the mode request confirmation, for `monitoring_delay_timer` ([§3.1.5](#315-monitoring), 900 s by default, 30 s at least) | the source entity shows the setting sent, or the source leaves `ACTIVE` ([SRC-SET-9](#src-set-9)) |
 
 - **MON-SRC-1**<a id="mon-src-1"></a> Source unusable: reported after `monitoring_delay_timer`
-  while the entity waits for an `UNUSABLE` source. The sources reported:
+  while the AC entity waits for an `UNUSABLE` source. The sources reported:
   - the source of the current mode, in `WAITING(m)` ([§1.3.2.5](#1325-waitingm-state));
   - in `ON(heat_cool)` bi-source, only the source of the current phase,
     in `WAITING_PHASE(p)`. The source of the other phase is not reported,
@@ -4124,15 +4124,15 @@ has to do when one turns on:
   > by `WAITING(m)` and `unavailable_modes`.
 - **MON-SRC-2**<a id="mon-src-2"></a> Source unusable is reported only in `WAITING`. The
   monitoring only reports a source that is in the way, and that the
-  entity does not already show. It reports nothing:
-  - in `OFF`: the entity asks nothing of its sources, so a source
+  AC entity does not already show. It reports nothing:
+  - in `OFF`: the AC entity asks nothing of its sources, so a source
     `UNUSABLE` blocks nothing. It is only met when its mode is asked:
     the user request is refused, and the mode is listed in
     `unavailable_modes` ([ENT-HVAC-4](#ent-hvac-4));
-  - in `NO_SOURCE`: no source is available, and the entity is
-    `unavailable` ([ENT-NOSRC-2](#ent-nosrc-2)), which already says it. An entity with a
+  - in `NO_SOURCE`: no source is available, and the AC entity is
+    `unavailable` ([ENT-NOSRC-2](#ent-nosrc-2)), which already says it. An AC entity with a
     single source entity is never in `WAITING`: when that source is
-    `UNUSABLE`, the entity is `unavailable`, and nothing is reported;
+    `UNUSABLE`, the AC entity is `unavailable`, and nothing is reported;
   - for the sources of the other modes, or, in `ON(heat_cool)`
     bi-source, for the source of the other phase: it may be stopped for
     the season ([MON-SRC-1](#mon-src-1)).
@@ -4162,7 +4162,7 @@ has to do when one turns on:
     source leaves `ACTIVE` ([SRC-SET-9](#src-set-9)).
 - **MON-SRC-5**<a id="mon-src-5"></a> Source not discovered: a source that stays `UNDISCOVERED`
   ([§1.2.3.2](#1232-undiscovered-state)) for `monitoring_delay_timer` is reported, whatever the state
-  of the entity, `OFF` and `NO_SOURCE` included, unlike [MON-SRC-2](#mon-src-2). It ends
+  of the AC entity, `OFF` and `NO_SOURCE` included, unlike [MON-SRC-2](#mon-src-2). It ends
   when the source is discovered.
 
   > **Why:** its source entity was never seen usable. It is more likely
@@ -4202,7 +4202,7 @@ has to do when one turns on:
   as the sensor has a valid value again.
   Meanwhile, the external sensors are not written ([ENT-EXT-5](#ent-ext-5)), and the
   reference temperature comes from the sources ([ENT-REF-2](#ent-ref-2)).
-- **MON-TEMP-5**<a id="mon-temp-5"></a> The entity judges the temperature problems at the end of
+- **MON-TEMP-5**<a id="mon-temp-5"></a> The AC entity judges the temperature problems at the end of
   each of its steps ([MON-SEND-1](#mon-send-1)), from the data (`temperature@T`,
   `temperature@S`) read then. A value that does not change is compared
   from `HA=>AC_start`. A change is seen at the end of the step of the
@@ -4215,7 +4215,7 @@ has to do when one turns on:
 
 ### 4.4 Problem lifecycle, logs and events
 
-- **MON-SEND-1**<a id="mon-send-1"></a> Each source, and the entity, judges its problems when its
+- **MON-SEND-1**<a id="mon-send-1"></a> Each source, and the AC entity, judges its problems when its
   queues are empty, at the end of each step ([EXEC-1](#exec-1)), as it sends to the
   sources ([ENT-SEND-3](#ent-send-3)). The column "Judged by" of [§4.2](#42-sources-monitoring_sources) and [§4.3](#43-temperatures-monitoring_temperatures)
   gives its problems.
@@ -4276,7 +4276,7 @@ stateDiagram-v2
 ## 5. Sequence examples (informative)
 
 These sequences illustrate the execution model ([§1.1.3](#113-execution-model)), the functions
-of a source ([§1.2](#12-source-behavior)) and those of the entity ([§1.3](#13-entity-behavior)).
+of a source ([§1.2](#12-source-behavior)) and those of the AC entity ([§1.3](#13-ac-entity-behavior)).
 
 Notation:
 
@@ -4291,7 +4291,7 @@ Notation:
 
 ### 5.1 Mode change by the user
 
-A source `S` (an AC unit) is off; `cool` is already discovered. The entity
+A source `S` (an AC unit) is off; `cool` is already discovered. The AC entity
 is `OFF`; its target T is 24, its memory for `cool`: fan `low`.
 
 ```mermaid
@@ -4349,7 +4349,7 @@ sequenceDiagram
 
 ### 5.2 Takeover on the device
 
-The source `S` runs `cool`, the entity is `ON(cool)`, no mode request
+The source `S` runs `cool`, the AC entity is `ON(cool)`, no mode request
 confirmation is running; `dry` is already discovered. Someone sets the AC
 unit to `dry` with its remote.
 
@@ -4393,7 +4393,7 @@ sequenceDiagram
   event of `Sstm` (message 3).
 - **Message 4 before 5.** The settings are reported on an internal event
   (message 3), handled after the external one in which `Sstm` sent
-  `S=>AC_on` ([EXEC-1](#exec-1)); both come from the same sender ([EXEC-2](#exec-2)). The entity
+  `S=>AC_on` ([EXEC-1](#exec-1)); both come from the same sender ([EXEC-2](#exec-2)). The AC entity
   is in `ON(dry)` when it gets them.
 - **No settle time** on a takeover ([SRC-SET-13](#src-set-13)): the values the device
   shows next are adopted (messages 6 and 7).
@@ -4423,7 +4423,7 @@ sequenceDiagram
     Ssrm-)Ssrm: Ssrm_settle_timeout
     Note over Ssrm: SETTLE → ACTIVE<br/>other_shown: Ssrm.send sends the kept swing off again
     Ssrm-)SE: S=>SE_set_swing_mode(off)
-    Note over AC,SE: the entity shows off, the device goes back to off
+    Note over AC,SE: the AC entity shows off, the device goes back to off
 ```
 
 - `SETTLE` ignores the own value of the device, then sends the kept value
@@ -4438,7 +4438,7 @@ sequenceDiagram
 
 The same AC unit is off. `dry` is not discovered yet: it never ran, no
 capability is stored for it.
-`dry` is not in `sync_modes`: its fan memory is empty. The entity is
+`dry` is not in `sync_modes`: its fan memory is empty. The AC entity is
 `OFF`; its target T is 22. The device starts in `dry` with 25 and fan
 `auto`.
 
@@ -4489,7 +4489,7 @@ sequenceDiagram
 - **Message 10 before 11.** `S=>AC_capabilities` is sent by `Sdsm` on
   the external event (message 6), `S=>AC_settings` by `Ssrm` on the
   internal event (message 9), handled after ([EXEC-1](#exec-1)); both come from the
-  same sender ([EXEC-2](#exec-2)). The entity knows the fan of `dry` when it gets
+  same sender ([EXEC-2](#exec-2)). The AC entity knows the fan of `dry` when it gets
   its value ([ENT-FAN-4](#ent-fan-4)). The same holds for `low_high_seen`.
 - **Message 12.** The target arrives once `SETTLE` has started: it is
   sent at once, under the protection of `SETTLE` ([SRC-SET-2](#src-set-2)). The fan
@@ -4501,7 +4501,7 @@ sequenceDiagram
 ### 5.5 Bi-source `heat_cool`: a target change switches the phase
 
 A radiator `R` (`heat_entity`) and an AC unit `C` (`cool_entity`), no
-`heat_cool_entity`. The entity is `ON(heat_cool)`, its mode management in
+`heat_cool_entity`. The AC entity is `ON(heat_cool)`, its mode management in
 `PHASE(heat)`: `R` runs, `C` is off. Targets 19 / 24, reference
 temperature 22. The user sets 17 / 20. The functions of the sources are
 not drawn.
@@ -4547,7 +4547,7 @@ sequenceDiagram
 ### 5.6 Restart, source entity already loaded
 
 A source `S`, stored state `ON(cool)`, kept settings 24 / fan `low`
-([SRC-SET-1](#src-set-1)). The entity has `cool` as stored mode; its memory for `cool`:
+([SRC-SET-1](#src-set-1)). The AC entity has `cool` as stored mode; its memory for `cool`:
 24, fan `low`. The AC unit still runs `cool` at 24, but its fan was set to
 `auto` while Home Assistant was stopped. The start is a single stimulus
 ([EXEC-3](#exec-3)).
@@ -4589,7 +4589,7 @@ sequenceDiagram
 
 - **Message 1 before 6.** `HA=>AC_start` comes from Home Assistant,
   `S=>AC_on(cool)` from the source: [EXEC-2](#exec-2) does not order them. [EXEC-4](#exec-4)
-  does: the entity starts before its sources, and is in `INIT` when their
+  does: the AC entity starts before its sources, and is in `INIT` when their
   first states arrive.
 - **Message 5.** The device is already in `cool`, in a stable state: no
   settle time ([SRC-SET-13](#src-set-13)). The setting request management goes straight
@@ -4605,7 +4605,7 @@ sequenceDiagram
 
 The same situation, but the integration of the AC unit loads after
 Adaptative Climate. At start, the source is `UNUSABLE` and, as it is the
-only one, the entity is `NO_SOURCE`. The setting request management is in
+only one, the AC entity is `NO_SOURCE`. The setting request management is in
 `HOLD`, with its kept settings restored ([SRC-SET-1](#src-set-1)). Then the source
 entity appears.
 
@@ -4634,23 +4634,23 @@ sequenceDiagram
     Note over Sstm: already ON(cool): no effect (SRC-STATE-3)
     AC-)Ssrm: AC=>S_settings(temperature 24, fan low)
     Note over Ssrm: SETTLE: keeps 24 / low, the same<br/>sends low again if the source entity does not show it yet
-    Note over AC,SE: the entity and the device are in low
+    Note over AC,SE: the AC entity and the device are in low
 ```
 
 - **Home Assistant wins on the return** ([SRC-STATE-10](#src-state-10)). The setting
   request management finds its kept settings, sends `low` on entry of
   `SETTLE` (message 3), and reports nothing, since every setting has a
   kept value.
-- **Message 6.** The settings of the entity are the same: `low` may go a
+- **Message 6.** The settings of the AC entity are the same: `low` may go a
   second time if the device does not show it yet, without effect.
 - **Why the kept settings are saved** ([SRC-SET-1](#src-set-1)). Without them, the
   setting request management would take the fan of the device for a
-  setting the entity never sent ([SRC-SET-12](#src-set-12)) and report it, while the entity sends its own in
+  setting the AC entity never sent ([SRC-SET-12](#src-set-12)) and report it, while the AC entity sends its own in
   the same stimulus: each one would take the value of the other.
 
 ### 5.8 One update changes a capability and a target
 
-The AC unit runs `cool`, the entity is `ON(cool)`; its target T is 27.
+The AC unit runs `cool`, the AC entity is `ON(cool)`; its target T is 27.
 The range of the AC unit in `cool` is 16–30. The device switches to a profile that limits its range to 26 and
 lowers its temperature target to 25: a single change of state of the source entity
 brings both. No offset.
@@ -4682,11 +4682,11 @@ sequenceDiagram
     Note over AC,SE: 25 everywhere
 ```
 
-- **The entity decides once it has seen both** ([ENT-SEND-3](#ent-send-3)). The target
+- **The AC entity decides once it has seen both** ([ENT-SEND-3](#ent-send-3)). The target
   brought back in line (26) is replaced by the takeover (25) before the
   queues are empty; 25 comes from the source, so nothing is sent
   ([ENT-SEND-2](#ent-send-2)). The last information wins ([ENT-TGT-4](#ent-tgt-4)).
-- **If the entity sent at once**, it would send 26 at message 3, before
+- **If the AC entity sent at once**, it would send 26 at message 3, before
   seeing the takeover at 25 (message 4), and the source would apply 26
   after reporting 25: each one would end with the value of the other,
   and nothing would detect it.
@@ -4694,7 +4694,7 @@ sequenceDiagram
 ### 5.9 Mono-source `heat`: rest, then the device turned back on
 
 A radiator `R` (`heat_entity`) and an outside temperature sensor `O`. The
-entity is `ON(heat)`, its mode management in `RUN`. Target 20,
+AC entity is `ON(heat)`, its mode management in `RUN`. Target 20,
 `room_gap` 1.5, `outside_gap` 3, `rest_hysteresis` 0.5 (example of
 [§1.3.3.2.1](#13321-concepts)). Reference temperature 22, outside 22. The functions of
 the source are not drawn, nor the settings it reports on the takeover
@@ -4717,7 +4717,7 @@ sequenceDiagram
     Note over ACmom: outside 23.5 in the rest zone (23 and above)<br/>reference 22 in the room zone (21.5 and above)<br/>RUN → REST, AC.rest: R is to be turned off
     Note over AC: the event is handled: sends it to R
     AC-)R: AC=>S_request(off)
-    Note over R: ON(heat) → OFF, settings withdrawn<br/>S=>SE_set_hvac_mode(off) to the radiator<br/>no S=>AC_off: the entity asked for it
+    Note over R: ON(heat) → OFF, settings withdrawn<br/>S=>SE_set_hvac_mode(off) to the radiator<br/>no S=>AC_off: the AC entity asked for it
     Note over SE: 10 min later, remote: heat
     SE-)R: SE=>S_on(heat)
     Note over R: [followed]: OFF → ON(heat)<br/>sends S=>AC_on(heat)
@@ -4733,10 +4733,10 @@ sequenceDiagram
 - **Message 1: one check of both zones.** The outside and the room are
   judged together (guard **rest**, [§1.3.3.2.2](#13322-algorithm)).
 - **Messages 1 and 2: decide, then send.** `AC.rest` is a decision of
-  the mode management, not a message. The entity sends it to `R` once it
+  the mode management, not a message. The AC entity sends it to `R` once it
   has handled the event (message 2, [ENT-SEND-3](#ent-send-3)).
 - **Message 2: no echo.** The source does not report a change asked by
-  the entity (`S=>AC_off`, [§1.1.2](#112-events-and-data)). The entity stays `ON(heat)`. It
+  the AC entity (`S=>AC_off`, [§1.1.2](#112-events-and-data)). The AC entity stays `ON(heat)`. It
   shows `hvac_action` `idle` and `outside_rest` `true` ([ENT-TYPE-6](#ent-type-6),
   [ENT-MONO-2](#ent-mono-2)).
 - **Messages 4 to 6: a takeover in the same mode.** `ON(heat)` is left

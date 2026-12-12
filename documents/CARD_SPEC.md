@@ -42,7 +42,7 @@ The integration provides the card ([ENT-CARD-1](SPEC.md#ent-card-1)).
 
 - **CARD-GEN-1**<a id="card-gen-1"></a> The card shows an AC entity only.
   Another entity gives an error message in the card.
-- **CARD-GEN-2**<a id="card-gen-2"></a> When the entity does not exist, the
+- **CARD-GEN-2**<a id="card-gen-2"></a> When the AC entity does not exist, the
   card says so.
 - **CARD-GEN-3**<a id="card-gen-3"></a> The card needs Home Assistant 2026.6
   or later ([ENT-HA-3](SPEC.md#ent-ha-3)).
@@ -50,7 +50,7 @@ The integration provides the card ([ENT-CARD-1](SPEC.md#ent-card-1)).
   how it reacts on the state of the AC entity, of its monitoring sensors and
   of its source entities. It does not duplicate the logic of the integration.
 
-  > **Why:** the entity is the model, the card the view and the controller.
+  > **Why:** the AC entity is the model, the card the view and the controller.
   > The card stays valid when the integration changes.
 
 - **CARD-GEN-5**<a id="card-gen-5"></a> Each user action calls a standard
@@ -66,7 +66,7 @@ the editor proposes them ([CARD-CONF-4](#card-conf-4)). Lowercase is a mode not
 selected, capitals the selected one. `*` is the icon of the current mode,
 `◇` the icon of a list, `⌂` the room temperature, `☁` the outside
 temperature. The radiator has a humidity sensor and a humidity target, the
-entity an outside temperature sensor.
+AC entity an outside temperature sensor.
 
 ```text
 ┌────────────────────────────────────────────┐
@@ -138,7 +138,7 @@ entity an outside temperature sensor.
   work as on the thermostat card:
   - the title;
   - the dial;
-  - the ⋮ button, which opens the details of the entity.
+  - the ⋮ button, which opens the details of the AC entity.
 
   This spec only says what differs.
 
@@ -160,7 +160,7 @@ entity an outside temperature sensor.
   and two targets, the dial does not show the current humidity.
 
   > **Why:** the secondary line then shows the two targets, and has no room
-  > left. The current humidity stays in the details of the entity (⋮).
+  > left. The current humidity stays in the details of the AC entity (⋮).
 
 - **CARD-DIAL-5**<a id="card-dial-5"></a> When the AC entity has an outside
   temperature (`outside_temperature`, [ENT-OUT-1](SPEC.md#ent-out-1)) and
@@ -319,7 +319,7 @@ at rest
   `unavailable_modes` is greyed out. Pressing it does not ask for the mode: a
   bubble says that the device of the mode is not available.
 
-  > **Why:** the entity tells that it would refuse the mode
+  > **Why:** the AC entity tells that it would refuse the mode
   > ([ENT-STATE-4](SPEC.md#ent-state-4)). The bubble says why, where a
   > refused request would only leave an error in the logs.
 
@@ -376,7 +376,7 @@ In `icons` style:
   declares its setting ([ENT-FAN-2](SPEC.md#ent-fan-2)). It is
   greyed out when the current mode offers no option for it.
 
-  > **Why:** the entity keeps the setting in every mode once discovered. The
+  > **Why:** the AC entity keeps the setting in every mode once discovered. The
   > card keeps the same size from one mode to another.
 
 - **CARD-LIST-2**<a id="card-list-2"></a> In `dropdown` style, a closed list
@@ -422,7 +422,7 @@ style:
 
 - **CARD-HUM-1**<a id="card-hum-1"></a> The feature shows when the AC entity
   declares `TARGET_HUMIDITY` ([ENT-HUM-5](SPEC.md#ent-hum-5)). It sets the
-  target humidity within the range and on the humidity step of the entity
+  target humidity within the range and on the humidity step of the AC entity
   ([ENT-HUM-6](SPEC.md#ent-hum-6), [ENT-HUM-7](SPEC.md#ent-hum-7)).
 - **CARD-HUM-2**<a id="card-hum-2"></a> It looks and works as the feature
   `target-humidity` of Home Assistant, in the same two styles, without a
@@ -441,7 +441,7 @@ style:
 - **CARD-HUM-3**<a id="card-hum-3"></a> It is never greyed out by the mode,
   `off` included.
 
-  > **Why:** the entity keeps one target humidity for all its modes
+  > **Why:** the AC entity keeps one target humidity for all its modes
   > ([ENT-HUM-14](SPEC.md#ent-hum-14)).
 
 ## 6. Monitoring
@@ -532,7 +532,7 @@ The AC entity `unavailable`, with a sources problem:
 
 - **CARD-MISS-1**<a id="card-miss-1"></a> When the AC entity is
   `unavailable`, the dial looks as on the thermostat card, and the mode bar
-  is greyed out. So is the target humidity, when the entity still declares
+  is greyed out. So is the target humidity, when the AC entity still declares
   `TARGET_HUMIDITY`. The monitoring indicators still show.
 
   > **Why:** the monitoring sensors stay available
@@ -548,7 +548,7 @@ The AC entity `unavailable`, with a sources problem:
   | Option | Required | Default | Meaning |
   |---|---|---|---|
   | `entity` | yes | | The AC entity. |
-  | `name` | no | the name of the entity | The title. |
+  | `name` | no | the name of the AC entity | The title. |
   | `show_current_as_primary` | no | `false` | As on the thermostat card: the current temperature in large, the target below. |
   | `show_outside_temperature` | no | `true` | The outside temperature on the dial ([CARD-DIAL-5](#card-dial-5)). |
   | `monitoring` | no | `always` | What the header shows of the monitoring: `always`, `compact`, `errors` or `hidden` ([§6](#6-monitoring)). |
