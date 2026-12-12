@@ -2,6 +2,8 @@
 # Bump it with each HA release: https://pypi.org/project/pytest-homeassistant/
 pytest-homeassistant==2026.11.3
 pytest-cov==7.1.0
+# pytest-xdist, for -n in pyproject.toml, comes with pytest-homeassistant, which
+# pins its version: a pin here would conflict at each bump of either.
 
 # Lint and format of the Python code (pyproject.toml, dev/README.md)
 ruff==0.17.6

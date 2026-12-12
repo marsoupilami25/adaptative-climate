@@ -22,7 +22,11 @@ The venv `~/ha-dev/.venv-test`, from `requirements_test.txt`:
 ~/ha-dev/.venv-test/bin/pytest tests/integration/spec            # spec tests only
 ~/ha-dev/.venv-test/bin/pytest -m "spec" -k cfg                  # by name
 ~/ha-dev/.venv-test/bin/pytest --cov --cov-branch                # with coverage
+~/ha-dev/.venv-test/bin/pytest -n 0                              # on one core
 ```
+
+The tests run on every core (`-n auto` in `pyproject.toml`, pytest-xdist).
+`-n 0` runs them on one, for example with `--pdb`, which needs it.
 
 Find the tests of a rule: `grep -rn '"ENT-TGT-4"' tests/integration/spec`.
 
@@ -54,6 +58,9 @@ next to them: run `tests/integration/compat/vscode.sh`, see
 [compat/README.md](compat/README.md#in-the-vs-code-testing-tab).
 
 After a settings change: *Developer: Reload Window*.
+
+VS Code starts no more workers than tests selected: a single test runs in one
+process, and can be debugged as before.
 
 ## Manual tests
 
