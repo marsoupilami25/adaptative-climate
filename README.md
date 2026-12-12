@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/marsoupilami25/adaptative-climate/releases/latest"><img src="https://img.shields.io/github/v/release/marsoupilami25/adaptative-climate?sort=semver&include_prereleases&label=version" alt="Version"></a>
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS Default"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2026.6%2B-41BDF5.svg?logo=homeassistant&logoColor=white" alt="Home Assistant 2026.6+">
   <a href="https://github.com/marsoupilami25/adaptative-climate/actions/workflows/tests.yml"><img src="https://github.com/marsoupilami25/adaptative-climate/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="https://github.com/marsoupilami25/adaptative-climate/actions/workflows/validate.yml"><img src="https://github.com/marsoupilami25/adaptative-climate/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
@@ -75,12 +75,10 @@ card, installed with it, shows what the thermostat does.
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=marsoupilami25&repository=adaptative-climate&category=integration)
 
-1. Add the repository `https://github.com/marsoupilami25/adaptative-climate`:
-   - Home Assistant 2026.11 and later: **Settings → Marketplace → Add from
-     link**;
-   - before 2026.11, in HACS: ⋮ → **Custom repositories**, as an
-     **Integration**.
-2. Download **Adaptative Climate**, then restart Home Assistant.
+1. Find **Adaptative Climate** in the catalog:
+   - Home Assistant 2026.11 and later: **Settings → Marketplace**;
+   - before 2026.11: in HACS.
+2. Download it, then restart Home Assistant.
 
 It installs the latest [release](https://github.com/marsoupilami25/adaptative-climate/releases):
 the integration and its card. Nothing else to install for the card.
