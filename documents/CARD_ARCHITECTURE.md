@@ -27,16 +27,33 @@ How the integration provides the card file: [ARCHITECTURE.md
 
 ## 0. Terms
 
-| Term | Meaning |
-|---|---|
-| **Copy** | The files of the Home Assistant frontend that we copy, in `frontend/src/ha/`. |
-| **Source tag** | The tag of the Home Assistant frontend the copy comes from: `20261028.8` (Home Assistant 2026.11.3). |
-| **Minimum frontend** | The frontend of the oldest Home Assistant the card supports: `20260527.4` (Home Assistant 2026.6.0, [CARD-GEN-3](CARD_SPEC.md#card-gen-3)). |
-| **AC code** | Our code, in `frontend/src/ac/`. |
-| **Patch** | A small change to a copied file, kept as a file in `frontend/ha-patches/`. |
-| **Shim** | A file we write at the path of a frontend file that we do not copy. It holds only what the copy needs from it. |
-| **Element used as is** | An element of the Home Assistant frontend that the card uses without copying it (`ha-card`...). |
-| **Prefix** | `ac-`, added to the tag name of each copied element. |
+The first group comes from the [terms of the card spec](CARD_SPEC.md#0-terms).
+The words of the integration, such as AC entity, have the meaning of the
+[glossary of SPEC.md](SPEC.md#0-glossary). The second group is proper to
+this document.
+
+**From the card spec**
+
+| Term | Meaning | More |
+|---|---|---|
+| **Feature** | A row under the dial: the device line, the mode bar, a list or the target humidity ([§0 of the card spec](CARD_SPEC.md#0-terms)). | [§3](#3-components), [§4](#4-layout-of-the-features) |
+| **HA feature** | A feature of the card that the cards of Home Assistant, such as the tile card, show ([CARD-HAF-1](CARD_SPEC.md#card-haf-1)). | [CARD-ARCH-18](#card-arch-18) to [CARD-ARCH-21](#card-arch-21) |
+| **Dial** | The round control of the card: the arc, its handles, and the numbers in its center ([§0 of the card spec](CARD_SPEC.md#0-terms)). | [CARD-ARCH-1](#card-arch-1), [CARD-ARCH-5](#card-arch-5) |
+| **Header** | The top of the card: title, monitoring indicators, ⋮ button ([§0 of the card spec](CARD_SPEC.md#0-terms)). | [§3](#3-components) |
+
+**Code (this document)**
+
+| Term | Meaning | More |
+|---|---|---|
+| **Component** | A part of the AC code with its own role: an element (`ac-list-feature`), or modules (`localize.ts`). | [§3](#3-components), [§8](#8-source-tree) |
+| **Copy** | The files of the Home Assistant frontend that we copy, in `frontend/src/ha/`. | [CARD-ARCH-1](#card-arch-1), [§5](#5-copied-code) |
+| **Source tag** | The tag of the Home Assistant frontend the copy comes from: `20261028.8` (Home Assistant 2026.11.3). | [CARD-ARCH-25](#card-arch-25) |
+| **Minimum frontend** | The frontend of the oldest Home Assistant the card supports: `20260527.4` (Home Assistant 2026.6.0, [CARD-GEN-3](CARD_SPEC.md#card-gen-3)). | [CARD-ARCH-4](#card-arch-4), [CARD-ARCH-25](#card-arch-25) |
+| **AC code** | Our code, in `frontend/src/ac/`. | [CARD-ARCH-2](#card-arch-2) |
+| **Patch** | A small change to a copied file, kept as a file in `frontend/ha-patches/`. | [CARD-ARCH-3](#card-arch-3), [§5](#5-copied-code) |
+| **Shim** | A file we write at the path of a frontend file that we do not copy. It holds only what the copy needs from it. | [CARD-ARCH-24](#card-arch-24) |
+| **Element used as is** | An element of the Home Assistant frontend that the card uses without copying it (`ha-card`...). | [CARD-ARCH-4](#card-arch-4) |
+| **Prefix** | `ac-`, added to the tag name of each copied element. | [CARD-ARCH-23](#card-arch-23) |
 
 ## 1. System context
 

@@ -61,7 +61,7 @@ where space is short) and the columns titled "Spec" point to the spec.
 | **Adapter** | The implementation of a port with Home Assistant. | [ARCH-2](#arch-2), [§6](#6-ports-and-adapters) |
 | **Runtime host** | The Home Assistant side of a runtime: turns the callbacks of Home Assistant into stimuli, launches the outgoing calls, writes the views and the store. | [§3](#3-components) |
 | **View** | A Home Assistant entity of the integration (`climate`, monitoring binary sensors) that only shows the state of the core. | [ARCH-8](#arch-8) |
-| **Package**, **component**, **module** | The three levels of the code: a directory under the integration, a directory of a package, a Python file of a component. A component can group its modules in one directory per function ([ARCH-18](#arch-18)). | [§3](#3-components), [§12](#12-source-tree) |
+| **Package**, **component**, **module** | The three levels of the code: a directory under the integration (`core`, `ha`, `config`), a directory of a package (`core/source`, `ha/adapters`), a Python file of a component (`core/source/state.py`). A component can group its modules in one directory per function ([ARCH-18](#arch-18)). | [§3](#3-components), [§12](#12-source-tree) |
 | **Interface module** | A module at the root that Home Assistant requires there, with no logic: it calls a component. | [ARCH-20](#arch-20), [§12](#12-source-tree) |
 | **Dependency** | `A` imports `B` and uses what it defines. Not a call. | [§3](#3-components) |
 
@@ -249,14 +249,9 @@ source entity itself, as the spec accepts ([CFG-SENS-5](SPEC.md#cfg-sens-5)).
 
 ## 3. Components
 
-The code has three levels, the same in this document and in the tree of
-the code ([§12](#12-source-tree)):
-
-- a **package** is a directory under the integration: `core`, `ha`,
-  `config`;
-- a **component** is a directory of a package: `core/source`,
-  `ha/adapters`...;
-- a **module** is a Python file of a component: `core/source/state.py`.
+The code has three levels, package, component and module
+([§0](#0-terms)), the same in this document and in the tree of the code
+([§12](#12-source-tree)).
 
 - **ARCH-18**<a id="arch-18"></a> **One directory per function of the entity.** `core/entity` has
   one directory per function, named as in the spec: `acstm`, `acmom`,

@@ -27,7 +27,7 @@ Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 
 | Partie | Points | Ouverts |
 |---|---|---|
-| A. En-tête et plan | 5 | 1 |
+| A. En-tête et plan | 5 | 0 |
 | B. Décisions | 7 | 7 |
 | C. Contenu | 6 | 6 |
 | D. Vocabulaire et style | 4 | 4 |
@@ -154,7 +154,7 @@ Vérifié par script ou à la lecture, sans anomalie :
   Update of the copy, 7 Build, 8 Source tree, 9 Traceability. Les liens
   des documents suivent.
 
-- ⏳ **A5. Les tableaux de termes.**
+- ✅ **A5. Les tableaux de termes.**
   - ARCHITECTURE.md définit package, component et module deux fois :
     dans son §0 et au début de son §3 (S05-03).
   - Le tableau de CARD_ARCHITECTURE.md n'a pas la colonne *More*
@@ -166,6 +166,13 @@ Vérifié par script ou à la lecture, sans anomalie :
   Question : retirer la définition du §3 d'ARCHITECTURE.md, avec un lien
   vers le §0 ? Compléter le tableau de la card : colonne *More*, termes
   de CARD_SPEC.md en lien, et *component* ?
+
+  Décision (2026-12-12) : dans ARCHITECTURE.md, les exemples passent dans
+  la ligne du §0, et l'intro du §3 renvoie au §0. Le §0 de
+  CARD_ARCHITECTURE.md a deux groupes avec une colonne *More* : les termes
+  de la card spec qu'il emploie (*Feature*, *HA feature* vers
+  CARD-HAF-1, *Dial*, *Header*), puis ses propres termes, avec
+  *Component* en plus et un lien vers la décision de chacun.
 
 ## B. Décisions
 
