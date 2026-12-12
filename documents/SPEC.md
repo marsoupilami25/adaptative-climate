@@ -3584,6 +3584,10 @@ flowchart LR
 | `binary_sensor.<name>_monitoring_temperatures` | On while the temperature readings are not consistent (device class problem). | [§4.3](#43-temperatures-monitoring_temperatures) |
 | `switch.<name>_outside_control` | The outside control, on or off. Only with `outside_temperature_sensor` and `rest_management` on. | [ENT-OUT-3](#ent-out-3) |
 
+- **ENT-LANG-1**<a id="ent-lang-1"></a> The entity ids come from the `name` of the entry, and do
+  not follow the language of Home Assistant. Only the names shown follow
+  it, in English or French.
+
 ### 2.2 Attributes of the AC entity
 
 Standard attributes of a Home Assistant `climate` entity:
@@ -3618,10 +3622,11 @@ Extra attributes:
 | `outside_temperature` | The outside temperature, or `None`. Only with `outside_temperature_sensor`. | [ENT-OUT-1](#ent-out-1) |
 | `outside_rest` | `true` while the source rests because of the outside temperature. Only with `outside_temperature_sensor` and `rest_management` on. | [ENT-MONO-2](#ent-mono-2), [ENT-PHASE-8](#ent-phase-8) |
 
-Home Assistant shows the names of the extra attributes in the language of
-the user, English or French, and the values of `phase` and
-`unavailable_modes` too. The attributes of the monitoring sensors also have
-their names translated.
+- **ENT-LANG-2**<a id="ent-lang-2"></a> Home Assistant shows in the language of the user, English
+  or French:
+  - the names of the extra attributes;
+  - the values of `phase` and `unavailable_modes`;
+  - the names of the attributes of the monitoring sensors.
 
 The attributes of the monitoring sensors are in [§4](#4-monitoring).
 

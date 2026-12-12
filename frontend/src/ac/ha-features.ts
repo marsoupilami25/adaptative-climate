@@ -91,7 +91,8 @@ export class AcDeviceHaFeature extends HaFeature<HaFeatureConfig> {
     ></ac-device-feature>`;
   }
 
-  // Centered in the height of the row: the bubble shows under it (CARD-ARCH-19)
+  // Centered in the height of the row (CARD-HAF-3). The tile card clips only its
+  // background: the bubble shows under the row, as in the card.
   static styles = css`
     :host {
       display: block;

@@ -220,11 +220,9 @@ Decisions on the components:
   feature, not a copy of `hui-target-humidity-card-feature`. It copies the
   way that feature uses the two controls: their properties, the step and
   range of the entity, the value sent after a short pause
-  ([CARD-HUM-2](CARD_SPEC.md#card-hum-2)). It shows no text label. In
-  `slider` style, the value is laid over the middle of the bar, and the color
-  of the mode is mixed with the background of the card
-  ([CARD-HUM-4](CARD_SPEC.md#card-hum-4)): from outside the copied slider,
-  with its CSS variables (level a, [CARD-ARCH-3](#card-arch-3)).
+  ([CARD-HUM-2](CARD_SPEC.md#card-hum-2)). The look of
+  [CARD-HUM-4](CARD_SPEC.md#card-hum-4) is made from outside the copied
+  slider, with its CSS variables (level a, [CARD-ARCH-3](#card-arch-3)).
 
   > **Why:** the feature of Home Assistant 2026.6 does not accept a
   > `climate` entity. It is also a `hui-card-feature`, which does not fit
@@ -252,12 +250,10 @@ Decisions on the components:
   `hass.states[context.entity_id]`. `setConfig` checks the configuration
   with `superstruct`, with loose objects ([CARD-ARCH-8](#card-arch-8)). An
   error there becomes the error card of Home Assistant in the row
-  ([CARD-HAF-9](CARD_SPEC.md#card-haf-9)). `ac-device` centers the device
-  line in the height of the row (`--feature-height`).
+  ([CARD-HAF-9](CARD_SPEC.md#card-haf-9)).
 
   > **Why:** the behavior of the device line and of the mode bar stays in
-  > one place. The card is not changed. The tile card clips only its
-  > background: the bubbles show under the row, as in the card.
+  > one place. The card is not changed.
 
 - **CARD-ARCH-20**<a id="card-arch-20"></a> **Monitoring feature on elements used as is.** `ac-monitoring` uses
   `ha-control-button-group` and `ha-control-button` as is, with the CSS
@@ -300,17 +296,18 @@ Decisions on the components:
 
 The card measures itself, as the thermostat card does for its dial.
 
-- **CARD-ARCH-10**<a id="card-arch-10"></a> **Automatic height.** The height of the card is
-  automatic when the dashboard does not set it: not in a grid
-  (`layout` not `grid`), or `grid_options.rows` is `auto`.
+- **CARD-ARCH-10**<a id="card-arch-10"></a> **Automatic height.** The card tells an automatic
+  height ([§0 of the card spec](CARD_SPEC.md#0-terms)) from what the
+  dashboard gives it: `layout` is not `grid`, or `grid_options.rows` is
+  `auto`.
 
   > **Why:** when the card sets its own height, that height follows its
   > content: measuring it to choose the layout would go round in circles.
 
-- **CARD-ARCH-11**<a id="card-arch-11"></a> **Room in height.** Otherwise, the card has room in
-  height when its measured height holds the dial and every list on its own
-  row. Here and below, a "list" is any feature of a group, the target
-  humidity included ([CARD-LOOK-4](CARD_SPEC.md#card-look-4)).
+- **CARD-ARCH-11**<a id="card-arch-11"></a> **Room in height.** Otherwise, the card measures its
+  height to know whether it has room in height
+  ([§0 of the card spec](CARD_SPEC.md#0-terms)). A "list" has the meaning
+  of [CARD-LOOK-4](CARD_SPEC.md#card-look-4).
 
   > **Why:** only the height the dashboard gives tells whether the lists
   > fit one per row with the dial at its size
@@ -325,8 +322,7 @@ The card measures itself, as the thermostat card does for its dial.
   > ([CARD-LOOK-5](CARD_SPEC.md#card-look-5)).
 
 - **CARD-ARCH-13**<a id="card-arch-13"></a> **Minimum width of a list.** Two lists fit side by side when
-  the measured width gives each a minimum width. The value (about 140 px)
-  is set in the code and tuned in the manual tests.
+  the measured width gives each a minimum width.
 
   > **Why:** below that width, the value of a list can no longer be read
   > in full ([CARD-LOOK-7](CARD_SPEC.md#card-look-7)).
@@ -498,6 +494,24 @@ frontend/
                         the HA features
     ha/                 the copy (§5), with NOTICE (Apache 2.0)
     ac/                 the AC code (§3)
+      card.ts                Card, Phase
+      config.ts              Card: the configuration and its check (CARD-ARCH-8)
+      entity.ts              the AC entity as the card reads it, shared
+      registry.ts            the monitoring sensors in hass.entities (CARD-ARCH-7), shared
+      monitoring.ts          Monitoring
+      features.ts            Features
+      device-feature.ts      Device line
+      hvac-modes-feature.ts  Mode bar
+      list-feature.ts        Lists
+      lists.ts               Lists: what each list reads, sets and shows
+      humidity-feature.ts    Target humidity
+      dropdown.ts            Dropdown
+      editor.ts              Editor
+      features-editor.ts     Editor: the list of the features
+      localize.ts            Texts
+      translations/          Texts: en.json, fr.json
+      ha-features.ts         HA features, Mode bar editor
+      monitoring-feature.ts  Monitoring feature
 custom_components/adaptative_climate/frontend/
   adaptative-climate-card.js   the build (§7), not in git
 ```

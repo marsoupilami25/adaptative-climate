@@ -32,6 +32,8 @@ The words of the integration have the meaning of its
 | **Thermostat card** | The thermostat card of Home Assistant. The card is built on it. |
 | **Header** | The top of the card: title, monitoring indicators, ⋮ button. |
 | **Feature** | A row under the dial, chosen and ordered in the configuration ([§8](#8-configuration)): the device line, the mode bar, a list or the target humidity. |
+| **Automatic height** | The height of the card when the dashboard does not set it: outside a section of a sections view, or in a section with its rows on automatic. The card then takes the height of its content. |
+| **Room in height** | The card has room in height when the height the dashboard gives it holds the dial at its size and each list on its own row ([CARD-LOOK-4](#card-look-4)). |
 | **Dial** | The round control of the card: the arc, its handles, and the numbers in its center. |
 | **Handle** | A point of the dial the user drags to set a target. With two targets, the **low handle** sets low and the **high handle** sets high. |
 | **Monitoring sensors** | The two [monitoring sensors](SPEC.md#41-monitoring-sensors) of the entry of the AC entity. |

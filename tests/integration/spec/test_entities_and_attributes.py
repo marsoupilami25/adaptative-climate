@@ -1,4 +1,4 @@
-"""Entities and attributes, and the Home Assistant versions (ENT-HA)."""
+"""Entities and attributes, their language (ENT-LANG), and the Home Assistant versions (ENT-HA)."""
 
 from collections.abc import Iterator
 from pathlib import Path
@@ -53,6 +53,7 @@ async def test_entities_of_an_entry_are_named_after_it(bench: Bench) -> None:
         assert sensor.attr("device_class") == "problem"
 
 
+@spec("ENT-LANG-1")
 async def test_entity_ids_do_not_follow_the_language(bench: Bench) -> None:
     """Home Assistant in French: the names shown are translated, not the entity ids."""
     heater(bench)
@@ -137,6 +138,7 @@ EXTRA_ATTRIBUTES = (
 )
 
 
+@spec("ENT-LANG-2")
 @pytest.mark.parametrize("language", ["en", "fr"])
 async def test_extra_attributes_are_translated(bench: Bench, language: str) -> None:
     """The names of the extra attributes, and the values of phase and unavailable_modes."""

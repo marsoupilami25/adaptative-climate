@@ -73,6 +73,7 @@ flowchart LR
     subgraph HA["Home Assistant"]
         SE["Source entities<br/>climate.*"]
         T["Temperature sensor<br/>sensor.*"]
+        H["Humidity sensor<br/>sensor.*"]
         O["Outside temperature sensor<br/>sensor.* / weather.*"]
         XS["External sensor entities<br/>number.* / input_number.*"]
         ST[("Storage<br/>.storage/")]
@@ -89,6 +90,7 @@ flowchart LR
     INT -- "climate.set_* calls" --> SE
     SE -- "state changes" --> INT
     T -- "state changes" --> INT
+    H -- "state changes" --> INT
     O -- "state changes" --> INT
     INT -- "weather.get_forecasts" --> O
     INT -- "number.set_value" --> XS
@@ -116,7 +118,7 @@ source entity itself, as the spec accepts ([CFG-SENS-5](SPEC.md#cfg-sens-5)).
   service calls, reads of other entities, state writes, storage, timers,
   Repairs, events, logs. The adapters turn what happens in Home Assistant
   into the events of the spec (`SE=>S_*`, `T=>AC_temperature`, `O=>AC_*`,
-  `XS=>AC_*`, `U=>AC_*`, `HA=>X_start`, `HA=>X_unload`).
+  `H=>AC_humidity`, `XS=>AC_*`, `U=>AC_*`, `HA=>X_start`, `HA=>X_unload`).
 
   > **Why:** the core speaks only the language of the spec; Home Assistant
   > details (versions, units, service names) stay at the edge ([ENT-HA-1](SPEC.md#ent-ha-1)).
@@ -155,9 +157,9 @@ source entity itself, as the spec accepts ([CFG-SENS-5](SPEC.md#cfg-sens-5)).
   > ([ENT-SEND-3](SPEC.md#ent-send-3)).
 
 - **ARCH-6**<a id="arch-6"></a> **Data are read-only queries.** `state@S`, `capabilities@S`,
-  `temperature@S`, `action@S`, `settings@S` are read-only accessors of the
-  source; `temperature@T`, `temperature@O` and `attributes@XS` are read
-  through a port.
+  `temperature@S`, `humidity@S`, `action@S`, `settings@S` are read-only
+  accessors of the source; `temperature@T`, `temperature@O`, `humidity@H`
+  and `attributes@XS` are read through a port.
   Reading changes nothing and sends nothing.
 
   > **Why:** [EVT-3](SPEC.md#evt-3).
@@ -422,14 +424,12 @@ drawn. Neither kind is a dependency between modules ([§3](#3-components)).
 - `Sdsm` also keeps the provisional capabilities ([SRC-DATA-13](SPEC.md#src-data-13)) read from
   that snapshot, and the held ones of a mode just discovered (with a
   timer each, as the removal confirmations). `capabilities@S` gives them with the stored ones; the
-  entity uses them only to show and to accept settings, never to decide
-  what to send ([ENT-CAP-5](SPEC.md#ent-cap-5)).
+  AC entity uses them as [ENT-CAP-5](SPEC.md#ent-cap-5) says.
 - The removal confirmations ([SRC-DATA-10](SPEC.md#src-data-10)) are timers of `Sdsm`, one per
   value or item no longer shown.
 - `Sdsm` stores the humidity capabilities once per source, beside the
   mode capabilities, and reads them on every change, whatever the mode
-  ([SRC-DATA-14](SPEC.md#src-data-14)). Their removal confirmations are not
-  cancelled when the source entity leaves its mode.
+  ([SRC-DATA-14](SPEC.md#src-data-14)).
 - The target humidity is one more setting of `Ssrm`, handled as the
   others: kept, sent, compared ([SRC-SET-4](SPEC.md#src-set-4)) and followed. Only
   `core/model/values.py` knows how it is compared.
@@ -468,7 +468,7 @@ flowchart LR
   `AC.run`, `AC.rest` ([ENT-TYPE-6](SPEC.md#ent-type-6)) and `AC.apply(p)` ([§1.3.3.3.1](SPEC.md#13331-state-machine) of the spec)
   only change `expected(S)` ([ENT-SEND-1](SPEC.md#ent-send-1)). The
   hook sends the difference with `sent(S)`, request first, then one
-  `AC=>S_settings` ([ENT-SEND-3](SPEC.md#ent-send-3)), and nothing to an `UNDISCOVERED` source.
+  `AC=>S_settings` ([ENT-SEND-3](SPEC.md#ent-send-3)).
 - **ARCH-17**<a id="arch-17"></a> **One module per algorithm.** `ACmom` (`mode.py`) starts the
   algorithm of `m` on `ACstm=>ACmom_entered(takeover)`, gives it the
   events, and stops it on `ACstm=>ACmom_left` ([ENT-TYPE-7](SPEC.md#ent-type-7)). The
@@ -519,7 +519,7 @@ flowchart LR
   mode, the state and the phase) and the temperature problems ([MON-TEMP-5](SPEC.md#mon-temp-5),
   from `temperature@T` and `temperature@S`; [MON-TEMP-6](SPEC.md#mon-temp-6), from `temperature@O`).
 - Repairs issues ([ENT-HVAC-5](SPEC.md#ent-hvac-5), [ENT-FAN-7](SPEC.md#ent-fan-7), [ENT-FAN-8](SPEC.md#ent-fan-8)) are raised and cleared
-  through the Repairs port, at once: they are not monitoring problems.
+  through the Repairs port.
 
 ### 4.3 Monitoring
 
@@ -550,7 +550,7 @@ same way; nothing needs to mark it:
 |---|---|
 | `HA=>X_start`, `HA=>X_unload` | `S=>AC_*` |
 | `U=>AC_set_mode`, `U=>AC_set_settings`, `U=>AC_set_outside_control` | `AC=>S_request`, `AC=>S_settings` |
-| `T=>AC_temperature`, `O=>AC_temperature`, `O=>AC_forecast` | `S=>M_up/down`, `AC=>M_up/down` |
+| `T=>AC_temperature`, `H=>AC_humidity`, `O=>AC_temperature`, `O=>AC_forecast` | `S=>M_up/down`, `AC=>M_up/down` |
 | `SE=>S_*`, `SE=>S_call_failed` included | every event of an internal queue |
 | `XS=>AC_usable`, `XS=>AC_call_failed` | |
 | the ends of timers (`Smrc_confirm_timeout`, `M_delay_timeout`...) | |
@@ -639,7 +639,7 @@ other sources → monitoring. Orders of magnitude per stimulus:
 
 | Queue | At most, per stimulus |
 |---|---|
-| External queue of the entity | about 5: one update of a source can give `S=>AC_capabilities`, `S=>AC_off` / `S=>AC_on(m)`, `S=>AC_settings`, `S=>AC_temperature`, `S=>AC_action` |
+| External queue of the entity | about 6: one update of a source can give `S=>AC_capabilities`, `S=>AC_off` / `S=>AC_on(m)`, `S=>AC_settings`, `S=>AC_temperature`, `S=>AC_humidity`, `S=>AC_action` |
 | External queue of a source | the event of the stimulus, then `AC=>S_request` and `AC=>S_settings` |
 | External queue of the monitoring | the problems that change in the stimulus |
 | Internal queues | a few events in a chain (`Sdsm` → `Sstm` → `Smrc` → `Ssrm`, `ACcam` → `ACsem` → `ACmom`) |
@@ -709,10 +709,10 @@ sequenceDiagram
   > with it ([END-3](SPEC.md#end-3)). Each actor restores its own part
   > ([ARCH-9](#arch-9)).
 
-| Part | Content | Spec |
-|---|---|---|
-| Entity | mode, last used mode, phase, temperature targets, target humidity, outside control, `forced`, fan/swing memory; plus the configuration fingerprint, an internal value ([§8](#8-entry-lifecycle)) | [§1.3.6](SPEC.md#136-stored-data) |
-| Source (one per source entity) | state, `hvac_modes`, mode capabilities and `low_high_seen` per mode, humidity capabilities, kept settings | [§1.2.2.1](SPEC.md#1221-stored-data) |
+| Part | Content | Format | Spec |
+|---|---|---|---|
+| Entity | mode, last used mode, phase, temperature targets, target humidity, outside control, `forced`, fan/swing memory; plus the configuration fingerprint, an internal value ([§8](#8-entry-lifecycle)) | `core/entity/stored.py` | [§1.3.6](SPEC.md#136-stored-data) |
+| Source (one per source entity) | state, `hvac_modes`, mode capabilities and `low_high_seen` per mode, humidity capabilities, kept settings | `core/source/storage.py`; capabilities: `core/model/values.py` | [§1.2.2.1](SPEC.md#1221-stored-data) |
 
 - **Restore** (`HA=>AC_start`, `HA=>S_start`): each part, and each value in
   it, is validated alone; a missing or invalid value is handled as the
@@ -757,14 +757,11 @@ stateDiagram-v2
   > **Why:** the views exist when the start stimulus ends, so their first
   > state is written then ([ARCH-8](#arch-8)).
 
-- **Invalid YAML entry**: an imported entry whose YAML entry is invalid is
-  not set up. Its setup fails with the error, which Home Assistant shows
-  on the entry. Nothing is built, and its store is kept
-  ([CFG-YAML-5](SPEC.md#cfg-yaml-5)).
+- **Invalid YAML entry** ([CFG-YAML-5](SPEC.md#cfg-yaml-5)): the setup of the imported entry
+  fails with the error noted by the import ([§9](#9-configuration)). Nothing is built.
 - **Unload** ([END-1](SPEC.md#end-1)): the host unsubscribes, every timer is cancelled, the
   stimuli waiting in the stimulus queue are dropped, the Repairs issues of the entry are
-  removed. Nothing is sent to the source entities and no event is fired.
-  Calls already launched are left to end; their results find no runtime
+  removed. Calls already launched are left to end; their results find no runtime
   and are ignored.
 - **Reload on a change of configuration**: an options flow saved, or a
   YAML entry changed, reloads the entry: unload then setup. The spec then
@@ -809,18 +806,16 @@ The package `config` ([§3](#3-components)), plus the configuration model of `co
   `hvac_modes` shown by the source entities ([CFG-MODE-5](SPEC.md#cfg-mode-5)), the unit of the
   temperature sensors ([CFG-SENS-6](SPEC.md#cfg-sens-6)) and of the humidity sensor ([CFG-HUM-1](SPEC.md#cfg-hum-1)), the
   hourly forecast of a weather entity ([CFG-SENS-7](SPEC.md#cfg-sens-7)), the AC entities ([CFG-MODE-2](SPEC.md#cfg-mode-2)), the other
-  entries ([CFG-NAME-1](SPEC.md#cfg-name-1), [CFG-SENS-5](SPEC.md#cfg-sens-5)). At a start with an unchanged
-  configuration, nothing is refused ([CFG-MODE-5](SPEC.md#cfg-mode-5), [CFG-CHECK-1](SPEC.md#cfg-check-1)).
+  entries ([CFG-NAME-1](SPEC.md#cfg-name-1), [CFG-SENS-5](SPEC.md#cfg-sens-5)). At a start, it follows [CFG-MODE-5](SPEC.md#cfg-mode-5) and
+  [CFG-CHECK-1](SPEC.md#cfg-check-1).
 - **Config flow and options flow** (`config/flows/`): the UI; the options
   flow saves the whole configuration at once ([CFG-YAML-4](SPEC.md#cfg-yaml-4)). An imported
   entry has no options flow ([CFG-YAML-3](SPEC.md#cfg-yaml-3)).
 - **YAML import** (`config/yaml_import/`): at Home Assistant start, the
   YAML entries are matched to the imported entries by `name`; an entry is
   created, updated or deleted to match the YAML ([CFG-YAML-1](SPEC.md#cfg-yaml-1) to
-  [CFG-YAML-3](SPEC.md#cfg-yaml-3)). An invalid entry is an error: it is not imported, the
-  error is logged, and an imported entry of that name is kept but not
-  loaded ([CFG-YAML-5](SPEC.md#cfg-yaml-5)): the import notes its error, and the setup of the
-  entry fails with it ([§8](#8-entry-lifecycle)).
+  [CFG-YAML-3](SPEC.md#cfg-yaml-3)). For an invalid entry ([CFG-YAML-5](SPEC.md#cfg-yaml-5)), the import notes its
+  error, and the setup of the entry fails with it ([§8](#8-entry-lifecycle)).
 - **Configuration model** (`core/model/entry_config.py`, built by
   `config/options/builder.py`): built from a checked
   configuration, immutable ([ARCH-10](#arch-10)). It gives the core what it derives
@@ -852,9 +847,9 @@ register themselves.
 | Setup, unload, removal of a config entry | `__init__.py` | `ha/entry` | [§1.1.4](SPEC.md#114-end-of-an-entry) |
 | YAML (`adaptative_climate:` in `configuration.yaml`) | `__init__.py` | `config/yaml_import` | [§3.2](SPEC.md#32-yaml) |
 | Config flow, options flow | `config_flow.py` | `config/flows` | [§3](SPEC.md#3-configuration) |
-| `climate.<name>`: state, attributes, features, `available` false in `INIT` and `NO_SOURCE`; `set_hvac_mode`, `turn_on`, `turn_off`, `set_temperature`, `set_humidity`, `set_fan_mode`, `set_swing_mode`, `set_swing_horizontal_mode` | `climate.py` | `ha/views` | [§1.3.2](SPEC.md#132-state-management), [§1.3.4](SPEC.md#134-capabilities-management), [§2.1](SPEC.md#21-entities-created), [§2.2](SPEC.md#22-attributes-of-the-ac-entity), [ENT-HA-1](SPEC.md#ent-ha-1) |
+| `climate.<name>`: state, attributes, features, `available`; `set_hvac_mode`, `turn_on`, `turn_off`, `set_temperature`, `set_humidity`, `set_fan_mode`, `set_swing_mode`, `set_swing_horizontal_mode` | `climate.py` | `ha/views` | [§1.3.2](SPEC.md#132-state-management), [§1.3.4](SPEC.md#134-capabilities-management), [§2.1](SPEC.md#21-entities-created), [§2.2](SPEC.md#22-attributes-of-the-ac-entity), [ENT-INIT-3](SPEC.md#ent-init-3), [ENT-NOSRC-2](SPEC.md#ent-nosrc-2), [ENT-HA-1](SPEC.md#ent-ha-1) |
 | `binary_sensor.<name>_monitoring_sources`, `..._monitoring_temperatures`: device class problem, never `unavailable` while loaded, attributes `problems`, `max_gap` | `binary_sensor.py` | `ha/views` | [§4.1](SPEC.md#41-monitoring-sensors), [MON-SENS-4](SPEC.md#mon-sens-4) |
-| `switch.<name>_outside_control`: state, `turn_on`, `turn_off`; only with `outside_temperature_sensor` and `rest_management` on | `switch.py` | `ha/views` | [§2.1](SPEC.md#21-entities-created), [ENT-OUT-3](SPEC.md#ent-out-3) |
+| `switch.<name>_outside_control`: state, `turn_on`, `turn_off` | `switch.py` | `ha/views` | [§2.1](SPEC.md#21-entities-created), [ENT-OUT-3](SPEC.md#ent-out-3) |
 | State changes of the source entities, the temperature sensor, the outside temperature sensor, the humidity sensor, the external sensor entities | callbacks registered at setup | `ha/entry`, `ha/adapters` | [§1.1.2](SPEC.md#112-events-and-data), [§1.1.3](SPEC.md#113-execution-model) |
 | `weather.get_forecasts`, with its answer | task of the outgoing call | `ha/adapters` | [ENT-OUT-2](SPEC.md#ent-out-2), [ARCH-4](#arch-4) |
 | Scheduled callbacks (timers), tasks of the outgoing calls | callbacks and tasks | `ha/adapters`, `ha/entry` | [ARCH-4](#arch-4), [ARCH-7](#arch-7) |
@@ -905,11 +900,6 @@ integration provides it ([ENT-CARD-1](SPEC.md#ent-card-1)), and how a release is
 
   > **Why:** the card file is not in git. Every install gets a card built by
   > the CI.
-
-**Testability of [ENT-CARD-1](SPEC.md#ent-card-1).** The spec tests load `http` but not
-`frontend`. They check that the card file is served at its URL. The
-declaration to the frontend is checked by a unit test of `card.py`, and by
-the manual tests (the card is listed in "Add card").
 
 ## 12. Source tree
 

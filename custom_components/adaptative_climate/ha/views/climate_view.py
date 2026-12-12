@@ -42,7 +42,7 @@ class AdaptativeClimateEntity(ClimateEntity):
 
     _attr_has_entity_name = True
     _attr_name = None  # kept None: the translation key only names the attributes
-    # The extra attributes in the user's language, as the spec asks
+    # The extra attributes in the user's language (ENT-LANG-2)
     _attr_translation_key = "adaptative_climate"
     _attr_should_poll = False
     _unrecorded_attributes = frozenset({"saved_settings"})

@@ -27,8 +27,8 @@ class MonitoringSensor(BinarySensorEntity):
         self._attr_translation_key = f"monitoring_{sensor}"
         self._attr_unique_id = f"{host.model.entry_id}_monitoring_{sensor}"
         self._attr_device_info = device_info(host)
-        # The entity id of the spec does not follow the language of Home Assistant (the
-        # name shown does); a free id at the first registration, kept by the registry after
+        # The entity id does not follow the language of Home Assistant (ENT-LANG-1);
+        # a free id at the first registration, kept by the registry after
         self.entity_id = f"binary_sensor.{slugify(host.model.name)}_monitoring_{sensor}"
         self._written: str | None = None
 

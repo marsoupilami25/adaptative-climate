@@ -24,7 +24,7 @@ class OutsideSwitch(SwitchEntity):
         self._host = host
         self._attr_unique_id = _unique_id(host)
         self._attr_device_info = device_info(host)
-        # The entity id of the spec does not follow the language of Home Assistant
+        # The entity id does not follow the language of Home Assistant (ENT-LANG-1)
         self.entity_id = f"switch.{slugify(host.model.name)}_outside_control"
         self._written: bool | None = None
 

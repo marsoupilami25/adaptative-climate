@@ -29,7 +29,7 @@ Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 |---|---|---|
 | A. En-tête et plan | 5 | 0 |
 | B. Décisions | 7 | 0 |
-| C. Contenu | 6 | 6 |
+| C. Contenu | 6 | 0 |
 | D. Vocabulaire et style | 4 | 4 |
 
 Vérifié par script ou à la lecture, sans anomalie :
@@ -304,7 +304,7 @@ Vérifié par script ou à la lecture, sans anomalie :
 
 ## C. Contenu
 
-- ⏳ **C1. Les architectures redisent du comportement** (A01-02).
+- ✅ **C1. Les architectures redisent du comportement** (A01-02).
   Exemples :
   - §4.1 : l'AC entity n'utilise les capacités provisoires que pour
     afficher et accepter ([ENT-CAP-5](../SPEC.md#ent-cap-5)). Les
@@ -332,7 +332,13 @@ Vérifié par script ou à la lecture, sans anomalie :
   Question : réduire chaque passage au lien, et ne garder que ce que fait
   le code ?
 
-- ⏳ **C2. Des passages ne sont pas des décisions** (A01-03).
+  Décision (2026-12-12) : oui. Chaque passage garde ce que fait le code
+  (fonction, port, module), et le lien porte le comportement. L'entrée
+  YAML invalide n'est plus décrite qu'une fois, en lien (§8, §9). Le
+  tableau du §10 cite ENT-INIT-3 et ENT-NOSRC-2. « An imported entry has
+  no options flow » reste au §9 : il dit où la règle s'applique.
+
+- ✅ **C2. Des passages ne sont pas des décisions** (A01-03).
   - ARCHITECTURE.md §13, « Testability of ENT-CARD-1 » : c'est une
     stratégie de test, qui irait dans TESTS.md.
   - ARCH-13 : « When the file is missing (not built), the integration
@@ -351,7 +357,16 @@ Vérifié par script ou à la lecture, sans anomalie :
   Question : envoyer chaque passage à sa place (spec, commentaire de
   code, TESTS.md), ou le garder ?
 
-- ⏳ **C3. Le capteur d'humidité manque à plusieurs endroits**
+  Décision (2026-12-12) : la testabilité d'ENT-CARD-1 passe dans le §2 de
+  TESTS.md. ARCH-13 garde le fichier manquant : seul un checkout de
+  développement ne l'a pas (ARCH-15). CARD-ARCH-19 perd le centrage
+  (CARD-HAF-3 le dit) et les bulles, que le commentaire de
+  `ha-features.ts` porte. CARD-ARCH-13 perd la valeur, que le commentaire
+  de `LIST_MIN_WIDTH` porte. *Automatic height* et *Room in height* sont
+  définis dans le §0 de CARD_SPEC.md ; CARD-ARCH-10 et 11 gardent
+  comment la card les détecte.
+
+- ✅ **C3. Le capteur d'humidité manque à plusieurs endroits**
   (A04-01). La spec a `H=>AC_humidity(h)`, `humidity@H`,
   `S=>AC_humidity(h)` et `humidity@S`. Ils manquent :
   - au diagramme du §1, qui n'a pas de capteur d'humidité ;
@@ -364,7 +379,12 @@ Vérifié par script ou à la lecture, sans anomalie :
 
   Question : compléter ces cinq endroits ?
 
-- ⏳ **C4. Le §7 ne dit pas où est défini le format stocké** (A04-03).
+  Décision (2026-12-12) : oui. Le diagramme du §1 a un capteur
+  d'humidité, ARCH-2 cite `H=>AC_humidity`, ARCH-6 `humidity@S` et
+  `humidity@H`, le §5 `H=>AC_humidity` et `S=>AC_humidity` (borne
+  « about 6 »).
+
+- ✅ **C4. Le §7 ne dit pas où est défini le format stocké** (A04-03).
   Il dit ce qui est stocké, quand c'est sauvegardé et comment un ancien
   format est relu. Le format est défini dans `core/entity/stored.py`,
   `core/source/storage.py` et, pour les capacités,
@@ -372,7 +392,10 @@ Vérifié par script ou à la lecture, sans anomalie :
 
   Question : ajouter ces modules au tableau du §7 ?
 
-- ⏳ **C5. L'arbre et la traçabilité de la card** (A04-05, A04-06).
+  Décision (2026-12-12) : oui, dans une colonne *Format*. Le composant qui
+  stocke chaque partie est déjà donné par la colonne *Part* et ARCH-22.
+
+- ✅ **C5. L'arbre et la traçabilité de la card** (A04-05, A04-06).
   - Au §3, `src/ac/` tient en une ligne. L'arbre ne suit pas les
     composants du §5, qui citent pourtant `monitoring.ts`,
     `ha-features.ts` ou `localize.ts`.
@@ -381,7 +404,12 @@ Vérifié par script ou à la lecture, sans anomalie :
   Question : détailler `src/ac/` par composant, et ajouter les modules à
   la traçabilité ?
 
-- ⏳ **C6. Deux exigences de la spec n'ont pas d'id** (S03-01,
+  Décision (2026-12-12) : l'arbre du §8 détaille `src/ac/`, un module par
+  ligne avec son composant. Le tableau du §9 reste au niveau des
+  composants : l'arbre donne les modules, et le code de la card ne suit
+  pas les sections de la spec (A04-06).
+
+- ✅ **C6. Deux exigences de la spec n'ont pas d'id** (S03-01,
   S03-11). Trouvé à l'étape 5 de la décision de
   [A3](#a-en-tête-et-plan), quand le code a cessé de citer les sections.
   - [§2.1](../SPEC.md#21-entities-created) : l'entity id des entités
@@ -399,6 +427,12 @@ Vérifié par script ou à la lecture, sans anomalie :
 
   Question : en faire des règles (par exemple ENT-HA-4 et ENT-HA-5, dans
   le §2.3, ou un nouveau préfixe pour le §2), avec leurs tests ?
+
+  Décision (2026-12-12) : un nouveau préfixe, ENT-LANG (comme CARD-LANG).
+  ENT-LANG-1, dans le §2.1 : les entity ids ne suivent pas la langue.
+  ENT-LANG-2, dans le §2.2, à la place de la prose : les noms des
+  attributs et les valeurs traduits. Les deux tests qui les vérifiaient
+  ont leur marqueur, le code cite les deux règles.
 
 ## D. Vocabulaire et style
 

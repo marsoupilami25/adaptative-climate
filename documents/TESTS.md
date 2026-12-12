@@ -48,6 +48,11 @@ function of the spec, never after a section (`test_source_state.py`,
 from outside (the inside of the execution model, for instance) are listed
 in `tests/integration/spec/not_observable.md`, with the unit tests that cover them.
 
+**[ENT-CARD-1](SPEC.md#ent-card-1).** The spec tests load `http` but not `frontend`.
+They check that the card file is served at its URL. The declaration to
+the frontend is checked by a unit test of `card.py`, and by the manual
+tests (the card is listed in "Add card").
+
 **A spec test that fails is never changed to fit the code.** A bug of the
 code is fixed in the code. A spec that is unclear or contradicts itself is
 settled in the spec first.
