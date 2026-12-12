@@ -1,4 +1,4 @@
-// AC shim (CARD_ARCHITECTURE.md §4): the type the copy imports from
+// AC shim (CARD_ARCHITECTURE.md CARD-ARCH-24): the type the copy imports from
 // src/data/home_shortcuts.ts of the Home Assistant frontend (Apache 2.0).
 
 export interface CustomShortcutItem {

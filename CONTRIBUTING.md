@@ -57,10 +57,10 @@ Each has its own spec, architecture and tests.
 
 - **`custom_components/adaptative_climate/`**: the integration, as Home
   Assistant installs it. Its layout:
-  [ARCHITECTURE.md §11](documents/ARCHITECTURE.md#11-python-package-layout).
+  [ARCHITECTURE.md §12](documents/ARCHITECTURE.md#12-source-tree).
 - **`frontend/`**: the source of the card. Its build goes to
   `custom_components/adaptative_climate/frontend/`, not in git. Its layout:
-  [CARD_ARCHITECTURE.md §3](documents/CARD_ARCHITECTURE.md#3-source-tree).
+  [CARD_ARCHITECTURE.md §8](documents/CARD_ARCHITECTURE.md#8-source-tree).
 - **`documents/`**: what each product does and how it is made.
   - [SPEC.md](documents/SPEC.md), [ARCHITECTURE.md](documents/ARCHITECTURE.md)
     and [TESTS.md](documents/TESTS.md) describe the integration.
@@ -125,6 +125,10 @@ Work the way you like. The pull request is reviewed against what follows.
     `tests/card/manual`).
   - A renumbered rule is renumbered everywhere it is cited, in the code
     comments, the test markers and the manual scenarios.
+- **Cite ids, not sections.** The code, the tests and the scripts cite a
+  rule or a decision by its id, an option or a term by its name. They never
+  cite a section number, nor take one in a file name. A section number
+  changes when a document is reorganized; an id never changes.
 - **Configuration and stored data.** From 1.0.0, a change of the
   configuration or of a stored format keeps the existing setups working:
   - a migration of the config entries and of the stored data, described in

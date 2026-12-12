@@ -1,4 +1,4 @@
-"""Spec §1.3.5.1 Reference temperature (ENT-REF), offsets (CFG-SENS-1, CFG-SENS-6)."""
+"""Reference temperature (ENT-REF), offsets (CFG-SENS-1, CFG-SENS-6)."""
 
 from typing import Any
 

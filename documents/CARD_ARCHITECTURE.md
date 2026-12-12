@@ -10,19 +10,19 @@ This document says how the code of the card carries out
 [CARD_SPEC.md](CARD_SPEC.md).
 
 How the integration provides the card file: [ARCHITECTURE.md
-§13](ARCHITECTURE.md#13-card-and-release).
+§11](ARCHITECTURE.md#11-card-and-release).
 
 ## Table of contents
 
 - [0. Terms](#0-terms)
-- [1. Context](#1-context)
+- [1. System context](#1-system-context)
 - [2. Principles](#2-principles)
-- [3. Source tree](#3-source-tree)
-- [4. Copied code](#4-copied-code)
-- [5. Components of the card](#5-components-of-the-card)
-- [6. Layout of the features](#6-layout-of-the-features)
-- [7. Update of the copy](#7-update-of-the-copy)
-- [8. Build](#8-build)
+- [3. Components](#3-components)
+- [4. Layout of the features](#4-layout-of-the-features)
+- [5. Copied code](#5-copied-code)
+- [6. Update of the copy](#6-update-of-the-copy)
+- [7. Build](#7-build)
+- [8. Source tree](#8-source-tree)
 - [9. Traceability](#9-traceability)
 
 ## 0. Terms
@@ -38,7 +38,7 @@ How the integration provides the card file: [ARCHITECTURE.md
 | **Element used as is** | An element of the Home Assistant frontend that the card uses without copying it (`ha-card`...). |
 | **Prefix** | `ac-`, added to the tag name of each copied element. |
 
-## 1. Context
+## 1. System context
 
 ```mermaid
 flowchart LR
@@ -73,7 +73,7 @@ The cards of Home Assistant create them, as they create their own features.
   `src/ha/`.
 
   > **Why:** the copy can then be updated from a new tag
-  > ([§7](#7-update-of-the-copy)).
+  > ([§6](#6-update-of-the-copy)).
 
 - **CARD-ARCH-3**<a id="card-arch-3"></a> **Three levels of change**, from
   the least to the most intrusive:
@@ -109,88 +109,7 @@ The cards of Home Assistant create them, as they create their own features.
   > **Why:** the minimum frontend provides them. Replacing them would
   > mean patches.
 
-## 3. Source tree
-
-```text
-frontend/
-  package.json, package-lock.json, tsconfig.json, vite.config.ts
-  .npmrc                no install scripts of the dependencies
-  ha-source.json        source and minimum tags, copied files, shims, elements used
-                        as is, patches in order, translation fallbacks
-  ha-patches/           one patch per change of level c
-  scripts/
-    update-ha.sh        update-ha.sh [TAG]: ha_copy.py update, then compat-scan.py (§7)
-    ha_copy.py          copy, mechanical changes, patches; make-patch NAME (§7)
-    compat-scan.py      what the card needs from the minimum frontend (§7)
-  .cache/               the sources of both frontends, for the scan, not in git
-  src/
-    index.ts            entry: registers the elements, the card in "Add card",
-                        the HA features
-    ha/                 the copy (§4), with NOTICE (Apache 2.0)
-    ac/                 the AC code (§5)
-custom_components/adaptative_climate/frontend/
-  adaptative-climate-card.js   the build (§8), not in git
-```
-
-## 4. Copied code
-
-The copy keeps the paths of the frontend under `src/ha/`, without their
-leading `src/`. It has 36 files, about 5,500 lines, listed in
-`ha-source.json`:
-
-| Element or module | Role |
-|---|---|
-| `ha-state-control-climate-temperature` | The dial of a climate entity. |
-| `ha-control-circular-slider` | The arc and its handles. |
-| `ha-big-number` | The large number in the center. |
-| `state-control-circular-slider-style` | The styles of the dial. |
-| `ha-control-select` | The bar of buttons, for the mode bar and the lists in `icons` style. |
-| `ha-control-slider` | The horizontal slider of the target humidity, `slider` style. |
-| `ha-control-number-buttons` | The value with − and +, of the target humidity, `buttons` style. |
-| `ha-ripple` | The ripple of the buttons of `ha-control-number-buttons`. Copied: in Home Assistant 2026.6 it is another element. |
-| `common/…`, `data/climate`, `data/feature/climate_entity_feature`, `data/translation`, `resources/…`, `util/…` | What these elements import. |
-
-**Mechanical changes**, made by the update script on every copy:
-
-- the prefix on each copied element, in its opening and closing tags (the
-  script stops if a tag is left without it): `ac-ha-state-control-climate-temperature`,
-  `ac-ha-control-circular-slider`, `ac-ha-big-number`,
-  `ac-ha-control-select`, `ac-ha-control-slider`,
-  `ac-ha-control-number-buttons`, `ac-ha-ripple`;
-- the imports of the elements used as is are removed.
-
-The copy is neither linted nor formatted (`frontend/eslint.config.mjs`,
-`frontend/.prettierignore`): it stays the code of the frontend, with only
-these changes and the patches below.
-
-Patches, in the order they apply:
-
-| Patch | File | Change | Rule |
-|---|---|---|---|
-| `plus-minus-buttons` | `ha-state-control-climate-temperature`, `state-control-circular-slider-style` | `ha-outlined-icon-button` becomes `ha-icon-button`, with a round outline in CSS. | [CARD-DIAL-1](CARD_SPEC.md#card-dial-1) |
-| `emphasis-dial` | `ha-state-control-climate-temperature` | The same property, passed to the slider. | [CARD-PHASE-1](CARD_SPEC.md#card-phase-1) |
-| `compat-labels` | `ha-state-control-climate-temperature` | The labels of the +/− buttons for low and high come after Home Assistant 2026.6. There, `localize` gives "" for them: the generic label is used. The keys are listed in `compat_fallbacks` of `ha-source.json`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
-| `emphasis-slider` | `ha-control-circular-slider` | A property `emphasis` (`low`, `high`). The handle it names is inverted: its center in its color, its ring white. | [CARD-PHASE-1](CARD_SPEC.md#card-phase-1) |
-| `control-select-dimmed` | `ha-control-select` | An option can be `dimmed`: greyed out, still pressable. | [CARD-MODE-4](CARD_SPEC.md#card-mode-4) |
-| `primary-state-text` | `state-control-circular-slider-style` | The state shown without a target is smaller, centered, inside the circle. | [CARD-DIAL-2](CARD_SPEC.md#card-dial-2) |
-| `compat-number-buttons` | `ha-control-number-buttons` | The labels of its − and + buttons come after Home Assistant 2026.6. There, `localize` gives "" for them: the signs are used. The keys are listed in `compat_fallbacks`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
-| `current-humidity` | `ha-state-control-climate-temperature` | At the end of the secondary line: a drop icon and `current_humidity`, when the entity has one; not with `show_current_as_primary` and two targets. | [CARD-DIAL-3, 4](CARD_SPEC.md#card-dial-3) |
-| `outside-temperature` | `ha-state-control-climate-temperature` | A property `outsideTemperature`, set by the card. When set, a line just above the label: a cloud icon and the value. The secondary line and this line take the width inside the ring at their height, and get a smaller font when they do not fit. | [CARD-DIAL-5, 6](CARD_SPEC.md#card-dial-5) |
-
-**Shims** (written by us, never overwritten by the update script):
-
-| Path | What it holds |
-|---|---|
-| `types.ts` | The part of `HomeAssistant` the copy and the AC code use, and the events of the copy (`value-changed`). |
-| `data/entity/entity_registry.ts`, `data/home_shortcuts.ts` | The types the copy imports from them. |
-| `data/context/index.ts` | The four contexts, with the same keys as the frontend. |
-
-**Elements used as is:** `ha-card`, `ha-icon-button`, `ha-svg-icon`,
-`ha-icon`, `ha-form` in the editor, and `ha-control-button`,
-`ha-control-button-group` in the HA features
-([CARD-ARCH-20](#card-arch-20)). They meet [CARD-ARCH-4](#card-arch-4).
-
-## 5. Components of the card
+## 3. Components
 
 All in `src/ac/`.
 
@@ -199,7 +118,7 @@ All in `src/ac/`.
 | Card | `adaptative-climate-card` | The shell: `ha-card`, header, dial, features. Checks the configuration. Grid size, start configuration. Gives `outside_temperature` to the dial when `show_outside_temperature` is on. | [§1](CARD_SPEC.md#1-general), [§2](CARD_SPEC.md#2-layout-and-look), [§7](CARD_SPEC.md#7-missing-data), [CARD-CONF-1 to 3, 6, 7](CARD_SPEC.md#8-configuration) |
 | Phase | (in the card) | Turns `phase` into the `emphasis` of the dial; none at rest (`outside_rest`). | [§3](CARD_SPEC.md#3-phase) |
 | Monitoring | `ac-monitoring-indicators` | Finds the two monitoring sensors, shows their indicators in the header. | [§6](CARD_SPEC.md#6-monitoring) |
-| Features | `ac-features` | Shows the features in order, groups and packs the lists ([§6](#6-layout-of-the-features)). | [CARD-LOOK-1, 2, 4 to 7](CARD_SPEC.md#2-layout-and-look) |
+| Features | `ac-features` | Shows the features in order, groups and packs the lists ([§4](#4-layout-of-the-features)). | [CARD-LOOK-1, 2, 4 to 7](CARD_SPEC.md#2-layout-and-look) |
 | Device line | `ac-device-feature` | Mode icon, device name, status icon (at rest included, from `outside_rest`), its text on hover and press. | [§4](CARD_SPEC.md#4-device-line) |
 | Mode bar | `ac-hvac-modes-feature` | On `ac-ha-control-select`. Tooltips, greyed modes, forcing and pale fill at rest ([CARD-ARCH-22](#card-arch-22)). | [§5.1](CARD_SPEC.md#51-mode-bar) |
 | Lists | `ac-list-feature` | Preset, fan, swing, horizontal swing. `dropdown` or `icons` style. | [§5.2](CARD_SPEC.md#52-lists) |
@@ -241,7 +160,7 @@ Decisions on the components:
   - an editor that keeps those keys ([CARD-CONF-5](CARD_SPEC.md#card-conf-5)).
 
   The elements inside the card do not have the names of the thermostat card:
-  the copy is prefixed `ac-` ([§4](#4-copied-code)), and the features are our own. The README
+  the copy is prefixed `ac-` ([§5](#5-copied-code)), and the features are our own. The README
   gives their path for UIX.
 
   > **Why:** in a dashboard, UIX reads the configuration of `hui-card`, which
@@ -340,7 +259,7 @@ Decisions on the components:
   > icon of the selected option white: an icon with its own color keeps it.
   > No patch to maintain.
 
-## 6. Layout of the features
+## 4. Layout of the features
 
 The card measures itself, as the thermostat card does for its dial.
 
@@ -362,12 +281,94 @@ The card measures itself, as the thermostat card does for its dial.
   the measured width gives each a minimum width. The value (about 140 px)
   is set in the code and tuned in the manual tests.
 
-## 7. Update of the copy
+## 5. Copied code
+
+The copy keeps the paths of the frontend under `src/ha/`, without their
+leading `src/`. It has 36 files, about 5,500 lines, listed in
+`ha-source.json`:
+
+| Element or module | Role |
+|---|---|
+| `ha-state-control-climate-temperature` | The dial of a climate entity. |
+| `ha-control-circular-slider` | The arc and its handles. |
+| `ha-big-number` | The large number in the center. |
+| `state-control-circular-slider-style` | The styles of the dial. |
+| `ha-control-select` | The bar of buttons, for the mode bar and the lists in `icons` style. |
+| `ha-control-slider` | The horizontal slider of the target humidity, `slider` style. |
+| `ha-control-number-buttons` | The value with − and +, of the target humidity, `buttons` style. |
+| `ha-ripple` | The ripple of the buttons of `ha-control-number-buttons`. Copied: in Home Assistant 2026.6 it is another element. |
+| `common/…`, `data/climate`, `data/feature/climate_entity_feature`, `data/translation`, `resources/…`, `util/…` | What these elements import. |
+
+- **CARD-ARCH-23**<a id="card-arch-23"></a> **The copy stays the code of the frontend.**
+  The update script makes the same mechanical changes on every copy:
+  - the prefix on each copied element, in its opening and closing tags:
+    `ac-ha-state-control-climate-temperature`,
+    `ac-ha-control-circular-slider`, `ac-ha-big-number`,
+    `ac-ha-control-select`, `ac-ha-control-slider`,
+    `ac-ha-control-number-buttons`, `ac-ha-ripple`. The script stops if a
+    tag is left without it;
+  - the imports of the elements used as is are removed.
+
+  Apart from these changes and the patches below, the copy is the code of
+  the frontend. It is neither linted nor formatted
+  (`frontend/eslint.config.mjs`, `frontend/.prettierignore`).
+
+  > **Why:** the copy can then be compared with the frontend, file by
+  > file, and updated from a new tag ([CARD-ARCH-2](#card-arch-2)). The
+  > prefix keeps the copied elements apart from the elements of the same
+  > name that the frontend defines.
+
+Patches, in the order they apply:
+
+| Patch | File | Change | Rule |
+|---|---|---|---|
+| `plus-minus-buttons` | `ha-state-control-climate-temperature`, `state-control-circular-slider-style` | `ha-outlined-icon-button` becomes `ha-icon-button`, with a round outline in CSS. | [CARD-DIAL-1](CARD_SPEC.md#card-dial-1) |
+| `emphasis-dial` | `ha-state-control-climate-temperature` | The same property, passed to the slider. | [CARD-PHASE-1](CARD_SPEC.md#card-phase-1) |
+| `compat-labels` | `ha-state-control-climate-temperature` | The labels of the +/− buttons for low and high come after Home Assistant 2026.6. There, `localize` gives "" for them: the generic label is used. The keys are listed in `compat_fallbacks` of `ha-source.json`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
+| `emphasis-slider` | `ha-control-circular-slider` | A property `emphasis` (`low`, `high`). The handle it names is inverted: its center in its color, its ring white. | [CARD-PHASE-1](CARD_SPEC.md#card-phase-1) |
+| `control-select-dimmed` | `ha-control-select` | An option can be `dimmed`: greyed out, still pressable. | [CARD-MODE-4](CARD_SPEC.md#card-mode-4) |
+| `primary-state-text` | `state-control-circular-slider-style` | The state shown without a target is smaller, centered, inside the circle. | [CARD-DIAL-2](CARD_SPEC.md#card-dial-2) |
+| `compat-number-buttons` | `ha-control-number-buttons` | The labels of its − and + buttons come after Home Assistant 2026.6. There, `localize` gives "" for them: the signs are used. The keys are listed in `compat_fallbacks`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
+| `current-humidity` | `ha-state-control-climate-temperature` | At the end of the secondary line: a drop icon and `current_humidity`, when the entity has one; not with `show_current_as_primary` and two targets. | [CARD-DIAL-3, 4](CARD_SPEC.md#card-dial-3) |
+| `outside-temperature` | `ha-state-control-climate-temperature` | A property `outsideTemperature`, set by the card. When set, a line just above the label: a cloud icon and the value. The secondary line and this line take the width inside the ring at their height, and get a smaller font when they do not fit. | [CARD-DIAL-5, 6](CARD_SPEC.md#card-dial-5) |
+
+- **CARD-ARCH-24**<a id="card-arch-24"></a> **Shims for the files not copied.** A file of
+  the frontend that the copy imports, but that we do not copy, is replaced
+  by a **shim** ([§0](#0-terms)). The update script never overwrites a
+  shim.
+
+  > **Why:** each copied file brings its own imports. A shim stops the
+  > chain, and the copy keeps to what the card uses.
+
+The shims:
+
+| Path | What it holds |
+|---|---|
+| `types.ts` | The part of `HomeAssistant` the copy and the AC code use, and the events of the copy (`value-changed`). |
+| `data/entity/entity_registry.ts`, `data/home_shortcuts.ts` | The types the copy imports from them. |
+| `data/context/index.ts` | The four contexts, with the same keys as the frontend. |
+
+**Elements used as is:** `ha-card`, `ha-icon-button`, `ha-svg-icon`,
+`ha-icon`, `ha-form` in the editor, and `ha-control-button`,
+`ha-control-button-group` in the HA features
+([CARD-ARCH-20](#card-arch-20)). They meet [CARD-ARCH-4](#card-arch-4).
+
+## 6. Update of the copy
+
+- **CARD-ARCH-25**<a id="card-arch-25"></a> **Update by script, then a compatibility scan.**
+  The copy is updated from a tag of the frontend by
+  `frontend/scripts/update-ha.sh`. Then `compat-scan.py` checks that what
+  the copy needs exists in the minimum frontend.
+
+  > **Why:** an update is the same each time, and a patch that no longer
+  > applies stops it. The scan checks the minimum frontend without running
+  > the card on each version of Home Assistant
+  > ([CARD-GEN-3](CARD_SPEC.md#card-gen-3)).
 
 `frontend/scripts/update-ha.sh <tag>`:
 
 1. Gets the files of `ha-source.json` at the new tag.
-2. Makes the mechanical changes ([§4](#4-copied-code)).
+2. Makes the mechanical changes ([§5](#5-copied-code)).
 3. Applies the patches, in their order. A patch that does not apply stops
    the script, and says where.
 4. Replaces the copy in `src/ha/`, shims excepted, and writes its `NOTICE`.
@@ -403,7 +404,18 @@ It fails on anything missing.
   > **Why:** it shows that the copy, the mechanical changes and the patches
   > are right.
 
-## 8. Build
+## 7. Build
+
+- **CARD-ARCH-26**<a id="card-arch-26"></a> **One file, built like the frontend.** The card
+  is written in TypeScript with Lit, as the frontend. Vite builds it into
+  one ES file, its dependencies bundled, in the folder the integration
+  serves ([ARCH-12](ARCHITECTURE.md#arch-12)). The file is not in git.
+
+  > **Why:** the copy is TypeScript and Lit code of the frontend. One file
+  > with no outside dependency loads from one URL. A release gets a file
+  > built by the CI ([ARCH-15](ARCHITECTURE.md#arch-15)).
+
+The details:
 
 - Vite in library mode builds `src/index.ts` into one ES file:
   `custom_components/adaptative_climate/frontend/adaptative-climate-card.js`.
@@ -412,10 +424,33 @@ It fails on anything missing.
 - Dependencies bundled in the file: `lit`, `@lit/context`,
   `@lit-labs/observers`, `@egjs/hammerjs`, `@mdi/js`, `superstruct`.
 - The version of `package.json` is the version of the integration
-  ([ARCHITECTURE.md §13](ARCHITECTURE.md#13-card-and-release)). The card logs
+  ([ARCHITECTURE.md §11](ARCHITECTURE.md#11-card-and-release)). The card logs
   it in the browser console when it loads.
 - In development, `vite build --watch` rebuilds the file on each change. The
   Home Assistant of development sees it through its link to the repository.
+
+## 8. Source tree
+
+```text
+frontend/
+  package.json, package-lock.json, tsconfig.json, vite.config.ts
+  .npmrc                no install scripts of the dependencies
+  ha-source.json        source and minimum tags, copied files, shims, elements used
+                        as is, patches in order, translation fallbacks
+  ha-patches/           one patch per change of level c
+  scripts/
+    update-ha.sh        update-ha.sh [TAG]: ha_copy.py update, then compat-scan.py (§6)
+    ha_copy.py          copy, mechanical changes, patches; make-patch NAME (§6)
+    compat-scan.py      what the card needs from the minimum frontend (§6)
+  .cache/               the sources of both frontends, for the scan, not in git
+  src/
+    index.ts            entry: registers the elements, the card in "Add card",
+                        the HA features
+    ha/                 the copy (§5), with NOTICE (Apache 2.0)
+    ac/                 the AC code (§3)
+custom_components/adaptative_climate/frontend/
+  adaptative-climate-card.js   the build (§7), not in git
+```
 
 ## 9. Traceability
 

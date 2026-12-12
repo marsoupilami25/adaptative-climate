@@ -1,4 +1,4 @@
-"""The events of the spec (§1.1.2, §1.2.1, §1.3.1, §4.4).
+"""The events of the spec.
 
 An event is a message `X=>Y_name`: its kind names it, `sender` is the actor
 or the entity of Home Assistant it comes from, `value` carries its argument

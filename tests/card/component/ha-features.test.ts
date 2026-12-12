@@ -1,4 +1,4 @@
-// The HA features (CARD_SPEC.md §10), as a card of Home Assistant shows them.
+// The HA features (CARD-HAF), as a card of Home Assistant shows them.
 
 import {
   mdiSyncAlert,

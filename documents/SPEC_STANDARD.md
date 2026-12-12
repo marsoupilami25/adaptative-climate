@@ -93,7 +93,9 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
   0.5). Each parameter then shows in the result.
 - **S03-07** What is not a rule has no number: the glossary, the notation,
   tables and diagrams with their legends, introductions that sum up a
-  section with links, notes, examples, informative sections.
+  section with links, notes, examples, informative sections. A sequence
+  example has an id of its own, which is not a rule
+  ([S07-05](#7-reactive-systems)).
 - **S03-08** A rule states a result that a test can check, from outside when
   possible.
 - **S03-09** An undecided behavior is never written as a rule. It is an open
@@ -104,6 +106,12 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
   rule keeps its anchor there, so an old link still leads to what
   replaced it. The next free number of a prefix counts its retired
   rules.
+- **S03-11** What the code and the tests cite has an id: a rule, or a
+  sequence example ([S07-05](#7-reactive-systems)). They never cite a
+  section ([CONTRIBUTING.md](../CONTRIBUTING.md#write-the-change)).
+
+  > **Why:** the sections can then be reorganized. Their numbers change,
+  > the ids never do.
 
 ## 4. Complex chapters
 
@@ -268,7 +276,10 @@ this model:
 - **S07-04** An algorithm that runs only in one state is a sub-machine of
   that state. Say when it starts and when it stops.
 - **S07-05** Tricky cases (restart, takeover, race) get a sequence example in
-  the informative section.
+  the informative section. The first paragraph of an example starts with
+  its id, `SEQ-<n>`, and its anchor, as a rule does:
+  `**SEQ-1**<a id="seq-1"></a> A source is off…`. The numbers follow
+  [S03-02](#3-rules) and [S03-10](#3-rules), with *example* for *rule*.
 
 ## 8. Template
 
@@ -361,6 +372,19 @@ flowchart TD
 
 - **<SCOPE>-FUNC-1**<a id="scope-func-1"></a> **<Concept>.** <Requirement.>
 
+## 6. Examples (informative)
+
+### 6.1 <Tricky case>
+
+**SEQ-1**<a id="seq-1"></a> <The starting state, with example values.>
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as <Actor>
+    U-)A: <event>
+```
+
 ## 7. Retired rules (informative)
 
 | Rule | Replaced by | Date |
@@ -383,6 +407,8 @@ Before showing a spec edit:
 - [ ] A complex chapter has *Concepts*, *Algorithm* if needed, *Details*.
 - [ ] Concept diagrams are generic, with a legend. Example values are
       neither 0 nor all 1.
+- [ ] What the code and the tests cite has an id: rules, sequence
+      examples.
 - [ ] No number changed or reused: a deleted rule is in *Retired rules*.
       Anchors present, links and table of contents up to date.
 - [ ] Undecided points are tagged `OPEN`, not written as rules.

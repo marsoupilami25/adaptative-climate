@@ -1,6 +1,6 @@
-"""Spec §5 Sequence examples, replayed end to end.
+"""Sequence examples of the spec (SEQ-1 to SEQ-9), replayed end to end.
 
-§5 is informative: each test checks what Home Assistant and the devices see
+The examples are informative: each test checks what Home Assistant and the devices see
 of a sequence, and carries the rules that make it so (EXEC-1, EXEC-2 for the
 order of the events).
 """
@@ -53,7 +53,7 @@ async def aircon_off_with_memory(
 
 
 @spec("EXEC-1", "EXEC-2", "SRC-STATE-3", "SRC-REQ-2", "SRC-SET-3", "SRC-SET-14")
-async def test_5_1_mode_change_by_the_user(bench: Bench) -> None:
+async def test_seq_1_mode_change_by_the_user(bench: Bench) -> None:
     """The mode first; the settings once the device shows it; nothing at the end of SETTLE."""
     aircon = await aircon_off_with_memory(bench)
     await ac(bench).set_hvac_mode("cool")
@@ -74,7 +74,7 @@ async def test_5_1_mode_change_by_the_user(bench: Bench) -> None:
     "ENT-STATE-5",
     "ENT-SEND-2",
 )
-async def test_5_2_takeover_on_the_device(bench: Bench) -> None:
+async def test_seq_2_takeover_on_the_device(bench: Bench) -> None:
     aircon = await aircon_off_with_memory(bench)
     await aircon.set(hvac_mode="dry")  # dry discovered
     await ac(bench).set_hvac_mode("cool")
@@ -91,7 +91,7 @@ async def test_5_2_takeover_on_the_device(bench: Bench) -> None:
 
 
 @spec("SRC-SET-5", "SRC-SET-6", "SRC-SET-14")
-async def test_5_3_own_value_during_the_settle_time(bench: Bench) -> None:
+async def test_seq_3_own_value_during_the_settle_time(bench: Bench) -> None:
     aircon = await aircon_off_with_memory(bench, swing=True)
     await ac(bench).set_hvac_mode("cool")
     assert aircon.values_asked("swing_mode") == []  # off already shown
@@ -111,7 +111,7 @@ async def test_5_3_own_value_during_the_settle_time(bench: Bench) -> None:
     "ENT-FANV-5",
     "ENT-SEND-2",
 )
-async def test_5_4_discovery_of_a_mode(bench: Bench) -> None:
+async def test_seq_4_discovery_of_a_mode(bench: Bench) -> None:
     """T 22; the device starts in dry at 25 / fan auto: the fan is adopted, T is sent."""
     aircon = bench.device(
         AIRCON,
@@ -137,7 +137,7 @@ async def test_5_4_discovery_of_a_mode(bench: Bench) -> None:
 
 
 @spec("EXEC-1", "ENT-PHASE-2", "ENT-SEND-3", "ENT-TGT-8")
-async def test_5_5_target_change_switches_the_phase(bench: Bench) -> None:
+async def test_seq_5_target_change_switches_the_phase(bench: Bench) -> None:
     """Phase heat at 22 °C (19 / 24); the user sets 17 / 20: cool. The radiator only gets off."""
     radiator = bench.device(RADIATOR, ["heat"])
     aircon = bench.device(AIRCON, ["cool"], temperature=25.0)
@@ -178,7 +178,7 @@ async def cooling_at_24_low(bench: Bench) -> Any:
 
 
 @spec("EXEC-4", "SRC-STATE-3", "SRC-SET-13", "ENT-SEND-2", "SRC-DATA-4")
-async def test_5_6_restart_source_entity_already_loaded(bench: Bench) -> None:
+async def test_seq_6_restart_source_entity_already_loaded(bench: Bench) -> None:
     """The fan set to auto while stopped: only the fan is sent; no settle time."""
     aircon = await cooling_at_24_low(bench)
     await bench.stop()
@@ -193,7 +193,7 @@ async def test_5_6_restart_source_entity_already_loaded(bench: Bench) -> None:
 
 
 @spec("SRC-STATE-7", "SRC-STATE-10", "SRC-SET-1", "SRC-SET-13", "ENT-NOSRC-1")
-async def test_5_7_restart_source_entity_loaded_later(bench: Bench) -> None:
+async def test_seq_7_restart_source_entity_loaded_later(bench: Bench) -> None:
     aircon = await cooling_at_24_low(bench)
     await bench.stop()
     aircon.present = False
@@ -211,7 +211,7 @@ async def test_5_7_restart_source_entity_loaded_later(bench: Bench) -> None:
 
 
 @spec("EXEC-1", "EXEC-2", "ENT-TGT-4", "ENT-TGT-9", "ENT-SEND-3", "ENT-CAP-7")
-async def test_5_8_one_update_changes_a_capability_and_a_target(bench: Bench) -> None:
+async def test_seq_8_one_update_changes_a_capability_and_a_target(bench: Bench) -> None:
     """Range 16-30, high 27; the device limits to 26 and shows 25 at once: 25, nothing sent."""
     aircon = bench.device(AIRCON, ["cool"], min_temp=16.0, max_temp=30.0)
     await bench.start([yaml_entry("Living room", cool_entity=AIRCON)])
@@ -227,7 +227,7 @@ async def test_5_8_one_update_changes_a_capability_and_a_target(bench: Bench) ->
 
 
 @spec("ENT-TYPE-6", "ENT-MONO-2", "ENT-MONO-4", "ENT-STATE-5", "ENT-SEND-3")
-async def test_5_9_rest_then_the_device_turned_back_on(bench: Bench) -> None:
+async def test_seq_9_rest_then_the_device_turned_back_on(bench: Bench) -> None:
     """Rest: the radiator turned off, the entity still heat; turned back on: forced."""
     radiator = bench.device(RADIATOR, ["heat"], temperature=20.0)
     bench.sensor(ROOM, 22.0)

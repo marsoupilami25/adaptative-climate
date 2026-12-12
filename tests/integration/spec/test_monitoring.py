@@ -1,8 +1,8 @@
-"""Spec §4 Monitoring (MON-ROLE, MON-SENS, MON-SRC, MON-TEMP, MON-SEND, MON-LIFE).
+"""Monitoring (MON-ROLE, MON-SENS, MON-SRC, MON-TEMP, MON-SEND, MON-LIFE).
 
 monitoring_delay_timer is 60 s unless said otherwise. Out of sync (MON-SRC-3)
 and setting not applied (MON-SRC-4) are checked with the sources
-(test_1_2_4_mode_confirmation.py, test_1_2_5_setting_requests.py).
+(test_source_mode_confirmation.py, test_source_setting_requests.py).
 """
 
 import logging

@@ -211,7 +211,7 @@ views:
            - *From*: after 4 (running; outside 21.5).
            - *Do*: *Outside temperature* 22.
            - *Expect*: RADIATOR Virtual *off*, *Outside rest* `true`.
-        6. **Forcing from the device** (ENT-MONO-4, §5.9)
+        6. **Forcing from the device** (ENT-MONO-4, SEQ-9)
            - *From*: **Rest** (*heat* 20; room 22, outside 22; RADIATOR Virtual *off*).
            - *Do*: on *RADIATOR Virtual*, *Mode* *heat*.
            - *Expect*: Adaptative OUTSIDE stays *heat*; RADIATOR Virtual stays *heat*: it is not turned off again. *Outside rest* `false`.

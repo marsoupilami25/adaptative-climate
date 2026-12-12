@@ -1,6 +1,6 @@
-"""Spec §1.3.3.3: the bi-source `heat_cool` and the outside (ENT-WANT-3, ENT-WANT-5, ENT-PHASE-8, ENT-PHASE-9).
+"""The bi-source `heat_cool` and the outside (ENT-WANT-3, ENT-WANT-5, ENT-PHASE-8, ENT-PHASE-9).
 
-The example of §1.3.3.3.2.1: targets 19 / 24, `phase_anticipation` 0.5,
+The example of the wanted phase in the spec: targets 19 / 24, `phase_anticipation` 0.5,
 `outside_gap` 2, `rest_hysteresis` 0.5.
 
 - The room: heat below 19.5, cool above 23.5; the outside decides with the

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The copy of the Home Assistant frontend in src/ha (CARD_ARCHITECTURE.md §4, §7).
+"""The copy of the Home Assistant frontend in src/ha (CARD_ARCHITECTURE.md CARD-ARCH-23, CARD-ARCH-25).
 
     ha_copy.py update [TAG]     copy the files of ha-source.json from TAG (default: its
                                 source tag), make the mechanical changes, apply the
@@ -34,7 +34,7 @@ This folder holds a copy of files of the Home Assistant frontend
 Copyright the Home Assistant authors, licensed under the Apache License 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 
-Changes made to the copied files (CARD_ARCHITECTURE.md §4):
+Changes made to the copied files (CARD_ARCHITECTURE.md CARD-ARCH-23):
 - the tag names of the copied elements get the prefix "{prefix}";
 - the imports of the elements of Home Assistant used as they are are removed;
 - the patches of frontend/ha-patches: {patches}.

@@ -1,6 +1,6 @@
 """A user filling the forms of a config flow or an options flow.
 
-The driver knows the names of the options (spec §3.1), not the steps nor the
+The driver knows the names of the options of the spec, not the steps nor the
 sections of the forms: it fills each form shown with the options given, as a
 user would, and submits it until the flow ends or shows an error.
 

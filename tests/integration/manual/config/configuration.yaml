@@ -53,7 +53,7 @@ lovelace:
       icon: mdi:hand-back-right-outline
       show_in_sidebar: true
 
-# Entities under test, imported as config entries at startup (spec §3.2).
+# Entities under test, imported as config entries at startup (CFG-YAML-1).
 # Each case has its own virtual sources (packages/sources_<case>.yaml).
 # Every entry shares the short delays of the manual tests (anchor `test_delays`).
 adaptative_climate:

@@ -106,6 +106,14 @@ Each decision follows these rules.
   `Retired decisions`: a table `Decision | Replaced by | Date`. The
   decision keeps its anchor there, so an old link still leads to what
   replaced it. The next free number counts the retired decisions.
+- **A03-07** Everything the code cites is a decision, with its id: the
+  code never cites a section
+  ([CONTRIBUTING.md](../CONTRIBUTING.md#write-the-change)). A section that
+  describes a mechanism belongs to a decision that links to it
+  ([A03-04](#3-decisions)), and the code cites that decision.
+
+  > **Why:** the sections can then be reorganized. Their numbers change,
+  > the ids never do.
 
 ## 4. Content
 
@@ -131,7 +139,7 @@ Each decision follows these rules.
   It also says when an element is copied and when it is used as is.
 
   > Example: the card copies the dial of the Home Assistant frontend
-  > ([CARD_ARCHITECTURE.md §4](CARD_ARCHITECTURE.md#4-copied-code)).
+  > ([CARD_ARCHITECTURE.md §5](CARD_ARCHITECTURE.md#5-copied-code)).
 
 - **A04-05** The document defines what a component is, in its terms. The
   source tree follows the components.
@@ -216,6 +224,7 @@ Before showing an architecture edit:
 - [ ] Each item is a decision with alternatives. No observable behavior,
       no code technique.
 - [ ] Each decision has a Why.
+- [ ] Everything the code cites is a decision with an id.
 - [ ] Each pattern used is named, with its Why.
 - [ ] No behavior restated: links to the spec.
 - [ ] Each term is defined before its first use.

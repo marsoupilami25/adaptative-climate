@@ -2011,7 +2011,7 @@ In `[rest, not forced]`, the flag `forced` is already false.
   ([ENT-STATE-5](#ent-state-5)). When **rest** is true for `x`, it enters it in `FORCED`. The
   forcing ends as in [ENT-MONO-3](#ent-mono-3). It is the same for the resting source
   turned back on in `m`: the AC entity leaves `ON(m)` and enters it again
-  ([§5.9](#59-mono-source-heat-rest-then-the-device-turned-back-on)).
+  ([SEQ-9](#seq-9)).
 
   > **Why:** the user who turns a device on wants it to run. Put at rest
   > a few seconds later, it would look broken: on the device, nothing
@@ -4291,7 +4291,7 @@ Notation:
 
 ### 5.1 Mode change by the user
 
-A source `S` (an AC unit) is off; `cool` is already discovered. The AC entity
+**SEQ-1**<a id="seq-1"></a> A source `S` (an AC unit) is off; `cool` is already discovered. The AC entity
 is `OFF`; its target T is 24, its memory for `cool`: fan `low`.
 
 ```mermaid
@@ -4349,7 +4349,7 @@ sequenceDiagram
 
 ### 5.2 Takeover on the device
 
-The source `S` runs `cool`, the AC entity is `ON(cool)`, no mode request
+**SEQ-2**<a id="seq-2"></a> The source `S` runs `cool`, the AC entity is `ON(cool)`, no mode request
 confirmation is running; `dry` is already discovered. Someone sets the AC
 unit to `dry` with its remote.
 
@@ -4400,7 +4400,7 @@ sequenceDiagram
 
 ### 5.3 The device shows its own value during the settle time
 
-Just after message 11 of [§5.1](#51-mode-change-by-the-user). The setting request management keeps
+**SEQ-3**<a id="seq-3"></a> Just after message 11 of [SEQ-1](#seq-1). The setting request management keeps
 24 / `low` / swing `off`; on entry of `SETTLE`, it sent 24 and `low` (the
 swing `off` was already shown). The device applies them and, in the same
 change of state, puts back its own swing for `cool`.
@@ -4436,7 +4436,7 @@ sequenceDiagram
 
 ### 5.4 Discovery of a mode
 
-The same AC unit is off. `dry` is not discovered yet: it never ran, no
+**SEQ-4**<a id="seq-4"></a> The same AC unit is off. `dry` is not discovered yet: it never ran, no
 capability is stored for it.
 `dry` is not in `sync_modes`: its fan memory is empty. The AC entity is
 `OFF`; its target T is 22. The device starts in `dry` with 25 and fan
@@ -4500,7 +4500,7 @@ sequenceDiagram
 
 ### 5.5 Bi-source `heat_cool`: a target change switches the phase
 
-A radiator `R` (`heat_entity`) and an AC unit `C` (`cool_entity`), no
+**SEQ-5**<a id="seq-5"></a> A radiator `R` (`heat_entity`) and an AC unit `C` (`cool_entity`), no
 `heat_cool_entity`. The AC entity is `ON(heat_cool)`, its mode management in
 `PHASE(heat)`: `R` runs, `C` is off. Targets 19 / 24, reference
 temperature 22. The user sets 17 / 20. The functions of the sources are
@@ -4546,7 +4546,7 @@ sequenceDiagram
 
 ### 5.6 Restart, source entity already loaded
 
-A source `S`, stored state `ON(cool)`, kept settings 24 / fan `low`
+**SEQ-6**<a id="seq-6"></a> A source `S`, stored state `ON(cool)`, kept settings 24 / fan `low`
 ([SRC-SET-1](#src-set-1)). The AC entity has `cool` as stored mode; its memory for `cool`:
 24, fan `low`. The AC unit still runs `cool` at 24, but its fan was set to
 `auto` while Home Assistant was stopped. The start is a single stimulus
@@ -4603,7 +4603,7 @@ sequenceDiagram
 
 ### 5.7 Restart, source entity loaded later
 
-The same situation, but the integration of the AC unit loads after
+**SEQ-7**<a id="seq-7"></a> The same situation, but the integration of the AC unit loads after
 Adaptative Climate. At start, the source is `UNUSABLE` and, as it is the
 only one, the AC entity is `NO_SOURCE`. The setting request management is in
 `HOLD`, with its kept settings restored ([SRC-SET-1](#src-set-1)). Then the source
@@ -4650,7 +4650,7 @@ sequenceDiagram
 
 ### 5.8 One update changes a capability and a target
 
-The AC unit runs `cool`, the AC entity is `ON(cool)`; its target T is 27.
+**SEQ-8**<a id="seq-8"></a> The AC unit runs `cool`, the AC entity is `ON(cool)`; its target T is 27.
 The range of the AC unit in `cool` is 16–30. The device switches to a profile that limits its range to 26 and
 lowers its temperature target to 25: a single change of state of the source entity
 brings both. No offset.
@@ -4693,12 +4693,12 @@ sequenceDiagram
 
 ### 5.9 Mono-source `heat`: rest, then the device turned back on
 
-A radiator `R` (`heat_entity`) and an outside temperature sensor `O`. The
+**SEQ-9**<a id="seq-9"></a> A radiator `R` (`heat_entity`) and an outside temperature sensor `O`. The
 AC entity is `ON(heat)`, its mode management in `RUN`. Target 20,
 `room_gap` 1.5, `outside_gap` 3, `rest_hysteresis` 0.5 (example of
 [§1.3.3.2.1](#13321-concepts)). Reference temperature 22, outside 22. The functions of
 the source are not drawn, nor the settings it reports on the takeover
-([§5.2](#52-takeover-on-the-device)).
+([SEQ-2](#seq-2)).
 
 ```mermaid
 sequenceDiagram

@@ -1,4 +1,4 @@
-// The configuration of the card (CARD_SPEC.md §8, CARD_ARCHITECTURE.md CARD-ARCH-8).
+// The configuration of the card (CARD-CONF-1 to CARD-CONF-7, CARD-ARCH-8).
 
 import {
   array,
@@ -118,7 +118,7 @@ export function checkConfig(config: unknown): AdaptativeClimateCardConfig {
   return config as AdaptativeClimateCardConfig;
 }
 
-// The HA features (CARD_SPEC.md §10): their type is `custom:` and the tag of
+// The HA features: their type is `custom:` and the tag of
 // their element (CARD-HAF-1, CARD-ARCH-18)
 export const HA_FEATURE_TAGS = [
   "ac-device",

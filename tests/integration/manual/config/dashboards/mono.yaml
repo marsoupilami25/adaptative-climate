@@ -160,7 +160,7 @@ views:
            - *From*: after 3 (*heat*, target 20).
            - *Do*: set the target to 22.
            - *Expect*: HEAT Virtual: *Target* 22.
-        5. **Own value during the settle time** (SRC-SET-5, SRC-SET-6, §5.3)
+        5. **Own value during the settle time** (SRC-SET-5, SRC-SET-6, SEQ-3)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
            - *Do*: set the target to 21 (in *off*, it sets the target of *heat*). Press *heat*; within 12 s, on HEAT Virtual, *Target* 26.
            - *Expect*: Adaptative HEAT stays at 21. After the 12 s, HEAT Virtual: *Target* back to 21.
@@ -701,7 +701,7 @@ views:
 
         Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
-        1. **No target** (ENT-FEAT-1, §1.3.4.3)
+        1. **No target** (ENT-FEAT-1)
            - *From*: **Start** (Adaptative DEHUM *off*, fan *low*).
            - *Do*: press *dry*.
            - *Expect*: no target shown, none sent.
@@ -854,7 +854,7 @@ views:
 
         Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
-        1. **No target** (§1.3.4.3)
+        1. **No target** (ENT-FEAT-1)
            - *From*: **Start** (Adaptative FAN_ONLY *off*, fan *low*).
            - *Do*: press *fan_only*.
            - *Expect*: no target shown.
@@ -1149,11 +1149,11 @@ views:
 
         The card only knows the gap on release: while dragging, it stops low at high, and high at low.
 
-        1. **Low and high** (§1.3.4.3)
+        1. **Low and high** (ENT-FEAT-4)
            - *From*: **Start** (Adaptative HEAT_COOL *off*, range 19–24).
            - *Do*: press *heat_cool*.
            - *Expect*: a range, 19–24. HEAT_COOL Virtual: *Target low* 19, *Target high* 24.
-        2. **Gap kept by low** (ENT-TGT-6, §2.2)
+        2. **Gap kept by low** (ENT-TGT-6, `min_gap`)
            - *From*: after 1 (*heat_cool*, 19–24).
            - *Do*: raise low to 22, then to 23.
            - *Expect*: *Min gap* 2. At 23, high goes to 25: 23–25; HEAT_COOL Virtual gets 23–25.

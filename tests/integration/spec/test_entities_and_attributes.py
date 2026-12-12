@@ -1,4 +1,4 @@
-"""Spec §2 Entities and attributes, and the Home Assistant versions (ENT-HA)."""
+"""Entities and attributes, and the Home Assistant versions (ENT-HA)."""
 
 from collections.abc import Iterator
 from pathlib import Path
@@ -38,11 +38,11 @@ def range_pump(bench: Bench) -> None:
     )
 
 
-# --- §2.1 Entities created -------------------------------------------------------------------
+# --- Entities created -----------------------------------------------------------------------------
 
 
 async def test_entities_of_an_entry_are_named_after_it(bench: Bench) -> None:
-    """One AC entity and two monitoring binary sensors per entry (§2.1)."""
+    """One AC entity and two monitoring binary sensors per entry."""
     heater(bench)
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     ac = bench.ac("Living room")
@@ -54,7 +54,7 @@ async def test_entities_of_an_entry_are_named_after_it(bench: Bench) -> None:
 
 
 async def test_entity_ids_do_not_follow_the_language(bench: Bench) -> None:
-    """Home Assistant in French: the names shown are translated, not the entity ids (§2.1)."""
+    """Home Assistant in French: the names shown are translated, not the entity ids."""
     heater(bench)
     bench.sensor(OUTSIDE, 10.0)
     await bench.start()
@@ -101,7 +101,7 @@ async def test_monitoring_sensors_available_while_the_ac_entity_is_not(
     assert ac.monitoring_temperatures.available
 
 
-# --- §2.2 Attributes of the AC entity ------------------------------------------------------------
+# --- Attributes of the AC entity ------------------------------------------------------------------
 
 
 @spec("ENT-OFF-1", "ENT-HVAC-1")
@@ -119,7 +119,7 @@ async def test_attributes_shown_in_off(bench: Bench) -> None:
     assert ac.attr("foreign_modes") == {}
     for extra in ("saved_targets", "saved_settings", "target_gaps", "min_gap"):
         assert extra in ac.attributes, extra
-    assert ac.attr("min_gap") == 1.0  # the default (§3.1.6)
+    assert ac.attr("min_gap") == 1.0  # the default of the option
 
 
 EXTRA_ATTRIBUTES = (
@@ -139,7 +139,7 @@ EXTRA_ATTRIBUTES = (
 
 @pytest.mark.parametrize("language", ["en", "fr"])
 async def test_extra_attributes_are_translated(bench: Bench, language: str) -> None:
-    """The names of the extra attributes, and the values of phase and unavailable_modes (§2.2)."""
+    """The names of the extra attributes, and the values of phase and unavailable_modes."""
     heater(bench)
     bench.sensor(OUTSIDE, 10.0)
     await bench.start(
@@ -192,7 +192,7 @@ async def test_active_entity_id_is_the_source_of_the_mode(bench: Bench) -> None:
     assert ac.attr("hvac_action") == "heating"
 
 
-# --- ENT-HA-1: temperatures shown by Home Assistant ----------------------------------------------
+# --- ENT-HA-1: temperatures shown by Home Assistant -----------------------------------------------
 
 
 @spec("ENT-HA-1")
@@ -252,12 +252,12 @@ async def test_ent_ha_1_in_fahrenheit(bench: Bench) -> None:
     assert bench.devices[HEATER].temperature == 72.0
 
 
-# --- §2.4 Dashboard card ----------------------------------------------------------------------
+# --- Dashboard card -------------------------------------------------------------------------------
 
 # Where the integration serves the card (ARCHITECTURE ARCH-12): the only name
 # these tests take outside the spec. The frontend package is not installed in
 # the tests, so what a browser loads is checked here through `http` alone
-# (ARCHITECTURE §13, testability of ENT-CARD-1).
+# (ARCHITECTURE ARCH-13, testability of ENT-CARD-1).
 CARD_URL = "/adaptative_climate/frontend/adaptative-climate-card.js"
 CARD_FILE = (
     Path(__file__).resolve().parents[3]

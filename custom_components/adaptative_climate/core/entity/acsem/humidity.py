@@ -1,4 +1,4 @@
-"""Humidity of the AC entity (spec §1.3.5.5, ARCHITECTURE ARCH-16).
+"""Humidity of the AC entity (ENT-HUM-1 to ENT-HUM-14, ARCHITECTURE ARCH-16).
 
 The reference humidity, and the one target humidity the entity keeps for
 all its modes. The feature, the range and the step come from ACcam

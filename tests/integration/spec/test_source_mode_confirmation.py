@@ -1,4 +1,4 @@
-"""Spec §1.2.4 Mode request confirmation (SRC-REQ), and MON-SRC-3 (out of sync).
+"""Mode request confirmation (SRC-REQ), and MON-SRC-3 (out of sync).
 
 Short timers: confirmation 10 s, retry 20 s; the monitoring reports at once.
 """

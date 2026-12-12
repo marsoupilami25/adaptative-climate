@@ -1,4 +1,4 @@
-"""Store port (ARCHITECTURE §7): one Store per entry, one part per actor."""
+"""Store port (ARCHITECTURE ARCH-22): one Store per entry, one part per actor."""
 
 from typing import Any
 

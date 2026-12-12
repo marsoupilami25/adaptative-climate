@@ -1,4 +1,4 @@
-"""ACstm: state management of the AC entity: AC.apply, AC.follow (spec §1.3.2)."""
+"""ACstm: state management of the AC entity: AC.apply, AC.follow (ENT-STATE-1 to ENT-STATE-8)."""
 
 from typing import TYPE_CHECKING
 
@@ -74,7 +74,7 @@ class EntityStateManagement:
     # --- Events ----------------------------------------------------------------
 
     def handle(self, event: Event) -> None:
-        """Transitions of §1.3.2.1."""
+        """Transitions of the state machine of ACstm."""
         entity = self._entity
         kind = event.kind
         sender = event.sender
@@ -133,7 +133,7 @@ class EntityStateManagement:
             entity.sem.adopt_all.add(sender)
             self._enter_on(mode, activity="follow", source=sender)
             return
-        # `log` in the spec: at warning level (§0, notation)
+        # `log` in the notation of the spec: at warning level
         entity.notify.log(
             "warning", f"{sender} runs {mode}, a mode it does not serve here"
         )
@@ -229,7 +229,7 @@ class EntityStateManagement:
         if apply:
             self.apply_mode(mode)
 
-    # --- Activities (§1.3.2.1) ----------------------------------------------------------
+    # --- Activities of the state machine of ACstm -------------------------------------
 
     def apply_mode(self, mode: str) -> None:
         """AC.apply(m): the others off; the source of m is left to the algorithm of m.
@@ -237,7 +237,7 @@ class EntityStateManagement:
         Mono-source: the source of m is expected in m with the settings of m; the
         algorithm then makes it run or rest (ENT-TYPE-6). In WAITING(m), the source
         gets this request when it comes back (SRC-STATE-4). Bi-source: the
-        algorithm applies the phase (AC.apply(p), §1.3.3.3).
+        algorithm applies the phase (AC.apply(p), ENT-PHASE-3).
         """
         entity = self._entity
         entity.sem.fan.not_shared.clear()

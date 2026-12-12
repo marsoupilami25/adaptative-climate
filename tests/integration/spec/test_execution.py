@@ -1,7 +1,7 @@
-"""Spec §1.1.2 Events and §1.1.3 Execution model: what can be seen from outside (EVT, EXEC).
+"""Events and execution model of the spec: what can be seen from outside (EVT, EXEC).
 
 The inside of the actors (queues, steps) is in not_observable.md; its effects
-on the order of the calls are replayed in test_5_sequences.py.
+on the order of the calls are replayed in test_sequences.py.
 """
 
 import asyncio

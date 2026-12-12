@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the card needs from the Home Assistant frontend that hosts it (CARD_ARCHITECTURE.md §7).
+"""What the card needs from the Home Assistant frontend that hosts it (CARD_ARCHITECTURE.md CARD-ARCH-25).
 
 Lists what src/ha (the copy) and src/ac (the AC code) use from the host frontend,
 and checks it exists in the minimum frontend of ha-source.json:

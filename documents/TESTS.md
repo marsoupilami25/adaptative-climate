@@ -42,8 +42,9 @@ The bench (`tests/integration/spec/harness`) gives:
 | `Bench` | Home Assistant instances one after the other on the same storage (`start`, `restart`, `stop`), the config entries, the time (`advance`), the issues and the events. |
 
 **Traceability.** Each spec test carries the rules it checks,
-`@pytest.mark.spec("SRC-STATE-3", ...)`, and the modules follow the sections
-of the spec (`test_3_configuration.py`). The rules no spec test can observe
+`@pytest.mark.spec("SRC-STATE-3", ...)`. Each module is named after a
+function of the spec, never after a section (`test_source_state.py`,
+`test_configuration.py`). The rules no spec test can observe
 from outside (the inside of the execution model, for instance) are listed
 in `tests/integration/spec/not_observable.md`, with the unit tests that cover them.
 

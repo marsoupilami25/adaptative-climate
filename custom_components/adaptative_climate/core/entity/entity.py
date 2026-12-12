@@ -1,4 +1,4 @@
-"""The AC entity actor, its problems, its Repairs issues and its view (spec §1.3, §2.2)."""
+"""The AC entity actor, its problems, its Repairs issues and its view."""
 
 from dataclasses import dataclass, field
 from itertools import combinations
@@ -114,7 +114,7 @@ class ClimateView:
 
 
 class ACEntity(Actor):
-    """The AC entity: decides the mode and drives its sources (spec §1.3)."""
+    """The AC entity: decides the mode and drives its sources."""
 
     def __init__(
         self,
@@ -150,7 +150,7 @@ class ACEntity(Actor):
         self.stored, self._config_changed = restore(
             store.load(PART), entry, self.sem.fan.memory_keys()
         )
-        # The order of §1.3: a step is deterministic (ARCHITECTURE §4.2)
+        # A fixed order of the functions (ARCHITECTURE ARCH-21)
         self.functions = [self.stm, self.mom, self.cam, self.sem]
         self.refusal: str | None = None
         self._problems = ProblemTracker()
@@ -175,7 +175,7 @@ class ACEntity(Actor):
             self.sending.reset()
             if self._config_changed:
                 self.notify.log("info", "Configuration changed: the entity starts off")
-            self.save()  # the fingerprint it runs with (ARCHITECTURE §8)
+            self.save()  # the fingerprint it runs with (ARCHITECTURE ARCH-23)
         elif event.kind == HA_UNLOAD:
             for group in list(self._issues):
                 self._set_issues(group, {}, unload=True)
@@ -292,7 +292,7 @@ class ACEntity(Actor):
         mode = self.stm.operating_mode()
         return self.cam.mode_range(mode) if mode else self.cam.widest_range()
 
-    # --- Problems (spec §4.2, §4.3) ------------------------------------------------------
+    # --- Problems (MON-SRC-1, MON-TEMP-5, MON-TEMP-6) ----------------------------------
 
     def _judge_problems(self) -> list[Problem]:
         entry = self.entry
@@ -466,7 +466,7 @@ class ACEntity(Actor):
                         )
         self._set_issues("sync", wanted)
 
-    # --- View (ARCHITECTURE ARCH-8, spec §2.2) ----------------------------------------------
+    # --- View (ARCHITECTURE ARCH-8) ----------------------------------------------------------
 
     def view(self) -> ClimateView:
         """What the climate entity shows now."""

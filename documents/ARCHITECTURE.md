@@ -25,9 +25,9 @@ function of the spec lives, and how the Python package is split.
 - [8. Entry lifecycle](#8-entry-lifecycle)
 - [9. Configuration](#9-configuration)
 - [10. Home Assistant integration points](#10-home-assistant-integration-points)
-- [11. Python package layout](#11-python-package-layout)
-- [12. Traceability](#12-traceability)
-- [13. Card and release](#13-card-and-release)
+- [11. Card and release](#11-card-and-release)
+- [12. Source tree](#12-source-tree)
+- [13. Traceability](#13-traceability)
 
 ## 0. Terms
 
@@ -61,8 +61,8 @@ where space is short) and the columns titled "Spec" point to the spec.
 | **Adapter** | The implementation of a port with Home Assistant. | [ARCH-2](#arch-2), [§6](#6-ports-and-adapters) |
 | **Runtime host** | The Home Assistant side of a runtime: turns the callbacks of Home Assistant into stimuli, launches the outgoing calls, writes the views and the store. | [§3](#3-components) |
 | **View** | A Home Assistant entity of the integration (`climate`, monitoring binary sensors) that only shows the state of the core. | [ARCH-8](#arch-8) |
-| **Package**, **component**, **module** | The three levels of the code: a directory under the integration, a directory of a package, a Python file of a component. A component can group its modules in one directory per function ([ARCH-18](#arch-18)). | [§3](#3-components), [§11](#11-python-package-layout) |
-| **Interface module** | A module at the root that Home Assistant requires there, with no logic: it calls a component. | [§3](#3-components), [§11](#11-python-package-layout) |
+| **Package**, **component**, **module** | The three levels of the code: a directory under the integration, a directory of a package, a Python file of a component. A component can group its modules in one directory per function ([ARCH-18](#arch-18)). | [§3](#3-components), [§12](#12-source-tree) |
+| **Interface module** | A module at the root that Home Assistant requires there, with no logic: it calls a component. | [ARCH-20](#arch-20), [§12](#12-source-tree) |
 | **Dependency** | `A` imports `B` and uses what it defines. Not a call. | [§3](#3-components) |
 
 ## 1. System context
@@ -250,7 +250,7 @@ source entity itself, as the spec accepts ([CFG-SENS-5](SPEC.md#cfg-sens-5)).
 ## 3. Components
 
 The code has three levels, the same in this document and in the tree of
-the code ([§11](#11-python-package-layout)):
+the code ([§12](#12-source-tree)):
 
 - a **package** is a directory under the integration: `core`, `ha`,
   `config`;
@@ -270,11 +270,22 @@ the code ([§11](#11-python-package-layout)):
   > [§1.3.5](SPEC.md#135-settings-management)), and a module is found from the name of its function. The
   > source has one module per function: it needs no directory.
 
-At the root of the integration, the **interface modules** are only the
-entry points Home Assistant requires at that place (`__init__.py`,
-`config_flow.py`, `climate.py`, `binary_sensor.py`, `switch.py`). They hold no logic:
-each one imports a component and calls it ([§11](#11-python-package-layout)). How Home Assistant sees
-the integration through them: [§10](#10-home-assistant-integration-points).
+- **ARCH-20**<a id="arch-20"></a> **Interface modules hold no logic.** At the root of the
+  integration, the **interface modules** are only the entry points Home
+  Assistant requires there: `__init__.py`, `config_flow.py`, `climate.py`,
+  `binary_sensor.py`, `switch.py`.
+  - Each one imports a component and calls it. `config_flow.py` exposes
+    the config flow class of `config/flows`, which Home Assistant looks
+    for there.
+  - `const.py` is the only other module at the root. It holds the domain
+    name, imports nothing, and every package can import it.
+
+  > **Why:** Home Assistant sets their names and their place. The logic
+  > stays in the packages, whose tree follows the components
+  > ([§12](#12-source-tree)).
+
+How Home Assistant sees the integration through the interface modules:
+[§10](#10-home-assistant-integration-points).
 
 ```mermaid
 flowchart TB
@@ -362,6 +373,16 @@ functions of its actor (internal queue) or to other actors (their
 external queue, through the runtime). The monitoring is the exception:
 an external queue only, no functions ([§4.3](#43-monitoring)).
 
+- **ARCH-21**<a id="arch-21"></a> **A fixed order of the functions.** The external event of a
+  step is given to the functions of an actor in a fixed order:
+  - in a source: `Sdsm`, `Sstm`, `Smrc`, `Ssrm`;
+  - in the AC entity: `ACstm`, `ACmom`, `ACcam`, `ACsem`, the order of
+    [§1.3](SPEC.md#13-ac-entity-behavior) of the spec.
+
+  > **Why:** the spec fixes only `Sdsm` first ([EXEC-1](SPEC.md#exec-1)). A fixed order
+  > makes a step deterministic: the same events give the same result, in
+  > the tests too.
+
 ### 4.1 Source
 
 ```mermaid
@@ -393,8 +414,8 @@ written with no event ([EVT-3](SPEC.md#evt-3)). Only the data flows the text dis
 drawn. Neither kind is a dependency between modules ([§3](#3-components)).
 
 - A step of the source has two phases ([EXEC-1](SPEC.md#exec-1)):
-  1. the external event is given to the four functions, `Sdsm` first,
-     then `Sstm`, `Smrc` and `Ssrm`. The internal events they send
+  1. the external event is given to the four functions, in their order
+     ([ARCH-21](#arch-21)). The internal events they send
      (`Sdsm=>Sstm_*`, `Sstm=>Smrc_send`, `Sstm=>Ssrm_*`,
      `Smrc=>Ssrm_confirmed`) wait in the internal queue;
   2. once the four functions have had it, the internal queue is emptied,
@@ -405,7 +426,7 @@ drawn. Neither kind is a dependency between modules ([§3](#3-components)).
   when the event arrived, never after a reaction to that same event.
   Example: on `SE=>S_on(cool)` in `CONFIRMING(cool)`, `Ssrm` gets the
   event in `HOLD` and ignores it; only then does it get
-  `Smrc=>Ssrm_confirmed(cool)` and enter `SETTLE` ([§5.1](SPEC.md#51-mode-change-by-the-user) of the spec). The
+  `Smrc=>Ssrm_confirmed(cool)` and enter `SETTLE` ([SEQ-1](SPEC.md#seq-1)). The
   same holds for the entity ([§4.2](#42-ac-entity)).
 - In `CONFIRMING(r)`, a change of the source entity that does not show `r`
   is not followed by `Sstm` ([SRC-STATE-5](SPEC.md#src-state-5), [SRC-REQ-1](SPEC.md#src-req-1)). `Sstm` gets every
@@ -461,12 +482,9 @@ flowchart LR
     J -- "AC=>M_up / AC=>M_down" --> M["Monitoring"]
 ```
 
-- A step of the entity has the same two phases as a step of a source
-  ([§4.1](#41-source)): the external event is given to the four functions, then the
-  internal queue is emptied. The spec fixes no order between the
-  functions of the entity; the code gives the event in the order of [§1.3](SPEC.md#13-ac-entity-behavior)
-  of the spec (`ACstm`, `ACmom`, `ACcam`, `ACsem`), so that a step is
-  deterministic.
+- A step of the AC entity has the same two phases as a step of a source
+  ([§4.1](#41-source)): the external event is given to the four functions, in their
+  order ([ARCH-21](#arch-21)), then the internal queue is emptied.
 - `AC.apply(m)`, `AC.apply(off)`, `AC.follow(S)` ([§1.3.2.1](SPEC.md#1321-state-machine) of the spec),
   `AC.run`, `AC.rest` ([ENT-TYPE-6](SPEC.md#ent-type-6)) and `AC.apply(p)` ([§1.3.3.3.1](SPEC.md#13331-state-machine) of the spec)
   only change `expected(S)` ([ENT-SEND-1](SPEC.md#ent-send-1)). The
@@ -645,8 +663,13 @@ entity, not by the adapters ([CFG-SENS-1](SPEC.md#cfg-sens-1)).
 
 ## 7. Persistence
 
-One Home Assistant `Store` per entry, keyed by the entry id, with one part
-for the entity and one per source entity configured.
+- **ARCH-22**<a id="arch-22"></a> **One store per entry, one part per actor.** Each entry has
+  one Home Assistant `Store`, keyed by the entry id. It has one part for
+  the AC entity and one per source entity configured.
+
+  > **Why:** an entry is independent of the others, and its store goes
+  > with it ([END-3](SPEC.md#end-3)). Each actor restores its own part
+  > ([ARCH-9](#arch-9)).
 
 | Part | Content | Spec |
 |---|---|---|
@@ -681,16 +704,24 @@ stateDiagram-v2
     N --> [*] : delete / remove store (END-3)
 ```
 
-- **Setup**: the configuration is read and turned into the model
-  ([ARCH-10](#arch-10)); the store is loaded; the runtime, the actors and the adapters
-  are built; the host subscribes to the source entities, the temperature
-  sensor, the outside temperature sensor, the humidity sensor and the
-  external sensor entities; then the start stimulus runs
-  (`HA=>AC_start`, `HA=>S_start`, `HA=>M_start`, [EXEC-4](SPEC.md#exec-4)). The views are
-  added to Home Assistant before the start stimulus, so that the first
-  state is written at its end. An imported entry whose YAML entry is
-  invalid is not set up: its setup fails with the error, which Home
-  Assistant shows on the entry; nothing is built, and its store is kept
+- **ARCH-24**<a id="arch-24"></a> **Setup order.** `ha/entry` sets up an entry in this order:
+  1. the configuration is read and turned into the model
+     ([ARCH-10](#arch-10));
+  2. the store is loaded;
+  3. the runtime, the actors and the adapters are built;
+  4. the host subscribes to the source entities and to the sensors:
+     temperature, outside temperature, humidity, external sensor
+     entities;
+  5. the views are added to Home Assistant;
+  6. the start stimulus runs: `HA=>AC_start`, `HA=>S_start`,
+     `HA=>M_start` ([EXEC-4](SPEC.md#exec-4)).
+
+  > **Why:** the views exist when the start stimulus ends, so their first
+  > state is written then ([ARCH-8](#arch-8)).
+
+- **Invalid YAML entry**: an imported entry whose YAML entry is invalid is
+  not set up. Its setup fails with the error, which Home Assistant shows
+  on the entry. Nothing is built, and its store is kept
   ([CFG-YAML-5](SPEC.md#cfg-yaml-5)).
 - **Unload** ([END-1](SPEC.md#end-1)): the host unsubscribes, every timer is cancelled, the
   stimuli waiting in the stimulus queue are dropped, the Repairs issues of the entry are
@@ -699,10 +730,9 @@ stateDiagram-v2
   and are ignored.
 - **Reload on a change of configuration**: an options flow saved, or a
   YAML entry changed, reloads the entry: unload then setup. The spec then
-  wants the entity in `OFF` ([ENT-INIT-4](SPEC.md#ent-init-4)), while a reload or a restart
-  without change resumes the stored mode. The setup cannot tell the two
-  apart by itself: a YAML entry can change while Home Assistant is
-  stopped, and is then updated before the entry is set up. So the entity
+  wants the AC entity in `OFF` ([ENT-INIT-4](SPEC.md#ent-init-4)), while a reload or a
+  restart without change resumes the stored mode ([ARCH-23](#arch-23)).
+- **ARCH-23**<a id="arch-23"></a> **A fingerprint of the configuration.** The AC entity
   remembers which configuration it last ran with:
   - the configuration model carries a **fingerprint**, a digest of the
     configuration of the entry (`core/model/entry_config.py`, computed by
@@ -715,11 +745,17 @@ stateDiagram-v2
     forgotten ([ENT-INIT-4](SPEC.md#ent-init-4)). The same: a restart, the stored mode is
     resumed. Then it stores the new fingerprint.
 
-  The same rule covers the options flow, the YAML changed while running,
-  and the YAML changed while Home Assistant was stopped. The fingerprint is
-  computed on the data of the entry as saved: a new option is written
-  there only when the user saves the configuration. So an upgrade that
-  adds options keeps the fingerprint, and the stored mode is resumed.
+  The fingerprint is computed on the data of the entry as saved: a new
+  option is written there only when the user saves the configuration. So
+  an upgrade that adds options keeps the fingerprint, and the stored mode
+  is resumed.
+
+  > **Why:** the setup cannot tell a change of configuration from a
+  > restart by itself: a YAML entry can change while Home Assistant is
+  > stopped, and is then updated before the entry is set up. One rule
+  > covers the options flow, the YAML changed while running, and the YAML
+  > changed while Home Assistant was stopped.
+
 - **Delete** ([END-3](SPEC.md#end-3)): after the unload, the store is removed. Home
   Assistant removes the entities.
 
@@ -787,9 +823,52 @@ register themselves.
 | Storage | `Store` | `ha/adapters` | [§1.2.2.1](SPEC.md#1221-stored-data), [§1.3.6](SPEC.md#136-stored-data) |
 | Repairs issues | Repairs API | `ha/adapters` | [ENT-HVAC-5](SPEC.md#ent-hvac-5), [ENT-FAN-7](SPEC.md#ent-fan-7), [ENT-FAN-8](SPEC.md#ent-fan-8) |
 | Event `adaptative_climate_problem`, logs | event bus, logger | `ha/adapters` | [MON-LIFE-2](SPEC.md#mon-life-2), [MON-LIFE-3](SPEC.md#mon-life-3) |
-| The card file, served and declared to the frontend ([§13](#13-card-and-release)) | `__init__.py` (`async_setup`) | `ha/frontend` | [ENT-CARD-1](SPEC.md#ent-card-1) |
+| The card file, served and declared to the frontend ([§11](#11-card-and-release)) | `__init__.py` (`async_setup`) | `ha/frontend` | [ENT-CARD-1](SPEC.md#ent-card-1) |
 
-## 11. Python package layout
+## 11. Card and release
+
+The card has its own documents: [CARD_SPEC.md](CARD_SPEC.md) and
+[CARD_ARCHITECTURE.md](CARD_ARCHITECTURE.md). This section says how the
+integration provides it ([ENT-CARD-1](SPEC.md#ent-card-1)), and how a release is built.
+
+- **ARCH-12**<a id="arch-12"></a> **The integration serves the card.** In
+  `async_setup`, once per Home Assistant instance, `ha/frontend/card.py`:
+  - serves the folder `custom_components/adaptative_climate/frontend/` at
+    `/adaptative_climate/frontend/`
+    (`hass.http.async_register_static_paths`);
+  - declares `/adaptative_climate/frontend/adaptative-climate-card.js?v=<version>`
+    to the frontend (`frontend.add_extra_js_url`).
+
+  > **Why:** installing the integration is enough. The version in the URL
+  > makes the browser load a new card after an update.
+
+- **ARCH-13**<a id="arch-13"></a> **Declared only when the frontend is
+  loaded.** `http` is a dependency (`repairs` needs it too): the file is
+  always served. `frontend` is in `after_dependencies`: the file is declared
+  only when `frontend` is loaded. When the file is missing (not built), the
+  integration logs a warning, and neither serves nor declares it.
+
+  > **Why:** the tests run without the frontend package (117 MB). The
+  > integration keeps working without the card.
+
+- **ARCH-14**<a id="arch-14"></a> **One version.** The tag `vX.Y.Z`, the
+  `version` of `manifest.json` and the `version` of `frontend/package.json`
+  are the same. The release workflow checks it.
+- **ARCH-15**<a id="arch-15"></a> **The release is a zip.** On a tag
+  `vX.Y.Z`, the CI builds the card, then zips the content of
+  `custom_components/adaptative_climate/`, card file included. The zip is
+  attached to the GitHub release. HACS installs it (`zip_release` and
+  `filename` in `hacs.json`).
+
+  > **Why:** the card file is not in git. Every install gets a card built by
+  > the CI.
+
+**Testability of [ENT-CARD-1](SPEC.md#ent-card-1).** The spec tests load `http` but not
+`frontend`. They check that the card file is served at its URL. The
+declaration to the frontend is checked by a unit test of `card.py`, and by
+the manual tests (the card is listed in "Add card").
+
+## 12. Source tree
 
 The tree follows the levels of [§3](#3-components): package / component / module. Each
 component directory is a Python package (`__init__.py`, not shown).
@@ -806,7 +885,7 @@ custom_components/adaptative_climate/
   manifest.json, strings.json, translations/
   brand/                     icon of the integration, served by Home Assistant
                              (icon.png, icon@2x.png, dark_*; made by dev/brand/make_icon.py)
-  frontend/                  the card file, built from <repo>/frontend (§13), not in git
+  frontend/                  the card file, built from <repo>/frontend (§11), not in git
 
   core/                      package: pure Python, no homeassistant import (ARCH-1)
     runtime/
@@ -871,7 +950,7 @@ custom_components/adaptative_climate/
       repairs.py             Repairs port
       notify.py              logs and problem events
     frontend/
-      card.py                serves the card file, declares it to the frontend (§13)
+      card.py                serves the card file, declares it to the frontend (§11)
 
   config/                    package: configuration
     options/
@@ -885,15 +964,9 @@ custom_components/adaptative_climate/
       yaml_import.py         import and sync of the YAML entries (CFG-YAML)
 ```
 
-- **Interface modules**: Home Assistant requires them at the root, under
-  these names. Each one only imports a component and calls it, or exposes
-  its class (`config_flow.py` exposes the config flow class of
-  `config/flows`, which Home Assistant looks for there). They hold no
-  logic.
-- `const.py` is the only other module at the root: it holds the
-  domain name, imports nothing, and every package can import it.
+The interface modules and `const.py`: [ARCH-20](#arch-20).
 
-## 12. Traceability
+## 13. Traceability
 
 | Spec | Component | Modules |
 |---|---|---|
@@ -921,47 +994,3 @@ custom_components/adaptative_climate/
 | [§4.1](SPEC.md#41-monitoring-sensors) Monitoring sensors (MON-SENS) | `ha/views` | `monitoring_sensors.py` |
 | [§4.2](SPEC.md#42-sources-monitoring_sources), [§4.3](SPEC.md#43-temperatures-monitoring_temperatures) Problems (MON-SRC, MON-TEMP) | `core/source`, `core/entity`, `core/model` | `source.py`; `entity.py`; `problems.py` |
 | [§4.4](SPEC.md#44-problem-lifecycle-logs-and-events) Lifecycle (MON-SEND, MON-LIFE, MON-ROLE) | `core/monitoring`, `ha/adapters` | `monitoring.py`, `problem_lifecycle.py`; `notify.py` |
-
-## 13. Card and release
-
-The card has its own documents: [CARD_SPEC.md](CARD_SPEC.md) and
-[CARD_ARCHITECTURE.md](CARD_ARCHITECTURE.md). This section says how the
-integration provides it ([ENT-CARD-1](SPEC.md#ent-card-1)), and how a release is built.
-
-- **ARCH-12**<a id="arch-12"></a> **The integration serves the card.** In
-  `async_setup`, once per Home Assistant instance, `ha/frontend/card.py`:
-  - serves the folder `custom_components/adaptative_climate/frontend/` at
-    `/adaptative_climate/frontend/`
-    (`hass.http.async_register_static_paths`);
-  - declares `/adaptative_climate/frontend/adaptative-climate-card.js?v=<version>`
-    to the frontend (`frontend.add_extra_js_url`).
-
-  > **Why:** installing the integration is enough. The version in the URL
-  > makes the browser load a new card after an update.
-
-- **ARCH-13**<a id="arch-13"></a> **Declared only when the frontend is
-  loaded.** `http` is a dependency (`repairs` needs it too): the file is
-  always served. `frontend` is in `after_dependencies`: the file is declared
-  only when `frontend` is loaded. When the file is missing (not built), the
-  integration logs a warning, and neither serves nor declares it.
-
-  > **Why:** the tests run without the frontend package (117 MB). The
-  > integration keeps working without the card.
-
-- **ARCH-14**<a id="arch-14"></a> **One version.** The tag `vX.Y.Z`, the
-  `version` of `manifest.json` and the `version` of `frontend/package.json`
-  are the same. The release workflow checks it.
-- **ARCH-15**<a id="arch-15"></a> **The release is a zip.** On a tag
-  `vX.Y.Z`, the CI builds the card, then zips the content of
-  `custom_components/adaptative_climate/`, card file included. The zip is
-  attached to the GitHub release. HACS installs it (`zip_release` and
-  `filename` in `hacs.json`).
-
-  > **Why:** the card file is not in git. Every install gets a card built by
-  > the CI.
-
-**Testability of [ENT-CARD-1](SPEC.md#ent-card-1).** The spec tests load `http` but not
-`frontend`. They check that the card file is served at its URL. The
-declaration to the frontend is checked by a unit test of `card.py`, and by
-the manual tests (the card is listed in "Add card").
-

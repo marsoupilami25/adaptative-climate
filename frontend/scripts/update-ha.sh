@@ -2,7 +2,7 @@
 # Copies the files of the Home Assistant frontend listed in ha-source.json into
 # src/ha, from a tag (default: the source tag of ha-source.json), with the
 # mechanical changes and the patches; then checks what the copy needs from the
-# minimum frontend. See CARD_ARCHITECTURE.md §7.
+# minimum frontend. See CARD-ARCH-25 in CARD_ARCHITECTURE.md.
 #
 # Usage: scripts/update-ha.sh [TAG]
 set -euo pipefail

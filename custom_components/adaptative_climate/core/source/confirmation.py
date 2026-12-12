@@ -1,4 +1,4 @@
-"""Smrc: mode request confirmation of a source (spec §1.2.4)."""
+"""Smrc: mode request confirmation of a source (SRC-REQ-1 to SRC-REQ-9)."""
 
 from typing import TYPE_CHECKING
 
@@ -49,7 +49,7 @@ class ModeRequestConfirmation:
         return self.state == RETRY_WAIT
 
     def handle(self, event: Event) -> None:
-        """Transitions of §1.2.4."""
+        """Transitions of the state machine of Smrc."""
         kind = event.kind
         source = self._source
         if kind == SSTM_SEND:

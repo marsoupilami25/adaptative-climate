@@ -1,4 +1,4 @@
-"""ha/frontend/card.py: the branches the spec tests do not reach (ARCHITECTURE §13).
+"""ha/frontend/card.py: the branches the spec tests do not reach (ARCHITECTURE ARCH-12, ARCH-13).
 
 The spec tests load `http` but not `frontend` (its package is not installed):
 the declaration to the frontend, and a missing card file, are checked here.

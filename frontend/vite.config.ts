@@ -1,5 +1,5 @@
 // Builds the card into one ES file, in the folder the integration serves
-// (CARD_ARCHITECTURE.md §8, ARCHITECTURE.md ARCH-12).
+// (CARD_ARCHITECTURE.md CARD-ARCH-26, ARCHITECTURE.md ARCH-12).
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import pkg from "./package.json" with { type: "json" };

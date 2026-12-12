@@ -1,4 +1,4 @@
-"""Spec §1.2.5 Setting request management (SRC-SET), CFG-TIMER-2 and MON-SRC-4.
+"""Setting request management (SRC-SET), CFG-TIMER-2 and MON-SRC-4.
 
 The heater has a settle time of 12 s (default). "ACTIVE" below: after the
 settle time, outside a mode request confirmation.

@@ -64,7 +64,7 @@ The card only gets the state of the entities, as from Home Assistant.
 The component tests do not depend on the version of Home Assistant: they give
 the card a `hass` object and stand-ins. The compatibility with the minimum
 version ([CARD-GEN-3](CARD_SPEC.md#card-gen-3)) is checked by the scan of
-the copy ([CARD_ARCHITECTURE.md §7](CARD_ARCHITECTURE.md#7-update-of-the-copy)).
+the copy ([CARD_ARCHITECTURE.md §6](CARD_ARCHITECTURE.md#6-update-of-the-copy)).
 It compares the card with the sources of the minimum frontend: contexts,
 CSS variables, members of `hass`, translation keys, the interface of the
 elements used as is, and what the HA features need. It fails on anything

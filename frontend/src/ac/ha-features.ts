@@ -1,4 +1,4 @@
-// The HA features (CARD_SPEC.md §10): features of the card that the cards of
+// The HA features (CARD-HAF-1 to CARD-HAF-10): features of the card that the cards of
 // Home Assistant (tile...) show. Their entries for Home Assistant
 // (CARD-ARCH-18), the wrappers of the device line and of the mode bar
 // (CARD-ARCH-19), and the editor of the mode bar (CARD-ARCH-21).

@@ -81,7 +81,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run build
-      # What the card needs from the frontend exists in Home Assistant 2026.6 (CARD_TESTS.md §4)
+      # What the card needs from the frontend exists in Home Assistant 2026.6 (CARD_ARCHITECTURE.md CARD-ARCH-25)
       - uses: actions/cache@v6
         with:
           path: frontend/.cache

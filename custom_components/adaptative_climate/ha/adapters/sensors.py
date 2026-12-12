@@ -1,4 +1,4 @@
-"""Temperature, outside temperature, humidity and external sensor ports (ARCHITECTURE §6)."""
+"""Temperature, outside temperature, humidity and external sensor ports (ARCHITECTURE ARCH-2)."""
 
 import logging
 import math
@@ -90,7 +90,7 @@ def _convert(hass: HomeAssistant, value: Any, unit: Any) -> float | None:
 
 
 def read_outside(hass: HomeAssistant, state: State | None) -> float | None:
-    """temperature@O: as temperature@T, or the `temperature` of a weather entity (§1.1.2)."""
+    """temperature@O: as temperature@T, or the `temperature` of a weather entity."""
     if state is None or state.domain != WEATHER:
         return read_temperature(hass, state)
     if not usable(state):

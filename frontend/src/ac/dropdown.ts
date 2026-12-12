@@ -1,4 +1,4 @@
-// Our own list, for the lists in `dropdown` style (CARD_SPEC.md §5.2, D3.1-bis iii).
+// Our own list, for the lists in `dropdown` style (CARD-LIST-2, CARD-LIST-3).
 // The menu opens in the top layer (Popover API): the card does not clip it, and
 // a click outside or Escape closes it.
 

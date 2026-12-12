@@ -1,4 +1,4 @@
-"""Spec §3 Configuration: options, checks, UI and YAML (CFG-*), and ENT-INIT-4."""
+"""Configuration: options, checks, UI and YAML (CFG-*), and ENT-INIT-4."""
 
 from typing import Any
 
@@ -726,7 +726,7 @@ async def test_cfg_mode_3_bi_source_heat_cool_uses_the_phase_sources(
 async def test_mode_entity_ids_lists_the_modes_with_their_own_source(
     bench: Bench,
 ) -> None:
-    """`mode_entity_ids` (§2.2): a bi-source heat_cool has no source of its own."""
+    """The `mode_entity_ids` attribute: a bi-source heat_cool has no source of its own."""
     world(bench)
     await bench.start(
         [yaml_entry("Living room", heat_entity=HEATER, cool_entity=AIRCON)]

@@ -1,5 +1,5 @@
-// The entries of the HA features for Home Assistant (CARD_SPEC.md §10,
-// CARD_ARCHITECTURE.md CARD-ARCH-18).
+// The entries of the HA features for Home Assistant (CARD-HAF,
+// CARD-ARCH-18).
 
 import { HA_FEATURES } from "../../../frontend/src/ac/ha-features";
 import { AC, fakeHass, HEATER, SOURCES } from "../fakes";

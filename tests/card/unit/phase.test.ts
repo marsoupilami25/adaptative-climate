@@ -1,4 +1,4 @@
-// The phase of a bi-source heat_cool (CARD_SPEC.md §3).
+// The phase of a bi-source heat_cool (CARD-PHASE).
 
 import { phaseEmphasis } from "../../../frontend/src/ac/card";
 import { acEntity } from "../fakes";

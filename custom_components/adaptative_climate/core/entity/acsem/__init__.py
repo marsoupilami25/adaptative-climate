@@ -1,1 +1,1 @@
-"""ACsem: settings management (spec §1.3.5)."""
+"""ACsem: settings management."""

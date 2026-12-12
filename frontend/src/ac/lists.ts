@@ -1,4 +1,4 @@
-// The four lists (CARD_SPEC.md §5.2): what each one reads, sets and shows.
+// The four lists (CARD-LIST-1 to CARD-LIST-7): what each one reads, sets and shows.
 // Icons of the values: those of homeassistant/components/climate/icons.json
 // (Home Assistant core, Apache 2.0), as Home Assistant shows them for a climate
 // entity, with common synonyms and numbers (CARD-LIST-6). ha-attribute-icon is

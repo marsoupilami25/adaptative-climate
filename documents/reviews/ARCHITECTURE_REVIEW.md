@@ -27,9 +27,9 @@ Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 
 | Partie | Points | Ouverts |
 |---|---|---|
-| A. En-tête et plan | 5 | 3 |
+| A. En-tête et plan | 5 | 1 |
 | B. Décisions | 7 | 7 |
-| C. Contenu | 5 | 5 |
+| C. Contenu | 6 | 6 |
 | D. Vocabulaire et style | 4 | 4 |
 
 Vérifié par script ou à la lecture, sans anomalie :
@@ -88,7 +88,7 @@ Vérifié par script ou à la lecture, sans anomalie :
   `<spec>` au lieu de `SPEC.md` : le fichier de la spec que suit
   l'architecture (A01-04).
 
-- ⏳ **A3. Le plan d'ARCHITECTURE.md ne suit pas A02-02.**
+- ✅ **A3. Le plan d'ARCHITECTURE.md ne suit pas A02-02.**
   - Le §11 s'appelle « Python package layout ». Le standard dit « Source
     tree ».
   - Le §13 « Card and release » vient après le §12 Traceability. Le
@@ -106,7 +106,30 @@ Vérifié par script ou à la lecture, sans anomalie :
   Source tree, §13 Traceability) ? Ou garder le plan et dire dans A02-02
   que l'ordre est indicatif ?
 
-- ⏳ **A4. Le plan de CARD_ARCHITECTURE.md ne suit pas A02-02.**
+  Décision : le code ne cite plus aucune section, seulement
+  des ids. Les sections peuvent alors suivre A02-02. Dans l'issue #18, en
+  cinq étapes :
+  1. les règles : *Cite ids, not sections* dans CONTRIBUTING, A03-07,
+     S03-11 et l'id `SEQ-<n>` des exemples de séquence (S07-05) ;
+  2. une décision pour tout ce que le code cite sans décision (une partie
+     de B5 et B6), et les ids SEQ dans SPEC.md ;
+  3. les renvois du code vers les sections des architectures, remplacés
+     par des ids ;
+  4. la réorganisation des deux architectures (A3, A4) ;
+  5. les renvois du code et des tests vers les sections des specs,
+     remplacés par des ids, et les fichiers de tests renommés sans numéro
+     de section.
+
+  Avancement : étapes 1 à 4 faites le 2026-12-12. Appliqué pour
+  ARCHITECTURE.md : le §13 Card and release devient le §11, le §11
+  Python package layout devient le §12 Source tree, le §12 Traceability
+  devient le §13. Les liens des documents suivent. Étape 5 : le code de
+  l'intégration et ses tests citent des ids, les fichiers des tests de
+  la spec sont nommés par fonction (`test_source_state.py`), la card et
+  ses tests citent des ids. Les cinq étapes sont faites : le code ne cite
+  plus aucune section.
+
+- ✅ **A4. Le plan de CARD_ARCHITECTURE.md ne suit pas A02-02.**
   - Le §1 s'appelle « Context », et non « System context ».
   - L'arbre (§3) vient avant les composants (§5) et les sujets (§4, §6 à
     §8). Le standard le met après.
@@ -124,6 +147,12 @@ Vérifié par script ou à la lecture, sans anomalie :
     patch `plus-minus-buttons` : les changer oblige à réécrire le patch.
 
   Question : réordonner ? Ou garder le plan, comme pour A3 ?
+
+  Décision : réordonner selon A02-02, à l'étape 4 de la décision de
+  [A3](#a-en-tête-et-plan). Appliqué : 0 Terms, 1 System context, 2
+  Principles, 3 Components, 4 Layout of the features, 5 Copied code, 6
+  Update of the copy, 7 Build, 8 Source tree, 9 Traceability. Les liens
+  des documents suivent.
 
 - ⏳ **A5. Les tableaux de termes.**
   - ARCHITECTURE.md définit package, component et module deux fois :
@@ -205,6 +234,14 @@ Vérifié par script ou à la lecture, sans anomalie :
   suivants), et laisser le reste des sections décrire le mécanisme ? Ou
   admettre qu'une section porte des choix non numérotés ?
 
+  Avancement : l'étape 2 de la décision de [A3](#a-en-tête-et-plan) a
+  créé une décision pour tout ce que le code cite : ARCH-20 (modules
+  d'interface), ARCH-21 (ordre des fonctions), ARCH-22 (un store par
+  entrée), ARCH-23 (empreinte de la configuration), ARCH-24 (ordre du
+  setup), CARD-ARCH-23 (la copie reste le code du frontend), CARD-ARCH-24
+  (shims), CARD-ARCH-25 (mise à jour par script), CARD-ARCH-26 (build).
+  Les autres choix de la liste restent à trancher ici.
+
 - ⏳ **B6. La stack n'est pas une décision** (A04-07).
   - ARCHITECTURE.md ne dit rien du langage, de la version minimale de
     Home Assistant (2026.6.0 dans `hacs.json`) ni de l'absence de
@@ -213,6 +250,9 @@ Vérifié par script ou à la lecture, sans anomalie :
     dépendances embarquées en puces, sans numéro ni Why.
 
   Question : une décision de stack par document ?
+
+  Avancement : CARD-ARCH-26 fixe la stack de la card (étape 2 de la
+  décision de [A3](#a-en-tête-et-plan)). Reste ARCHITECTURE.md.
 
 - ⏳ **B7. CARD_ARCHITECTURE.md ne nomme pas son pattern** (A03-03). La
   card montre l'état de l'AC entity et appelle ses services, sans logique
@@ -300,6 +340,25 @@ Vérifié par script ou à la lecture, sans anomalie :
 
   Question : détailler `src/ac/` par composant, et ajouter les modules à
   la traçabilité ?
+
+- ⏳ **C6. Deux exigences de la spec n'ont pas d'id** (S03-01,
+  S03-11). Trouvé à l'étape 5 de la décision de
+  [A3](#a-en-tête-et-plan), quand le code a cessé de citer les sections.
+  - [§2.1](../SPEC.md#21-entities-created) : l'entity id des entités
+    créées ne suit pas la langue de Home Assistant, seul le nom affiché
+    la suit. Le texte ne le dit pas, mais le code le fait
+    (`monitoring_sensors.py`, `outside_switch.py`).
+  - [§2.2](../SPEC.md#22-attributes-of-the-ac-entity) : « Home
+    Assistant shows the names of the extra attributes in the language of
+    the user… » est une exigence écrite en prose, après le tableau, sans
+    numéro (`climate_view.py`).
+
+  Conséquence : le code ne peut pas citer ces exigences. Il dit
+  seulement « as the spec asks » ou « the entity id of the spec ». Un
+  test ne peut pas les marquer non plus.
+
+  Question : en faire des règles (par exemple ENT-HA-4 et ENT-HA-5, dans
+  le §2.3, ou un nouveau préfixe pour le §2), avec leurs tests ?
 
 ## D. Vocabulaire et style
 

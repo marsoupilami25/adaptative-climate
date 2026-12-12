@@ -1,4 +1,4 @@
-// The humidity: the target humidity feature (CARD_SPEC.md §5.3) and the
+// The humidity: the target humidity feature (CARD-HUM) and the
 // current humidity in the dial (CARD-DIAL-3, CARD-DIAL-4).
 
 import { acEntity, fakeHass, HUMIDITY, RANGE, TARGET } from "../fakes";

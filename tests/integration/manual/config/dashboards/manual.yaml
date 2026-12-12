@@ -89,7 +89,7 @@ views:
 
         Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
-        1. **Creation** (§3)
+        1. **Creation**
            - *From*: **Start** (no Adaptative Manual).
            - *Do*: *Settings > Devices & services > Helpers > Create helper > Adaptative Climate*: name **Adaptative Manual**; *heat*: HEAT Virtual (manual); *cool*: COOL Virtual (manual); the delays of the tests (above).
            - *Expect*: Adaptative Manual lists *off*, *heat*, *cool*, *heat_cool*.

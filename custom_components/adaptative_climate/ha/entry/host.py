@@ -134,7 +134,7 @@ class EntryHost:
             self.runtime.add_actor(source)
         self.runtime.add_actor(self.monitoring)
 
-    # --- Lifecycle (ARCHITECTURE §8) ------------------------------------------------
+    # --- Lifecycle (ARCHITECTURE ARCH-24) -------------------------------------------
 
     def start(self) -> None:
         """Subscribe to the entities watched, then the start stimulus (EXEC-4)."""

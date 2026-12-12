@@ -1,4 +1,4 @@
-"""The outside control switch (spec ENT-OUT-3, §2.1)."""
+"""The outside control switch (ENT-OUT-3)."""
 
 from typing import Any
 
@@ -24,7 +24,7 @@ class OutsideSwitch(SwitchEntity):
         self._host = host
         self._attr_unique_id = _unique_id(host)
         self._attr_device_info = device_info(host)
-        # Spec §2.1: the entity id does not follow the language of Home Assistant
+        # The entity id of the spec does not follow the language of Home Assistant
         self.entity_id = f"switch.{slugify(host.model.name)}_outside_control"
         self._written: bool | None = None
 
@@ -67,7 +67,7 @@ def _unique_id(host: EntryHost) -> str:
 
 
 def outside_switches(host: EntryHost) -> list[OutsideSwitch]:
-    """The switch, only with outside_temperature_sensor and rest_management on (§2.1).
+    """The switch, only with outside_temperature_sensor and rest_management on (ENT-OUT-3).
 
     Without them, the switch of a previous configuration leaves the registry.
     """

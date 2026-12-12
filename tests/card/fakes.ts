@@ -25,7 +25,7 @@ export interface Call {
   data?: Record<string, unknown>;
 }
 
-/** An AC entity: a climate entity with the attributes of SPEC.md §2.2. */
+/** An AC entity: a climate entity with the extra attributes of the AC entity (SPEC.md). */
 export function acEntity(
   state = "heat",
   attributes: Record<string, unknown> = {}

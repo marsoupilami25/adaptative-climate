@@ -1,7 +1,7 @@
-"""Spec §1.3.4 Capabilities management (ENT-CAP, ENT-FEAT, ENT-STEP, ENT-RANGE, ENT-FAN).
+"""Capabilities management (ENT-CAP, ENT-FEAT, ENT-STEP, ENT-RANGE, ENT-FAN).
 
-ENT-HVAC is checked with the modes listed (test_3_configuration.py) and the
-source states (test_1_2_3_source_state.py).
+ENT-HVAC is checked with the modes listed (test_configuration.py) and the
+source states (test_source_state.py).
 """
 
 import logging

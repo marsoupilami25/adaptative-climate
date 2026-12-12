@@ -1,5 +1,5 @@
-// The card as a whole (CARD_SPEC.md §1, §2, §3, §7), UIX (CARD-LOOK-8) and
-// Expander Card (CARD-LOOK-9).
+// The card as a whole (CARD-GEN, CARD-DIAL, CARD-LOOK, CARD-PHASE, CARD-MISS),
+// UIX (CARD-LOOK-8) and Expander Card (CARD-LOOK-9).
 
 import { mdiWeatherCloudy } from "../../../frontend/node_modules/@mdi/js/mdi.js";
 import { acEntity, AC, fakeHass, FAN, RANGE, SWING, TARGET } from "../fakes";

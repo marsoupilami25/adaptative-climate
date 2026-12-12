@@ -3,7 +3,7 @@
 // eslint.config.mjs), without what needs its own repository: import-x (its
 // webpack resolver), html, and its own `ha/*` rules and restricted imports.
 // src/ha/ is not linted: it is the code copied from the frontend, which must
-// stay equal to the copy plus its patches (CARD_ARCHITECTURE.md §4).
+// stay equal to the copy plus its patches (CARD_ARCHITECTURE.md CARD-ARCH-23).
 
 import js from "@eslint/js";
 import eslintConfigPrettier from "eslint-config-prettier";

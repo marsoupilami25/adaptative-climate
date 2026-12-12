@@ -1,4 +1,4 @@
-"""ACcam: capabilities management of the AC entity (spec §1.3.4).
+"""ACcam: capabilities management of the AC entity.
 
 The entity builds its capabilities from those of its sources
 (`capabilities@S`), read at each computation: modes available, features,
@@ -244,7 +244,7 @@ class CapabilitiesManagement:
         return min(r[0] for r in ranges), max(r[1] for r in ranges)
 
     def mode_targets(self, mode: str) -> dict[str, str]:
-        """Temperature targets a mode shows: attribute -> target (§1.3.4.3)."""
+        """Temperature targets a mode shows: attribute -> target (ENT-FEAT-1, ENT-FEAT-4)."""
         entry = self._entity.entry
         if mode == FAN_ONLY:
             return {}
@@ -308,7 +308,7 @@ class CapabilitiesManagement:
                     steps.append(held.target_temp_step)
         return steps_gcd(steps) or entry.default_step
 
-    # --- Fan and swing (§1.3.4.6) -----------------------------------------------
+    # --- Fan and swing (ENT-FAN-1 to ENT-FAN-8) --------------------------------
 
     def options(self, source_id: str, mode: str, setting: str) -> list[str] | None:
         """Options of a setting in a mode; None when the capability is not discovered."""

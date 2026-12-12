@@ -1,4 +1,4 @@
-"""Sdsm: data storage management of a source (spec §1.2.2).
+"""Sdsm: data storage management of a source (SRC-DATA-1 to SRC-DATA-14).
 
 Stored data, restore at HA=>S_start, update on each change of the source
 entity, removal confirmation.
@@ -52,7 +52,7 @@ HUMIDITY_SUPPORTED = "supported"
 
 @dataclass
 class SourceData:
-    """Stored data of a source (spec §1.2.2.1)."""
+    """Stored data of a source (SRC-DATA-1 to SRC-DATA-3)."""
 
     #: OFF or ON(m): "off" or the mode. Never UNDISCOVERED / UNUSABLE.
     state: str = OFF
@@ -159,7 +159,7 @@ class StorageManagement:
         elif kind == TIMEOUT and event.value[0].startswith(HELD):
             self._end_hold(event.value[0].removeprefix(HELD))
 
-    # --- Restore (§1.2.2.2) ----------------------------------------------------
+    # --- Restore (SRC-DATA-4, SRC-DATA-5) ---------------------------------------
 
     def _restore(self) -> None:
         source = self._source
@@ -175,7 +175,7 @@ class StorageManagement:
             self._discover(snapshot, at_start=True)
         source.post(Event(SDSM_RESTORED))
 
-    # --- Update (§1.2.2.3) -----------------------------------------------------
+    # --- Update (SRC-DATA-6 to SRC-DATA-14) ------------------------------------
 
     def _discover(self, snapshot: Snapshot, at_start: bool) -> None:
         """First read of the source entity: the source is discovered (SRC-DATA-6)."""

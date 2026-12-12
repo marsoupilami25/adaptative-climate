@@ -1,4 +1,4 @@
-"""ACsem: settings management of the AC entity (spec §1.3.5).
+"""ACsem: settings management of the AC entity (ENT-SET-1, ENT-SET-2).
 
 Entry point of the six parts: reference temperature, external sensors,
 temperature targets, fan/swing values and memories, humidity, outside

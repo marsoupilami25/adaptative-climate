@@ -1,4 +1,4 @@
-// The device line, feature `ac-device` (CARD_SPEC.md §4).
+// The device line, feature `ac-device` (CARD-DEV-1 to CARD-DEV-7).
 
 import { mdiPauseCircleOutline, mdiRemote, mdiSyncAlert } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";

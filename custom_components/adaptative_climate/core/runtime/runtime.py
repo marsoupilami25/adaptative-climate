@@ -1,6 +1,6 @@
 """The runtime of an entry: start order, stimulus handling, loop guard.
 
-EXEC-1 to EXEC-4, ARCHITECTURE ARCH-3, ARCH-5, ARCH-11, §5.
+EXEC-1 to EXEC-4, ARCHITECTURE ARCH-3, ARCH-5, ARCH-11.
 """
 
 from collections import Counter, deque

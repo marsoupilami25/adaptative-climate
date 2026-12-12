@@ -1,4 +1,4 @@
-"""The source actor: its four functions, its data @S, its problems (spec §1.2)."""
+"""The source actor: its four functions, its data @S, its problems."""
 
 from dataclasses import dataclass
 from typing import Any
@@ -42,7 +42,7 @@ class SourceState:
 
     @property
     def available(self) -> bool:
-        """In OFF or ON(x) (spec §0)."""
+        """In OFF or ON(x) (spec glossary: Available)."""
         return self.state in (STATE_OFF, STATE_ON)
 
     @property
@@ -65,7 +65,7 @@ class SourceState:
 
 
 class Source(Actor):
-    """One source per source entity, local to its entry (spec §0)."""
+    """One source per source entity, local to its entry (spec glossary: Source)."""
 
     def __init__(
         self,
@@ -94,13 +94,13 @@ class Source(Actor):
         self.stm = StateManagement(self)
         self.mrc = ModeRequestConfirmation(self)
         self.srm = SettingRequestManagement(self)
-        # Sdsm first (EXEC-1, ARCHITECTURE §4.1)
+        # Sdsm first (EXEC-1, ARCHITECTURE ARCH-21)
         self.functions = [self.dsm, self.stm, self.mrc, self.srm]
         self._problems = ProblemTracker()
 
     @property
     def part(self) -> str:
-        """Part of the store of this source (ARCHITECTURE §7)."""
+        """Part of the store of this source (ARCHITECTURE ARCH-22)."""
         return f"source:{self.cfg.entity_id}"
 
     # --- Frame -----------------------------------------------------------------
@@ -131,7 +131,7 @@ class Source(Actor):
     # --- Helpers of the functions -----------------------------------------------
 
     def served_offered(self) -> bool:
-        """Every served source mode is in the stored hvac_modes (§1.2.3.5)."""
+        """Every served source mode is in the stored hvac_modes (SRC-UNUS-1 to SRC-UNUS-3)."""
         modes = self.data.hvac_modes or []
         return all(mode in modes for mode in self.cfg.served_source_modes)
 
@@ -154,7 +154,7 @@ class Source(Actor):
             return humidity.step if humidity is not None else DEFAULT_HUMIDITY_STEP
         return self.temp_step()
 
-    # --- Data @S (spec §1.1.2) ----------------------------------------------------
+    # --- Data @S of the spec ------------------------------------------------------
 
     @property
     def state(self) -> SourceState:
@@ -196,7 +196,7 @@ class Source(Actor):
             return {}
         return shown_settings(self.snapshot)
 
-    # --- Problems (spec §4.2) -----------------------------------------------------
+    # --- Problems (MON-SRC-3 to MON-SRC-5) ----------------------------------------
 
     def _judge_problems(self) -> list[Problem]:
         entry = self.entry
@@ -216,7 +216,7 @@ class Source(Actor):
             )
         if self.mrc.running and self.mrc.out_of_sync:
             # Reported at the confirm timeout: request_confirmation_timer is its delay,
-            # not monitoring_delay_timer (MON-SRC-3, §3.1.5)
+            # not monitoring_delay_timer (MON-SRC-3)
             problems.append(
                 Problem(
                     SOURCE_OUT_OF_SYNC,

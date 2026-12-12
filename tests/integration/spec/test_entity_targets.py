@@ -1,4 +1,4 @@
-"""Spec §1.3.5.3 Temperature targets (ENT-TGT), ENT-SET.
+"""Temperature targets (ENT-TGT), ENT-SET.
 
 Two setups:
 - with low/high: heater for heat, aircon for cool (bi-source heat_cool shows low/high);

@@ -1,4 +1,4 @@
-"""Spec §1.2.2 Source data storage management (SRC-DATA).
+"""Source data storage management (SRC-DATA).
 
 The capabilities a source stores are seen through the AC entity: the range
 (`min_temp` / `max_temp`), the fan options, the temperature targets shown.
