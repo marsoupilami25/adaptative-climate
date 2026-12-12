@@ -30,7 +30,7 @@ Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 | A. En-tête et plan | 5 | 0 |
 | B. Décisions | 7 | 0 |
 | C. Contenu | 6 | 0 |
-| D. Vocabulaire et style | 4 | 4 |
+| D. Vocabulaire et style | 4 | 0 |
 
 Vérifié par script ou à la lecture, sans anomalie :
 
@@ -436,7 +436,7 @@ Vérifié par script ou à la lecture, sans anomalie :
 
 ## D. Vocabulaire et style
 
-- ⏳ **D1. Le vocabulaire de la revue 4 n'est pas encore appliqué.**
+- ✅ **D1. Le vocabulaire de la revue 4 n'est pas encore appliqué.**
   - « AC entity » ([décision C2 de la revue
     4](SPEC_REVIEW_4.md#c-vocabulaire)) : ARCHITECTURE.md dit encore
     « the entity » 30 fois, CARD_ARCHITECTURE.md 6 fois. Quelques-uns ont
@@ -448,7 +448,14 @@ Vérifié par script ou à la lecture, sans anomalie :
   Question : appliquer les deux décisions, en relisant chaque
   occurrence ?
 
-- ⏳ **D2. Des liens vers une section de la spec n'ont pas « of the
+  Décision (2026-12-12) : appliquées, occurrence par occurrence.
+  ARCHITECTURE.md dit « the AC entity » 24 fois de plus. « The entity
+  called » reste : c'est la source entity. CARD_ARCHITECTURE.md dit
+  « humidity step and range of the AC entity » (CARD-ARCH-17), « modes of
+  the AC entity » et « when the AC entity has one ». « The entity of its
+  card » et « without the entity » restent : ils sont génériques.
+
+- ✅ **D2. Des liens vers une section de la spec n'ont pas « of the
   spec ».**
   - Le §0 d'ARCHITECTURE.md pose la convention « §… of the spec ».
     A01-02 dit que `§` seul désigne l'architecture.
@@ -462,7 +469,12 @@ Vérifié par script ou à la lecture, sans anomalie :
   vers A01-02, pour que les deux architectures la suivent sans la
   répéter ?
 
-- ⏳ **D3. Des identifiants de règles pointent vers une section.** Dans
+  Décision (2026-12-12) : oui aux deux. Les cinq liens finissent par
+  « of the spec ». La phrase du §0 d'ARCHITECTURE.md est retirée : A01-02
+  donne la convention (« §… of the spec », ou « spec §… » quand la place
+  manque).
+
+- ✅ **D3. Des identifiants de règles pointent vers une section.** Dans
   le tableau des composants de la card (§5), cinq groupes pointent vers
   leur section : « CARD-CONF-1 to 3, 6, 7 », « CARD-LOOK-1, 2, 4 to 7 »,
   « CARD-LIST-2, 3 », « CARD-CONF-4, 5 » et « CARD-HAF-1 to 4, 9, 10 ».
@@ -472,7 +484,11 @@ Vérifié par script ou à la lecture, sans anomalie :
   Question : un lien par règle, ou un lien vers la première règle du
   groupe ?
 
-- ⏳ **D4. Le style de la spec n'est pas appliqué** (S05-01, S05-02).
+  Décision (2026-12-12) : un lien par règle, partout où une règle est
+  citée, par exemple « CARD-CONF-1 to CARD-CONF-3, CARD-CONF-6,
+  CARD-CONF-7 », chaque id avec son lien.
+
+- ✅ **D4. Le style de la spec n'est pas appliqué** (S05-01, S05-02).
   - ARCHITECTURE.md : environ 60 parenthèses explicatives, 67
     points-virgules, des énumérations en ligne (ARCH-2, ARCH-3, ARCH-10,
     le Setup du §8…).
@@ -481,3 +497,11 @@ Vérifié par script ou à la lecture, sans anomalie :
   Question : faire la même passe que B2 à B4 de la revue 4, par parties ?
   Elle viendrait après les points B et C, qui touchent les mêmes
   phrases.
+
+  Décision (2026-12-12) : passe faite en une fois, après B et C, sans
+  changer le sens. Les énumérations en ligne et les chaînes de
+  points-virgules sont devenues des listes, les parenthèses explicatives
+  des phrases. Il reste des parenthèses qui ne contiennent qu'un lien, un
+  nom ou une unité (S05-01), et les points-virgules des cellules de
+  tableaux. Seule réduction de contenu : CARD-ARCH-23 ne répète plus la
+  liste des éléments copiés, il renvoie au tableau du §5 (S05-03).

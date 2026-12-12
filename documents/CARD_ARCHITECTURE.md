@@ -1,7 +1,7 @@
 # Adaptative Climate card — Architecture
 
-Status: **draft** (2026-12-09), built from `CARD_SPEC.md` (agreed
-2026-12-12).
+Status: **agreed** (2026-12-12, after 1 review), built from
+`CARD_SPEC.md` (agreed 2026-12-12).
 
 This architecture follows the
 [architecture standard](ARCHITECTURE_STANDARD.md).
@@ -109,10 +109,11 @@ The cards of Home Assistant create them, as they create their own features.
 
   A level is used only when the previous one cannot do it.
 
-  > **Why:** each level ties the AC code more closely to the copy. A change
-  > from outside does not break at an update; a subclass breaks only when
-  > the copied class changes; a patch must apply again at each update
-  > ([CARD-ARCH-25](#card-arch-25)).
+  > **Why:** each level ties the AC code more closely to the copy:
+  > - a change from outside does not break at an update;
+  > - a subclass breaks only when the copied class changes;
+  > - a patch must apply again at each update
+  >   ([CARD-ARCH-25](#card-arch-25)).
 
 - **CARD-ARCH-4**<a id="card-arch-4"></a> **Copy or use as is.** An element of
   the frontend is used as is when:
@@ -129,10 +130,14 @@ The cards of Home Assistant create them, as they create their own features.
   is AC code. It does not copy `hui-thermostat-card`. It copies the dial
   and what the dial needs.
 
-  > **Why:** the card changes the shell in many places: monitoring in the
-  > header, its own features, no water heater, no theme. Writing the shell
-  > (about 150 lines) is simpler than patching it. The dial, which we keep
-  > almost as is, is what benefits from updates.
+  > **Why:** the card changes the shell in many places:
+  > - the monitoring in the header;
+  > - its own features;
+  > - no water heater;
+  > - no theme.
+  >
+  > Writing the shell, about 150 lines, is simpler than patching it. The
+  > dial, which we keep almost as is, is what benefits from updates.
 
 - **CARD-ARCH-6**<a id="card-arch-6"></a> **Contexts kept.** The copy reads
   the contexts of the frontend (`hassApi`, `hassConfig`, `hassFormatters`,
@@ -147,34 +152,35 @@ All in `src/ac/`.
 
 | Component | Element | Role | Rules |
 |---|---|---|---|
-| Card | `adaptative-climate-card` | The shell: `ha-card`, header, dial, features. Checks the configuration. Grid size, start configuration. Gives `outside_temperature` to the dial when `show_outside_temperature` is on. | [§1](CARD_SPEC.md#1-general), [§2](CARD_SPEC.md#2-layout-and-look), [§7](CARD_SPEC.md#7-missing-data), [CARD-CONF-1 to 3, 6, 7](CARD_SPEC.md#8-configuration) |
-| Phase | (in the card) | Turns `phase` into the `emphasis` of the dial; none at rest (`outside_rest`). | [§3](CARD_SPEC.md#3-phase) |
+| Card | `adaptative-climate-card` | The shell: `ha-card`, header, dial, features. Checks the configuration. Grid size, start configuration. Gives `outside_temperature` to the dial when `show_outside_temperature` is on. | [§1](CARD_SPEC.md#1-general), [§2](CARD_SPEC.md#2-layout-and-look), [§7](CARD_SPEC.md#7-missing-data), [CARD-CONF-1](CARD_SPEC.md#card-conf-1) to [CARD-CONF-3](CARD_SPEC.md#card-conf-3), [CARD-CONF-6](CARD_SPEC.md#card-conf-6), [CARD-CONF-7](CARD_SPEC.md#card-conf-7) |
+| Phase | (in the card) | Turns `phase` into the `emphasis` of the dial, with none at rest (`outside_rest`). | [§3](CARD_SPEC.md#3-phase) |
 | Monitoring | `ac-monitoring-indicators` | Finds the two monitoring sensors, shows their indicators in the header. | [§6](CARD_SPEC.md#6-monitoring) |
-| Features | `ac-features` | Shows the features in order, groups and packs the lists ([§4](#4-layout-of-the-features)). | [CARD-LOOK-1, 2, 4 to 7](CARD_SPEC.md#2-layout-and-look) |
-| Device line | `ac-device-feature` | Mode icon, device name, status icon (at rest included, from `outside_rest`), its text on hover and press. | [§4](CARD_SPEC.md#4-device-line) |
+| Features | `ac-features` | Shows the features in order, groups and packs the lists ([§4](#4-layout-of-the-features)). | [CARD-LOOK-1](CARD_SPEC.md#card-look-1), [CARD-LOOK-2](CARD_SPEC.md#card-look-2), [CARD-LOOK-4](CARD_SPEC.md#card-look-4) to [CARD-LOOK-7](CARD_SPEC.md#card-look-7) |
+| Device line | `ac-device-feature` | Mode icon, device name, status icon and its text on hover and press. The status at rest comes from `outside_rest`. | [§4](CARD_SPEC.md#4-device-line) |
 | Mode bar | `ac-hvac-modes-feature` | On `ac-ha-control-select`. Tooltips, greyed modes, forcing and pale fill at rest ([CARD-ARCH-22](#card-arch-22)). | [§5.1](CARD_SPEC.md#51-mode-bar) |
 | Lists | `ac-list-feature` | Preset, fan, swing, horizontal swing. `dropdown` or `icons` style. | [§5.2](CARD_SPEC.md#52-lists) |
 | Target humidity | `ac-humidity-feature` | On `ac-ha-control-slider` or `ac-ha-control-number-buttons`, set as the feature `target-humidity` of Home Assistant sets them ([CARD-ARCH-17](#card-arch-17)). Calls `climate.set_humidity`. | [§5.3](CARD_SPEC.md#53-target-humidity) |
-| Dropdown | `ac-dropdown` | Our own list: button, menu, keyboard, `listbox` / `option` roles. | [CARD-LIST-2, 3](CARD_SPEC.md#52-lists) |
-| Editor | `adaptative-climate-card-editor` | `ha-form` for the options. Its own list of features: add, remove, up, down, options. | [CARD-CONF-4, 5](CARD_SPEC.md#8-configuration) |
+| Dropdown | `ac-dropdown` | Our own list: button, menu, keyboard, `listbox` / `option` roles. | [CARD-LIST-2](CARD_SPEC.md#card-list-2), [CARD-LIST-3](CARD_SPEC.md#card-list-3) |
+| Editor | `adaptative-climate-card-editor` | `ha-form` for the options. Its own list of features: add, remove, up, down, options. | [CARD-CONF-4](CARD_SPEC.md#card-conf-4), [CARD-CONF-5](CARD_SPEC.md#card-conf-5) |
 | Texts | `localize.ts`, `translations/en.json`, `fr.json` | The texts of the card. The other texts come from the frontend. | [§9](CARD_SPEC.md#9-languages) |
-| HA features | `ac-device`, `ac-hvac-modes` (`ha-features.ts`) | Their entries for Home Assistant. Each one takes what a card of Home Assistant gives a feature, and shows the device line or the mode bar. | [CARD-HAF-1 to 4, 9, 10](CARD_SPEC.md#10-features-in-home-assistant-cards) |
-| Monitoring feature | `ac-monitoring` (`monitoring-feature.ts`) | One button per monitoring sensor, on `ha-control-button-group` and `ha-control-button`. | [CARD-HAF-5 to 7](CARD_SPEC.md#card-haf-5) |
+| HA features | `ac-device`, `ac-hvac-modes` (`ha-features.ts`) | Their entries for Home Assistant. Each one takes what a card of Home Assistant gives a feature, and shows the device line or the mode bar. | [CARD-HAF-1](CARD_SPEC.md#card-haf-1) to [CARD-HAF-4](CARD_SPEC.md#card-haf-4), [CARD-HAF-9](CARD_SPEC.md#card-haf-9), [CARD-HAF-10](CARD_SPEC.md#card-haf-10) |
+| Monitoring feature | `ac-monitoring` (`monitoring-feature.ts`) | One button per monitoring sensor, on `ha-control-button-group` and `ha-control-button`. | [CARD-HAF-5](CARD_SPEC.md#card-haf-5) to [CARD-HAF-7](CARD_SPEC.md#card-haf-7) |
 | Mode bar editor | `ac-hvac-modes-editor` (`ha-features.ts`) | `ha-form` for `hvac_modes`, with the schema of the editor of the card. | [CARD-HAF-8](CARD_SPEC.md#card-haf-8) |
 
 Decisions on the components:
 
 - **CARD-ARCH-7**<a id="card-arch-7"></a> **Monitoring sensors found by device.** The monitoring sensors are found
-  in `hass.entities`: same `device_id` as the AC entity, platform
-  `adaptative_climate`, translation key `monitoring_sources` or
-  `monitoring_temperatures`.
+  in `hass.entities`, with:
+  - the same `device_id` as the AC entity;
+  - the platform `adaptative_climate`;
+  - the translation key `monitoring_sources` or `monitoring_temperatures`.
 
   > **Why:** the entity ids can be renamed by the user. The device and the
   > translation keys cannot.
 
 - **CARD-ARCH-8**<a id="card-arch-8"></a> **Loose check with `superstruct`.** The configuration is checked with
-  `superstruct`, as the frontend does for its cards. Its objects are loose
-  (`type`, not `object`): an unknown key passes
+  `superstruct`, as the frontend does for its cards. Its objects are loose,
+  made with `type` and not `object`, so an unknown key passes
   ([CARD-CONF-7](CARD_SPEC.md#card-conf-7)).
 
   > **Why:** the frontend checks its own cards the same way. Loose objects
@@ -185,8 +191,8 @@ Decisions on the components:
   loaded before it shows. If it is not, it asks the frontend for the editor
   of a built-in card that uses it.
 
-  > **Why:** the frontend loads `ha-form` on demand
-  > ([CARD-ARCH-4](#card-arch-4) does not hold for it). This is the usual way
+  > **Why:** the frontend loads `ha-form` on demand, so
+  > [CARD-ARCH-4](#card-arch-4) does not hold for it. This is the usual way
   > for custom cards.
 
 - **CARD-ARCH-15**<a id="card-arch-15"></a> **No UIX code.** The card has no UIX code
@@ -202,7 +208,8 @@ Decisions on the components:
 
   > **Why:** in a dashboard, UIX reads the configuration of `hui-card`, which
   > wraps every card. Inside another card, it looks for `config` or `_config`
-  > on the card that holds `ha-card` (UIX documentation, *Developers > Cards*).
+  > on the card that holds `ha-card`, as the UIX documentation says
+  > (*Developers > Cards*).
 
 - **CARD-ARCH-16**<a id="card-arch-16"></a> **No Expander Card code.** The card has no Expander Card
   code ([CARD-LOOK-9](CARD_SPEC.md#card-look-9)). Expander Card wraps each
@@ -218,11 +225,15 @@ Decisions on the components:
 
 - **CARD-ARCH-17**<a id="card-arch-17"></a> **Own target humidity feature.** The target humidity is our own
   feature, not a copy of `hui-target-humidity-card-feature`. It copies the
-  way that feature uses the two controls: their properties, the step and
-  range of the entity, the value sent after a short pause
-  ([CARD-HUM-2](CARD_SPEC.md#card-hum-2)). The look of
-  [CARD-HUM-4](CARD_SPEC.md#card-hum-4) is made from outside the copied
-  slider, with its CSS variables (level a, [CARD-ARCH-3](#card-arch-3)).
+  way that feature uses the two controls:
+  - their properties;
+  - the humidity step and range of the AC entity;
+  - the value sent after a short pause
+    ([CARD-HUM-2](CARD_SPEC.md#card-hum-2)).
+
+  The look of [CARD-HUM-4](CARD_SPEC.md#card-hum-4) is made from outside
+  the copied slider, with its CSS variables: level a of
+  [CARD-ARCH-3](#card-arch-3).
 
   > **Why:** the feature of Home Assistant 2026.6 does not accept a
   > `climate` entity. It is also a `hui-card-feature`, which does not fit
@@ -232,12 +243,13 @@ Decisions on the components:
 
 - **CARD-ARCH-18**<a id="card-arch-18"></a> **HA features declared by `index.ts`.** `index.ts` adds the three HA
   features to `window.customCardFeatures`, each once, as it adds the card to
-  `window.customCards`. An entry gives the type without `custom:` (the tag of
-  its element), its English name
-  ([CARD-HAF-10](CARD_SPEC.md#card-haf-10)), and `isSupported`: true when
-  `context.entity_id` is a `climate` entity of the integration
-  ([CARD-HAF-2](CARD_SPEC.md#card-haf-2)). Only `ac-hvac-modes` is
-  `configurable`.
+  `window.customCards`. An entry gives:
+  - the type without `custom:`, which is the tag of its element;
+  - its English name ([CARD-HAF-10](CARD_SPEC.md#card-haf-10));
+  - `isSupported`: true when `context.entity_id` is a `climate` entity of
+    the integration ([CARD-HAF-2](CARD_SPEC.md#card-haf-2)).
+
+  Only `ac-hvac-modes` is `configurable`.
 
   > **Why:** the editor of Home Assistant lists the custom features of
   > `customCardFeatures`, and asks `isSupported` with the entity of its card.
@@ -271,20 +283,22 @@ Decisions on the components:
 - **CARD-ARCH-21**<a id="card-arch-21"></a> **Mode bar editor as an element.** The editor of `ac-hvac-modes` is
   an element (`getConfigElement`), not a form (`getConfigForm`). It gets
   `hass` and `context`, and shows `ha-form` with the schema of the editor of
-  the card, made from the modes of the entity. `ac-features-editor` and it
+  the card, made from the modes of the AC entity. `ac-features-editor` and it
   share that schema. Without `getStubConfig`, Home Assistant starts each HA
   feature with its type alone: all the modes
   ([CARD-MODE-2](CARD_SPEC.md#card-mode-2)).
 
   > **Why:** `getConfigForm` gives a fixed schema, without the entity: it
-  > cannot list its modes. `ha-form` is loaded: the editor of the card of
-  > Home Assistant uses it ([CARD-ARCH-9](#card-arch-9) is not needed).
+  > cannot list its modes. `ha-form` is loaded, since the editor of the
+  > card of Home Assistant uses it: [CARD-ARCH-9](#card-arch-9) is not
+  > needed.
 
 - **CARD-ARCH-22**<a id="card-arch-22"></a> **Pale fill from outside the copy.** At rest, the mode bar makes the
-  pale fill from outside the copy (level a, [CARD-ARCH-3](#card-arch-3)). It
-  sets `--control-select-selected-opacity` on `ac-ha-control-select`. It
-  gives the icon of the current mode already built (`icon`, not `path`),
-  with the color of the mode on it ([CARD-MODE-8](CARD_SPEC.md#card-mode-8)).
+  pale fill from outside the copy, at level a of
+  [CARD-ARCH-3](#card-arch-3). It sets `--control-select-selected-opacity`
+  on `ac-ha-control-select`. It gives the icon of the current mode already
+  built, as `icon` and not `path`, with the color of the mode on it
+  ([CARD-MODE-8](CARD_SPEC.md#card-mode-8)).
   To force ([CARD-MODE-6](CARD_SPEC.md#card-mode-6)), it uses the
   `value-changed` the copy already sends for the selected option.
 
@@ -347,12 +361,9 @@ leading `src/`. It has 36 files, about 5,500 lines, listed in
 
 - **CARD-ARCH-23**<a id="card-arch-23"></a> **The copy stays the code of the frontend.**
   The update script makes the same mechanical changes on every copy:
-  - the prefix on each copied element, in its opening and closing tags:
-    `ac-ha-state-control-climate-temperature`,
-    `ac-ha-control-circular-slider`, `ac-ha-big-number`,
-    `ac-ha-control-select`, `ac-ha-control-slider`,
-    `ac-ha-control-number-buttons`, `ac-ha-ripple`. The script stops if a
-    tag is left without it;
+  - the prefix `ac-` on each copied element of the table above, in its
+    opening and closing tags, such as `ac-ha-control-select`. The script
+    stops if a tag is left without it;
   - the imports of the elements used as is are removed.
 
   Apart from these changes and the patches below, the copy is the code of
@@ -375,8 +386,8 @@ Patches, in the order they apply:
 | `control-select-dimmed` | `ha-control-select` | An option can be `dimmed`: greyed out, still pressable. | [CARD-MODE-4](CARD_SPEC.md#card-mode-4) |
 | `primary-state-text` | `state-control-circular-slider-style` | The state shown without a target is smaller, centered, inside the circle. | [CARD-DIAL-2](CARD_SPEC.md#card-dial-2) |
 | `compat-number-buttons` | `ha-control-number-buttons` | The labels of its − and + buttons come after Home Assistant 2026.6. There, `localize` gives "" for them: the signs are used. The keys are listed in `compat_fallbacks`. | [CARD-GEN-3](CARD_SPEC.md#card-gen-3) |
-| `current-humidity` | `ha-state-control-climate-temperature` | At the end of the secondary line: a drop icon and `current_humidity`, when the entity has one; not with `show_current_as_primary` and two targets. | [CARD-DIAL-3, 4](CARD_SPEC.md#card-dial-3) |
-| `outside-temperature` | `ha-state-control-climate-temperature` | A property `outsideTemperature`, set by the card. When set, a line just above the label: a cloud icon and the value. The secondary line and this line take the width inside the ring at their height, and get a smaller font when they do not fit. | [CARD-DIAL-5, 6](CARD_SPEC.md#card-dial-5) |
+| `current-humidity` | `ha-state-control-climate-temperature` | At the end of the secondary line: a drop icon and `current_humidity`, when the AC entity has one; not with `show_current_as_primary` and two targets. | [CARD-DIAL-3](CARD_SPEC.md#card-dial-3), [CARD-DIAL-4](CARD_SPEC.md#card-dial-4) |
+| `outside-temperature` | `ha-state-control-climate-temperature` | A property `outsideTemperature`, set by the card. When set, a line just above the label: a cloud icon and the value. The secondary line and this line take the width inside the ring at their height, and get a smaller font when they do not fit. | [CARD-DIAL-5](CARD_SPEC.md#card-dial-5), [CARD-DIAL-6](CARD_SPEC.md#card-dial-6) |
 
 - **CARD-ARCH-24**<a id="card-arch-24"></a> **Shims for the files not copied.** A file of
   the frontend that the copy imports, but that we do not copy, is replaced
@@ -394,10 +405,12 @@ The shims:
 | `data/entity/entity_registry.ts`, `data/home_shortcuts.ts` | The types the copy imports from them. |
 | `data/context/index.ts` | The four contexts, with the same keys as the frontend. |
 
-**Elements used as is:** `ha-card`, `ha-icon-button`, `ha-svg-icon`,
-`ha-icon`, `ha-form` in the editor, and `ha-control-button`,
-`ha-control-button-group` in the HA features
-([CARD-ARCH-20](#card-arch-20)). They meet [CARD-ARCH-4](#card-arch-4).
+**Elements used as is**, which meet [CARD-ARCH-4](#card-arch-4):
+
+- `ha-card`, `ha-icon-button`, `ha-svg-icon`, `ha-icon`;
+- `ha-form`, in the editor;
+- `ha-control-button` and `ha-control-button-group`, in the HA features
+  ([CARD-ARCH-20](#card-arch-20)).
 
 ## 6. Update of the copy
 
@@ -431,15 +444,17 @@ checks it exists in the minimum frontend:
 - the contexts consumed, and the members used;
 - the `--ha-*` CSS variables used without a fallback;
 - the members of `hass` used;
-- the translation keys (a key listed in `compat_fallbacks` is covered by its
-  patch);
-- the elements used as is: they exist, and their public interface
-  (properties, events, documented CSS variables) is the same in both
-  frontends. Their inner styles are theirs;
+- the translation keys. A key listed in `compat_fallbacks` is covered by
+  its patch;
+- the elements used as is. They exist, and their properties, events and
+  documented CSS variables are the same in both frontends. Their inner
+  styles are theirs;
 - the calls to the backend;
-- what the HA features need ([CARD-ARCH-18 to 21](#card-arch-18)):
-  `customCardFeatures` and `isSupported`, the `hass` and `context` given to
-  a feature, `getConfigElement`, and the `--feature-*` CSS variables used.
+- what the HA features need ([CARD-ARCH-18](#card-arch-18) to [CARD-ARCH-21](#card-arch-21)):
+  - `customCardFeatures` and `isSupported`;
+  - the `hass` and `context` given to a feature;
+  - `getConfigElement`;
+  - the `--feature-*` CSS variables used.
 
 It fails on anything missing.
 
@@ -521,8 +536,8 @@ custom_components/adaptative_climate/frontend/
 | Spec | Components |
 |---|---|
 | [§1 General](CARD_SPEC.md#1-general) | Card |
-| [§2 Layout and look](CARD_SPEC.md#2-layout-and-look) | Card, Features, the copy (current humidity: patch `current-humidity`; outside temperature: patch `outside-temperature`), Editor (UIX: [CARD-ARCH-15](#card-arch-15); Expander Card: [CARD-ARCH-16](#card-arch-16)) |
-| [§3 Phase](CARD_SPEC.md#3-phase) | Card (phase), patches `emphasis-*` |
+| [§2 Layout and look](CARD_SPEC.md#2-layout-and-look) | Card, Features, Editor, the patches `current-humidity` and `outside-temperature` of the copy, [CARD-ARCH-15](#card-arch-15) for UIX, [CARD-ARCH-16](#card-arch-16) for Expander Card |
+| [§3 Phase](CARD_SPEC.md#3-phase) | Phase, patches `emphasis-*` |
 | [§4 Device line](CARD_SPEC.md#4-device-line) | Device line |
 | [§5.1 Mode bar](CARD_SPEC.md#51-mode-bar) | Mode bar, `ac-ha-control-select` |
 | [§5.2 Lists](CARD_SPEC.md#52-lists) | Lists, Dropdown, `ac-ha-control-select` |

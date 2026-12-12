@@ -25,8 +25,12 @@ and [§6](SPEC_STANDARD.md#6-diagrams-and-mock-ups).
 
 - **A01-01** The architecture says **where and how** the code carries out the
   spec: the components, their interfaces, what is reused, and why.
-- **A01-02** It does not restate the behavior. It links to the spec: a rule
-  id points to the spec, and `§` alone points to the architecture itself.
+- **A01-02** It does not restate the behavior. It links to the spec:
+  - a rule id points to the spec;
+  - a section of the spec is written "§… of the spec", or "spec §…" where
+    space is short. A column titled *Spec* points to the spec;
+  - `§` alone points to the architecture itself.
+
   When they disagree, the spec wins and the architecture is fixed.
 - **A01-03** It holds design decisions only. Before writing one, ask:
   1. Can a user observe it? → the spec. If the spec already covers it,
