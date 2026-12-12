@@ -107,71 +107,61 @@ source entity itself, as the spec accepts ([CFG-SENS-5](SPEC.md#cfg-sens-5)).
 - **ARCH-1**<a id="arch-1"></a> **Pure synchronous core.** The actors of the spec (the AC
   entity, the sources, the monitoring) and their functions are plain
   Python: no `homeassistant` import, no `await`, no I/O.
-  *Why:* a step runs with no wait ([EXEC-1](SPEC.md#exec-1)), and the state machines of the
-  spec can then be tested event by event, without Home Assistant.
+
+  > **Why:** a step runs with no wait ([EXEC-1](SPEC.md#exec-1)), and the state machines of the
+  > spec can then be tested event by event, without Home Assistant.
+
 - **ARCH-2**<a id="arch-2"></a> **Ports and adapters.** Everything outside the entry is reached
   through ports, implemented by adapters on the Home Assistant side:
   service calls, reads of other entities, state writes, storage, timers,
   Repairs, events, logs. The adapters turn what happens in Home Assistant
   into the events of the spec (`SE=>S_*`, `T=>AC_temperature`, `O=>AC_*`,
   `XS=>AC_*`, `U=>AC_*`, `HA=>X_start`, `HA=>X_unload`).
-  *Why:* the core speaks only the language of the spec; Home Assistant
-  details (versions, units, service names) stay at the edge ([ENT-HA-1](SPEC.md#ent-ha-1)).
-- **ARCH-3**<a id="arch-3"></a> **One runtime per entry, one stimulus at a time.** The runtime of
-  an entry has two levels of queues:
-  - the **stimulus queue**, first in, first out: every stimulus enters
-    it. The host turns each Home Assistant callback (setup, unload, a
-    state change of a watched entity, a service call on the AC entity,
-    the end of a timer) into one stimulus and puts it there;
+
+  > **Why:** the core speaks only the language of the spec; Home Assistant
+  > details (versions, units, service names) stay at the edge ([ENT-HA-1](SPEC.md#ent-ha-1)).
+
+- **ARCH-3**<a id="arch-3"></a> **One runtime per entry, one stimulus at a time.** Each entry
+  has its own runtime, with two levels of queues:
+  - the **stimulus queue**, first in, first out: the host turns each Home
+    Assistant callback into one stimulus and puts it there;
   - the **queues of the actors**, external and internal ([EXEC-1](SPEC.md#exec-1)): they
     hold only the events of the stimulus being handled, never those of
     the next one.
 
-  The handling of a stimulus **begins** when the runtime takes it from
-  the stimulus queue and puts its initial events in the external queues
-  of the actors ([§5](#5-runtime-one-stimulus)). It runs steps, and **ends** when every queue of
-  every actor is empty, end-of-step hooks included ([ARCH-5](#arch-5)). Only then
-  does the runtime take the next stimulus.
+  The runtime takes the next stimulus only when the current one has
+  ended ([§5](#5-runtime-one-stimulus)).
 
-  The stimulus queue is most of the time empty: a handling is
-  synchronous ([ARCH-1](#arch-1)), so Home Assistant runs no other callback
-  meanwhile, and the next stimulus arrives after the end. It fills only
-  when Home Assistant calls back the entry synchronously during a
-  handling (a state written by the entry).
+  > **Why:** [EXEC-3](SPEC.md#exec-3) requires each stimulus to be handled to the end before
+  > the next one; a queue of stimuli separate from the queues of the actors
+  > makes it hold even when Home Assistant calls back synchronously.
 
-  The start of the entry is one stimulus: `HA=>AC_start` is put before the
-  `HA=>S_start` of the sources and `HA=>M_start` ([EXEC-4](SPEC.md#exec-4)).
-  *Why:* [EXEC-3](SPEC.md#exec-3) requires each stimulus to be handled to the end before
-  the next one; a queue of stimuli separate from the queues of the actors
-  makes it hold even when Home Assistant calls back synchronously.
 - **ARCH-4**<a id="arch-4"></a> **Outgoing calls are fire-and-forget.** The core does not wait
-  for a service call to a source entity (`S=>SE_*`), to an external
-  sensor entity (`AC=>XS_set_value`) or to the outside temperature
-  sensor (`AC=>O_get_forecast`). It hands the call to the runtime
-  host and goes on at once; the host launches it as an asynchronous Home
-  Assistant task, in the order it was sent. The call itself runs
-  asynchronously, after the end of the stimulus, since the stimulus never
-  yields ([ARCH-1](#arch-1)). Nothing comes back to the sender as a return value:
-  the error of the call comes back later as a new stimulus
-  (`SE=>S_call_failed(c)`, `XS=>AC_call_failed`), and its effect as a
-  state change of the entity called. The one call with an answer, the
-  forecast of a weather entity, comes back the same way: a new stimulus
-  `O=>AC_forecast(f)`, empty when the call fails ([ENT-OUT-2](SPEC.md#ent-out-2)).
-  *Why:* a step never waits ([EXEC-1](SPEC.md#exec-1)), every event is asynchronous with
-  any answer as another event ([EVT-1](SPEC.md#evt-1)), and the result of a call is a new
-  stimulus ([EXEC-3](SPEC.md#exec-3)).
+  for a call to an entity outside the entry: it hands the call to the
+  runtime host and goes on at once. Nothing comes back to the sender as a
+  return value: the result of the call comes back later as a new stimulus
+  ([§5](#5-runtime-one-stimulus)).
+
+  > **Why:** a step never waits ([EXEC-1](SPEC.md#exec-1)), every event is asynchronous with
+  > any answer as another event ([EVT-1](SPEC.md#evt-1)), and the result of a call is a new
+  > stimulus ([EXEC-3](SPEC.md#exec-3)).
+
 - **ARCH-5**<a id="arch-5"></a> **End-of-step hooks.** When the two queues of an actor are empty,
   the runtime calls its hook: for the entity, the send of the difference
   between `expected(S)` and `sent(S)` ([ENT-SEND-3](SPEC.md#ent-send-3)); for the entity and each
   source, the diff of the problems told to the monitoring ([MON-SEND-1](SPEC.md#mon-send-1)).
-  *Why:* the spec decides there, and only the final value counts
-  ([ENT-SEND-3](SPEC.md#ent-send-3)).
+
+  > **Why:** the spec decides there, and only the final value counts
+  > ([ENT-SEND-3](SPEC.md#ent-send-3)).
+
 - **ARCH-6**<a id="arch-6"></a> **Data are read-only queries.** `state@S`, `capabilities@S`,
   `temperature@S`, `action@S`, `settings@S` are read-only accessors of the
   source; `temperature@T`, `temperature@O` and `attributes@XS` are read
   through a port.
   Reading changes nothing and sends nothing.
-  *Why:* [EVT-3](SPEC.md#evt-3).
+
+  > **Why:** [EVT-3](SPEC.md#evt-3).
+
 - **ARCH-7**<a id="arch-7"></a> **Timers: decided in the core, waited by Home Assistant.** A
   timer of the spec has two sides:
   - **the decision**, in the core: the function that names the timer
@@ -179,34 +169,13 @@ source entity itself, as the spec accepts ([CFG-SENS-5](SPEC.md#cfg-sens-5)).
     `Sdsm_removal_timeout`...) decides when it starts, restarts or is
     cancelled, knows whether it runs, and handles its end;
   - **the wait**, in Home Assistant: the core asks the timer port to
-    start or cancel the timer; the adapter schedules a Home Assistant
-    callback (`async_call_later`) and keeps its cancel function. The core
-    never waits, and reads the time only through the clock port ([§6](#6-ports-and-adapters)).
+    start or cancel the timer ([§6](#6-ports-and-adapters)). The core never waits, and reads the
+    time only through the clock port.
 
-  At the end, Home Assistant calls the adapter back, which puts the end
-  of the timer (`Smrc_confirm_timeout` for the source `S`) in the
-  stimulus queue ([ARCH-3](#arch-3)): a stimulus like the others. Each start carries
-  a number; an end whose timer was cancelled or restarted since is
-  ignored. At unload, every timer is cancelled ([END-1](SPEC.md#end-1)).
+  > **Why:** the core stays pure ([ARCH-1](#arch-1)) and testable with a fake clock,
+  > with no real wait; the end of a timer is an event of its function ([§1.2.1](SPEC.md#121-events), [§1.3.1](SPEC.md#131-events),
+  > [§4.4](SPEC.md#44-problem-lifecycle-logs-and-events) of the spec).
 
-  ```mermaid
-  sequenceDiagram
-      participant C as Core (Smrc)
-      participant P as Timer adapter
-      participant L as HA event loop
-      participant R as Runtime
-
-      C->>P: start confirm timer (30 s)
-      P->>L: async_call_later(30 s, callback)
-      Note over C,R: the stimulus ends, the core returns<br/>nothing runs in the core during the 30 s
-      L->>P: callback, 30 s later
-      P->>R: stimulus Smrc_confirm_timeout (source S)
-      R->>C: step of S, Smrc gets the event
-  ```
-
-  *Why:* the core stays pure ([ARCH-1](#arch-1)) and testable with a fake clock,
-  with no real wait; the end of a timer is an event of its function ([§1.2.1](SPEC.md#121-events), [§1.3.1](SPEC.md#131-events),
-  [§4.4](SPEC.md#44-problem-lifecycle-logs-and-events) of the spec).
 - **ARCH-8**<a id="arch-8"></a> **Home Assistant entities are views.** The `climate` entity,
   the two monitoring binary sensors and the outside control switch only
   show the state of the core and forward the user requests to the
@@ -215,37 +184,53 @@ source entity itself, as the spec accepts ([CFG-SENS-5](SPEC.md#cfg-sens-5)).
   temperature targets were not kept as asked, even unchanged ([ENT-TGT-7](SPEC.md#ent-tgt-7)).
   The switch keeps no state of its own: its state is the outside control,
   stored by the entity ([§1.3.6](SPEC.md#136-stored-data)), not restored by Home Assistant.
-  *Why:* the behavior lives in one place; the card sees a consistent state
-  ([ENT-CAP-7](SPEC.md#ent-cap-7): "the entity writes its state in Home Assistant"). A state
-  restored by Home Assistant would be a second truth, saved only every
-  15 min and at stop, where the store of the entry saves at each stimulus
-  ([ARCH-9](#arch-9)).
+
+  > **Why:** the behavior lives in one place; the card sees a consistent state
+  > ([ENT-CAP-7](SPEC.md#ent-cap-7): "the entity writes its state in Home Assistant"). A state
+  > restored by Home Assistant would be a second truth, saved only every
+  > 15 min and at stop, where the store of the entry saves at each stimulus
+  > ([ARCH-9](#arch-9)).
+
 - **ARCH-9**<a id="arch-9"></a> **Stored data saved per stimulus.** Each actor marks its stored
   data changed (`save` in the spec); the runtime writes them after the
   stimulus. The data of the entity and of each source are validated and
   restored independently.
-  *Why:* the stored data are saved at each change ([END-1](SPEC.md#end-1)); a loss on one
-  side changes nothing on the other ([SRC-DATA-5](SPEC.md#src-data-5), [ENT-DATA-2](SPEC.md#ent-data-2)).
+
+  > **Why:** the stored data are saved at each change ([END-1](SPEC.md#end-1)); a loss on one
+  > side changes nothing on the other ([SRC-DATA-5](SPEC.md#src-data-5), [ENT-DATA-2](SPEC.md#ent-data-2)).
+
 - **ARCH-10**<a id="arch-10"></a> **The configuration is frozen per load.** The configuration is
   read once when the entry is set up, checked, and turned into an
   immutable model given to the core (modes configured, mono-/bi-source,
   served modes and options per source entity). A change of configuration
   is a reload.
-  *Why:* [ENT-TYPE-1](SPEC.md#ent-type-1), [ENT-INIT-4](SPEC.md#ent-init-4).
-- **ARCH-11**<a id="arch-11"></a> **Loop guard.** By the spec, the handling of a stimulus is
-  short and always ends: a source never answers a request of the entity
-  ([SRC-STATE-3](SPEC.md#src-state-3), [SRC-SET-2](SPEC.md#src-set-2)), the entity does not send back what a source
-  reported ([ENT-SEND-2](SPEC.md#ent-send-2)), and the monitoring sends nothing ([MON-ROLE-1](SPEC.md#mon-role-1)).
-  The queues have no maximum size (bounds: [§5](#5-runtime-one-stimulus)). As a guard against a bug
-  (two functions that keep triggering each other), the runtime counts the
+
+  > **Why:** [ENT-TYPE-1](SPEC.md#ent-type-1), [ENT-INIT-4](SPEC.md#ent-init-4).
+
+- **ARCH-11**<a id="arch-11"></a> **Loop guard.** The queues have no maximum size: by the spec, a
+  stimulus always ends ([§5](#5-runtime-one-stimulus)). As a guard against a bug (two
+  functions that keep triggering each other), the runtime counts the
   steps of each stimulus. Beyond a wide limit (1000 steps), it logs an
   error with the last events handled, drops the events left in the
   queues, and ends the stimulus. The entry keeps running: the next
   stimulus is handled as usual. The state may be inconsistent until then;
   the log points to a bug to fix, not to a behavior.
-  *Why:* a loop would block the event loop of Home Assistant, and every
-  integration with it. With the guard, the bug shows in the logs and the
-  entry keeps running.
+
+  > **Why:** a loop would block the event loop of Home Assistant, and every
+  > integration with it. With the guard, the bug shows in the logs and the
+  > entry keeps running.
+
+- **ARCH-26**<a id="arch-26"></a> **Python and Home Assistant only.** The integration is
+  written in Python, in the version Home Assistant requires: 3.14 for the
+  oldest version declared ([ENT-HA-3](SPEC.md#ent-ha-3)). It has no `requirements`: it uses
+  only the standard library and what Home Assistant ships (`voluptuous`).
+  The card has its own stack ([CARD-ARCH-26](CARD_ARCHITECTURE.md#card-arch-26)).
+
+  > **Why:** the integration runs inside Home Assistant: its language and
+  > its version are those of Home Assistant. With no requirement of its
+  > own, nothing is installed with it, and nothing can conflict with the
+  > packages of Home Assistant or of other integrations. The core needs
+  > none ([ARCH-1](#arch-1)).
 
 ## 3. Components
 
@@ -436,8 +421,7 @@ drawn. Neither kind is a dependency between modules ([§3](#3-components)).
   ([SRC-DATA-6](SPEC.md#src-data-6)).
 - `Sdsm` also keeps the provisional capabilities ([SRC-DATA-13](SPEC.md#src-data-13)) read from
   that snapshot, and the held ones of a mode just discovered (with a
-  timer each, as the removal confirmations), in memory only (not in the
-  stored data). `capabilities@S` gives them with the stored ones; the
+  timer each, as the removal confirmations). `capabilities@S` gives them with the stored ones; the
   entity uses them only to show and to accept settings, never to decide
   what to send ([ENT-CAP-5](SPEC.md#ent-cap-5)).
 - The removal confirmations ([SRC-DATA-10](SPEC.md#src-data-10)) are timers of `Sdsm`, one per
@@ -507,7 +491,7 @@ flowchart LR
   - the fan/swing values and memories;
   - the humidity;
   - the outside temperature.
-- **ARCH-16**<a id="arch-16"></a> The humidity is split as the temperature is.
+- **ARCH-16**<a id="arch-16"></a> **Humidity split like the temperature.**
   `ACcam` computes the feature `TARGET_HUMIDITY`, the range of the target
   humidity and its humidity step ([ENT-HUM-5](SPEC.md#ent-hum-5) to [ENT-HUM-7](SPEC.md#ent-hum-7)), with the other capabilities
   of the entity. The humidity part of `ACsem` (`humidity.py`) holds the
@@ -573,8 +557,16 @@ same way; nothing needs to mark it:
 
 Most stimuli have one initial event (`SE=>S_on(m)` to a source, a timer
 end to the actor that owns the timer); the start and the unload have one
-per actor ([EXEC-4](SPEC.md#exec-4)). Only the runtime takes a stimulus from the stimulus
-queue; an actor can only send an event inside the current stimulus.
+per actor: at the start, `HA=>AC_start` comes before the `HA=>S_start` of the
+sources and `HA=>M_start` ([EXEC-4](SPEC.md#exec-4)). Only the runtime takes a stimulus from
+the stimulus queue; an actor can only send an event inside the current
+stimulus.
+
+The stimulus queue is most of the time empty: a handling is synchronous
+([ARCH-1](#arch-1)), so Home Assistant runs no other callback meanwhile, and the next
+stimulus arrives after the end. It fills only when Home Assistant calls
+back the entry synchronously during a handling, such as a state written
+by the entry.
 
 Example: a source entity changes, the source follows it (takeover), and
 the entity turns another source off.
@@ -618,7 +610,30 @@ sequenceDiagram
   view, which turns a refusal ([ENT-STATE-4](SPEC.md#ent-state-4), [ENT-FAN-4](SPEC.md#ent-fan-4)) into a service
   error.
 
-**Bounds of the queues.** Since no exchange loops ([ARCH-11](#arch-11)), the longest
+**Outgoing calls** ([ARCH-4](#arch-4)):
+
+- the calls are the service calls to a source entity (`S=>SE_*`), to an
+  external sensor entity (`AC=>XS_set_value`) and to the outside
+  temperature sensor (`AC=>O_get_forecast`);
+- the host launches each one as an asynchronous Home Assistant task, in
+  the order it was sent. The call runs after the end of the stimulus,
+  since the stimulus never yields ([ARCH-1](#arch-1));
+- the error of a call comes back as a new stimulus
+  (`SE=>S_call_failed(c)`, `XS=>AC_call_failed`), and its effect as a
+  state change of the entity called;
+- the one call with an answer, the forecast of a weather entity, comes
+  back the same way: a new stimulus `O=>AC_forecast(f)`, empty when the
+  call fails ([ENT-OUT-2](SPEC.md#ent-out-2)).
+
+**Bounds of the queues.** By the spec, the handling of a stimulus is short
+and always ends:
+
+- a source never answers a request of the entity ([SRC-STATE-3](SPEC.md#src-state-3),
+  [SRC-SET-2](SPEC.md#src-set-2));
+- the entity does not send back what a source reported ([ENT-SEND-2](SPEC.md#ent-send-2));
+- the monitoring sends nothing ([MON-ROLE-1](SPEC.md#mon-role-1)).
+
+A bug that loops is stopped by a guard ([ARCH-11](#arch-11)). The longest
 chain in a stimulus is: source entity change → source → entity → hook →
 other sources → monitoring. Orders of magnitude per stimulus:
 
@@ -651,10 +666,38 @@ The core declares the ports (`core/model/ports.py`); the component
 | Notify | monitoring, every actor | log at a level; fire `adaptative_climate_problem`. | `notify.py`. |
 | Clock | monitoring, entity | now (`since`, spec [§4.4](SPEC.md#44-problem-lifecycle-logs-and-events); the forecast, [ARCH-19](#arch-19)). | `timers.py`: Home Assistant time. |
 
-Units and versions stay in the adapters: the core works in the unit of
-Home Assistant ([CFG-UNIT-1](SPEC.md#cfg-unit-1)); the climate view provides both the `native_*`
-and the former property names ([ENT-HA-1](SPEC.md#ent-ha-1)). Offsets are applied by the
-entity, not by the adapters ([CFG-SENS-1](SPEC.md#cfg-sens-1)).
+- **ARCH-25**<a id="arch-25"></a> **Units at the edge, offsets in the core.** Units and versions
+  stay in the adapters: the core works in the unit of Home Assistant
+  ([CFG-UNIT-1](SPEC.md#cfg-unit-1)), and the climate view provides both the `native_*` and the
+  former property names ([ENT-HA-1](SPEC.md#ent-ha-1)). Offsets are applied by the AC entity,
+  not by the adapters ([CFG-SENS-1](SPEC.md#cfg-sens-1)).
+
+  > **Why:** units and versions are details of Home Assistant
+  > ([ARCH-2](#arch-2)). The offset is a rule of the spec: it lives with the
+  > other rules, in the core, and is tested with them.
+
+**Timers** ([ARCH-7](#arch-7)). The adapter schedules a Home Assistant callback
+(`async_call_later`) and keeps its cancel function. At the end, Home
+Assistant calls the adapter back, which puts the end of the timer
+(`Smrc_confirm_timeout` for the source `S`) in the stimulus queue
+([ARCH-3](#arch-3)): a stimulus like the others. Each start carries a number; an
+end whose timer was cancelled or restarted since is ignored. At unload,
+every timer is cancelled ([END-1](SPEC.md#end-1)).
+
+```mermaid
+sequenceDiagram
+    participant C as Core (Smrc)
+    participant P as Timer adapter
+    participant L as HA event loop
+    participant R as Runtime
+
+    C->>P: start confirm timer (30 s)
+    P->>L: async_call_later(30 s, callback)
+    Note over C,R: the stimulus ends, the core returns<br/>nothing runs in the core during the 30 s
+    L->>P: callback, 30 s later
+    P->>R: stimulus Smrc_confirm_timeout (source S)
+    R->>C: step of S, Smrc gets the event
+```
 
 ## 7. Persistence
 
@@ -849,6 +892,11 @@ integration provides it ([ENT-CARD-1](SPEC.md#ent-card-1)), and how a release is
 - **ARCH-14**<a id="arch-14"></a> **One version.** The tag `vX.Y.Z`, the
   `version` of `manifest.json` and the `version` of `frontend/package.json`
   are the same. The release workflow checks it.
+
+  > **Why:** the card is shipped inside the integration
+  > ([ARCH-12](#arch-12)): one number names both. Home Assistant shows the
+  > version of `manifest.json`, HACS the tag: they must agree.
+
 - **ARCH-15**<a id="arch-15"></a> **The release is a zip.** On a tag
   `vX.Y.Z`, the CI builds the card, then zips the content of
   `custom_components/adaptative_climate/`, card file included. The zip is

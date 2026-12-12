@@ -28,7 +28,7 @@ Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 | Partie | Points | Ouverts |
 |---|---|---|
 | A. En-tête et plan | 5 | 0 |
-| B. Décisions | 7 | 7 |
+| B. Décisions | 7 | 0 |
 | C. Contenu | 6 | 6 |
 | D. Vocabulaire et style | 4 | 4 |
 
@@ -176,7 +176,7 @@ Vérifié par script ou à la lecture, sans anomalie :
 
 ## B. Décisions
 
-- ⏳ **B1. ARCH-1 à ARCH-11 ont un `*Why:*` en ligne.** A03-01 demande
+- ✅ **B1. ARCH-1 à ARCH-11 ont un `*Why:*` en ligne.** A03-01 demande
   un bloc `> **Why:**`. ARCH-12 à ARCH-19 et toutes les décisions de la
   card ont déjà le bloc.
 
@@ -184,7 +184,10 @@ Vérifié par script ou à la lecture, sans anomalie :
 
   Question : passer les onze en bloc, sans changer leur texte ?
 
-- ⏳ **B2. Des décisions n'ont pas de Why** (A03-02) :
+  Décision (2026-12-12) : oui. Les onze passent en bloc `> **Why:**`,
+  texte inchangé.
+
+- ✅ **B2. Des décisions n'ont pas de Why** (A03-02) :
   - ARCH-14, une seule version ;
   - CARD-ARCH-3, les trois niveaux de changement ;
   - CARD-ARCH-8, la vérification avec `superstruct` ;
@@ -194,7 +197,11 @@ Vérifié par script ou à la lecture, sans anomalie :
   Question : écrire un Why pour chacune ? Certaines ne sont peut-être pas
   des décisions ([C2](#c-contenu)).
 
-- ⏳ **B3. Des décisions n'ont pas de nom en gras** (A03-01) :
+  Décision (2026-12-12) : un Why pour chacune des six. Le texte que C2
+  remet en cause (la valeur de CARD-ARCH-13, les définitions de
+  CARD-ARCH-10 et 11) reste à trancher en C2.
+
+- ✅ **B3. Des décisions n'ont pas de nom en gras** (A03-01) :
   - ARCH-16 ;
   - CARD-ARCH-7 à CARD-ARCH-22. CARD-ARCH-10 a seulement un mot en gras
     dans sa phrase ;
@@ -206,7 +213,11 @@ Vérifié par script ou à la lecture, sans anomalie :
 
   Question : donner un nom à chacune ?
 
-- ⏳ **B4. Des décisions longues contiennent leur mécanisme** (A03-04).
+  Décision (2026-12-12) : un nom court en gras, terminé par un point,
+  pour chacune des dix-huit. ARCH-16 perd sa première phrase, que le nom
+  redit ; CARD-ARCH-10 et 11 perdent le gras dans leur phrase.
+
+- ✅ **B4. Des décisions longues contiennent leur mécanisme** (A03-04).
 
   | Décision | Mots | Ce qu'elle contient en plus du choix |
   |---|---|---|
@@ -222,7 +233,14 @@ Vérifié par script ou à la lecture, sans anomalie :
   déplacer le mécanisme dans une section ? Par exemple le §5 pour ARCH-3
   et ARCH-4, et une section des timers pour ARCH-7.
 
-- ⏳ **B5. Des choix sont écrits dans les sections, sans numéro ni
+  Décision (2026-12-12) : chaque décision garde son choix et son Why. Le
+  mécanisme part dans une section existante : le §5 pour ARCH-3 (la file
+  des stimuli, le démarrage), ARCH-4 (*Outgoing calls*) et ARCH-11 (la
+  spec garantit qu'un stimulus finit, dans *Bounds of the queues*) ; le
+  §6 pour ARCH-7 (*Timers*, avec le diagramme). ARCH-23 reste tel quel :
+  ses puces sont le choix lui-même.
+
+- ✅ **B5. Des choix sont écrits dans les sections, sans numéro ni
   Why** (A03-01). Exemples :
   - §4.2 : l'ordre des fonctions de l'AC entity dans un step (`ACstm`,
     `ACmom`, `ACcam`, `ACsem`), « so that a step is deterministic ». Le
@@ -249,7 +267,14 @@ Vérifié par script ou à la lecture, sans anomalie :
   (shims), CARD-ARCH-25 (mise à jour par script), CARD-ARCH-26 (build).
   Les autres choix de la liste restent à trancher ici.
 
-- ⏳ **B6. La stack n'est pas une décision** (A04-07).
+  Décision (2026-12-12) : un choix qui a une raison est une décision
+  numérotée, une section décrit le mécanisme (A03-07). Les offsets et les
+  unités deviennent ARCH-25 *Units at the edge, offsets in the core*, dans
+  le §6. Les capacités provisoires du §4.1 ne sont pas un choix
+  d'architecture (la spec le décide, SRC-DATA-13) : la redite « in memory
+  only » est retirée.
+
+- ✅ **B6. La stack n'est pas une décision** (A04-07).
   - ARCHITECTURE.md ne dit rien du langage, de la version minimale de
     Home Assistant (2026.6.0 dans `hacs.json`) ni de l'absence de
     dépendance (`requirements` vide).
@@ -261,13 +286,21 @@ Vérifié par script ou à la lecture, sans anomalie :
   Avancement : CARD-ARCH-26 fixe la stack de la card (étape 2 de la
   décision de [A3](#a-en-tête-et-plan)). Reste ARCHITECTURE.md.
 
-- ⏳ **B7. CARD_ARCHITECTURE.md ne nomme pas son pattern** (A03-03). La
+  Décision (2026-12-12) : ARCH-26 *Python and Home Assistant only*, dans
+  le §2 : Python dans la version de Home Assistant, pas de `requirements`,
+  la stack de la card renvoyée à CARD-ARCH-26.
+
+- ✅ **B7. CARD_ARCHITECTURE.md ne nomme pas son pattern** (A03-03). La
   card montre l'état de l'AC entity et appelle ses services, sans logique
   de l'intégration. L'AC entity est le modèle, la card la vue et le
   contrôleur : c'est le pattern MVC. Le §1 ne cite que
   [CARD-GEN-4](../CARD_SPEC.md#card-gen-4).
 
   Question : ajouter un principe qui nomme MVC, avec sa raison ?
+
+  Décision (2026-12-12) : CARD-ARCH-27 *Model, view, controller*, en tête
+  du §2. La phrase du §1 « It holds no logic of the integration » y
+  renvoie.
 
 ## C. Contenu
 

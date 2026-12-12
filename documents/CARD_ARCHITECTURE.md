@@ -71,12 +71,21 @@ flowchart LR
 The card runs in the browser, inside the Home Assistant frontend. It reads
 the `hass` object and the contexts the frontend provides. It calls services
 through them. It holds no logic of the integration
-([CARD-GEN-4](CARD_SPEC.md#card-gen-4)).
+([CARD-ARCH-27](#card-arch-27)).
 
 The same file registers the [HA features](CARD_SPEC.md#10-features-in-home-assistant-cards).
 The cards of Home Assistant create them, as they create their own features.
 
 ## 2. Principles
+
+- **CARD-ARCH-27**<a id="card-arch-27"></a> **Model, view, controller.** The card
+  follows the MVC pattern. The AC entity, with its monitoring sensors and
+  its sources, is the model. The card is the view and the controller: it
+  reads the state through `hass` and calls the services of Home Assistant,
+  with no logic of the integration ([CARD-GEN-4](CARD_SPEC.md#card-gen-4)).
+
+  > **Why:** the integration decides once, the card shows. A rule written
+  > on both sides would drift apart, and would be tested twice.
 
 - **CARD-ARCH-1**<a id="card-arch-1"></a> **Copy, not inheritance.** The dial
   comes from a copy of the Home Assistant frontend, compiled into the card
@@ -92,13 +101,19 @@ The cards of Home Assistant create them, as they create their own features.
   > **Why:** the copy can then be updated from a new tag
   > ([§6](#6-update-of-the-copy)).
 
-- **CARD-ARCH-3**<a id="card-arch-3"></a> **Three levels of change**, from
+- **CARD-ARCH-3**<a id="card-arch-3"></a> **Three levels of change.** From
   the least to the most intrusive:
   - **a.** from outside: properties, CSS variables, elements around;
   - **b.** a subclass of a copied class, in `src/ac/`;
   - **c.** a patch, as small as possible, marked `// AC-PATCH: <reason>`.
 
   A level is used only when the previous one cannot do it.
+
+  > **Why:** each level ties the AC code more closely to the copy. A change
+  > from outside does not break at an update; a subclass breaks only when
+  > the copied class changes; a patch must apply again at each update
+  > ([CARD-ARCH-25](#card-arch-25)).
+
 - **CARD-ARCH-4**<a id="card-arch-4"></a> **Copy or use as is.** An element of
   the frontend is used as is when:
   1. we do not change it;
@@ -149,7 +164,7 @@ All in `src/ac/`.
 
 Decisions on the components:
 
-- **CARD-ARCH-7**<a id="card-arch-7"></a> The monitoring sensors are found
+- **CARD-ARCH-7**<a id="card-arch-7"></a> **Monitoring sensors found by device.** The monitoring sensors are found
   in `hass.entities`: same `device_id` as the AC entity, platform
   `adaptative_climate`, translation key `monitoring_sources` or
   `monitoring_temperatures`.
@@ -157,11 +172,16 @@ Decisions on the components:
   > **Why:** the entity ids can be renamed by the user. The device and the
   > translation keys cannot.
 
-- **CARD-ARCH-8**<a id="card-arch-8"></a> The configuration is checked with
+- **CARD-ARCH-8**<a id="card-arch-8"></a> **Loose check with `superstruct`.** The configuration is checked with
   `superstruct`, as the frontend does for its cards. Its objects are loose
   (`type`, not `object`): an unknown key passes
   ([CARD-CONF-7](CARD_SPEC.md#card-conf-7)).
-- **CARD-ARCH-9**<a id="card-arch-9"></a> The editor makes sure `ha-form` is
+
+  > **Why:** the frontend checks its own cards the same way. Loose objects
+  > let through the keys that the dashboard and the cards around the card
+  > add.
+
+- **CARD-ARCH-9**<a id="card-arch-9"></a> **`ha-form` loaded first.** The editor makes sure `ha-form` is
   loaded before it shows. If it is not, it asks the frontend for the editor
   of a built-in card that uses it.
 
@@ -169,7 +189,7 @@ Decisions on the components:
   > ([CARD-ARCH-4](#card-arch-4) does not hold for it). This is the usual way
   > for custom cards.
 
-- **CARD-ARCH-15**<a id="card-arch-15"></a> The card has no UIX code
+- **CARD-ARCH-15**<a id="card-arch-15"></a> **No UIX code.** The card has no UIX code
   ([CARD-LOOK-8](CARD_SPEC.md#card-look-8)). It meets what UIX needs from a
   custom card:
   - `ha-card` at the root of its shadow root;
@@ -184,7 +204,7 @@ Decisions on the components:
   > wraps every card. Inside another card, it looks for `config` or `_config`
   > on the card that holds `ha-card` (UIX documentation, *Developers > Cards*).
 
-- **CARD-ARCH-16**<a id="card-arch-16"></a> The card has no Expander Card
+- **CARD-ARCH-16**<a id="card-arch-16"></a> **No Expander Card code.** The card has no Expander Card
   code ([CARD-LOOK-9](CARD_SPEC.md#card-look-9)). Expander Card wraps each
   card in `hui-card`, and sets `disabled` in its configuration while it is
   closed. `hui-card` then takes the card out of the page, and puts it back
@@ -196,7 +216,7 @@ Decisions on the components:
   > `ResizeController` stops observing when the card leaves the page, and
   > observes again when it comes back.
 
-- **CARD-ARCH-17**<a id="card-arch-17"></a> The target humidity is our own
+- **CARD-ARCH-17**<a id="card-arch-17"></a> **Own target humidity feature.** The target humidity is our own
   feature, not a copy of `hui-target-humidity-card-feature`. It copies the
   way that feature uses the two controls: their properties, the step and
   range of the entity, the value sent after a short pause
@@ -212,7 +232,7 @@ Decisions on the components:
   > changed between the minimum frontend and the source tag
   > ([CARD-ARCH-4](#card-arch-4)).
 
-- **CARD-ARCH-18**<a id="card-arch-18"></a> `index.ts` adds the three HA
+- **CARD-ARCH-18**<a id="card-arch-18"></a> **HA features declared by `index.ts`.** `index.ts` adds the three HA
   features to `window.customCardFeatures`, each once, as it adds the card to
   `window.customCards`. An entry gives the type without `custom:` (the tag of
   its element), its English name
@@ -225,7 +245,7 @@ Decisions on the components:
   > `customCardFeatures`, and asks `isSupported` with the entity of its card.
   > The integration also has binary sensors: the domain is checked.
 
-- **CARD-ARCH-19**<a id="card-arch-19"></a> `ac-device` and `ac-hvac-modes`
+- **CARD-ARCH-19**<a id="card-arch-19"></a> **Thin wrappers.** `ac-device` and `ac-hvac-modes`
   are thin wrappers. They take what `hui-card-feature` gives a feature:
   `setConfig`, then `hass` and `context`. They show the element of the card
   (`ac-device-feature`, `ac-hvac-modes-feature`) with
@@ -239,7 +259,7 @@ Decisions on the components:
   > one place. The card is not changed. The tile card clips only its
   > background: the bubbles show under the row, as in the card.
 
-- **CARD-ARCH-20**<a id="card-arch-20"></a> `ac-monitoring` uses
+- **CARD-ARCH-20**<a id="card-arch-20"></a> **Monitoring feature on elements used as is.** `ac-monitoring` uses
   `ha-control-button-group` and `ha-control-button` as is, with the CSS
   variables of the features of Home Assistant (`--feature-height`,
   `--feature-border-radius`, `--feature-button-spacing`). It reuses the
@@ -252,7 +272,7 @@ Decisions on the components:
   > shows only inside `hui-card-feature`, whose module imports every feature
   > of Home Assistant: the button feature imports both.
 
-- **CARD-ARCH-21**<a id="card-arch-21"></a> The editor of `ac-hvac-modes` is
+- **CARD-ARCH-21**<a id="card-arch-21"></a> **Mode bar editor as an element.** The editor of `ac-hvac-modes` is
   an element (`getConfigElement`), not a form (`getConfigForm`). It gets
   `hass` and `context`, and shows `ha-form` with the schema of the editor of
   the card, made from the modes of the entity. `ac-features-editor` and it
@@ -264,7 +284,7 @@ Decisions on the components:
   > cannot list its modes. `ha-form` is loaded: the editor of the card of
   > Home Assistant uses it ([CARD-ARCH-9](#card-arch-9) is not needed).
 
-- **CARD-ARCH-22**<a id="card-arch-22"></a> At rest, the mode bar makes the
+- **CARD-ARCH-22**<a id="card-arch-22"></a> **Pale fill from outside the copy.** At rest, the mode bar makes the
   pale fill from outside the copy (level a, [CARD-ARCH-3](#card-arch-3)). It
   sets `--control-select-selected-opacity` on `ac-ha-control-select`. It
   gives the icon of the current mode already built (`icon`, not `path`),
@@ -280,23 +300,36 @@ Decisions on the components:
 
 The card measures itself, as the thermostat card does for its dial.
 
-- **CARD-ARCH-10**<a id="card-arch-10"></a> The height of the card is
-  **automatic** when the dashboard does not set it: not in a grid
+- **CARD-ARCH-10**<a id="card-arch-10"></a> **Automatic height.** The height of the card is
+  automatic when the dashboard does not set it: not in a grid
   (`layout` not `grid`), or `grid_options.rows` is `auto`.
-- **CARD-ARCH-11**<a id="card-arch-11"></a> Otherwise, the card has **room in
-  height** when its measured height holds the dial and every list on its own
+
+  > **Why:** when the card sets its own height, that height follows its
+  > content: measuring it to choose the layout would go round in circles.
+
+- **CARD-ARCH-11**<a id="card-arch-11"></a> **Room in height.** Otherwise, the card has room in
+  height when its measured height holds the dial and every list on its own
   row. Here and below, a "list" is any feature of a group, the target
   humidity included ([CARD-LOOK-4](CARD_SPEC.md#card-look-4)).
-- **CARD-ARCH-12**<a id="card-arch-12"></a> The grid size the card asks for
+
+  > **Why:** only the height the dashboard gives tells whether the lists
+  > fit one per row with the dial at its size
+  > ([CARD-LOOK-5](CARD_SPEC.md#card-look-5)). The card measures it, as the
+  > thermostat card does for its dial.
+
+- **CARD-ARCH-12**<a id="card-arch-12"></a> **Grid size for packed lists.** The grid size the card asks for
   (`getGridOptions`) counts the lists packed two per row.
 
   > **Why:** the card starts compact, in a grid as in masonry. Making it
   > taller puts one list per row
   > ([CARD-LOOK-5](CARD_SPEC.md#card-look-5)).
 
-- **CARD-ARCH-13**<a id="card-arch-13"></a> Two lists fit side by side when
+- **CARD-ARCH-13**<a id="card-arch-13"></a> **Minimum width of a list.** Two lists fit side by side when
   the measured width gives each a minimum width. The value (about 140 px)
   is set in the code and tuned in the manual tests.
+
+  > **Why:** below that width, the value of a list can no longer be read
+  > in full ([CARD-LOOK-7](CARD_SPEC.md#card-look-7)).
 
 ## 5. Copied code
 
@@ -414,7 +447,7 @@ checks it exists in the minimum frontend:
 
 It fails on anything missing.
 
-- **CARD-ARCH-14**<a id="card-arch-14"></a> After an update, the copy shows
+- **CARD-ARCH-14**<a id="card-arch-14"></a> **Copy checked against the thermostat card.** After an update, the copy shows
   the same as the thermostat card of the new version, side by side, before
   the AC changes are checked.
 
