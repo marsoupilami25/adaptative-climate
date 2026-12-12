@@ -3,4 +3,4 @@
 # pytest-homeassistant-custom-component, which pins one Home Assistant version:
 # 0.13.336 = Home Assistant 2026.6.0 (Python 3.14), the minimum declared (ENT-HA-3).
 pytest-homeassistant-custom-component==0.13.336
-# pytest-cov comes with the plugin (7.1.0).
+# pytest-cov and pytest-xdist come with the plugin (7.1.0, 3.8.0).
