@@ -1,4 +1,4 @@
-"""The monitoring actor (spec §4, ARCHITECTURE §4.3).
+"""The monitoring actor.
 
 An external queue only, no functions: one state machine per problem, each
 with its delay timer. It reads no data of the other actors and sends them
@@ -101,7 +101,7 @@ class Monitoring(Actor):
     def _describe(lifecycle: ProblemLifecycle) -> dict[str, Any]:
         return {**lifecycle.problem.describe(), "since": lifecycle.since}
 
-    # --- Shown by the binary sensors (spec §4.1) -------------------------------------
+    # --- Shown by the binary sensors (MON-SENS-1 to MON-SENS-4) ----------------------
 
     def reported(self, sensor: str) -> list[dict[str, Any]]:
         """The problems reported for a sensor (MON-SENS-1, MON-SENS-2)."""

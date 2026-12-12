@@ -1,4 +1,4 @@
-"""Config flow (UI), and the import of the YAML entries (spec §3, CFG-YAML-5)."""
+"""Config flow (UI), and the import of the YAML entries (CFG-CHECK-1, CFG-YAML-5)."""
 
 import logging
 from typing import Any

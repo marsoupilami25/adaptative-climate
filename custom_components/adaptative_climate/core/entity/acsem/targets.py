@@ -1,4 +1,4 @@
-"""Temperature targets of the AC entity (spec §1.3.5.3).
+"""Temperature targets of the AC entity (ENT-TGT-1 to ENT-TGT-13).
 
 Kept on the scale of the entity (the reference); the offset is added only
 when a target is sent to a source (ENT-TGT-1, ENT-TGT-8).

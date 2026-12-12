@@ -1,5 +1,5 @@
 // The card: our own shell around the copied dial (CARD_ARCHITECTURE.md
-// CARD-ARCH-5, §5). It reproduces the shell of the thermostat card of Home
+// CARD-ARCH-5). It reproduces the shell of the thermostat card of Home
 // Assistant (title, ⋮ button, dial sized by the card: CARD-DIAL-1), and adds
 // the AC parts.
 
@@ -27,10 +27,10 @@ import { INDICATOR_WIDTH, indicators, monitoringWidth } from "./monitoring";
 import type { AcClimateEntity } from "./entity";
 import { isAcEntity } from "./registry";
 
-// The layout of the lists (CARD_ARCHITECTURE.md §6)
+// The layout of the lists (CARD_ARCHITECTURE.md CARD-ARCH-10 to 13)
 const TITLE_HEIGHT = 41; // the title of the thermostat card: 16px x 2, 8px padding
 const DIAL_MAX = 320; // the width of the dial of the thermostat card
-const LIST_MIN_WIDTH = 140; // CARD-ARCH-13
+const LIST_MIN_WIDTH = 140; // tuned in the manual tests (CARD-ARCH-13)
 const PADDING = 12; // around the features
 
 interface GridOptions {

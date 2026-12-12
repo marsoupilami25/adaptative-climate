@@ -1,4 +1,4 @@
-"""Stored data of the AC entity (spec §1.3.6), fingerprint check at start (ARCHITECTURE §8)."""
+"""Stored data of the AC entity (ENT-DATA-1, ENT-DATA-2), fingerprint check at start (ARCHITECTURE ARCH-23)."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -12,7 +12,7 @@ PART = "entity"
 
 @dataclass
 class EntityStored:
-    """The stored data of the entity (spec §1.3.6)."""
+    """The stored data of the entity (ENT-DATA-1)."""
 
     mode: str = OFF
     last_used: str | None = None

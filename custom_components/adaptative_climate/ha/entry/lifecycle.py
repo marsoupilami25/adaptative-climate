@@ -1,4 +1,4 @@
-"""Setup, unload, reload, delete of an entry (ARCHITECTURE §8, spec §1.1.4)."""
+"""Setup, unload, reload, delete of an entry (ARCHITECTURE ARCH-23, ARCH-24; END-1 to END-3)."""
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform

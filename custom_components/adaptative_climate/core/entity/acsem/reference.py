@@ -1,4 +1,4 @@
-"""Reference temperature (spec §1.3.5.1) and local temperatures (ENT-WANT-1).
+"""Reference temperature (ENT-REF-1 to ENT-REF-7) and local temperatures (ENT-WANT-1).
 
 Computed from the data (`temperature@T`, `temperature@S`), read at each
 computation (ENT-REF-7).

@@ -1,4 +1,4 @@
-"""Spec §1.3.5.3 Temperature targets (ENT-TGT), ENT-SET.
+"""Temperature targets (ENT-TGT), ENT-SET.
 
 Two setups:
 - with low/high: heater for heat, aircon for cool (bi-source heat_cool shows low/high);
@@ -232,7 +232,7 @@ async def test_ent_tgt_4_range_change_hidden_by_the_limits_still_counts(
     assert heater.temperatures_asked() == [{"temperature": 25.0}]
 
 
-@spec("ENT-TGT-4", "ENT-RANGE-6", "ENT-TGT-12")
+@spec("ENT-TGT-4", "ENT-RANGE-5", "ENT-TGT-12")
 async def test_ent_tgt_4_kept_when_another_mode_still_reaches_it(bench: Bench) -> None:
     """T is used by cool too (7-35): 28 °C is kept, shown 26 in heat."""
     heater, _ = await with_low_high(bench, heater={"min_temp": 10.0, "max_temp": 30.0})

@@ -1,4 +1,4 @@
-// The layout of the features (CARD_SPEC.md §2, §5).
+// The layout of the features (CARD-LOOK).
 
 import type { FeatureConfig } from "../../../frontend/src/ac/config";
 import {

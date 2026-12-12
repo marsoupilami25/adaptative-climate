@@ -1,4 +1,4 @@
-// The mode bar (CARD_SPEC.md §5.1).
+// The mode bar (CARD-MODE).
 
 import { acEntity, fakeHass } from "../fakes";
 import { all, mountCard, one, settle, text } from "./harness";

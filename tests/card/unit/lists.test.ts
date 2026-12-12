@@ -1,4 +1,4 @@
-// The icons of the values of a list (CARD_SPEC.md §5.2).
+// The icons of the values of a list (CARD-LIST-6).
 
 import { LISTS, valueIcon } from "../../../frontend/src/ac/lists";
 

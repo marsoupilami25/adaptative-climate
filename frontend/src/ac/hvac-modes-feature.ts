@@ -1,5 +1,5 @@
-// The mode bar, feature `ac-hvac-modes` (CARD_SPEC.md §5.1), on the copied
-// ha-control-select (D3.1 c). At rest, the pale fill and the forcing are made
+// The mode bar, feature `ac-hvac-modes` (CARD-MODE-1 to CARD-MODE-8), on
+// the copied ha-control-select (CARD-ARCH-4). At rest, the pale fill and the forcing are made
 // from outside the copy (CARD-ARCH-22).
 
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";

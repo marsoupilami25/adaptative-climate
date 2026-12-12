@@ -21,7 +21,7 @@ import "../../components/ha-control-circular-slider";
 import type { ControlCircularSliderMode } from "../../components/ha-control-circular-slider";
 // AC-PATCH: plus-minus-buttons: ha-icon-button of Home Assistant, used as it is,
 // with an outline in CSS (state-control-circular-slider-style.ts), not
-// ha-outlined-icon-button (CARD_ARCHITECTURE.md §4, D3.5)
+// ha-outlined-icon-button (CARD_ARCHITECTURE.md CARD-ARCH-4)
 import type { ClimateEntity, HvacMode } from "../../data/climate";
 import {
   CLIMATE_HVAC_ACTION_TO_MODE,

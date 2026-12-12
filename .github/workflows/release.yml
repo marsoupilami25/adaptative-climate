@@ -1,6 +1,6 @@
 name: Release
 
-# On a tag vX.Y.Z (ARCHITECTURE.md §13): the tests, then one version
+# On a tag vX.Y.Z (ARCHITECTURE.md ARCH-14, ARCH-15): the tests, then one version
 # everywhere (ARCH-14), the card built, and the zip of the integration attached
 # to the GitHub release (ARCH-15). HACS installs that zip (hacs.json).
 

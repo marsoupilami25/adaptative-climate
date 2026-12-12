@@ -1,4 +1,4 @@
-"""Expected / sent: what the entity sends to its sources (ENT-SEND, §1.3.2.1)."""
+"""Expected / sent: what the entity sends to its sources (ENT-SEND-1 to ENT-SEND-3)."""
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any

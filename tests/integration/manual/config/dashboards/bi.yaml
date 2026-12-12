@@ -266,7 +266,7 @@ views:
            - *From*: **Start** (Adaptative BI *off*, its *heat_cool* range 19–24; *Room temperature* 20).
            - *Do*: press *heat_cool*; *Room temperature* 22.
            - *Expect*: *Phase* `heat` (entered at 20); 22 changes nothing.
-        2. **Targets changed: checked at once** (ENT-PHASE-2, §5.5)
+        2. **Targets changed: checked at once** (ENT-PHASE-2, SEQ-5)
            - *From*: after 1 (*heat_cool*, 19–24, *Phase* `heat`; room 22).
            - *Do*: on *Adaptative BI*, lower high to 20.
            - *Expect*: low goes to 18 (the gap). *Phase* `cool` at once: 22 is above the new high target 20. RADIATOR Virtual only gets *off* (its *Target* does not go to 18); AIRCON Virtual *cool* at 20. *Action* `cooling`.

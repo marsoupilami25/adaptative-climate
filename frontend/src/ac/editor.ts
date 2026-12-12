@@ -1,4 +1,4 @@
-// The visual editor of the card (CARD_SPEC.md §8: CARD-CONF-4, 5; D3.2 b):
+// The visual editor of the card (CARD-CONF-4, CARD-CONF-5):
 // ha-form for the options, our own list for the features.
 
 import { css, html, LitElement, nothing } from "lit";

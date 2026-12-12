@@ -1,4 +1,4 @@
-// The configuration of the card (CARD_SPEC.md §8).
+// The configuration of the card (CARD-CONF).
 
 import {
   checkConfig,

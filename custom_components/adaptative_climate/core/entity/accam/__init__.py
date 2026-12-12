@@ -1,1 +1,1 @@
-"""ACcam: capabilities management (spec §1.3.4)."""
+"""ACcam: capabilities management."""

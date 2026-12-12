@@ -1,7 +1,7 @@
-"""Spec §1.3.5.6 Outside temperature (ENT-OUT), and the switch of §2.1.
+"""Outside temperature (ENT-OUT), and the outside control switch.
 
 A radiator in `heat`, target 20, `room_gap` 1.5, `outside_gap` 3,
-`rest_hysteresis` 0.5 (§1.3.3.2.1): it rests with the room at 21.5 and above,
+`rest_hysteresis` 0.5 (the example of the mono-source mode in the spec): it rests with the room at 21.5 and above,
 and the outside at 23 and above.
 """
 
@@ -128,7 +128,7 @@ async def test_ent_out_1_a_weather_entity_in_fahrenheit(bench: Bench) -> None:
 
 @spec("ENT-OUT-1")
 async def test_ent_out_1_without_outside_sensor(bench: Bench) -> None:
-    """No outside temperature, no rest: the attributes are not shown (§2.2)."""
+    """No outside temperature, no rest: the attributes are not shown."""
     bench.device(HEATER, ["heat"])
     await bench.start([yaml_entry("Living room", heat_entity=HEATER)])
     assert "outside_temperature" not in ac(bench).attributes

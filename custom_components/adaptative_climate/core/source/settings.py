@@ -1,4 +1,4 @@
-"""Ssrm: setting request management of a source (spec §1.2.5)."""
+"""Ssrm: setting request management of a source (SRC-SET-1 to SRC-SET-15)."""
 
 from typing import TYPE_CHECKING, Any
 
@@ -52,7 +52,7 @@ SETTLE_TIMER = "settle"
 RESYNC_TIMER = "resync"
 SEND_RETRY_TIMER = "send_retry"
 
-#: Fixed duration (CFG-TIMER-2); the resync is `resync_timer` (§3.1.4).
+#: Fixed duration (CFG-TIMER-2); the resync is the option `resync_timer`.
 SEND_RETRY_SECONDS = 5
 
 SERVICE_OF = {
@@ -93,7 +93,7 @@ class SettingRequestManagement:
         return self._source.data.kept
 
     def handle(self, event: Event) -> None:
-        """Transitions of §1.2.5."""
+        """Transitions of the state machine of Ssrm."""
         kind = event.kind
         source = self._source
         timers = source.timers
@@ -111,6 +111,7 @@ class SettingRequestManagement:
             if self.state == HOLD:
                 self.state = ACTIVE
         elif kind == SSTM_TAKEOVER and event.value != OFF:
+            # A mode changed on the device brings its settings (SRC-SET-15)
             timers.cancel(SETTLE_TIMER)
             shown = shown_settings(source.snapshot)
             self._replace_kept(shown)

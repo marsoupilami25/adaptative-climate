@@ -1,4 +1,4 @@
-"""Spec §1.2.3 Source state management (SRC-STATE, SRC-UNDISC, SRC-ON, SRC-UNUS).
+"""Source state management (SRC-STATE, SRC-UNDISC, SRC-ON, SRC-UNUS).
 
 The state of a source is local: it is seen through the AC entity (its
 state, `unavailable_modes`, `foreign_modes`, `active_entity_id`...) and

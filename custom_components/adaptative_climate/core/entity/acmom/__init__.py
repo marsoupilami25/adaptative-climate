@@ -1,1 +1,1 @@
-"""ACmom: mode management (spec §1.3.3, ARCH-17)."""
+"""ACmom: mode management (ARCH-17)."""

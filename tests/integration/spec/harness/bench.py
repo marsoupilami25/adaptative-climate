@@ -5,14 +5,14 @@ the same storage (`hass_storage`), as a real installation that restarts:
 
 - `start(yaml)`: Home Assistant starts. It loads its config entries from the
   storage, shows the devices and sensors, then sets up the integration with
-  the YAML given (`adaptative_climate:` of `configuration.yaml`, §3.2).
+  the YAML given (`adaptative_climate:` of `configuration.yaml`).
 - `restart(yaml)`: Home Assistant stops (it writes its pending data), then
   starts again. The devices keep their state meanwhile.
 - `close()`: the end of the test: the entries are unloaded, Home Assistant
   stops.
 
 The bench knows Home Assistant and the names of the spec only: the domain,
-the entity ids of §2.1, the options of §3.1, the event and the issues of §4.4.
+the entity ids, the options, the event of the problems and the Repairs issues.
 """
 
 import asyncio

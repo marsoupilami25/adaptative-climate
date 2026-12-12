@@ -1,4 +1,4 @@
-"""The ports of the core (ARCHITECTURE ARCH-2, §6).
+"""The ports of the core (ARCHITECTURE ARCH-2).
 
 What the core needs from outside, said in its own words. The component
 `ha/adapters` implements them with Home Assistant.
@@ -47,7 +47,7 @@ class HumiditySensorPort(Protocol):
 
 @dataclass(frozen=True)
 class ExternalSensorAttributes:
-    """attributes@XS (spec §1.1.2)."""
+    """attributes@XS, a data of the spec."""
 
     unit: str | None
     step: float | None
@@ -76,7 +76,7 @@ class TimerPort(Protocol):
 
 
 class StorePort(Protocol):
-    """Stored data of the entry, one part per actor (ARCHITECTURE §7)."""
+    """Stored data of the entry, one part per actor (ARCHITECTURE ARCH-22)."""
 
     def load(self, part: str) -> Any:
         """The stored part at start, None when missing."""

@@ -1,4 +1,4 @@
-"""Adaptative Climate: interface module, no logic (ARCHITECTURE §3, §11).
+"""Adaptative Climate: interface module, no logic (ARCHITECTURE ARCH-20).
 
 Setup, unload, remove -> ha/entry; YAML at start -> config/yaml_import;
 the dashboard card -> ha/frontend.
@@ -16,7 +16,7 @@ __all__ = ["CONFIG_SCHEMA"]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Import and sync the YAML entries (spec §3.2), provide the card (ENT-CARD-1)."""
+    """Import and sync the YAML entries (CFG-YAML-1 to CFG-YAML-5), provide the card (ENT-CARD-1)."""
     await async_import_yaml(hass, config)
     await async_setup_card(hass)
     return True

@@ -1,5 +1,5 @@
 // The AC entity as the card reads it: a climate entity with the extra
-// attributes of SPEC.md §2.2.
+// attributes of the AC entity (SPEC.md).
 
 import type { ClimateEntity } from "../ha/data/climate";
 

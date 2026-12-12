@@ -75,7 +75,7 @@ def check_config(
 
 
 def _check_ranges(values: Mapping[str, Any], unit: str) -> list[Error]:
-    """An option outside the type or the range its table gives (§3.1)."""
+    """An option outside the type or the range the spec gives it (CFG-CHECK-1)."""
     errors: list[Error] = []
     index = unit_index(unit)
     errors.extend(

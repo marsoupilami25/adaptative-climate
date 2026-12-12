@@ -1,9 +1,9 @@
-"""Spec §1.3.2 Entity state management.
+"""AC entity state management.
 
 Rules ENT-STATE, ENT-SEND, ENT-INIT, ENT-OFF, ENT-ON, ENT-WAIT, ENT-NOSRC.
 
 A heater for heat, an aircon for cool (heat_cool is then bi-source, used in
-test_1_3_3_modes_phases.py).
+test_entity_modes_phases.py).
 """
 
 from typing import Any

@@ -1,6 +1,6 @@
 """Problem types, and the diff of the problems told the monitoring (MON-SEND).
 
-Spec §4.2, §4.3, §4.4.
+MON-SRC-1 to MON-SRC-5, MON-TEMP-1 to MON-TEMP-6, MON-SEND-1 to MON-SEND-3.
 """
 
 from collections.abc import Iterable

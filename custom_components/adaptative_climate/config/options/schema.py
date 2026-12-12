@@ -1,4 +1,4 @@
-"""Options of spec §3.1: types, ranges, defaults (in the unit of Home Assistant, CFG-UNIT-1)."""
+"""The options of the spec: types, ranges, defaults (in the unit of Home Assistant, CFG-UNIT-1)."""
 
 from collections.abc import Mapping
 from typing import Any
@@ -37,12 +37,12 @@ CONF_HUMIDITY_REFERENCE = "humidity_reference"
 CONF_MIN_HUMIDITY = "min_humidity"
 CONF_MAX_HUMIDITY = "max_humidity"
 
-#: humidity_reference: the mean of the sources, or a mode (§3.1.8).
+#: humidity_reference: the mean of the sources, or a mode (CFG-HUM-2).
 MEAN = "mean"
 HUMIDITY_REFERENCES = (MEAN, *MODES)
-#: Range of min_humidity / max_humidity, in % (§3.1.8).
+#: Range of the options min_humidity / max_humidity, in %.
 HUMIDITY_LIMITS = (0.0, 100.0)
-#: Range of outside_forecast, in hours (§3.1.3).
+#: Range of the option outside_forecast, in hours.
 FORECAST_LIMITS = (0.0, 24.0)
 
 
@@ -74,7 +74,7 @@ TIMER_KEYS = (
     CONF_RESYNC_TIMER,
 )
 
-#: Durations in seconds: default, minimum, minimum excluded (§3.1.4, §3.1.5).
+#: Durations of the timer options, in seconds: default, minimum, minimum excluded.
 TIMERS: dict[str, tuple[float, float, bool]] = {
     CONF_REMOVAL_CONFIRMATION_TIMER: (60, 0, False),
     CONF_REQUEST_CONFIRMATION_TIMER: (30, 0, True),
@@ -94,7 +94,7 @@ GAPS: dict[str, tuple[tuple[float, float], tuple[float, float] | None, bool]] = 
     CONF_MONITORING_GAP: ((2, 4), (0, 0), True),
     CONF_MIN_GAP: ((1, 2), (1, 2), False),
 }
-#: The gaps of the rest (§3.1.3), in the form.
+#: The gaps of the rest, in the form.
 REST_GAPS = (CONF_OUTSIDE_GAP, CONF_ROOM_GAP, CONF_REST_HYSTERESIS)
 OFFSET_LIMIT = (10, 18)
 
@@ -142,7 +142,7 @@ def defaults(unit: str) -> dict[str, Any]:
     return result
 
 
-# --- YAML (§3.2) -------------------------------------------------------------------
+# --- YAML (CFG-YAML-1 to CFG-YAML-5) ---------------------------------------------
 
 YAML_ENTRY_SCHEMA = vol.Schema(
     {

@@ -1,4 +1,4 @@
-"""Sstm: state management of a source (spec §1.2.3)."""
+"""Sstm: state management of a source (SRC-STATE-1 to SRC-STATE-12)."""
 
 from typing import TYPE_CHECKING
 
@@ -33,7 +33,7 @@ from ..model.values import OFF, Snapshot, as_number, is_usable
 if TYPE_CHECKING:
     from .source import Source
 
-# States of the source (§1.2.3.1)
+# States of the state machine of Sstm
 STARTING = "starting"  # before Sdsm=>Sstm_restored
 UNDISCOVERED = "UNDISCOVERED"
 STATE_OFF = "OFF"
@@ -70,7 +70,7 @@ class StateManagement:
     # --- Events ----------------------------------------------------------------
 
     def handle(self, event: Event) -> None:
-        """Transitions of §1.2.3.1."""
+        """Transitions of the state machine of Sstm."""
         kind = event.kind
         state = self.state  # the state when the event arrived (EXEC-1)
         if kind == SDSM_RESTORED:

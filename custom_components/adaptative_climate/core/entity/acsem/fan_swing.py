@@ -1,4 +1,4 @@
-"""Fan and swing values and memories of the AC entity (spec §1.3.5.4, §1.3.4.6)."""
+"""Fan and swing values and memories of the AC entity (ENT-FANV-1 to ENT-FANV-9, ENT-FAN-1 to ENT-FAN-8)."""
 
 from typing import TYPE_CHECKING, Any
 

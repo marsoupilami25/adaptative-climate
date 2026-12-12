@@ -1,4 +1,4 @@
-// The texts of the card, in English and French (CARD_SPEC.md §9). The other
+// The texts of the card, in English and French (CARD-LANG-1 to CARD-LANG-3). The other
 // texts (modes, actions, options) come from Home Assistant.
 
 import type { HomeAssistant } from "../ha/types";

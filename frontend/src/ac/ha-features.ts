@@ -1,4 +1,4 @@
-// The HA features (CARD_SPEC.md §10): features of the card that the cards of
+// The HA features (CARD-HAF-1 to CARD-HAF-10): features of the card that the cards of
 // Home Assistant (tile...) show. Their entries for Home Assistant
 // (CARD-ARCH-18), the wrappers of the device line and of the mode bar
 // (CARD-ARCH-19), and the editor of the mode bar (CARD-ARCH-21).
@@ -91,7 +91,8 @@ export class AcDeviceHaFeature extends HaFeature<HaFeatureConfig> {
     ></ac-device-feature>`;
   }
 
-  // Centered in the height of the row: the bubble shows under it (CARD-ARCH-19)
+  // Centered in the height of the row (CARD-HAF-3). The tile card clips only its
+  // background: the bubble shows under the row, as in the card.
   static styles = css`
     :host {
       display: block;

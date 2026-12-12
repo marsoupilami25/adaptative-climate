@@ -1,4 +1,4 @@
-"""External sensors (spec §1.3.5.2): the value of the temperature sensor written to them."""
+"""External sensors (ENT-EXT-1 to ENT-EXT-6): the value of the temperature sensor written to them."""
 
 from typing import TYPE_CHECKING
 

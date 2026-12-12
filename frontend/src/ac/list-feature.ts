@@ -1,5 +1,5 @@
 // The lists: features `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`,
-// `ac-swing-horizontal-modes` (CARD_SPEC.md §5.2).
+// `ac-swing-horizontal-modes` (CARD-LIST-1 to CARD-LIST-7).
 
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators";

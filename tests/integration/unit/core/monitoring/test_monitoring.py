@@ -23,7 +23,7 @@ def problem(delay: float = 60) -> Problem:
 
 
 def test_mon_life_down_of_a_problem_it_does_not_have_is_ignored() -> None:
-    """§4.4: a X=>M_down(p) for a problem the monitoring does not have is ignored."""
+    """Problem lifecycle of the spec: a X=>M_down(p) for a problem the monitoring does not have is ignored."""
     core = started()
     core.stimulus((core.monitoring.actor_id, Event(M_DOWN, HEATER, problem())))
     assert core.notify.events == []

@@ -1,6 +1,6 @@
 """Values of the core: modes and their order, settings, capabilities, comparison.
 
-Pure Python (ARCHITECTURE ARCH-1). Spec §0, §1.1.2, §1.2.2.1, SRC-SET-4.
+Pure Python (ARCHITECTURE ARCH-1). Spec: the mode order, the settings, SRC-DATA-1 to SRC-DATA-3, SRC-SET-4.
 """
 
 from collections.abc import Iterable, Mapping
@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 import math
 from typing import Any
 
-# --- Modes (spec §0: mode order) -------------------------------------------
+# --- Modes (spec glossary: Mode order) --------------------------------------
 
 OFF = "off"
 HEAT = "heat"
@@ -50,7 +50,7 @@ FEATURE_TURN_OFF = 128
 FEATURE_TURN_ON = 256
 FEATURE_SWING_HORIZONTAL_MODE = 512
 
-# --- Settings (spec §0, §1.2.5) ---------------------------------------------
+# --- Settings (spec glossary: Settings; SRC-SET-4) --------------------------
 
 TEMPERATURE = "temperature"
 TARGET_TEMP_LOW = "target_temp_low"
@@ -79,7 +79,7 @@ FEATURE_OF: Mapping[str, int] = {
     SWING_HORIZONTAL_MODE: FEATURE_SWING_HORIZONTAL_MODE,
 }
 
-# --- Temperature targets of the entity (spec §1.3.4.3) ----------------------
+# --- Temperature targets of the entity (ENT-FEAT-1 to ENT-FEAT-5) ------------
 
 LOW = "low"
 HIGH = "high"
@@ -91,7 +91,7 @@ CASE_LOW_HIGH = "low_high"
 CASE_SINGLE = "single"
 CASE_NONE = "none"
 
-# --- Capabilities (spec §1.2.2.1) -------------------------------------------
+# --- Capabilities (SRC-DATA-1 to SRC-DATA-3) ---------------------------------
 
 CAP_NUMBERS: tuple[str, ...] = ("min_temp", "max_temp", "target_temp_step")
 CAP_LISTS: tuple[str, ...] = ("fan_modes", "swing_modes", "swing_horizontal_modes")
@@ -238,7 +238,7 @@ class Snapshot:
 
     @property
     def usable(self) -> bool:
-        """Exists, and its state is not unavailable / unknown (spec §0)."""
+        """Exists, and its state is not unavailable / unknown (spec glossary: Usable)."""
         return self.state not in (UNAVAILABLE, UNKNOWN)
 
     def get(self, name: str) -> Any:

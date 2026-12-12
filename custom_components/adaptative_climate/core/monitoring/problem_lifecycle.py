@@ -1,4 +1,4 @@
-"""Seen / Reported state machine of one problem (spec §4.4)."""
+"""Seen / Reported state machine of one problem (MON-LIFE-1 to MON-LIFE-3)."""
 
 from dataclasses import dataclass
 

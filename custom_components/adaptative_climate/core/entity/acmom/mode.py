@@ -1,4 +1,4 @@
-"""ACmom: mode management of the AC entity (spec §1.3.3, ARCHITECTURE ARCH-17).
+"""ACmom: mode management of the AC entity (ARCHITECTURE ARCH-17).
 
 Starts the algorithm of the mode at each entry of ON(m), gives it the
 events, and stops it at each exit (ENT-TYPE-7). AC.run and AC.rest
@@ -34,7 +34,7 @@ class ModeManagement:
         self._entity = entity
         self.algorithm: MonoSource | BiSource | None = None
         #: The current phase of a bi-source heat_cool, kept in WAITING(heat_cool) entered
-        #: from ON(heat_cool); None until a phase is chosen after a restart (§2.2).
+        #: from ON(heat_cool); None until a phase is chosen after a restart (attribute `phase`).
         self.phase: str | None = None
         self._undiscovered: set[str] = set()
         #: The event handled is the discovery of a source (S=>AC_off from UNDISCOVERED).
@@ -63,7 +63,7 @@ class ModeManagement:
             self.algorithm.handle(event)
 
     def outside_changed(self) -> None:
-        """The outside temperature or the outside control changed: a check (§1.3.3)."""
+        """The outside temperature or the outside control changed: a check (ENT-MONO-1, ENT-PHASE-2)."""
         if self.algorithm is not None:
             self.algorithm.check()
 

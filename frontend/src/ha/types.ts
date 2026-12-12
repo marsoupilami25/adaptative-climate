@@ -1,4 +1,4 @@
-// AC shim (CARD_ARCHITECTURE.md §4): the part of `HomeAssistant`
+// AC shim (CARD_ARCHITECTURE.md CARD-ARCH-24): the part of `HomeAssistant`
 // (src/types.ts of the Home Assistant frontend, Apache 2.0) that the copy and
 // the AC code use. The frontend gives the card its full `hass` object.
 

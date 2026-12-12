@@ -1,4 +1,4 @@
-"""Spec §1.3.5.4 Fan and swing values (ENT-FANV), and §1.3.6 stored data (ENT-DATA).
+"""Fan and swing values (ENT-FANV), and the stored data of the AC entity (ENT-DATA).
 
 fan_mode, swing_mode and swing_horizontal_mode are handled the same way:
 the main tests use fan, one test runs over the three.

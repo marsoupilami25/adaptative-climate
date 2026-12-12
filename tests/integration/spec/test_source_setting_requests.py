@@ -1,4 +1,4 @@
-"""Spec §1.2.5 Setting request management (SRC-SET), CFG-TIMER-2 and MON-SRC-4.
+"""Setting request management (SRC-SET), CFG-TIMER-2 and MON-SRC-4.
 
 The heater has a settle time of 12 s (default). "ACTIVE" below: after the
 settle time, outside a mode request confirmation.
@@ -394,7 +394,7 @@ async def test_src_set_9_not_judged_during_the_settle_time(bench: Bench) -> None
     assert not not_applied(bench)
 
 
-# --- SRC-SET-11, SRC-SET-12, SRC-SET-13: takeover --------------------------------------------------------------
+# --- SRC-SET-11, SRC-SET-12, SRC-SET-13, SRC-SET-15: takeover -------------------------------------
 
 
 @spec("SRC-SET-11", "ENT-TGT-9", "ENT-SET-2")
@@ -408,8 +408,8 @@ async def test_src_set_11_setting_changed_on_the_device_is_adopted(
     assert heater.temperatures_asked() == []
 
 
-@spec("SRC-SET-11", "SRC-SET-13", "ENT-STATE-5")
-async def test_src_set_11_mode_changed_on_the_device_brings_its_settings(
+@spec("SRC-SET-15", "SRC-SET-13", "ENT-STATE-5")
+async def test_src_set_15_mode_changed_on_the_device_brings_its_settings(
     bench: Bench,
 ) -> None:
     heater = await start(

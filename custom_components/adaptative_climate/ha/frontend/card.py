@@ -1,4 +1,4 @@
-"""The dashboard card: served and declared to the frontend (ARCHITECTURE §13).
+"""The dashboard card: served and declared to the frontend (ARCHITECTURE ARCH-12, ARCH-13).
 
 ENT-CARD-1: installing the integration is enough to get the card.
 """
@@ -15,7 +15,7 @@ from ...const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
-# The folder of the build (CARD_ARCHITECTURE §8), served at URL_PATH (ARCH-12)
+# The folder of the build (CARD_ARCHITECTURE CARD-ARCH-26), served at URL_PATH (ARCH-12)
 FOLDER = Path(__file__).resolve().parents[2] / "frontend"
 FILE = "adaptative-climate-card.js"
 URL_PATH = f"/{DOMAIN}/frontend"

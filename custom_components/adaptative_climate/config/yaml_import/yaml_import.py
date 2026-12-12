@@ -1,4 +1,4 @@
-"""Import and sync of the YAML entries (spec §3.2, CFG-YAML-1 to CFG-YAML-5)."""
+"""Import and sync of the YAML entries (CFG-YAML-1 to CFG-YAML-5)."""
 
 from collections import Counter
 import logging

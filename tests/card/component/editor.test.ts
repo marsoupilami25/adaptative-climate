@@ -1,4 +1,4 @@
-// The visual editor of the card (CARD_SPEC.md §8: CARD-CONF-4, 5), and how
+// The visual editor of the card (CARD-CONF-4, CARD-CONF-5), and how
 // it gets ha-form (CARD_ARCHITECTURE.md CARD-ARCH-9).
 
 import { checkConfig } from "../../../frontend/src/ac/config";

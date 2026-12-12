@@ -29,7 +29,7 @@ from ..entry.host import EntryHost
 
 
 def device_info(host: EntryHost) -> DeviceInfo:
-    """One device per entry, named after it (spec §2.1)."""
+    """One device per entry, named after it."""
     return DeviceInfo(
         identifiers={(DOMAIN, host.model.entry_id)},
         name=host.model.name,
@@ -42,9 +42,8 @@ class AdaptativeClimateEntity(ClimateEntity):
 
     _attr_has_entity_name = True
     _attr_name = None  # kept None: the translation key only names the attributes
-    _attr_translation_key = (
-        "adaptative_climate"  # spec §2.2: attributes in the user's language
-    )
+    # The extra attributes in the user's language (ENT-LANG-2)
+    _attr_translation_key = "adaptative_climate"
     _attr_should_poll = False
     _unrecorded_attributes = frozenset({"saved_settings"})
 
@@ -176,7 +175,7 @@ class AdaptativeClimateEntity(ClimateEntity):
         """The step of the entity (ENT-STEP-1)."""
         return self._view.step
 
-    # Humidity (spec §1.3.5.5)
+    # Humidity (ENT-HUM-1 to ENT-HUM-14)
 
     @property
     def current_humidity(self) -> float | None:
@@ -238,7 +237,7 @@ class AdaptativeClimateEntity(ClimateEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Extra attributes (spec §2.2)."""
+        """The extra attributes of the spec."""
         return self._view.attributes
 
     # --- User requests -------------------------------------------------------------------

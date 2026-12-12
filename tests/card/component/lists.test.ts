@@ -1,4 +1,4 @@
-// The lists (CARD_SPEC.md §5.2).
+// The lists (CARD-LIST).
 
 import { LISTS } from "../../../frontend/src/ac/lists";
 import { acEntity, fakeHass, FAN, TARGET } from "../fakes";

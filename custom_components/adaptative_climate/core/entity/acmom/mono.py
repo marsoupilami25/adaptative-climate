@@ -1,4 +1,4 @@
-"""Mono-source algorithm: RUN, REST, FORCED (spec §1.3.3.2).
+"""Mono-source algorithm: RUN, REST, FORCED (ENT-MONO-1 to ENT-MONO-4).
 
 The active source runs, and rests in `heat` and `cool` when the outside
 temperature and the room temperature are both in their zone (ENT-MONO-1).
@@ -20,7 +20,7 @@ EPSILON = 1e-6
 
 
 class MonoSource:
-    """The sub-machine of ON(m) for a mono-source mode (§1.3.3.2.2)."""
+    """The sub-machine of ON(m) for a mono-source mode (ENT-TYPE-7)."""
 
     def __init__(self, entity: ACEntity, mode: str) -> None:
         """Initialize the algorithm of the mono-source mode `mode`."""
@@ -103,7 +103,7 @@ class MonoSource:
         )
 
     def _target(self) -> float | None:
-        """The target of the mode: T, or low in `heat` and high in `cool` (§1.3.4.3)."""
+        """The target of the mode: T, or low in `heat` and high in `cool` (ENT-MONO-1)."""
         entity = self._entity
         shown = entity.cam.mode_targets(self._mode)
         if TEMPERATURE in shown:

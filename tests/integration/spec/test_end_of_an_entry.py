@@ -1,4 +1,4 @@
-"""Spec §1.1.4 End of an entry: unload (END-1), next start (END-2), deletion (END-3)."""
+"""End of an entry: unload (END-1), next start (END-2), deletion (END-3)."""
 
 import logging
 

@@ -1,5 +1,5 @@
 // The features of the card, under the dial, in the order of the
-// configuration (CARD_SPEC.md §2, §5; CARD-LOOK-1, 2, 4 to 7).
+// configuration (CARD-LOOK-1, 2, 4 to 7).
 
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property } from "lit/decorators";

@@ -48,7 +48,7 @@ uv pip install --python .venv-test/bin/python -r <repo>/requirements_test.txt
 ## Card
 
 The sources of the card are in `frontend/`
-([CARD_ARCHITECTURE.md §8](../documents/CARD_ARCHITECTURE.md#8-build)):
+([CARD_ARCHITECTURE.md §7](../documents/CARD_ARCHITECTURE.md#7-build)):
 
 ```bash
 cd frontend
@@ -98,7 +98,7 @@ npm run format                           # Prettier, then the fixes of ESLint
 ```
 
 - `frontend/src/ha/`, the code copied from the frontend, is neither linted
-  nor formatted ([CARD_ARCHITECTURE.md §4](../documents/CARD_ARCHITECTURE.md#4-copied-code)).
+  nor formatted ([CARD_ARCHITECTURE.md §5](../documents/CARD_ARCHITECTURE.md#5-copied-code)).
 - `tests/card/` has its own `eslint.config.mjs` and `prettier.config.mjs`,
   which take those of the card: ESLint and Prettier look for their
   configuration from the folder of each file, and `tests/card/` is outside
@@ -109,7 +109,7 @@ npm run format                           # Prettier, then the fixes of ESLint
 
 ## Release
 
-A release is a tag `vX.Y.Z` on a commit of `main` ([ARCHITECTURE.md §13](../documents/ARCHITECTURE.md#13-card-and-release)).
+A release is a tag `vX.Y.Z` on a commit of `main` ([ARCHITECTURE.md §11](../documents/ARCHITECTURE.md#11-card-and-release)).
 `main` is protected: the version comes through a pull request, like any change
 ([CONTRIBUTING.md](../CONTRIBUTING.md)), and the tag is made after the merge.
 

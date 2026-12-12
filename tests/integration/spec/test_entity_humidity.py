@@ -1,6 +1,6 @@
-"""Spec §1.3.5.5 Humidity.
+"""Humidity.
 
-Rules ENT-HUM, SRC-DATA-14, §3.1.8 (CFG-HUM), and the humidity in SRC-SET-4 and
+Rules ENT-HUM, SRC-DATA-14, CFG-HUM, and the humidity in SRC-SET-4 and
 MON-SRC-4.
 
 The usual setup: a heater for heat (no target humidity, reads 40 %), an aircon for cool

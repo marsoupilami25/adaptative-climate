@@ -1,4 +1,4 @@
-"""Configuration model of an entry, immutable (ARCHITECTURE ARCH-10, §8, §9).
+"""Configuration model of an entry, immutable (ARCHITECTURE ARCH-10, ARCH-23).
 
 Built by `config/options/builder.py` from a checked configuration. It gives
 the core what it derives from the configuration.
@@ -11,7 +11,7 @@ from .values import COOL, HEAT, HEAT_COOL, MODE_ORDER
 
 @dataclass(frozen=True)
 class SourceConfig:
-    """One source per source entity (spec §0)."""
+    """One source per source entity (spec glossary: Source)."""
 
     entity_id: str
     #: Entity modes this source entity is configured for (`<mode>_entity`).
@@ -47,7 +47,7 @@ class EntryConfig:
     #: External sensor entities, each one kept once (ENT-EXT-1).
     external_sensors: tuple[str, ...] = ()
     phase_anticipation: float = 0.0
-    #: Outside temperature (§3.1.3): the sensor, whether it is a weather entity, the
+    #: Outside temperature: the sensor, whether it is a weather entity, the
     #: forecast ahead in hours, and the rest options (ENT-OUT-1, ENT-MONO-1, ENT-WANT-3).
     outside_temperature_sensor: str | None = None
     outside_is_weather: bool = False
@@ -67,7 +67,7 @@ class EntryConfig:
     min_temp: float | None = None
     max_temp: float | None = None
     min_gap: float = 1.0
-    #: Humidity (§3.1.8): the sensor, the source entity of the reference (None: the mean).
+    #: Humidity (CFG-HUM-1 to CFG-HUM-3): the sensor, the source entity of the reference (None: the mean).
     humidity_sensor: str | None = None
     humidity_reference: str | None = None
     min_humidity: float | None = None
@@ -78,7 +78,7 @@ class EntryConfig:
     default_min_temp: float = 7.0
     default_max_temp: float = 35.0
     default_step: float = 0.5
-    #: Digest of the configuration (ARCHITECTURE §8).
+    #: Digest of the configuration (ARCHITECTURE ARCH-23).
     fingerprint: str = ""
     source_by_id: dict[str, SourceConfig] = field(default_factory=dict, compare=False)
 
@@ -88,10 +88,10 @@ class EntryConfig:
 
     @property
     def rest_enabled(self) -> bool:
-        """The rest from the outside temperature is configured (ENT-OUT-4, §2.1)."""
+        """The rest from the outside temperature is configured (ENT-OUT-4)."""
         return self.outside_temperature_sensor is not None and self.rest_management
 
-    # --- Modes and sources (spec §1.3.3.1) ------------------------------------
+    # --- Modes and sources (ENT-TYPE-1 to ENT-TYPE-4) ------------------------
 
     def is_bi(self, mode: str | None) -> bool:
         """Whether the mode is the bi-source heat_cool."""
@@ -118,7 +118,7 @@ class EntryConfig:
         return [source] if source else []
 
     def is_served(self, source_id: str, mode: str) -> bool:
-        """A mode a source entity runs is served when it is the source of it (spec §0)."""
+        """A mode a source entity runs is served when it is the source of it (spec glossary: Served)."""
         return self.mode_sources.get(mode) == source_id and not self.is_bi(mode)
 
     def offset_of(self, source_id: str) -> float:

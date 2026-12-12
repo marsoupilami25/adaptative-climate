@@ -1,4 +1,4 @@
-"""Interface module, no logic: platform setup -> ha/views (ARCHITECTURE §11)."""
+"""Interface module, no logic: platform setup -> ha/views (ARCHITECTURE ARCH-20)."""
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant

@@ -1,4 +1,4 @@
-"""Builds the configuration model and its fingerprint (ARCHITECTURE ARCH-10, §8, §9)."""
+"""Builds the configuration model and its fingerprint (ARCHITECTURE ARCH-10, ARCH-23)."""
 
 from collections.abc import Mapping
 import hashlib

@@ -1,5 +1,5 @@
-// The target humidity: feature `ac-target-humidity` (CARD_SPEC.md §5.3,
-// CARD_ARCHITECTURE.md CARD-ARCH-17). On the controls of Home Assistant, set
+// The target humidity: feature `ac-target-humidity` (CARD-HUM-1 to
+// CARD-HUM-4, CARD-ARCH-17). On the controls of Home Assistant, set
 // as its feature `target-humidity` sets them.
 
 import { mdiWaterPercent } from "@mdi/js";

@@ -1,4 +1,7 @@
-"""Bi-source algorithm: the phase, AC.wanted, the rest of both sources (spec §1.3.3.3)."""
+"""Bi-source algorithm: the phase, AC.wanted, the rest of both sources.
+
+ENT-PHASE-1 to ENT-PHASE-9, ENT-WANT-1 to ENT-WANT-7.
+"""
 
 from typing import TYPE_CHECKING
 
@@ -20,14 +23,14 @@ PHASE = "PHASE"
 WAITING_PHASE = "WAITING_PHASE"
 REST = "REST"
 
-#: The answer `rest` of AC.wanted: not a phase (§1.3.3.3.1).
+#: The answer `rest` of AC.wanted: not a phase (ENT-PHASE-8).
 WANT_REST = "rest"
 
 EPSILON = 1e-6
 
 
 class BiSource:
-    """The sub-machine of ON(heat_cool) for the bi-source mode (§1.3.3.3.1)."""
+    """The sub-machine of ON(heat_cool) for the bi-source mode (ENT-TYPE-7)."""
 
     def __init__(self, entity: ACEntity) -> None:
         """Initialize the algorithm of the bi-source heat_cool."""
@@ -109,7 +112,7 @@ class BiSource:
             stored.forced = forced
             self._entity.save()
 
-    # --- AC.apply(p) (§1.3.3.3.1) ---------------------------------------------------------
+    # --- AC.apply(p) (ENT-PHASE-3) ---------------------------------------------------------
 
     def _apply(self, phase: str, resting: bool, entering: bool = False) -> None:
         """The source of p runs, or rests in REST(p); every other source off."""
@@ -134,10 +137,10 @@ class BiSource:
         else:
             entity.mom.run(fresh=entering)
 
-    # --- AC.wanted (§1.3.3.3.2) -----------------------------------------------------------
+    # --- AC.wanted (ENT-WANT-1 to ENT-WANT-7) ----------------------------------------------
 
     def _wanted(self, fallback: str | None) -> str:
-        """`heat`, `cool` or `rest` (§1.3.3.3.2.2); `fallback` is given at the entry only."""
+        """`heat`, `cool` or `rest` (ENT-WANT-3 to ENT-WANT-6); `fallback` is given at the entry only."""
         entity = self._entity
         entering = fallback is not None
         if entering:

@@ -1,4 +1,4 @@
-// The device line (CARD_SPEC.md §4).
+// The device line (CARD-DEV).
 
 import {
   mdiPauseCircleOutline,

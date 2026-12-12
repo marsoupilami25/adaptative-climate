@@ -1,16 +1,8 @@
 # Adaptative Climate card — Specification
 
-Conventions:
+Status: **agreed** (2026-12-12, after 1 review)
 
-- Rules are named `CARD-<SECTION>-<n>`. A rule is what the card **must** do.
-- A rule states a requirement in one or two sentences. Its rationale, when
-  useful, follows it in a **Why** block. The rule is complete without it.
-- Words of the integration keep the meaning of its
-  [glossary](SPEC.md#0-glossary). The card adds its own terms ([§0](#0-terms)).
-- What is defined elsewhere is not repeated here: a link points to it.
-- Mock-ups are wireframes. They fix where each part is and what it shows,
-  not the exact drawing. The drawing follows Home Assistant
-  ([CARD-LOOK-3](#card-look-3)).
+This spec follows the [spec standard](SPEC_STANDARD.md).
 
 ## Table of contents
 
@@ -31,12 +23,17 @@ Conventions:
 
 ## 0. Terms
 
+The words of the integration have the meaning of its
+[glossary](SPEC.md#0-glossary). These terms are the card's own.
+
 | Term | Meaning |
 |---|---|
 | **Card** | This dashboard card. It shows one [AC entity](SPEC.md#0-glossary). |
 | **Thermostat card** | The thermostat card of Home Assistant. The card is built on it. |
 | **Header** | The top of the card: title, monitoring indicators, ⋮ button. |
 | **Feature** | A row under the dial, chosen and ordered in the configuration ([§8](#8-configuration)): the device line, the mode bar, a list or the target humidity. |
+| **Automatic height** | The height of the card when the dashboard does not set it: outside a section of a sections view, or in a section with its rows on automatic. The card then takes the height of its content. |
+| **Room in height** | The card has room in height when the height the dashboard gives it holds the dial at its size and each list on its own row ([CARD-LOOK-4](#card-look-4)). |
 | **Dial** | The round control of the card: the arc, its handles, and the numbers in its center. |
 | **Handle** | A point of the dial the user drags to set a target. With two targets, the **low handle** sets low and the **high handle** sets high. |
 | **Monitoring sensors** | The two [monitoring sensors](SPEC.md#41-monitoring-sensors) of the entry of the AC entity. |
@@ -47,7 +44,7 @@ The integration provides the card ([ENT-CARD-1](SPEC.md#ent-card-1)).
 
 - **CARD-GEN-1**<a id="card-gen-1"></a> The card shows an AC entity only.
   Another entity gives an error message in the card.
-- **CARD-GEN-2**<a id="card-gen-2"></a> When the entity does not exist, the
+- **CARD-GEN-2**<a id="card-gen-2"></a> When the AC entity does not exist, the
   card says so.
 - **CARD-GEN-3**<a id="card-gen-3"></a> The card needs Home Assistant 2026.6
   or later ([ENT-HA-3](SPEC.md#ent-ha-3)).
@@ -55,7 +52,7 @@ The integration provides the card ([ENT-CARD-1](SPEC.md#ent-card-1)).
   how it reacts on the state of the AC entity, of its monitoring sensors and
   of its source entities. It does not duplicate the logic of the integration.
 
-  > **Why:** the entity is the model, the card the view and the controller.
+  > **Why:** the AC entity is the model, the card the view and the controller.
   > The card stays valid when the integration changes.
 
 - **CARD-GEN-5**<a id="card-gen-5"></a> Each user action calls a standard
@@ -71,7 +68,7 @@ the editor proposes them ([CARD-CONF-4](#card-conf-4)). Lowercase is a mode not
 selected, capitals the selected one. `*` is the icon of the current mode,
 `◇` the icon of a list, `⌂` the room temperature, `☁` the outside
 temperature. The radiator has a humidity sensor and a humidity target, the
-entity an outside temperature sensor.
+AC entity an outside temperature sensor.
 
 ```text
 ┌────────────────────────────────────────────┐
@@ -140,13 +137,17 @@ entity an outside temperature sensor.
   > **Why:** Expander Card is the usual way to fold part of a dashboard.
 
 - **CARD-DIAL-1**<a id="card-dial-1"></a> The header and the dial look and
-  work as on the thermostat card: title, dial, and ⋮ button that opens the
-  details of the entity. This spec only says what differs.
+  work as on the thermostat card:
+  - the title;
+  - the dial;
+  - the ⋮ button, which opens the details of the AC entity.
+
+  This spec only says what differs.
 
   > **Why:** users already know them.
 
-- **CARD-DIAL-2**<a id="card-dial-2"></a> In a mode without a target (for
-  example `fan_only`), the state in the center of the dial is smaller than
+- **CARD-DIAL-2**<a id="card-dial-2"></a> In a mode without a target, for
+  example `fan_only`, the state in the center of the dial is smaller than
   on the thermostat card, centered, and stays inside the circle.
 
   > **Why:** on the thermostat card, a long state ("Fan only" in French:
@@ -161,15 +162,15 @@ entity an outside temperature sensor.
   and two targets, the dial does not show the current humidity.
 
   > **Why:** the secondary line then shows the two targets, and has no room
-  > left. The current humidity stays in the details of the entity (⋮).
+  > left. The current humidity stays in the details of the AC entity (⋮).
 
 - **CARD-DIAL-5**<a id="card-dial-5"></a> When the AC entity has an outside
   temperature (`outside_temperature`, [ENT-OUT-1](SPEC.md#ent-out-1)) and
   `show_outside_temperature` is on, the dial shows it on a line of its own,
   just above the state: a cloud icon (`mdi:weather-cloudy`) and the value.
-  The state, the target and the secondary line keep their place. On a small
-  dial, where the thermostat card makes its target smaller, the line is
-  smaller too.
+  - The state, the target and the secondary line keep their place.
+  - On a small dial, where the thermostat card makes its target smaller,
+    the line is smaller too.
 
   > **Why:** the outside temperature explains why a device rests
   > ([ENT-MONO-2](SPEC.md#ent-mono-2), [ENT-PHASE-8](SPEC.md#ent-phase-8)): on the dial, the user compares it
@@ -213,8 +214,8 @@ its color, its center white.
   looks as on the thermostat card.
 - **CARD-PHASE-3**<a id="card-phase-3"></a> When `phase` is `None`, no handle
   is inverted.
-- **CARD-PHASE-4**<a id="card-phase-4"></a> At rest (`outside_rest` is
-  `true`, [ENT-PHASE-8](SPEC.md#ent-phase-8)), no handle is inverted.
+- **CARD-PHASE-4**<a id="card-phase-4"></a> At rest, when `outside_rest` is
+  `true` ([ENT-PHASE-8](SPEC.md#ent-phase-8)), no handle is inverted.
 
   > **Why:** no device runs.
 
@@ -255,7 +256,7 @@ rest         │          * Radiator living room §          │  § in secondar
   | The active source rests because of the outside temperature (`outside_rest`, [ENT-MONO-2](SPEC.md#ent-mono-2), [ENT-PHASE-8](SPEC.md#ent-phase-8)). | pause (`mdi:pause-circle-outline`) | secondary text (`--secondary-text-color`, grey) |
 
   > **Why:** red when the current mode cannot run, amber when a device runs
-  > outside the integration, grey when nothing is wrong ([ENT-STATE-5](SPEC.md#1321-state-machine)).
+  > outside the integration, grey when nothing is wrong ([ENT-STATE-5](SPEC.md#ent-state-5)).
   > Red matches the monitoring indicators ([§6](#6-monitoring)). A foreign
   > mode runs on another device than the one named: its name in amber would
   > blame the wrong device. The tooltip names the right one
@@ -264,16 +265,17 @@ rest         │          * Radiator living room §          │  § in secondar
 - **CARD-DEV-4**<a id="card-dev-4"></a> When several reasons hold, the line
   shows the first one of the table.
 - **CARD-DEV-5**<a id="card-dev-5"></a> The tooltip of the status icon gives
-  each reason on its own line: "<device> unavailable", "<device> runs
-  <mode> · not managed", or "<device> at rest · outside <temperature>"
-  (`outside_temperature`).
+  each reason on its own line:
+  - "<device> unavailable";
+  - "<device> runs <mode> · not managed";
+  - "<device> at rest · outside <temperature>", with `outside_temperature`.
 - **CARD-DEV-6**<a id="card-dev-6"></a> Pressing the status icon shows the
   same text.
 
   > **Why:** a touch screen has no tooltip.
 
-- **CARD-DEV-7**<a id="card-dev-7"></a> Without an active source
-  (`active_entity_id` is `None`), the line shows the icon of the current
+- **CARD-DEV-7**<a id="card-dev-7"></a> Without an active source, when
+  `active_entity_id` is `None`, the line shows the icon of the current
   mode, then "No active device", then the status icon when there is a reason
   for it.
 
@@ -319,16 +321,16 @@ at rest
   `unavailable_modes` is greyed out. Pressing it does not ask for the mode: a
   bubble says that the device of the mode is not available.
 
-  > **Why:** the entity tells that it would refuse the mode
-  > ([ENT-STATE-4](SPEC.md#1321-state-machine)). The bubble says why, where a
+  > **Why:** the AC entity tells that it would refuse the mode
+  > ([ENT-STATE-4](SPEC.md#ent-state-4)). The bubble says why, where a
   > refused request would only leave an error in the logs.
 
 - **CARD-MODE-5**<a id="card-mode-5"></a> The tooltip of a mode button gives
   the mode and its device (`mode_entity_ids`). For a bi-source `heat_cool`,
   it gives both phase devices.
 - **CARD-MODE-6**<a id="card-mode-6"></a> Pressing the button of the current
-  mode does nothing, except at rest (`outside_rest` is `true`): it asks for
-  the mode again, which forces the device to run
+  mode does nothing, except at rest, when `outside_rest` is `true`: it asks
+  for the mode again, which forces the device to run
   ([ENT-MONO-3](SPEC.md#ent-mono-3), [ENT-PHASE-9](SPEC.md#ent-phase-9)).
 
   > **Why:** the cards of Home Assistant send nothing for the current
@@ -373,10 +375,10 @@ In `icons` style:
 ```
 
 - **CARD-LIST-1**<a id="card-list-1"></a> A list shows when the AC entity
-  declares its setting ([ENT-FAN-2](SPEC.md#1346-fan-and-swing)). It is
+  declares its setting ([ENT-FAN-2](SPEC.md#ent-fan-2)). It is
   greyed out when the current mode offers no option for it.
 
-  > **Why:** the entity keeps the setting in every mode once discovered. The
+  > **Why:** the AC entity keeps the setting in every mode once discovered. The
   > card keeps the same size from one mode to another.
 
 - **CARD-LIST-2**<a id="card-list-2"></a> In `dropdown` style, a closed list
@@ -391,14 +393,14 @@ In `icons` style:
 - **CARD-LIST-5**<a id="card-list-5"></a> A greyed list
   ([CARD-LIST-1](#card-list-1)) is faded, as a mode not available
   ([CARD-MODE-4](#card-mode-4)). It shows:
-  - the "off" icon of the list when it has one (`fan-off` for the fan,
-    `arrow-oscillating-off` for the swings), else its icon;
+  - the "off" icon of the list when it has one, else its icon: `fan-off`
+    for the fan, `arrow-oscillating-off` for the swings;
   - "—" as value, and no arrow: it does not open;
   - in its tooltip, that the current mode does not offer it.
 - **CARD-LIST-6**<a id="card-list-6"></a> The icon of a value is the one Home
   Assistant gives to that value for a climate entity. The match ignores the
-  case, and knows common synonyms ("quiet", "turbo", "max"...) and numbers
-  ("1", "level 2"...).
+  case, and knows common synonyms, such as "quiet", "turbo" or "max", and
+  numbers, such as "1" or "level 2".
 - **CARD-LIST-7**<a id="card-list-7"></a> A value without an icon shows its
   label only. In `icons` style, when a value has no icon, the whole bar
   shows the labels.
@@ -422,7 +424,7 @@ style:
 
 - **CARD-HUM-1**<a id="card-hum-1"></a> The feature shows when the AC entity
   declares `TARGET_HUMIDITY` ([ENT-HUM-5](SPEC.md#ent-hum-5)). It sets the
-  target humidity within the range and on the step of the entity
+  target humidity within the range and on the humidity step of the AC entity
   ([ENT-HUM-6](SPEC.md#ent-hum-6), [ENT-HUM-7](SPEC.md#ent-hum-7)).
 - **CARD-HUM-2**<a id="card-hum-2"></a> It looks and works as the feature
   `target-humidity` of Home Assistant, in the same two styles, without a
@@ -437,10 +439,11 @@ style:
 
   > **Why:** without a label, the value says what the slider sets. The full
   > color of the mode is too strong next to the dial.
+
 - **CARD-HUM-3**<a id="card-hum-3"></a> It is never greyed out by the mode,
   `off` included.
 
-  > **Why:** the entity keeps one target humidity for all its modes
+  > **Why:** the AC entity keeps one target humidity for all its modes
   > ([ENT-HUM-14](SPEC.md#ent-hum-14)).
 
 ## 6. Monitoring
@@ -487,7 +490,7 @@ hidden       │                  Living room            ⋮ │
   that is on, the sources first, else the sources.
 
   > **Why:** the `problems` attribute of the sensor says what is wrong
-  > ([MON-SENS-2](SPEC.md#41-monitoring-sensors)).
+  > ([MON-SENS-2](SPEC.md#mon-sens-2)).
 
 - **CARD-MON-6**<a id="card-mon-6"></a> The tooltip of an indicator that
   is on gives each problem of the `problems` attribute of its sensor, one
@@ -505,8 +508,8 @@ hidden       │                  Living room            ⋮ │
 
   The entities are named, and the values shown, as Home Assistant does. A
   problem of another type gives the line of its sensor: "Device(s)
-  issue(s)", "Temperature(s) issue(s)". Off, the tooltip says that all is
-  well: "No issue detected on devices", "No issue detected on
+  issue(s)" or "Temperature(s) issue(s)". Off, the tooltip says that all
+  is well: "No issue detected on devices" or "No issue detected on
   temperatures".
 
   > **Why:** the tooltip tells what to check, without opening the details.
@@ -531,11 +534,11 @@ The AC entity `unavailable`, with a sources problem:
 
 - **CARD-MISS-1**<a id="card-miss-1"></a> When the AC entity is
   `unavailable`, the dial looks as on the thermostat card, and the mode bar
-  is greyed out. So is the target humidity, when the entity still declares
+  is greyed out. So is the target humidity, when the AC entity still declares
   `TARGET_HUMIDITY`. The monitoring indicators still show.
 
   > **Why:** the monitoring sensors stay available
-  > ([MON-SENS-4](SPEC.md#41-monitoring-sensors)) and say why.
+  > ([MON-SENS-4](SPEC.md#mon-sens-4)) and say why.
 
 - **CARD-MISS-2**<a id="card-miss-2"></a> When an attribute is missing or
   `None`, what it feeds is not shown.
@@ -547,14 +550,14 @@ The AC entity `unavailable`, with a sources problem:
   | Option | Required | Default | Meaning |
   |---|---|---|---|
   | `entity` | yes | | The AC entity. |
-  | `name` | no | the name of the entity | The title. |
+  | `name` | no | the name of the AC entity | The title. |
   | `show_current_as_primary` | no | `false` | As on the thermostat card: the current temperature in large, the target below. |
   | `show_outside_temperature` | no | `true` | The outside temperature on the dial ([CARD-DIAL-5](#card-dial-5)). |
   | `monitoring` | no | `always` | What the header shows of the monitoring: `always`, `compact`, `errors` or `hidden` ([§6](#6-monitoring)). |
   | `features` | no | none | The features, in their order. |
 
-- **CARD-CONF-2**<a id="card-conf-2"></a> A feature is given by its `type`
-  (required), with these options:
+- **CARD-CONF-2**<a id="card-conf-2"></a> A feature is given by its `type`,
+  which is required, with these options:
 
   | `type` | Option | Required | Default | Meaning |
   |---|---|---|---|---|
@@ -568,10 +571,15 @@ The AC entity `unavailable`, with a sources problem:
   card.
 - **CARD-CONF-4**<a id="card-conf-4"></a> A visual editor sets every option.
   It adds, removes and orders the features, and sets their options, as for
-  the thermostat card. It proposes the features in this order: `ac-device`,
-  `ac-hvac-modes`, `ac-preset-modes`, `ac-fan-modes`, `ac-swing-modes`,
-  `ac-swing-horizontal-modes`, `ac-target-humidity`. Each feature can be
-  added once.
+  the thermostat card. Each feature can be added once. The editor proposes
+  the features in this order:
+  1. `ac-device`;
+  2. `ac-hvac-modes`;
+  3. `ac-preset-modes`;
+  4. `ac-fan-modes`;
+  5. `ac-swing-modes`;
+  6. `ac-swing-horizontal-modes`;
+  7. `ac-target-humidity`.
 - **CARD-CONF-5**<a id="card-conf-5"></a> The editor and the YAML give the
   same configuration.
 - **CARD-CONF-6**<a id="card-conf-6"></a> An option with a wrong value gives

@@ -1,4 +1,4 @@
-"""Spec §1.3.3 Mode management.
+"""Mode management of the AC entity.
 
 Mono/bi-source modes, phases, wanted phase (ENT-TYPE, ENT-PHASE, ENT-WANT).
 
@@ -610,7 +610,7 @@ async def test_ent_want_4_low_above_high_keeps_the_phase(bench: Bench) -> None:
 async def test_ent_phase_1_no_phase_after_a_restart_waiting_heat_cool(
     bench: Bench,
 ) -> None:
-    """The `phase` attribute: None until a phase source comes back (§2.2)."""
+    """The `phase` attribute: None until a phase source comes back."""
     heater, aircon = await bi_source_with_dryer(bench)
     await ac(bench).set_hvac_mode("heat_cool")
     assert phase(bench) == "heat"

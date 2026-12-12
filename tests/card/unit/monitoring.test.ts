@@ -1,4 +1,4 @@
-// The monitoring in the header (CARD_SPEC.md §6).
+// The monitoring in the header (CARD-MON).
 
 import {
   indicators,

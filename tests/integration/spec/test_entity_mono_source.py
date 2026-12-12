@@ -1,6 +1,6 @@
-"""Spec §1.3.3.1 and §1.3.3.2: run and rest of a mono-source mode (ENT-TYPE-6, ENT-TYPE-7, ENT-MONO).
+"""Run and rest of a mono-source mode (ENT-TYPE-6, ENT-TYPE-7, ENT-MONO).
 
-The example of §1.3.3.2.1: `heat` on a radiator, target 20, `room_gap` 1.5,
+The example of the mono-source mode in the spec: `heat` on a radiator, target 20, `room_gap` 1.5,
 `outside_gap` 3, `rest_hysteresis` 0.5. The rest zone is an outside at 23 and
 above, the room zone a room at 21.5 and above. The source runs again with an
 outside below 22.5, or a room below 21.

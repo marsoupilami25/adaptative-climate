@@ -1,4 +1,4 @@
-"""Spec §1.3.5.2 External sensors (ENT-EXT, CFG-SENS-2)."""
+"""External sensors (ENT-EXT, CFG-SENS-2)."""
 
 import logging
 from typing import Any
@@ -195,7 +195,7 @@ async def test_ent_ext_5_invalid_at_start(bench: Bench) -> None:
 
 @spec("ENT-EXT-1")
 async def test_ent_ext_1_a_change_of_the_sensor_without_new_value(bench: Bench) -> None:
-    """Only its attributes change: no new value, nothing written (T=>AC_temperature, §1.1.2)."""
+    """Only its attributes change: no new value, nothing written (T=>AC_temperature)."""
     _, sensor, trv = await start(bench, 21.0)
     await sensor.set(device_class=None)
     assert trv.values_written == [21.0]

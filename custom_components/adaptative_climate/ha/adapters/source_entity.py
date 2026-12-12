@@ -1,4 +1,4 @@
-"""Source entity port: S=>SE_* calls; state changes turned into SE=>S_* events (ARCHITECTURE §6)."""
+"""Source entity port: S=>SE_* calls; state changes turned into SE=>S_* events (ARCHITECTURE ARCH-2)."""
 
 import logging
 from typing import TYPE_CHECKING, Any
@@ -38,7 +38,7 @@ def to_snapshot(state: State | None) -> Snapshot | None:
 
 
 def classify(old: State | None, new: State | None) -> str:
-    """The event of a state change of a source entity (spec §1.1.2)."""
+    """The event of a state change of a source entity."""
     if new is None or new.state == STATE_UNAVAILABLE:
         return SE_UNAVAILABLE
     if new.state == STATE_UNKNOWN:

@@ -1,4 +1,4 @@
-// The texts of the card (CARD_SPEC.md §9).
+// The texts of the card (CARD-LANG).
 
 import { localize } from "../../../frontend/src/ac/localize";
 import { fakeHass } from "../fakes";

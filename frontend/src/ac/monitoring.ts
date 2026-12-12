@@ -1,4 +1,4 @@
-// The monitoring indicators of the header (CARD_SPEC.md §6), and what the HA
+// The monitoring indicators of the header (CARD-MON-1 to CARD-MON-6), and what the HA
 // feature `ac-monitoring` reuses of them (CARD_ARCHITECTURE.md CARD-ARCH-20).
 
 import {

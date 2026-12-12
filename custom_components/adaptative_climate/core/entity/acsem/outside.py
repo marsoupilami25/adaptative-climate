@@ -1,4 +1,4 @@
-"""Outside temperature (spec §1.3.5.6, ARCHITECTURE ARCH-19).
+"""Outside temperature (ENT-OUT-1 to ENT-OUT-4, ARCHITECTURE ARCH-19).
 
 The outside temperature: the value of a sensor, or the forecast of a weather
 entity, interpolated in the last forecast received. Whether it is usable.
@@ -84,7 +84,7 @@ class Outside:
         return entry.outside_is_weather and entry.outside_forecast > 0
 
     def _ask(self) -> None:
-        """AC=>O_get_forecast, sent at once (ARCHITECTURE §4.2)."""
+        """AC=>O_get_forecast, sent at once (ARCHITECTURE ARCH-4, ARCH-19)."""
         port = self._entity.outside_port
         if port is not None:
             port.get_forecast()

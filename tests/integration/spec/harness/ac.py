@@ -1,8 +1,8 @@
 """The AC entity and its monitoring sensors, as Home Assistant shows them.
 
-Only the names of the spec (§2): `climate.<name>`,
+Only the names of the spec: `climate.<name>`,
 `binary_sensor.<name>_monitoring_sources`, `..._monitoring_temperatures`,
-`switch.<name>_outside_control`, and the attributes of §2.2 and §4.1. The user requests are service calls of
+`switch.<name>_outside_control`, and the attributes of the AC entity and of the monitoring sensors. The user requests are service calls of
 Home Assistant, as from a card or an automation.
 """
 

@@ -1,4 +1,4 @@
-// Entry of the card file (CARD_ARCHITECTURE.md §3, §8): registers the
+// Entry of the card file (CARD_ARCHITECTURE.md CARD-ARCH-18, CARD-ARCH-26): registers the
 // elements, lists the card in "Add card" (CARD-CONF-3), and the HA features
 // in the editor of the cards of Home Assistant (CARD-ARCH-18).
 
