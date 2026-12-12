@@ -495,8 +495,8 @@ flowchart LR
   - the humidity;
   - the outside temperature.
 - **ARCH-16**<a id="arch-16"></a> The humidity is split as the temperature is.
-  `ACcam` computes the feature `TARGET_HUMIDITY`, the range and the step of
-  the target humidity ([ENT-HUM-5](SPEC.md#ent-hum-5) to [ENT-HUM-7](SPEC.md#ent-hum-7)), with the other capabilities
+  `ACcam` computes the feature `TARGET_HUMIDITY`, the range of the target
+  humidity and its humidity step ([ENT-HUM-5](SPEC.md#ent-hum-5) to [ENT-HUM-7](SPEC.md#ent-hum-7)), with the other capabilities
   of the entity. The humidity part of `ACsem` (`humidity.py`) holds the
   reference humidity and the target humidity ([ENT-HUM-1](SPEC.md#ent-hum-1) to [ENT-HUM-4](SPEC.md#ent-hum-4),
   [ENT-HUM-8](SPEC.md#ent-hum-8) to [ENT-HUM-14](SPEC.md#ent-hum-14)). It puts the target humidity in the settings

@@ -111,6 +111,7 @@ class SettingRequestManagement:
             if self.state == HOLD:
                 self.state = ACTIVE
         elif kind == SSTM_TAKEOVER and event.value != OFF:
+            # A mode changed on the device brings its settings (SRC-SET-15)
             timers.cancel(SETTLE_TIMER)
             shown = shown_settings(source.snapshot)
             self._replace_kept(shown)

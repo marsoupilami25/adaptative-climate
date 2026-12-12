@@ -69,7 +69,7 @@ async def test_5_1_mode_change_by_the_user(bench: Bench) -> None:
     "EXEC-1",
     "EXEC-2",
     "SRC-STATE-5",
-    "SRC-SET-11",
+    "SRC-SET-15",
     "SRC-SET-13",
     "ENT-STATE-5",
     "ENT-SEND-2",

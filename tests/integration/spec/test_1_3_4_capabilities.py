@@ -404,7 +404,7 @@ async def radiator_and_pump(bench: Bench) -> tuple[Any, Any]:
     return radiator, pump
 
 
-@spec("ENT-RANGE-4", "ENT-RANGE-5", "ENT-RANGE-6", "ENT-TGT-12", "ENT-TGT-13")
+@spec("ENT-RANGE-4", "ENT-RANGE-5", "ENT-TGT-12", "ENT-TGT-13")
 async def test_ent_range_6_a_target_is_not_lost_because_one_mode_cannot_reach_it(
     bench: Bench,
 ) -> None:

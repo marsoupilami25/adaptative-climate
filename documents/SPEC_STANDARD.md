@@ -55,7 +55,8 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
 - **S02-03** Headings are numbered (`#### 1.3.5 Settings management`), so
   their anchors stay stable. Order: overview, behavior (one section per
   actor or part), what the product exposes (entities, attributes, UI),
-  configuration, errors and monitoring, examples.
+  configuration, errors and monitoring, examples, retired rules
+  ([S03-10](#3-rules)).
 - **S02-04** A section with no rule says so in its title:
   `## 5. Sequence examples (informative)`.
 - **S02-05** The configuration gives each option its default, and the checks
@@ -73,13 +74,19 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
   ```
 
 - **S03-02** The id is `<SCOPE>-<SECTION>-<n>` in upper case (`SRC-DATA-3`,
-  `CARD-LOOK-2`). The anchor is the id in lower case. Within a prefix,
-  numbers go up in the order of the text. A renumbering updates every
-  link of the documents in the same change.
+  `CARD-LOOK-2`). The anchor is the id in lower case. A number never
+  changes, and is never reused ([S03-10](#3-rules)). A new rule takes the next free number of
+  its prefix, so the numbers do not have to follow the order of the text.
+  Two exceptions allow a renumbering:
+  - the rules added since the spec was last agreed, until it is agreed
+    again;
+  - an exceptional case.
 - **S03-03** One requirement per rule, in one or two short sentences. A short
   bold name at the start helps for key rules.
 - **S03-04** The rationale goes apart, in a `> **Why:**` block under the rule.
   The rule is complete without it. No "because" inside the requirement.
+  When the Why covers one part of the rule, its title says which:
+  `> **Why kept at a restart:**`.
 - **S03-05** Examples, lists of cases and tables may follow a rule. They
   illustrate it. They add no requirement.
 - **S03-06** Example values are never 0, and not all 1 (gap 2, hysteresis
@@ -92,6 +99,11 @@ has its own standard: [ARCHITECTURE_STANDARD.md](ARCHITECTURE_STANDARD.md).
 - **S03-09** An undecided behavior is never written as a rule. It is an open
   point, tagged where its rule will be: `> **OPEN-<n>** — <question>`. The
   tag goes once the point is settled.
+- **S03-10** A deleted rule goes to the last section,
+  `Retired rules (informative)`: a table `Rule | Replaced by | Date`. The
+  rule keeps its anchor there, so an old link still leads to what
+  replaced it. The next free number of a prefix counts its retired
+  rules.
 
 ## 4. Complex chapters
 
@@ -152,7 +164,8 @@ The usual fault: too many words. Check every edit against S05-01, S05-02
 and S05-03 before showing it.
 
 - **S05-01** **Simple.** Short sentences, plain words. No cascade of
-  subordinate clauses. No explanatory parentheses inside a requirement.
+  subordinate clauses. Inside a requirement, a parenthesis holds only a
+  link, a name or a unit, never an explanation.
 - **S05-02** **Lists as bullets.** When several things belong to one item,
   they go in bullets, nested when needed. Never a run-on list after a
   colon. Each sentence stays full: a subject, a verb, its complements.
@@ -278,6 +291,7 @@ This spec follows the [spec standard](SPEC_STANDARD.md).
 - [4. Configuration](#4-configuration)
 - [5. Errors and monitoring](#5-errors-and-monitoring)
 - [6. Examples (informative)](#6-examples-informative)
+- [7. Retired rules (informative)](#7-retired-rules-informative)
 
 ## 0. Glossary
 
@@ -342,6 +356,12 @@ flowchart TD
 #### 2.4.3 Details
 
 - **<SCOPE>-FUNC-1**<a id="scope-func-1"></a> **<Concept>.** <Requirement.>
+
+## 7. Retired rules (informative)
+
+| Rule | Replaced by | Date |
+|---|---|---|
+| **<SCOPE>-FUNC-3**<a id="scope-func-3"></a> | <What replaced it, with a link> | <YYYY-MM-DD> |
 ````
 
 ## 9. Checklist
@@ -359,6 +379,6 @@ Before showing a spec edit:
 - [ ] A complex chapter has *Concepts*, *Algorithm* if needed, *Details*.
 - [ ] Concept diagrams are generic, with a legend. Example values are
       neither 0 nor all 1.
-- [ ] Numbering in text order, anchors present, links and table of
-      contents up to date.
+- [ ] No number changed or reused: a deleted rule is in *Retired rules*.
+      Anchors present, links and table of contents up to date.
 - [ ] Undecided points are tagged `OPEN`, not written as rules.

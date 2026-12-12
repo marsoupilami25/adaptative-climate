@@ -26,8 +26,8 @@ Statuts : ✅ traité (décision appliquée) · ⏳ ouvert · ❌ abandonné.
 | Partie | Points | Ouverts |
 |---|---|---|
 | A. En-tête et plan | 5 | 0 |
-| B. Règles | 5 | 5 |
-| C. Vocabulaire | 3 | 3 |
+| B. Règles | 5 | 0 |
+| C. Vocabulaire | 3 | 2 |
 | D. Chapitres complexes | 1 | 1 |
 | E. Diagrammes | 1 | 1 |
 
@@ -163,7 +163,7 @@ Vérifié par script, sans anomalie :
 
 ## B. Règles
 
-- ⏳ **B1. CARD-HUM n'est pas dans l'ordre du texte**
+- ✅ **B1. CARD-HUM n'est pas dans l'ordre du texte**
   ([S03-02](../SPEC_STANDARD.md#3-rules)).
   [CARD-HUM-4](../CARD_SPEC.md#card-hum-4) vient avant
   [CARD-HUM-3](../CARD_SPEC.md#card-hum-3).
@@ -173,7 +173,19 @@ Vérifié par script, sans anomalie :
 
   Question : échanger les numéros 3 et 4 ?
 
-- ⏳ **B2. Des règles portent plusieurs exigences**
+  Décision : quand la spec évolue, les numéros ne suivent plus forcément
+  l'ordre du texte. En règle générale, un numéro ne change jamais, et la
+  numérotation n'a pas à suivre l'ordre du texte. Une renumérotation
+  reste possible pour les règles ajoutées depuis la dernière version
+  « agreed », jusqu'à la suivante, et dans un cas exceptionnel. Rien ne
+  change dans CARD_SPEC.md. Appliqué :
+  - S03-02 : un numéro ne change jamais et n'est jamais réutilisé ; une
+    nouvelle règle prend le numéro libre suivant de son préfixe ; les
+    deux exceptions ;
+  - CONTRIBUTING.md garde la consigne sur les règles renumérotées, pour
+    ces exceptions.
+
+- ✅ **B2. Des règles portent plusieurs exigences**
   ([S03-03](../SPEC_STANDARD.md#3-rules)).
   - Dans SPEC.md, 39 règles dépassent 60 mots, et 18 ont plus de trois
     phrases.
@@ -190,12 +202,38 @@ Vérifié par script, sans anomalie :
   Conséquence : une règle à plusieurs exigences se teste mal, et un
   renvoi vers elle reste vague.
 
-  Question : découper en plusieurs règles, ce qui renumérote les préfixes
-  touchés ? Ou garder une règle, avec ses cas en puces imbriquées
-  (S05-02) ? Et sur quel périmètre : les 39 règles, ou les dix plus
-  longues ?
+  Questions :
+  - Découper en plusieurs règles, où une partie garde le numéro et les
+    autres prennent de nouveaux numéros (S03-02) ? Ou garder une règle,
+    avec ses cas en puces imbriquées (S05-02) ?
+  - Sur quel périmètre : les 39 règles, ou les dix plus longues ?
 
-- ⏳ **B3. Des justifications sont dans les exigences**
+  Décision (appliquée) : les 39 règles de plus de 60 mots. Pour chaque
+  règle, dans cet ordre :
+  1. retirer les redites, c'est-à-dire ce qu'une règle citée dit déjà, et
+     les définitions du glossaire (S05-03) ;
+  2. découper ce qui reste s'il y a plusieurs exigences : la première
+     garde le numéro, les autres prennent un nouveau numéro, et les
+     marqueurs des tests suivent ;
+  3. sinon, garder une règle, avec ses cas en puces imbriquées.
+
+  B2, B3 et B4 s'appliquent ensemble, en une passe par partie de la spec
+  (source, entité, configuration et monitoring), chacune relue en diff.
+  Passe terminée le 2026-12-12.
+
+  Avancement :
+  - Partie 1, §1.1 et §1.2 (EVT, EXEC, END, SRC-*), faite le 2026-12-11.
+    SRC-SET-11 est découpée : le changement de mode fait sur l'appareil
+    devient SRC-SET-15 (un test, un scénario manuel et un commentaire du
+    code suivent).
+  - Partie 2, §1.3 (entité), faite le 2026-12-11. Aucune règle découpée :
+    les règles longues n'ont qu'une exigence, mise en puces.
+  - Partie 3, §2 à §4 (configuration et monitoring), faite le 2026-12-11.
+    Aucune règle découpée.
+  - Partie 4, CARD_SPEC.md, faite le 2026-12-12. Peu de changements : le
+    document suivait déjà le style.
+
+- ✅ **B3. Des justifications sont dans les exigences**
   ([S03-04](../SPEC_STANDARD.md#3-rules)).
   - SPEC.md a 18 blocs Why pour 254 règles. CARD_SPEC.md en a 34 pour 78
     règles.
@@ -221,7 +259,28 @@ Vérifié par script, sans anomalie :
     perdant son numéro ?
   - Les Why avec un titre restent-ils permis ?
 
-- ⏳ **B4. Des phrases ont des parenthèses et des énumérations en ligne**
+  Décisions :
+  - Appliqué dans la passe de B2 : chaque justification va dans un
+    bloc `> **Why:**` sous sa règle. Un « since » de temps reste.
+  - Appliqué : ENT-RANGE-6 devient le Why et l'exemple de
+    ENT-RANGE-5. Son numéro n'est pas réutilisé : il passe dans la
+    nouvelle section « 6. Retired rules (informative) » de SPEC.md, avec
+    son ancre. Ses deux liens dans SPEC.md vont vers ENT-RANGE-5, ou
+    disparaissent quand ENT-RANGE-5 est déjà cité. Son marqueur est
+    retiré de `test_1_3_4_capabilities.py`, qui cite déjà ENT-RANGE-5,
+    et devient ENT-RANGE-5 dans `test_1_3_5_3_targets.py`. La couverture
+    des règles reste complète (`rule_coverage.py` : 0 manquante).
+  - Appliqué dans les standards : S03-10 et A03-06 envoient une règle ou
+    une décision supprimée dans une dernière section, « Retired rules »
+    ou « Retired decisions » : un tableau où elle garde son ancre. Le
+    numéro libre suivant compte les numéros retirés. Les modèles et les
+    checklists suivent ; la checklist de la spec ne demande plus une
+    numérotation dans l'ordre du texte.
+  - Appliqué : S03-04 permet un titre au Why quand il porte sur une
+    partie de la règle (`> **Why kept at a restart:**`). SPEC.md ne
+    change pas.
+
+- ✅ **B4. Des phrases ont des parenthèses et des énumérations en ligne**
   ([S05-01, S05-02](../SPEC_STANDARD.md#5-style)).
   - Les parenthèses explicatives, hors simples liens, sont dans environ
     155 règles de SPEC.md (compte approximatif).
@@ -239,7 +298,16 @@ Vérifié par script, sans anomalie :
   Question : traiter ces phrases dans la même passe que B2 et B3, règle
   par règle ?
 
-- ⏳ **B5. La note « Repairs issues » porte des exigences**
+  Décisions :
+  - Appliqué : S05-01 précise qu'une parenthèse, dans une exigence, ne
+    contient qu'un lien, un nom ou une unité, jamais une explication.
+  - Appliqué dans la passe de B2, sur toutes les règles concernées,
+    pas seulement les 39 de B2 : une parenthèse explicative devient une
+    phrase si elle dit quelque chose, un Why si c'est une raison, et
+    disparaît si elle redit une règle citée. Les énumérations en ligne
+    passent en puces. CARD_SPEC.md est une quatrième partie de la passe.
+
+- ✅ **B5. La note « Repairs issues » porte des exigences**
   ([S03-07](../SPEC_STANDARD.md#3-rules)). C'est la note de
   l'introduction du [§4](../SPEC.md#4-monitoring).
   - Elle redit [ENT-HVAC-5](../SPEC.md#ent-hvac-5),
@@ -255,9 +323,18 @@ Vérifié par script, sans anomalie :
   Question : mettre ce que la note ajoute dans une règle, et réduire la
   note à une phrase avec des liens ?
 
+  Décision : à la relecture, la note ne crée pas d'exigence. ENT-HVAC-5
+  lève l'issue sans délai, et les problèmes du monitoring sont ceux des
+  tableaux de §4.2 et §4.3, où les issues Repairs ne sont pas. La note
+  explique la frontière entre Repairs et monitoring, ce qui est son
+  rôle (S03-07) ; son défaut est la redite. Appliqué : la note est
+  réduite à cette frontière, avec les liens vers les trois règles. La
+  levée, l'avertissement et la fin loggée en info, déjà dans les règles,
+  sont retirés.
+
 ## C. Vocabulaire
 
-- ⏳ **C1. « Step » nomme deux notions**
+- ✅ **C1. « Step » nomme deux notions**
   ([S05-04](../SPEC_STANDARD.md#5-style)).
   - Le glossaire a deux entrées : *Step (temperature)*, le pas des
     cibles, et *Step (of an actor)*, le traitement d'un événement puis
@@ -269,6 +346,17 @@ Vérifié par script, sans anomalie :
 
   Question : renommer le pas d'un acteur ? Et réduire son entrée à une
   définition avec un lien ?
+
+  Décision (appliquée le 2026-12-12) :
+  - « step » seul reste le step d'un acteur, comme dans le code
+    (`end_of_step()`) ;
+  - le pas des cibles s'écrit « temperature step » ou « humidity step »,
+    dans SPEC.md, CARD_SPEC.md et ARCHITECTURE.md. Le titre du §1.3.4.4
+    devient « Temperature step », avec son ancre ;
+  - le glossaire a les entrées *Temperature step, humidity step* et
+    *Step*. L'entrée *Step* se réduit à sa définition et au lien vers
+    EXEC-1 : la phrase sur l'envoi en fin de step, qui est une règle
+    (ENT-SEND-3, MON-SEND-1), en sort.
 
 - ⏳ **C2. « Entity » et « AC entity » sont des synonymes**
   ([S05-04](../SPEC_STANDARD.md#5-style)).
@@ -307,8 +395,8 @@ Vérifié par script, sans anomalie :
   Les machines à états (§1.2.4, §1.2.5, §1.3.3.3.1) relèvent plutôt de
   A5.
 
-  Conséquence : restructurer renumérote des sections, et des règles
-  quand leur ordre change (S04-04).
+  Conséquence : restructurer renumérote des sections. Les règles gardent
+  leur numéro (S03-02).
 
   Questions :
   - Quels chapitres restructurer ?

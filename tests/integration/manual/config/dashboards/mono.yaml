@@ -192,7 +192,7 @@ views:
 
         Delays of the tests: mode confirmation 10 s, next try 30 s, monitoring 15 s, removal confirmation 20 s, resync of the settings 60 s.
 
-        1. **Turned on on the device** (SRC-STATE-5, SRC-SET-11)
+        1. **Turned on on the device** (SRC-STATE-5, SRC-SET-15)
            - *From*: **Start** (Adaptative HEAT *off*, target 20, fan *low*; HEAT Virtual *off*, *Target* 20, fan *low*).
            - *Do*: on HEAT Virtual, *Target* 19, then *Mode* *heat*.
            - *Expect*: Adaptative HEAT goes to *heat* and shows 19. Nothing is sent to HEAT Virtual.

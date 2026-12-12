@@ -64,7 +64,8 @@ and [§6](SPEC_STANDARD.md#6-diagrams-and-mock-ups).
   | 3. Components | Each component: its role, its dependencies. A dependency diagram. The allowed directions. |
   | 4… Concerns | How the model of the spec runs in Home Assistant, the interfaces, the stored data, the lifecycle, the configuration, the Home Assistant integration points, the copied code, the build and the release. |
   | Source tree | The tree of packages and modules, one line each. |
-  | Traceability | A table: spec section → components → modules ([A04-06](#4-content)). Always last. |
+  | Traceability | A table: spec section → components → modules ([A04-06](#4-content)). |
+  | Retired decisions | The deleted decisions ([A03-06](#3-decisions)). Always last. |
 
 ## 3. Decisions
 
@@ -98,7 +99,11 @@ Each decision follows these rules.
 - **A03-04** A decision fits in a few sentences. A mechanism that needs more
   gets its own section, with a diagram, and the decision links to it.
 - **A03-05** A new decision takes the next free number, in the section where
-  it belongs. A number is never reused.
+  it belongs. A number is never reused ([A03-06](#3-decisions)).
+- **A03-06** A deleted decision goes to the last section,
+  `Retired decisions`: a table `Decision | Replaced by | Date`. The
+  decision keeps its anchor there, so an old link still leads to what
+  replaced it. The next free number counts the retired decisions.
 
 ## 4. Content
 
@@ -155,6 +160,7 @@ This document says how the code carries out the spec: <what it covers>.
 - [4. <Concern>](#4-concern)
 - [5. Source tree](#5-source-tree)
 - [6. Traceability](#6-traceability)
+- [7. Retired decisions](#7-retired-decisions)
 
 ## 0. Terms
 
@@ -193,6 +199,12 @@ flowchart LR
 | Spec | Components | Modules |
 |---|---|---|
 | [§1.2](SPEC.md#12-section) <Title> | `core/x` | `x.py` |
+
+## 7. Retired decisions
+
+| Decision | Replaced by | Date |
+|---|---|---|
+| **ARCH-4**<a id="arch-4"></a> | <What replaced it, with a link> | <YYYY-MM-DD> |
 ````
 
 ## 6. Checklist
@@ -206,4 +218,5 @@ Before showing an architecture edit:
 - [ ] No behavior restated: links to the spec.
 - [ ] Each term is defined before its first use.
 - [ ] Source tree and traceability table up to date.
+- [ ] No number reused: a deleted decision is in *Retired decisions*.
 - [ ] Short sentences, links, light diagrams.
