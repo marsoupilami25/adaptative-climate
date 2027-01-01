@@ -6,4 +6,4 @@ pytest-cov==7.1.0
 # pins its version: a pin here would conflict at each bump of either.
 
 # Lint and format of the Python code (pyproject.toml, dev/README.md)
-ruff==0.17.6
+ruff==0.17.8
